@@ -9,13 +9,13 @@ import (
 	"log"
 	"reflect"
 
-	"github.com/go-kratos/kratos-admin/internal/data/ent/migrate"
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/migrate"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 
 	stdsql "database/sql"
 )

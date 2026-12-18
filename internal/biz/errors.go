@@ -1,8 +1,8 @@
 package biz
 
 import (
-	v1 "github.com/go-kratos/kratos-admin/api/kratos/admin/v1"
 	"github.com/go-kratos/kratos/v3/errors"
+	v1 "github.com/welcomemonth/uwum-elite/api/kratos/admin/v1"
 )
 
 var (

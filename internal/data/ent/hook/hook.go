@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/go-kratos/kratos-admin/internal/data/ent"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 )
 
 // The AdminFunc type is an adapter to allow the use of ordinary

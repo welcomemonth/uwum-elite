@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/admin"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/predicate"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/predicate"
 )
 
 // AdminUpdate is the builder for updating Admin entities.

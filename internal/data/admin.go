@@ -4,11 +4,11 @@ import (
 	"context"
 
 	"github.com/go-kratos/aip-go/ents"
-	"github.com/go-kratos/kratos-admin/internal/biz"
-	"github.com/go-kratos/kratos-admin/internal/data/ent"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/admin"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/predicate"
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/predicate"
 )
 
 func convertAdmin(po *ent.Admin) *biz.Admin {

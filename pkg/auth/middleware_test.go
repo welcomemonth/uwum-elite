@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	v1 "github.com/go-kratos/kratos-admin/api/kratos/admin/v1"
 	"github.com/google/uuid"
+	v1 "github.com/welcomemonth/uwum-elite/api/kratos/admin/v1"
 )
 
 // errorBody mirrors the wire shape of kratos errors.Status.

@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/go-kratos/kratos-admin/internal/conf"
+	"github.com/welcomemonth/uwum-elite/internal/conf"
 
 	"github.com/go-kratos/kratos/contrib/otel/v3/tracing"
 	"github.com/go-kratos/kratos/v3"

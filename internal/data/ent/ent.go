@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 )
 
 // ent aliases to avoid import conflicts in user's code.

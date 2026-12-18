@@ -7,10 +7,10 @@ import (
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
-	"github.com/go-kratos/kratos-admin/internal/conf"
-	"github.com/go-kratos/kratos-admin/internal/data/ent"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/google/wire"
+	"github.com/welcomemonth/uwum-elite/internal/conf"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 	_ "modernc.org/sqlite"
 )
 

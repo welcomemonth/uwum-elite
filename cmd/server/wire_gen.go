@@ -7,12 +7,12 @@
 package main
 
 import (
-	"github.com/go-kratos/kratos-admin/internal/biz"
-	"github.com/go-kratos/kratos-admin/internal/conf"
-	"github.com/go-kratos/kratos-admin/internal/data"
-	"github.com/go-kratos/kratos-admin/internal/server"
-	"github.com/go-kratos/kratos-admin/internal/service"
 	"github.com/go-kratos/kratos/v3"
+	"github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/internal/conf"
+	"github.com/welcomemonth/uwum-elite/internal/data"
+	"github.com/welcomemonth/uwum-elite/internal/server"
+	"github.com/welcomemonth/uwum-elite/internal/service"
 	"log/slog"
 )
 

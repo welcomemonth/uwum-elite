@@ -5,9 +5,9 @@ package ent
 import (
 	"time"
 
-	"github.com/go-kratos/kratos-admin/internal/data/ent/admin"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/schema"
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 )
 
 // The init function reads all schema descriptors with runtime code

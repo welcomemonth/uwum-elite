@@ -12,8 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/admin"
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 )
 
 // AdminCreate is the builder for creating a Admin entity.

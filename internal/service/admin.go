@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	v1 "github.com/go-kratos/kratos-admin/api/kratos/admin/v1"
-	"github.com/go-kratos/kratos-admin/internal/biz"
-	"github.com/go-kratos/kratos-admin/pkg/auth"
 	"github.com/go-kratos/kratos/v3/errors"
+	v1 "github.com/welcomemonth/uwum-elite/api/kratos/admin/v1"
+	"github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/pkg/auth"
 
 	"github.com/google/uuid"
 	"go.einride.tech/aip/fieldmask"

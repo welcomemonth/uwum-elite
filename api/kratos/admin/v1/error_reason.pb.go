@@ -106,8 +106,8 @@ const file_kratos_admin_v1_error_reason_proto_rawDesc = "" +
 	"\x15INVALID_IDENTITY_TYPE\x10\x03\x12\x13\n" +
 	"\x0fUNAUTHENTICATED\x10\x04\x12\x15\n" +
 	"\x11PERMISSION_DENIED\x10\x05\x12\x14\n" +
-	"\x10INVALID_ADMIN_ID\x10\x06BQ\n" +
-	"\x13api.kratos.admin.v1P\x01Z8github.com/go-kratos/kratos-admin/api/kratos/admin/v1;v1b\x06proto3"
+	"\x10INVALID_ADMIN_ID\x10\x06BR\n" +
+	"\x13api.kratos.admin.v1P\x01Z9github.com/welcomemonth/uwum-elite/api/kratos/admin/v1;v1b\x06proto3"
 
 var (
 	file_kratos_admin_v1_error_reason_proto_rawDescOnce sync.Once

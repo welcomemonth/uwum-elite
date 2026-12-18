@@ -11,9 +11,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/admin"
-	"github.com/go-kratos/kratos-admin/internal/data/ent/predicate"
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/predicate"
 )
 
 const (

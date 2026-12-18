@@ -1,4 +1,4 @@
-module github.com/go-kratos/kratos-admin
+module github.com/welcomemonth/uwum-elite
 
 go 1.25.7
 
