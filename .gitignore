@@ -43,6 +43,7 @@ bin/
 *.db
 *.db-shm
 *.db-wal
+database/
 
 
 # Vue

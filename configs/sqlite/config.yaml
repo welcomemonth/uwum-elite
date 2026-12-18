@@ -11,7 +11,7 @@ server:
 data:
   database:
     driver: sqlite3
-    source: file:./kratos-admin.db?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)
+    source: file:./data.db?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)
     debug: true
     auto_migrate: true
   redis:
