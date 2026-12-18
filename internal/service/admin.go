@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/go-kratos/kratos/v3/errors"
-	v1 "github.com/welcomemonth/uwum-elite/api/kratos/admin/v1"
+	v1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	"github.com/welcomemonth/uwum-elite/internal/biz"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
 

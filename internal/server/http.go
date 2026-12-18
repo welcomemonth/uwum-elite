@@ -1,7 +1,7 @@
 package server
 
 import (
-	v1 "github.com/welcomemonth/uwum-elite/api/kratos/admin/v1"
+	v1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/service"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
