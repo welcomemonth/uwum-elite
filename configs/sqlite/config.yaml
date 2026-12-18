@@ -1,0 +1,20 @@
+# Local development config backed by SQLite (pure-Go driver, no CGO).
+# Run from the repository root:
+#   go run ./cmd/server -conf configs/sqlite
+server:
+  http:
+    addr: 0.0.0.0:8000
+    timeout: 1s
+  grpc:
+    addr: 0.0.0.0:9000
+    timeout: 1s
+data:
+  database:
+    driver: sqlite3
+    source: file:./kratos-admin.db?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)
+    debug: true
+    auto_migrate: true
+  redis:
+    addr: ${REDIS_ADDR:127.0.0.1:6379}
+    read_timeout: 0.2s
+    write_timeout: 0.2s

@@ -2,12 +2,16 @@ package data
 
 import (
 	"context"
+	"database/sql"
 	"log"
 
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/kratos-admin/internal/conf"
 	"github.com/go-kratos/kratos-admin/internal/data/ent"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/google/wire"
+	_ "modernc.org/sqlite"
 )
 
 // ProviderSet is data providers.
@@ -18,10 +22,25 @@ type Data struct {
 	db *ent.Client
 }
 
+// openClient opens the storage client for the configured driver. SQLite uses
+// the pure-Go modernc.org/sqlite driver (registered as "sqlite"), which ent
+// does not recognize by name, so it is wrapped in ent's SQLite dialect
+// explicitly. Accept both "sqlite" and ent's own "sqlite3" spelling in config.
+func openClient(driver, source string) (*ent.Client, error) {
+	if driver == "sqlite" || driver == dialect.SQLite {
+		db, err := sql.Open("sqlite", source)
+		if err != nil {
+			return nil, err
+		}
+		return ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, db))), nil
+	}
+	return ent.Open(driver, source)
+}
+
 // NewData creates a new Data instance.
 func NewData(c *conf.Data) (*Data, func(), error) {
 	dc := c.GetDatabase()
-	db, err := ent.Open(dc.Driver, dc.Source)
+	db, err := openClient(dc.Driver, dc.Source)
 	if err != nil {
 		log.Fatalf("failed opening connection to database: %v", err)
 	}

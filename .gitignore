@@ -38,3 +38,8 @@ bin/
 .cache/
 .idea/
 *.swp
+
+# Local SQLite database
+*.db
+*.db-shm
+*.db-wal

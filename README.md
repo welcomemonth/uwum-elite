@@ -32,6 +32,18 @@ make api
 make config
 ```
 
+## Quick start with SQLite (no Docker / no MySQL)
+Local development can run against SQLite using the pure-Go driver
+(`modernc.org/sqlite`), so no CGO or database server is required. The database
+file is `./kratos-admin.db` in the repository root (ignored by git).
+```shell
+# 1. Start the server; auto_migrate creates the schema on first boot
+go run ./cmd/server -conf configs/sqlite
+# 2. In another terminal, seed the default admin (admin / admin); idempotent
+go run migrations/seed_sqlite.go kratos-admin.db
+```
+Then start the console as below and sign in with `admin` / `admin`.
+
 ## Run Console Application
 ```shell
 # Enter console directory, install dependencies and start development server
