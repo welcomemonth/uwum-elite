@@ -1,21 +1,15 @@
-import {
-  createRouter,
-  createWebHashHistory,
-} from 'vue-router'
-import { useCachedViewStore } from '@/store/modules/cached-view'
+import { createRouter, createWebHistory } from 'vue-router'
 import setPageTitle from '@/utils/set-page-title'
 import routes from './routes'
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(),
   routes,
+  scrollBehavior: () => ({ top: 0 }),
 })
 
 router.beforeEach((to, _from, next) => {
-  // 路由缓存
-  useCachedViewStore().addCachedView(to)
-  // 页面 title
-  setPageTitle(to.meta.title)
+  setPageTitle(typeof to.meta.title === 'string' ? to.meta.title : undefined)
   next()
 })
 

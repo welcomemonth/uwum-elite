@@ -1,49 +1,29 @@
 import type { RouteRecordRaw } from 'vue-router'
-import Layout from '@/layout/index.vue'
 
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    name: 'root',
-    component: Layout,
-    redirect: { name: 'Demo' },
-    children: [
-      {
-        path: 'demo',
-        name: 'Demo',
-        component: () => import('@/views/demo/index.vue'),
-        meta: {
-          title: '主页',
-        },
-      },
-      {
-        path: 'tools',
-        name: 'Tools',
-        component: () => import('@/views/tools/index.vue'),
-        meta: {
-          title: '工具',
-        },
-      },
-      {
-        path: 'about',
-        name: 'About',
-        component: () => import('@/views/about/index.vue'),
-        meta: {
-          title: '关于',
-          noCache: true,
-        },
-      },
-    ],
+    name: 'Home',
+    component: () => import('@/views/home/index.vue'),
+    meta: { title: '优舞盟赛事服务' },
   },
-  // 404 页面
+  {
+    path: '/lottery/:token',
+    name: 'LotteryH5',
+    component: () => import('@/views/lottery/index.vue'),
+    meta: { title: '抽签', noCache: true },
+  },
+  {
+    path: '/audio-review/:token',
+    name: 'AudioReviewH5',
+    component: () => import('@/views/audio-review/index.vue'),
+    meta: { title: '音频核对', noCache: true },
+  },
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/views/404.vue'),
-    meta: {
-      title: '页面未找到',
-      noCache: true,
-    },
+    meta: { title: '页面未找到', noCache: true },
   },
 ]
 

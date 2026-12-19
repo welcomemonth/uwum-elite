@@ -19,6 +19,7 @@ const root: string = process.cwd()
 export default defineConfig(({ mode }) => {
   // 环境变量
   const env = loadEnv(mode, root, '')
+  const apiTarget = env.VITE_API_PROXY_TARGET || 'http://localhost:8000'
   return {
     base: env.VITE_PUBLIC_PATH || '/',
     plugins: [
@@ -54,11 +55,21 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: true,
-      // 仅在 proxy 中配置的代理前缀， mock-dev-server 才会拦截并 mock
-      // doc: https://github.com/pengzhanbo/vite-plugin-mock-dev-server
+      // 本地固定独立端口，与后台 5173 / 机构端 5174 / 官网 5176 区分
+      port: Number(env.VITE_DEV_PORT || 5175),
+      strictPort: true,
       proxy: {
-        '^/dev-api': {
-          target: '',
+        '/v1': {
+          target: apiTarget,
+          changeOrigin: true,
+        },
+        '/h5': {
+          target: apiTarget,
+          changeOrigin: true,
+        },
+        '/static': {
+          target: apiTarget,
+          changeOrigin: true,
         },
       },
     },
