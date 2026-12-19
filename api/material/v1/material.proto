@@ -1,0 +1,148 @@
+syntax = "proto3";
+
+package material.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/material/v1;materialv1";
+option java_multiple_files = true;
+option java_package = "api.material.v1";
+
+// MaterialFile 是报名资料文件（证件照 / 舞蹈音频）的当前有效记录。
+message MaterialFile {
+  string id = 1;
+  string registration_id = 2;
+  // kind 取值：photo / audio
+  string kind = 3;
+  // path 是相对于上传根目录的存储路径
+  string path = 4;
+  string original_name = 5;
+  int64 size_bytes = 6;
+  string mime_type = 7;
+  string uploaded_by_user_id = 8;
+  string uploaded_by_admin_id = 9;
+  // status 取值：active / deleted / cleaned
+  string status = 10;
+  google.protobuf.Timestamp uploaded_at = 11;
+  // url 是对外静态访问地址
+  string url = 12;
+}
+
+// MaterialStatus 是 8 项资料的实时完成度。
+message MaterialStatus {
+  int32 total = 1;
+  int32 completed = 2;
+  repeated string missing = 3;
+}
+
+// MaterialContact 是资料催收联系记录（只追加）。
+message MaterialContact {
+  string id = 1;
+  string registration_id = 2;
+  string note = 3;
+  string created_by_admin_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// MaterialContactSet 是催收历史列表。
+message MaterialContactSet {
+  repeated MaterialContact contacts = 1;
+}
+
+// MaterialSnapshot 是报名资料快照（文本 + 当前有效文件 + 完成度）。
+message MaterialSnapshot {
+  string registration_id = 1;
+  string contact_phone = 2;
+  string program_name = 3;
+  string teacher_name = 4;
+  string express_address = 5;
+  string work_intro = 6;
+  string special_req = 7;
+  MaterialFile photo = 8;
+  MaterialFile audio = 9;
+  // updated_at 取文本资料、有效文件与催收记录中较晚的时间
+  google.protobuf.Timestamp updated_at = 10;
+  // readonly 表示已过资料上传截止时间
+  bool readonly = 11;
+  google.protobuf.Timestamp material_deadline = 12;
+  MaterialStatus material_status = 13;
+}
+
+message GetRegistrationMaterialsRequest {
+  string registration_id = 1;
+}
+
+message UpdateRegistrationMaterialsRequest {
+  string registration_id = 1;
+  // 只更新显式提交的字段：不传表示不修改，空串表示清空
+  optional string program_name = 2;
+  optional string teacher_name = 3;
+  optional string contact_phone = 4;
+  optional string express_address = 5;
+  optional string work_intro = 6;
+  optional string special_req = 7;
+}
+
+// MissingMaterialItem 是未传齐资料的报名摘要。
+message MissingMaterialItem {
+  string registration_id = 1;
+  string order_no = 2;
+  string event_id = 3;
+  string event_name = 4;
+  string group_id = 5;
+  string level = 6;
+  string dance_type = 7;
+  string player_no = 8;
+  string player_name = 9;
+  string contact_phone = 10;
+  int32 completed = 11;
+  int32 total = 12;
+  repeated string missing_items = 13;
+  google.protobuf.Timestamp material_deadline = 14;
+  google.protobuf.Timestamp material_updated_at = 15;
+  bool contacted = 16;
+  google.protobuf.Timestamp contacted_at = 17;
+}
+
+message MissingMaterialItemSet {
+  repeated MissingMaterialItem items = 1;
+  string next_page_token = 2;
+}
+
+message ListMissingMaterialsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  string event_id = 3;
+  string level = 4;
+  string dance_type = 5;
+  // missing_item 可选：photo / audio / program_name / teacher_name /
+  // contact_phone / express_address / work_intro / special_req
+  string missing_item = 6;
+  // deadline_state 可选：open / closed
+  string deadline_state = 7;
+}
+
+message ContactRegistrationMaterialRequest {
+  string registration_id = 1;
+  // note 是催收备注（≤200 字）
+  string note = 2;
+}
+
+message ContactRegistrationMaterialResponse {
+  string registration_id = 1;
+  bool contacted = 2;
+  MaterialContact contact = 3;
+}
+
+message ListMaterialContactsRequest {
+  string registration_id = 1;
+}
+
+// MaterialService 是报名资料领域契约，不带 HTTP 注解。
+service MaterialService {
+  rpc GetRegistrationMaterials(GetRegistrationMaterialsRequest) returns (MaterialSnapshot) {}
+  rpc UpdateRegistrationMaterials(UpdateRegistrationMaterialsRequest) returns (MaterialSnapshot) {}
+  rpc ListMissingMaterials(ListMissingMaterialsRequest) returns (MissingMaterialItemSet) {}
+  rpc ContactRegistrationMaterial(ContactRegistrationMaterialRequest) returns (ContactRegistrationMaterialResponse) {}
+  rpc ListMaterialContacts(ListMaterialContactsRequest) returns (MaterialContactSet) {}
+}

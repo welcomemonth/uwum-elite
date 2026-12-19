@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package material.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/material/v1;materialv1";
+option java_multiple_files = true;
+option java_package = "api.material.v1";
+
+// ErrorReason 是报名资料域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 已过资料上传截止时间（资料只读）
+  MATERIAL_DEADLINE_PASSED = 1;
+  // 资料字段校验失败（文本超长、手机号格式错误、备注超长等）
+  INVALID_MATERIAL_PARAMETER = 2;
+  // 报名状态不允许修改资料
+  INVALID_MATERIAL_STATUS = 3;
+  // 资料类型不是 photo / audio
+  INVALID_MATERIAL_KIND = 4;
+  // 上传文件不合法（未选择文件、扩展名/内容不符、大小/时长超限等）
+  INVALID_MATERIAL_FILE = 5;
+  // 同一报名同一资料类型存在并发 active 冲突
+  MATERIAL_ACTIVE_CONFLICT = 6;
+}

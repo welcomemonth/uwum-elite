@@ -769,6 +769,52 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/lottery.v1.LotterySession'
+    /v1/materials/missing:
+        get:
+            tags:
+                - MaterialService
+            operationId: MaterialService_ListMissingMaterials
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: eventId
+                  in: query
+                  schema:
+                    type: string
+                - name: level
+                  in: query
+                  schema:
+                    type: string
+                - name: danceType
+                  in: query
+                  schema:
+                    type: string
+                - name: missingItem
+                  in: query
+                  description: |-
+                    missing_item 可选：photo / audio / program_name / teacher_name /
+                     contact_phone / express_address / work_intro / special_req
+                  schema:
+                    type: string
+                - name: deadlineState
+                  in: query
+                  description: deadline_state 可选：open / closed
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/material.v1.MissingMaterialItemSet'
     /v1/orders:
         get:
             tags:
@@ -1548,6 +1594,88 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/registration.v1.RegistrationStatusResponse'
+    /v1/registrations/{registrationId}/materials:
+        get:
+            tags:
+                - MaterialService
+            operationId: MaterialService_GetRegistrationMaterials
+            parameters:
+                - name: registrationId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/material.v1.MaterialSnapshot'
+        put:
+            tags:
+                - MaterialService
+            operationId: MaterialService_UpdateRegistrationMaterials
+            parameters:
+                - name: registrationId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/material.v1.UpdateRegistrationMaterialsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/material.v1.MaterialSnapshot'
+    /v1/registrations/{registrationId}/materials/contacts:
+        get:
+            tags:
+                - MaterialService
+            operationId: MaterialService_ListMaterialContacts
+            parameters:
+                - name: registrationId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/material.v1.MaterialContactSet'
+        post:
+            tags:
+                - MaterialService
+            operationId: MaterialService_ContactRegistrationMaterial
+            parameters:
+                - name: registrationId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/material.v1.ContactRegistrationMaterialRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/material.v1.ContactRegistrationMaterialResponse'
     /v1/seasons:
         get:
             tags:
@@ -2428,6 +2556,199 @@ components:
                     type: string
                 competitionVenue:
                     type: string
+        material.v1.ContactRegistrationMaterialRequest:
+            type: object
+            properties:
+                registrationId:
+                    type: string
+                note:
+                    type: string
+                    description: note 是催收备注（≤200 字）
+        material.v1.ContactRegistrationMaterialResponse:
+            type: object
+            properties:
+                registrationId:
+                    type: string
+                contacted:
+                    type: boolean
+                contact:
+                    $ref: '#/components/schemas/material.v1.MaterialContact'
+        material.v1.MaterialContact:
+            type: object
+            properties:
+                id:
+                    type: string
+                registrationId:
+                    type: string
+                note:
+                    type: string
+                createdByAdminId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+            description: MaterialContact 是资料催收联系记录（只追加）。
+        material.v1.MaterialContactSet:
+            type: object
+            properties:
+                contacts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/material.v1.MaterialContact'
+            description: MaterialContactSet 是催收历史列表。
+        material.v1.MaterialFile:
+            type: object
+            properties:
+                id:
+                    type: string
+                registrationId:
+                    type: string
+                kind:
+                    type: string
+                    description: kind 取值：photo / audio
+                path:
+                    type: string
+                    description: path 是相对于上传根目录的存储路径
+                originalName:
+                    type: string
+                sizeBytes:
+                    type: string
+                mimeType:
+                    type: string
+                uploadedByUserId:
+                    type: string
+                uploadedByAdminId:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：active / deleted / cleaned
+                uploadedAt:
+                    type: string
+                    format: date-time
+                url:
+                    type: string
+                    description: url 是对外静态访问地址
+            description: MaterialFile 是报名资料文件（证件照 / 舞蹈音频）的当前有效记录。
+        material.v1.MaterialSnapshot:
+            type: object
+            properties:
+                registrationId:
+                    type: string
+                contactPhone:
+                    type: string
+                programName:
+                    type: string
+                teacherName:
+                    type: string
+                expressAddress:
+                    type: string
+                workIntro:
+                    type: string
+                specialReq:
+                    type: string
+                photo:
+                    $ref: '#/components/schemas/material.v1.MaterialFile'
+                audio:
+                    $ref: '#/components/schemas/material.v1.MaterialFile'
+                updatedAt:
+                    type: string
+                    description: updated_at 取文本资料、有效文件与催收记录中较晚的时间
+                    format: date-time
+                readonly:
+                    type: boolean
+                    description: readonly 表示已过资料上传截止时间
+                materialDeadline:
+                    type: string
+                    format: date-time
+                materialStatus:
+                    $ref: '#/components/schemas/material.v1.MaterialStatus'
+            description: MaterialSnapshot 是报名资料快照（文本 + 当前有效文件 + 完成度）。
+        material.v1.MaterialStatus:
+            type: object
+            properties:
+                total:
+                    type: integer
+                    format: int32
+                completed:
+                    type: integer
+                    format: int32
+                missing:
+                    type: array
+                    items:
+                        type: string
+            description: MaterialStatus 是 8 项资料的实时完成度。
+        material.v1.MissingMaterialItem:
+            type: object
+            properties:
+                registrationId:
+                    type: string
+                orderNo:
+                    type: string
+                eventId:
+                    type: string
+                eventName:
+                    type: string
+                groupId:
+                    type: string
+                level:
+                    type: string
+                danceType:
+                    type: string
+                playerNo:
+                    type: string
+                playerName:
+                    type: string
+                contactPhone:
+                    type: string
+                completed:
+                    type: integer
+                    format: int32
+                total:
+                    type: integer
+                    format: int32
+                missingItems:
+                    type: array
+                    items:
+                        type: string
+                materialDeadline:
+                    type: string
+                    format: date-time
+                materialUpdatedAt:
+                    type: string
+                    format: date-time
+                contacted:
+                    type: boolean
+                contactedAt:
+                    type: string
+                    format: date-time
+            description: MissingMaterialItem 是未传齐资料的报名摘要。
+        material.v1.MissingMaterialItemSet:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/material.v1.MissingMaterialItem'
+                nextPageToken:
+                    type: string
+        material.v1.UpdateRegistrationMaterialsRequest:
+            type: object
+            properties:
+                registrationId:
+                    type: string
+                programName:
+                    type: string
+                    description: 只更新显式提交的字段：不传表示不修改，空串表示清空
+                teacherName:
+                    type: string
+                contactPhone:
+                    type: string
+                expressAddress:
+                    type: string
+                workIntro:
+                    type: string
+                specialReq:
+                    type: string
         order.v1.CancelOrderRequest:
             type: object
             properties:
@@ -3155,6 +3476,10 @@ tags:
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
     - name: LotterySessionService
       description: LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
+    - name: MaterialService
+      description: |-
+        MaterialService 是后台报名资料管理的 BFF，只声明 HTTP 绑定。
+         证件照/音频上传接口使用 multipart/form-data，由服务端原始路由注册。
     - name: OrderService
       description: OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
     - name: PaymentService

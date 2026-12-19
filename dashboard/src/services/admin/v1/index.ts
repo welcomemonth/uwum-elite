@@ -1331,6 +1331,270 @@ export type lotteryv1_AutoDrawLotterySessionRequest = {
   id: string | undefined;
 };
 
+// MaterialService 是后台报名资料管理的 BFF，只声明 HTTP 绑定。
+// 证件照/音频上传接口使用 multipart/form-data，由服务端原始路由注册。
+export interface MaterialService {
+  GetRegistrationMaterials(request: materialv1_GetRegistrationMaterialsRequest): Promise<materialv1_MaterialSnapshot>;
+  UpdateRegistrationMaterials(request: materialv1_UpdateRegistrationMaterialsRequest): Promise<materialv1_MaterialSnapshot>;
+  ListMissingMaterials(request: materialv1_ListMissingMaterialsRequest): Promise<materialv1_MissingMaterialItemSet>;
+  ContactRegistrationMaterial(request: materialv1_ContactRegistrationMaterialRequest): Promise<materialv1_ContactRegistrationMaterialResponse>;
+  ListMaterialContacts(request: materialv1_ListMaterialContactsRequest): Promise<materialv1_MaterialContactSet>;
+}
+
+export function createMaterialServiceClient(
+  handler: RequestHandler
+): MaterialService {
+  return {
+    GetRegistrationMaterials(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.registrationId) {
+        throw new Error("missing required field request.registration_id");
+      }
+      const path = `v1/registrations/${request.registrationId}/materials`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "MaterialService",
+        method: "GetRegistrationMaterials",
+      }) as Promise<materialv1_MaterialSnapshot>;
+    },
+    UpdateRegistrationMaterials(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.registrationId) {
+        throw new Error("missing required field request.registration_id");
+      }
+      const path = `v1/registrations/${request.registrationId}/materials`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "MaterialService",
+        method: "UpdateRegistrationMaterials",
+      }) as Promise<materialv1_MaterialSnapshot>;
+    },
+    ListMissingMaterials(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/materials/missing`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.eventId) {
+        queryParams.push(`eventId=${encodeURIComponent(request.eventId.toString())}`)
+      }
+      if (request.level) {
+        queryParams.push(`level=${encodeURIComponent(request.level.toString())}`)
+      }
+      if (request.danceType) {
+        queryParams.push(`danceType=${encodeURIComponent(request.danceType.toString())}`)
+      }
+      if (request.missingItem) {
+        queryParams.push(`missingItem=${encodeURIComponent(request.missingItem.toString())}`)
+      }
+      if (request.deadlineState) {
+        queryParams.push(`deadlineState=${encodeURIComponent(request.deadlineState.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "MaterialService",
+        method: "ListMissingMaterials",
+      }) as Promise<materialv1_MissingMaterialItemSet>;
+    },
+    ContactRegistrationMaterial(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.registrationId) {
+        throw new Error("missing required field request.registration_id");
+      }
+      const path = `v1/registrations/${request.registrationId}/materials/contacts`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "MaterialService",
+        method: "ContactRegistrationMaterial",
+      }) as Promise<materialv1_ContactRegistrationMaterialResponse>;
+    },
+    ListMaterialContacts(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.registrationId) {
+        throw new Error("missing required field request.registration_id");
+      }
+      const path = `v1/registrations/${request.registrationId}/materials/contacts`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "MaterialService",
+        method: "ListMaterialContacts",
+      }) as Promise<materialv1_MaterialContactSet>;
+    },
+  };
+}
+export type materialv1_GetRegistrationMaterialsRequest = {
+  registrationId: string | undefined;
+};
+
+// MaterialSnapshot 是报名资料快照（文本 + 当前有效文件 + 完成度）。
+export type materialv1_MaterialSnapshot = {
+  registrationId: string | undefined;
+  contactPhone: string | undefined;
+  programName: string | undefined;
+  teacherName: string | undefined;
+  expressAddress: string | undefined;
+  workIntro: string | undefined;
+  specialReq: string | undefined;
+  photo: materialv1_MaterialFile | undefined;
+  audio: materialv1_MaterialFile | undefined;
+  // updated_at 取文本资料、有效文件与催收记录中较晚的时间
+  updatedAt: wellKnownTimestamp | undefined;
+  // readonly 表示已过资料上传截止时间
+  readonly: boolean | undefined;
+  materialDeadline: wellKnownTimestamp | undefined;
+  materialStatus: materialv1_MaterialStatus | undefined;
+};
+
+// MaterialFile 是报名资料文件（证件照 / 舞蹈音频）的当前有效记录。
+export type materialv1_MaterialFile = {
+  id: string | undefined;
+  registrationId: string | undefined;
+  // kind 取值：photo / audio
+  kind: string | undefined;
+  // path 是相对于上传根目录的存储路径
+  path: string | undefined;
+  originalName: string | undefined;
+  sizeBytes: number | undefined;
+  mimeType: string | undefined;
+  uploadedByUserId: string | undefined;
+  uploadedByAdminId: string | undefined;
+  // status 取值：active / deleted / cleaned
+  status: string | undefined;
+  uploadedAt: wellKnownTimestamp | undefined;
+  // url 是对外静态访问地址
+  url: string | undefined;
+};
+
+// MaterialStatus 是 8 项资料的实时完成度。
+export type materialv1_MaterialStatus = {
+  total: number | undefined;
+  completed: number | undefined;
+  missing: string[] | undefined;
+};
+
+export type materialv1_UpdateRegistrationMaterialsRequest = {
+  registrationId: string | undefined;
+  // 只更新显式提交的字段：不传表示不修改，空串表示清空
+  programName?: string;
+  teacherName?: string;
+  contactPhone?: string;
+  expressAddress?: string;
+  workIntro?: string;
+  specialReq?: string;
+};
+
+export type materialv1_ListMissingMaterialsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  eventId: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  // missing_item 可选：photo / audio / program_name / teacher_name /
+  // contact_phone / express_address / work_intro / special_req
+  missingItem: string | undefined;
+  // deadline_state 可选：open / closed
+  deadlineState: string | undefined;
+};
+
+export type materialv1_MissingMaterialItemSet = {
+  items: materialv1_MissingMaterialItem[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// MissingMaterialItem 是未传齐资料的报名摘要。
+export type materialv1_MissingMaterialItem = {
+  registrationId: string | undefined;
+  orderNo: string | undefined;
+  eventId: string | undefined;
+  eventName: string | undefined;
+  groupId: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  playerNo: string | undefined;
+  playerName: string | undefined;
+  contactPhone: string | undefined;
+  completed: number | undefined;
+  total: number | undefined;
+  missingItems: string[] | undefined;
+  materialDeadline: wellKnownTimestamp | undefined;
+  materialUpdatedAt: wellKnownTimestamp | undefined;
+  contacted: boolean | undefined;
+  contactedAt: wellKnownTimestamp | undefined;
+};
+
+export type materialv1_ContactRegistrationMaterialRequest = {
+  registrationId: string | undefined;
+  // note 是催收备注（≤200 字）
+  note: string | undefined;
+};
+
+export type materialv1_ContactRegistrationMaterialResponse = {
+  registrationId: string | undefined;
+  contacted: boolean | undefined;
+  contact: materialv1_MaterialContact | undefined;
+};
+
+// MaterialContact 是资料催收联系记录（只追加）。
+export type materialv1_MaterialContact = {
+  id: string | undefined;
+  registrationId: string | undefined;
+  note: string | undefined;
+  createdByAdminId: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+export type materialv1_ListMaterialContactsRequest = {
+  registrationId: string | undefined;
+};
+
+// MaterialContactSet 是催收历史列表。
+export type materialv1_MaterialContactSet = {
+  contacts: materialv1_MaterialContact[] | undefined;
+};
+
 // OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
 export interface OrderService {
   ListOrders(request: orderv1_ListOrdersRequest): Promise<orderv1_OrderSet>;

@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "material/v1/material.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// MaterialService 是后台报名资料管理的 BFF，只声明 HTTP 绑定。
+// 证件照/音频上传接口使用 multipart/form-data，由服务端原始路由注册。
+service MaterialService {
+  rpc GetRegistrationMaterials (material.v1.GetRegistrationMaterialsRequest) returns (material.v1.MaterialSnapshot) {
+    option (google.api.http) = {
+      get: "/v1/registrations/{registration_id}/materials"
+    };
+  }
+
+  rpc UpdateRegistrationMaterials (material.v1.UpdateRegistrationMaterialsRequest) returns (material.v1.MaterialSnapshot) {
+    option (google.api.http) = {
+      put: "/v1/registrations/{registration_id}/materials"
+      body: "*"
+    };
+  }
+
+  rpc ListMissingMaterials (material.v1.ListMissingMaterialsRequest) returns (material.v1.MissingMaterialItemSet) {
+    option (google.api.http) = {
+      get: "/v1/materials/missing"
+    };
+  }
+
+  rpc ContactRegistrationMaterial (material.v1.ContactRegistrationMaterialRequest) returns (material.v1.ContactRegistrationMaterialResponse) {
+    option (google.api.http) = {
+      post: "/v1/registrations/{registration_id}/materials/contacts"
+      body: "*"
+    };
+  }
+
+  rpc ListMaterialContacts (material.v1.ListMaterialContactsRequest) returns (material.v1.MaterialContactSet) {
+    option (google.api.http) = {
+      get: "/v1/registrations/{registration_id}/materials/contacts"
+    };
+  }
+}
