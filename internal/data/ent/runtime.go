@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 )
@@ -140,6 +141,57 @@ func init() {
 	eventDescID := eventMixinFields0[0].Descriptor()
 	// event.DefaultID holds the default value on creation for the id field.
 	event.DefaultID = eventDescID.Default.(func() uuid.UUID)
+	eventgroupMixin := schema.EventGroup{}.Mixin()
+	eventgroupMixinFields0 := eventgroupMixin[0].Fields()
+	_ = eventgroupMixinFields0
+	eventgroupMixinFields1 := eventgroupMixin[1].Fields()
+	_ = eventgroupMixinFields1
+	eventgroupFields := schema.EventGroup{}.Fields()
+	_ = eventgroupFields
+	// eventgroupDescCreatedAt is the schema descriptor for created_at field.
+	eventgroupDescCreatedAt := eventgroupMixinFields1[0].Descriptor()
+	// eventgroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	eventgroup.DefaultCreatedAt = eventgroupDescCreatedAt.Default.(func() time.Time)
+	// eventgroupDescUpdatedAt is the schema descriptor for updated_at field.
+	eventgroupDescUpdatedAt := eventgroupMixinFields1[1].Descriptor()
+	// eventgroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	eventgroup.DefaultUpdatedAt = eventgroupDescUpdatedAt.Default.(func() time.Time)
+	// eventgroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	eventgroup.UpdateDefaultUpdatedAt = eventgroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// eventgroupDescLevel is the schema descriptor for level field.
+	eventgroupDescLevel := eventgroupFields[1].Descriptor()
+	// eventgroup.LevelValidator is a validator for the "level" field. It is called by the builders before save.
+	eventgroup.LevelValidator = eventgroupDescLevel.Validators[0].(func(string) error)
+	// eventgroupDescDanceType is the schema descriptor for dance_type field.
+	eventgroupDescDanceType := eventgroupFields[2].Descriptor()
+	// eventgroup.DanceTypeValidator is a validator for the "dance_type" field. It is called by the builders before save.
+	eventgroup.DanceTypeValidator = eventgroupDescDanceType.Validators[0].(func(string) error)
+	// eventgroupDescBirthYearFrom is the schema descriptor for birth_year_from field.
+	eventgroupDescBirthYearFrom := eventgroupFields[3].Descriptor()
+	// eventgroup.BirthYearFromValidator is a validator for the "birth_year_from" field. It is called by the builders before save.
+	eventgroup.BirthYearFromValidator = eventgroupDescBirthYearFrom.Validators[0].(func(int) error)
+	// eventgroupDescBirthYearTo is the schema descriptor for birth_year_to field.
+	eventgroupDescBirthYearTo := eventgroupFields[4].Descriptor()
+	// eventgroup.BirthYearToValidator is a validator for the "birth_year_to" field. It is called by the builders before save.
+	eventgroup.BirthYearToValidator = eventgroupDescBirthYearTo.Validators[0].(func(int) error)
+	// eventgroupDescQuota is the schema descriptor for quota field.
+	eventgroupDescQuota := eventgroupFields[5].Descriptor()
+	// eventgroup.QuotaValidator is a validator for the "quota" field. It is called by the builders before save.
+	eventgroup.QuotaValidator = eventgroupDescQuota.Validators[0].(func(int) error)
+	// eventgroupDescTaken is the schema descriptor for taken field.
+	eventgroupDescTaken := eventgroupFields[6].Descriptor()
+	// eventgroup.DefaultTaken holds the default value on creation for the taken field.
+	eventgroup.DefaultTaken = eventgroupDescTaken.Default.(int)
+	// eventgroup.TakenValidator is a validator for the "taken" field. It is called by the builders before save.
+	eventgroup.TakenValidator = eventgroupDescTaken.Validators[0].(func(int) error)
+	// eventgroupDescEnabled is the schema descriptor for enabled field.
+	eventgroupDescEnabled := eventgroupFields[7].Descriptor()
+	// eventgroup.DefaultEnabled holds the default value on creation for the enabled field.
+	eventgroup.DefaultEnabled = eventgroupDescEnabled.Default.(bool)
+	// eventgroupDescID is the schema descriptor for id field.
+	eventgroupDescID := eventgroupMixinFields0[0].Descriptor()
+	// eventgroup.DefaultID holds the default value on creation for the id field.
+	eventgroup.DefaultID = eventgroupDescID.Default.(func() uuid.UUID)
 	seasonMixin := schema.Season{}.Mixin()
 	seasonMixinFields0 := seasonMixin[0].Fields()
 	_ = seasonMixinFields0

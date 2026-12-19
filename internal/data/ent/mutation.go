@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/predicate"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 )
@@ -27,9 +28,10 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAdmin  = "Admin"
-	TypeEvent  = "Event"
-	TypeSeason = "Season"
+	TypeAdmin      = "Admin"
+	TypeEvent      = "Event"
+	TypeEventGroup = "EventGroup"
+	TypeSeason     = "Season"
 )
 
 // AdminMutation represents an operation that mutates the Admin nodes in the graph.
@@ -2522,6 +2524,959 @@ func (m *EventMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *EventMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Event edge %s", name)
+}
+
+// EventGroupMutation represents an operation that mutates the EventGroup nodes in the graph.
+type EventGroupMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uuid.UUID
+	created_at         *time.Time
+	updated_at         *time.Time
+	event_id           *uuid.UUID
+	level              *string
+	dance_type         *string
+	birth_year_from    *int
+	addbirth_year_from *int
+	birth_year_to      *int
+	addbirth_year_to   *int
+	quota              *int
+	addquota           *int
+	taken              *int
+	addtaken           *int
+	enabled            *bool
+	clearedFields      map[string]struct{}
+	done               bool
+	oldValue           func(context.Context) (*EventGroup, error)
+	predicates         []predicate.EventGroup
+}
+
+var _ ent.Mutation = (*EventGroupMutation)(nil)
+
+// eventgroupOption allows management of the mutation configuration using functional options.
+type eventgroupOption func(*EventGroupMutation)
+
+// newEventGroupMutation creates new mutation for the EventGroup entity.
+func newEventGroupMutation(c config, op Op, opts ...eventgroupOption) *EventGroupMutation {
+	m := &EventGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeEventGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withEventGroupID sets the ID field of the mutation.
+func withEventGroupID(id uuid.UUID) eventgroupOption {
+	return func(m *EventGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *EventGroup
+		)
+		m.oldValue = func(ctx context.Context) (*EventGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().EventGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withEventGroup sets the old EventGroup of the mutation.
+func withEventGroup(node *EventGroup) eventgroupOption {
+	return func(m *EventGroupMutation) {
+		m.oldValue = func(context.Context) (*EventGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m EventGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m EventGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of EventGroup entities.
+func (m *EventGroupMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *EventGroupMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *EventGroupMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().EventGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *EventGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *EventGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *EventGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *EventGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *EventGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *EventGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetEventID sets the "event_id" field.
+func (m *EventGroupMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *EventGroupMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldEventID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *EventGroupMutation) ResetEventID() {
+	m.event_id = nil
+}
+
+// SetLevel sets the "level" field.
+func (m *EventGroupMutation) SetLevel(s string) {
+	m.level = &s
+}
+
+// Level returns the value of the "level" field in the mutation.
+func (m *EventGroupMutation) Level() (r string, exists bool) {
+	v := m.level
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLevel returns the old "level" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldLevel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLevel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLevel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLevel: %w", err)
+	}
+	return oldValue.Level, nil
+}
+
+// ResetLevel resets all changes to the "level" field.
+func (m *EventGroupMutation) ResetLevel() {
+	m.level = nil
+}
+
+// SetDanceType sets the "dance_type" field.
+func (m *EventGroupMutation) SetDanceType(s string) {
+	m.dance_type = &s
+}
+
+// DanceType returns the value of the "dance_type" field in the mutation.
+func (m *EventGroupMutation) DanceType() (r string, exists bool) {
+	v := m.dance_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDanceType returns the old "dance_type" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldDanceType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDanceType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDanceType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDanceType: %w", err)
+	}
+	return oldValue.DanceType, nil
+}
+
+// ResetDanceType resets all changes to the "dance_type" field.
+func (m *EventGroupMutation) ResetDanceType() {
+	m.dance_type = nil
+}
+
+// SetBirthYearFrom sets the "birth_year_from" field.
+func (m *EventGroupMutation) SetBirthYearFrom(i int) {
+	m.birth_year_from = &i
+	m.addbirth_year_from = nil
+}
+
+// BirthYearFrom returns the value of the "birth_year_from" field in the mutation.
+func (m *EventGroupMutation) BirthYearFrom() (r int, exists bool) {
+	v := m.birth_year_from
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBirthYearFrom returns the old "birth_year_from" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldBirthYearFrom(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBirthYearFrom is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBirthYearFrom requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBirthYearFrom: %w", err)
+	}
+	return oldValue.BirthYearFrom, nil
+}
+
+// AddBirthYearFrom adds i to the "birth_year_from" field.
+func (m *EventGroupMutation) AddBirthYearFrom(i int) {
+	if m.addbirth_year_from != nil {
+		*m.addbirth_year_from += i
+	} else {
+		m.addbirth_year_from = &i
+	}
+}
+
+// AddedBirthYearFrom returns the value that was added to the "birth_year_from" field in this mutation.
+func (m *EventGroupMutation) AddedBirthYearFrom() (r int, exists bool) {
+	v := m.addbirth_year_from
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBirthYearFrom resets all changes to the "birth_year_from" field.
+func (m *EventGroupMutation) ResetBirthYearFrom() {
+	m.birth_year_from = nil
+	m.addbirth_year_from = nil
+}
+
+// SetBirthYearTo sets the "birth_year_to" field.
+func (m *EventGroupMutation) SetBirthYearTo(i int) {
+	m.birth_year_to = &i
+	m.addbirth_year_to = nil
+}
+
+// BirthYearTo returns the value of the "birth_year_to" field in the mutation.
+func (m *EventGroupMutation) BirthYearTo() (r int, exists bool) {
+	v := m.birth_year_to
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBirthYearTo returns the old "birth_year_to" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldBirthYearTo(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBirthYearTo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBirthYearTo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBirthYearTo: %w", err)
+	}
+	return oldValue.BirthYearTo, nil
+}
+
+// AddBirthYearTo adds i to the "birth_year_to" field.
+func (m *EventGroupMutation) AddBirthYearTo(i int) {
+	if m.addbirth_year_to != nil {
+		*m.addbirth_year_to += i
+	} else {
+		m.addbirth_year_to = &i
+	}
+}
+
+// AddedBirthYearTo returns the value that was added to the "birth_year_to" field in this mutation.
+func (m *EventGroupMutation) AddedBirthYearTo() (r int, exists bool) {
+	v := m.addbirth_year_to
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBirthYearTo resets all changes to the "birth_year_to" field.
+func (m *EventGroupMutation) ResetBirthYearTo() {
+	m.birth_year_to = nil
+	m.addbirth_year_to = nil
+}
+
+// SetQuota sets the "quota" field.
+func (m *EventGroupMutation) SetQuota(i int) {
+	m.quota = &i
+	m.addquota = nil
+}
+
+// Quota returns the value of the "quota" field in the mutation.
+func (m *EventGroupMutation) Quota() (r int, exists bool) {
+	v := m.quota
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuota returns the old "quota" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldQuota(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuota is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuota requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuota: %w", err)
+	}
+	return oldValue.Quota, nil
+}
+
+// AddQuota adds i to the "quota" field.
+func (m *EventGroupMutation) AddQuota(i int) {
+	if m.addquota != nil {
+		*m.addquota += i
+	} else {
+		m.addquota = &i
+	}
+}
+
+// AddedQuota returns the value that was added to the "quota" field in this mutation.
+func (m *EventGroupMutation) AddedQuota() (r int, exists bool) {
+	v := m.addquota
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetQuota resets all changes to the "quota" field.
+func (m *EventGroupMutation) ResetQuota() {
+	m.quota = nil
+	m.addquota = nil
+}
+
+// SetTaken sets the "taken" field.
+func (m *EventGroupMutation) SetTaken(i int) {
+	m.taken = &i
+	m.addtaken = nil
+}
+
+// Taken returns the value of the "taken" field in the mutation.
+func (m *EventGroupMutation) Taken() (r int, exists bool) {
+	v := m.taken
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTaken returns the old "taken" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldTaken(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTaken is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTaken requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTaken: %w", err)
+	}
+	return oldValue.Taken, nil
+}
+
+// AddTaken adds i to the "taken" field.
+func (m *EventGroupMutation) AddTaken(i int) {
+	if m.addtaken != nil {
+		*m.addtaken += i
+	} else {
+		m.addtaken = &i
+	}
+}
+
+// AddedTaken returns the value that was added to the "taken" field in this mutation.
+func (m *EventGroupMutation) AddedTaken() (r int, exists bool) {
+	v := m.addtaken
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTaken resets all changes to the "taken" field.
+func (m *EventGroupMutation) ResetTaken() {
+	m.taken = nil
+	m.addtaken = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *EventGroupMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *EventGroupMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the EventGroup entity.
+// If the EventGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventGroupMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *EventGroupMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// Where appends a list predicates to the EventGroupMutation builder.
+func (m *EventGroupMutation) Where(ps ...predicate.EventGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the EventGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *EventGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.EventGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *EventGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *EventGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (EventGroup).
+func (m *EventGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *EventGroupMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, eventgroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, eventgroup.FieldUpdatedAt)
+	}
+	if m.event_id != nil {
+		fields = append(fields, eventgroup.FieldEventID)
+	}
+	if m.level != nil {
+		fields = append(fields, eventgroup.FieldLevel)
+	}
+	if m.dance_type != nil {
+		fields = append(fields, eventgroup.FieldDanceType)
+	}
+	if m.birth_year_from != nil {
+		fields = append(fields, eventgroup.FieldBirthYearFrom)
+	}
+	if m.birth_year_to != nil {
+		fields = append(fields, eventgroup.FieldBirthYearTo)
+	}
+	if m.quota != nil {
+		fields = append(fields, eventgroup.FieldQuota)
+	}
+	if m.taken != nil {
+		fields = append(fields, eventgroup.FieldTaken)
+	}
+	if m.enabled != nil {
+		fields = append(fields, eventgroup.FieldEnabled)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *EventGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case eventgroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case eventgroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case eventgroup.FieldEventID:
+		return m.EventID()
+	case eventgroup.FieldLevel:
+		return m.Level()
+	case eventgroup.FieldDanceType:
+		return m.DanceType()
+	case eventgroup.FieldBirthYearFrom:
+		return m.BirthYearFrom()
+	case eventgroup.FieldBirthYearTo:
+		return m.BirthYearTo()
+	case eventgroup.FieldQuota:
+		return m.Quota()
+	case eventgroup.FieldTaken:
+		return m.Taken()
+	case eventgroup.FieldEnabled:
+		return m.Enabled()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *EventGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case eventgroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case eventgroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case eventgroup.FieldEventID:
+		return m.OldEventID(ctx)
+	case eventgroup.FieldLevel:
+		return m.OldLevel(ctx)
+	case eventgroup.FieldDanceType:
+		return m.OldDanceType(ctx)
+	case eventgroup.FieldBirthYearFrom:
+		return m.OldBirthYearFrom(ctx)
+	case eventgroup.FieldBirthYearTo:
+		return m.OldBirthYearTo(ctx)
+	case eventgroup.FieldQuota:
+		return m.OldQuota(ctx)
+	case eventgroup.FieldTaken:
+		return m.OldTaken(ctx)
+	case eventgroup.FieldEnabled:
+		return m.OldEnabled(ctx)
+	}
+	return nil, fmt.Errorf("unknown EventGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *EventGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case eventgroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case eventgroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case eventgroup.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case eventgroup.FieldLevel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLevel(v)
+		return nil
+	case eventgroup.FieldDanceType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDanceType(v)
+		return nil
+	case eventgroup.FieldBirthYearFrom:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBirthYearFrom(v)
+		return nil
+	case eventgroup.FieldBirthYearTo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBirthYearTo(v)
+		return nil
+	case eventgroup.FieldQuota:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuota(v)
+		return nil
+	case eventgroup.FieldTaken:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTaken(v)
+		return nil
+	case eventgroup.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	}
+	return fmt.Errorf("unknown EventGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *EventGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.addbirth_year_from != nil {
+		fields = append(fields, eventgroup.FieldBirthYearFrom)
+	}
+	if m.addbirth_year_to != nil {
+		fields = append(fields, eventgroup.FieldBirthYearTo)
+	}
+	if m.addquota != nil {
+		fields = append(fields, eventgroup.FieldQuota)
+	}
+	if m.addtaken != nil {
+		fields = append(fields, eventgroup.FieldTaken)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *EventGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case eventgroup.FieldBirthYearFrom:
+		return m.AddedBirthYearFrom()
+	case eventgroup.FieldBirthYearTo:
+		return m.AddedBirthYearTo()
+	case eventgroup.FieldQuota:
+		return m.AddedQuota()
+	case eventgroup.FieldTaken:
+		return m.AddedTaken()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *EventGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case eventgroup.FieldBirthYearFrom:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBirthYearFrom(v)
+		return nil
+	case eventgroup.FieldBirthYearTo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBirthYearTo(v)
+		return nil
+	case eventgroup.FieldQuota:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddQuota(v)
+		return nil
+	case eventgroup.FieldTaken:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTaken(v)
+		return nil
+	}
+	return fmt.Errorf("unknown EventGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *EventGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *EventGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *EventGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown EventGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *EventGroupMutation) ResetField(name string) error {
+	switch name {
+	case eventgroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case eventgroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case eventgroup.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case eventgroup.FieldLevel:
+		m.ResetLevel()
+		return nil
+	case eventgroup.FieldDanceType:
+		m.ResetDanceType()
+		return nil
+	case eventgroup.FieldBirthYearFrom:
+		m.ResetBirthYearFrom()
+		return nil
+	case eventgroup.FieldBirthYearTo:
+		m.ResetBirthYearTo()
+		return nil
+	case eventgroup.FieldQuota:
+		m.ResetQuota()
+		return nil
+	case eventgroup.FieldTaken:
+		m.ResetTaken()
+		return nil
+	case eventgroup.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	}
+	return fmt.Errorf("unknown EventGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *EventGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *EventGroupMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *EventGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *EventGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *EventGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *EventGroupMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *EventGroupMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown EventGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *EventGroupMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown EventGroup edge %s", name)
 }
 
 // SeasonMutation represents an operation that mutates the Season nodes in the graph.

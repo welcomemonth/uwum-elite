@@ -17,6 +17,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 
 	stdsql "database/sql"
@@ -31,6 +32,8 @@ type Client struct {
 	Admin *AdminClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
+	// EventGroup is the client for interacting with the EventGroup builders.
+	EventGroup *EventGroupClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
 }
@@ -46,6 +49,7 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Admin = NewAdminClient(c.config)
 	c.Event = NewEventClient(c.config)
+	c.EventGroup = NewEventGroupClient(c.config)
 	c.Season = NewSeasonClient(c.config)
 }
 
@@ -137,11 +141,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:    ctx,
-		config: cfg,
-		Admin:  NewAdminClient(cfg),
-		Event:  NewEventClient(cfg),
-		Season: NewSeasonClient(cfg),
+		ctx:        ctx,
+		config:     cfg,
+		Admin:      NewAdminClient(cfg),
+		Event:      NewEventClient(cfg),
+		EventGroup: NewEventGroupClient(cfg),
+		Season:     NewSeasonClient(cfg),
 	}, nil
 }
 
@@ -159,11 +164,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:    ctx,
-		config: cfg,
-		Admin:  NewAdminClient(cfg),
-		Event:  NewEventClient(cfg),
-		Season: NewSeasonClient(cfg),
+		ctx:        ctx,
+		config:     cfg,
+		Admin:      NewAdminClient(cfg),
+		Event:      NewEventClient(cfg),
+		EventGroup: NewEventGroupClient(cfg),
+		Season:     NewSeasonClient(cfg),
 	}, nil
 }
 
@@ -194,6 +200,7 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	c.Admin.Use(hooks...)
 	c.Event.Use(hooks...)
+	c.EventGroup.Use(hooks...)
 	c.Season.Use(hooks...)
 }
 
@@ -202,6 +209,7 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	c.Admin.Intercept(interceptors...)
 	c.Event.Intercept(interceptors...)
+	c.EventGroup.Intercept(interceptors...)
 	c.Season.Intercept(interceptors...)
 }
 
@@ -212,6 +220,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Admin.mutate(ctx, m)
 	case *EventMutation:
 		return c.Event.mutate(ctx, m)
+	case *EventGroupMutation:
+		return c.EventGroup.mutate(ctx, m)
 	case *SeasonMutation:
 		return c.Season.mutate(ctx, m)
 	default:
@@ -485,6 +495,139 @@ func (c *EventClient) mutate(ctx context.Context, m *EventMutation) (Value, erro
 	}
 }
 
+// EventGroupClient is a client for the EventGroup schema.
+type EventGroupClient struct {
+	config
+}
+
+// NewEventGroupClient returns a client for the EventGroup from the given config.
+func NewEventGroupClient(c config) *EventGroupClient {
+	return &EventGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `eventgroup.Hooks(f(g(h())))`.
+func (c *EventGroupClient) Use(hooks ...Hook) {
+	c.hooks.EventGroup = append(c.hooks.EventGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `eventgroup.Intercept(f(g(h())))`.
+func (c *EventGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.EventGroup = append(c.inters.EventGroup, interceptors...)
+}
+
+// Create returns a builder for creating a EventGroup entity.
+func (c *EventGroupClient) Create() *EventGroupCreate {
+	mutation := newEventGroupMutation(c.config, OpCreate)
+	return &EventGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of EventGroup entities.
+func (c *EventGroupClient) CreateBulk(builders ...*EventGroupCreate) *EventGroupCreateBulk {
+	return &EventGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *EventGroupClient) MapCreateBulk(slice any, setFunc func(*EventGroupCreate, int)) *EventGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &EventGroupCreateBulk{err: fmt.Errorf("calling to EventGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*EventGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &EventGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for EventGroup.
+func (c *EventGroupClient) Update() *EventGroupUpdate {
+	mutation := newEventGroupMutation(c.config, OpUpdate)
+	return &EventGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *EventGroupClient) UpdateOne(_m *EventGroup) *EventGroupUpdateOne {
+	mutation := newEventGroupMutation(c.config, OpUpdateOne, withEventGroup(_m))
+	return &EventGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *EventGroupClient) UpdateOneID(id uuid.UUID) *EventGroupUpdateOne {
+	mutation := newEventGroupMutation(c.config, OpUpdateOne, withEventGroupID(id))
+	return &EventGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for EventGroup.
+func (c *EventGroupClient) Delete() *EventGroupDelete {
+	mutation := newEventGroupMutation(c.config, OpDelete)
+	return &EventGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *EventGroupClient) DeleteOne(_m *EventGroup) *EventGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *EventGroupClient) DeleteOneID(id uuid.UUID) *EventGroupDeleteOne {
+	builder := c.Delete().Where(eventgroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &EventGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for EventGroup.
+func (c *EventGroupClient) Query() *EventGroupQuery {
+	return &EventGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeEventGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a EventGroup entity by its id.
+func (c *EventGroupClient) Get(ctx context.Context, id uuid.UUID) (*EventGroup, error) {
+	return c.Query().Where(eventgroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *EventGroupClient) GetX(ctx context.Context, id uuid.UUID) *EventGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *EventGroupClient) Hooks() []Hook {
+	return c.hooks.EventGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *EventGroupClient) Interceptors() []Interceptor {
+	return c.inters.EventGroup
+}
+
+func (c *EventGroupClient) mutate(ctx context.Context, m *EventGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&EventGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&EventGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&EventGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&EventGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown EventGroup mutation op: %q", m.Op())
+	}
+}
+
 // SeasonClient is a client for the Season schema.
 type SeasonClient struct {
 	config
@@ -621,10 +764,10 @@ func (c *SeasonClient) mutate(ctx context.Context, m *SeasonMutation) (Value, er
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Admin, Event, Season []ent.Hook
+		Admin, Event, EventGroup, Season []ent.Hook
 	}
 	inters struct {
-		Admin, Event, Season []ent.Interceptor
+		Admin, Event, EventGroup, Season []ent.Interceptor
 	}
 )
 

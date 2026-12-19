@@ -12,5 +12,8 @@ type Admin func(*sql.Selector)
 // Event is the predicate function for event builders.
 type Event func(*sql.Selector)
 
+// EventGroup is the predicate function for eventgroup builders.
+type EventGroup func(*sql.Selector)
+
 // Season is the predicate function for season builders.
 type Season func(*sql.Selector)

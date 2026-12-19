@@ -85,6 +85,43 @@ var (
 			},
 		},
 	}
+	// EventGroupsColumns holds the columns for the "event_groups" table.
+	EventGroupsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "level", Type: field.TypeString},
+		{Name: "dance_type", Type: field.TypeString},
+		{Name: "birth_year_from", Type: field.TypeInt},
+		{Name: "birth_year_to", Type: field.TypeInt},
+		{Name: "quota", Type: field.TypeInt},
+		{Name: "taken", Type: field.TypeInt, Default: 0},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+	}
+	// EventGroupsTable holds the schema information for the "event_groups" table.
+	EventGroupsTable = &schema.Table{
+		Name:       "event_groups",
+		Columns:    EventGroupsColumns,
+		PrimaryKey: []*schema.Column{EventGroupsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "eventgroup_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{EventGroupsColumns[2]},
+			},
+			{
+				Name:    "uq_event_groups_event_level_dance",
+				Unique:  true,
+				Columns: []*schema.Column{EventGroupsColumns[3], EventGroupsColumns[4], EventGroupsColumns[5]},
+			},
+			{
+				Name:    "idx_event_groups_event",
+				Unique:  false,
+				Columns: []*schema.Column{EventGroupsColumns[3]},
+			},
+		},
+	}
 	// SeasonsColumns holds the columns for the "seasons" table.
 	SeasonsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -122,9 +159,16 @@ var (
 	Tables = []*schema.Table{
 		AdminsTable,
 		EventsTable,
+		EventGroupsTable,
 		SeasonsTable,
 	}
 )
 
 func init() {
+	EventGroupsTable.Annotation = &entsql.Annotation{}
+	EventGroupsTable.Annotation.Checks = map[string]string{
+		"birth_year_range":   "birth_year_from <= birth_year_to",
+		"taken_non_negative": "taken >= 0",
+		"taken_within_quota": "taken <= quota",
+	}
 }
