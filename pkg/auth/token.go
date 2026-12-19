@@ -26,6 +26,26 @@ func GenerateToken(userID uuid.UUID, access, secret string, expiresAt time.Time)
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(secret))
 }
 
+// GenerateUserToken 为小程序/微信用户签发 JWT：只包含 user_id 与 identity_id，不包含 openid。
+func GenerateUserToken(userID, identityID uuid.UUID, expiresAt time.Time) (string, error) {
+	now := time.Now()
+	claims := Auth{
+		UserID:     userID,
+		IdentityID: identityID,
+		Access:     AccessUser,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        uuid.NewString(),
+			Issuer:    "kratos",
+			Subject:   "user",
+			Audience:  []string{"miniapp"},
+			IssuedAt:  jwt.NewNumericDate(now),
+			NotBefore: jwt.NewNumericDate(now),
+			ExpiresAt: jwt.NewNumericDate(expiresAt),
+		},
+	}
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(authSecretKey))
+}
+
 // ParseToken parses the JWT token string and returns the Auth claims.
 func ParseToken(tokenStr, secret string) (*Auth, error) {
 	token, err := jwt.ParseWithClaims(tokenStr, &Auth{}, func(token *jwt.Token) (interface{}, error) {

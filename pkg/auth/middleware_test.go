@@ -124,3 +124,48 @@ func TestMiddlewareSkipsNoAuthPaths(t *testing.T) {
 		t.Fatal("login path should not require authentication")
 	}
 }
+
+func TestMiddlewareAllowsWechatLoginWithoutAuth(t *testing.T) {
+	req := httptest.NewRequest(http.MethodPost, "/v1/auth/wx-login", nil)
+	_, reached := serve(t, req)
+	if !reached {
+		t.Fatal("wx-login path should not require authentication")
+	}
+}
+
+func TestMiddlewareUserBearerAuth(t *testing.T) {
+	userID := uuid.New()
+	identityID := uuid.New()
+	token, err := GenerateUserToken(userID, identityID, time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatalf("GenerateUserToken: %v", err)
+	}
+
+	// 合法用户 Bearer token 可访问用户接口
+	req := httptest.NewRequest(http.MethodPut, "/v1/auth/phone", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec, reached := serve(t, req)
+	if !reached {
+		t.Fatalf("valid user token should be accepted, status=%d body=%s", rec.Code, rec.Body.String())
+	}
+
+	// 用户接口缺少 Bearer（仅有后台 cookie）应 401
+	adminToken, err := GenerateToken(uuid.New(), "admin", authSecretKey, time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req = httptest.NewRequest(http.MethodPut, "/v1/auth/phone", nil)
+	req.AddCookie(&http.Cookie{Name: cookieName, Value: adminToken})
+	rec, reached = serve(t, req)
+	if reached || rec.Code != http.StatusUnauthorized {
+		t.Fatalf("admin cookie on user path should be 401, reached=%v status=%d", reached, rec.Code)
+	}
+
+	// 后台 token 以 Bearer 访问用户接口应 403
+	req = httptest.NewRequest(http.MethodPut, "/v1/auth/phone", nil)
+	req.Header.Set("Authorization", "Bearer "+adminToken)
+	rec, reached = serve(t, req)
+	if reached || rec.Code != http.StatusForbidden {
+		t.Fatalf("admin bearer on user path should be 403, reached=%v status=%d", reached, rec.Code)
+	}
+}

@@ -33,3 +33,25 @@ func TestRequireAdminAndAdminID(t *testing.T) {
 		t.Fatalf("AdminID 返回异常: %v", got)
 	}
 }
+
+func TestRequireUserAndUserID(t *testing.T) {
+	if err := RequireUser(context.Background()); err != ErrUnauthenticated {
+		t.Fatalf("未登录应返回 ErrUnauthenticated，实际=%v", err)
+	}
+	if UserID(context.Background()) != nil {
+		t.Fatal("未登录 UserID 应为 nil")
+	}
+	userID := uuid.New()
+	adminCtx := NewContext(context.Background(), &Auth{UserID: uuid.New(), Access: AccessAdmin})
+	if err := RequireUser(adminCtx); err != ErrPermissionDenied {
+		t.Fatalf("管理员身份访问用户接口应返回 ErrPermissionDenied，实际=%v", err)
+	}
+	userCtx := NewContext(context.Background(), &Auth{UserID: userID, IdentityID: uuid.New(), Access: AccessUser})
+	if err := RequireUser(userCtx); err != nil {
+		t.Fatalf("用户校验失败: %v", err)
+	}
+	got := UserID(userCtx)
+	if got == nil || *got != userID {
+		t.Fatalf("UserID 返回异常: %v", got)
+	}
+}
