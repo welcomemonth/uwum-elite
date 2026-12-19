@@ -105,6 +105,18 @@ func (f PlayerFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PlayerMutation", m)
 }
 
+// The PublicLinkFunc type is an adapter to allow the use of ordinary
+// function as PublicLink mutator.
+type PublicLinkFunc func(context.Context, *ent.PublicLinkMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PublicLinkFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PublicLinkMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PublicLinkMutation", m)
+}
+
 // The RefundTicketFunc type is an adapter to allow the use of ordinary
 // function as RefundTicket mutator.
 type RefundTicketFunc func(context.Context, *ent.RefundTicketMutation) (ent.Value, error)

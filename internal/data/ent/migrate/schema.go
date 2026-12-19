@@ -337,6 +337,46 @@ var (
 			},
 		},
 	}
+	// PublicLinksColumns holds the columns for the "public_links" table.
+	PublicLinksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "token", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "title", Type: field.TypeString, Nullable: true},
+		{Name: "auth_policy", Type: field.TypeString},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+		{Name: "start_at", Type: field.TypeTime, Nullable: true},
+		{Name: "end_at", Type: field.TypeTime, Nullable: true},
+		{Name: "share_desc", Type: field.TypeString, Nullable: true},
+		{Name: "share_image", Type: field.TypeString, Nullable: true},
+		{Name: "config", Type: field.TypeString, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// PublicLinksTable holds the schema information for the "public_links" table.
+	PublicLinksTable = &schema.Table{
+		Name:       "public_links",
+		Columns:    PublicLinksColumns,
+		PrimaryKey: []*schema.Column{PublicLinksColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "publiclink_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{PublicLinksColumns[2]},
+			},
+			{
+				Name:    "uq_public_links_token",
+				Unique:  true,
+				Columns: []*schema.Column{PublicLinksColumns[3]},
+			},
+			{
+				Name:    "idx_public_links_kind_status",
+				Unique:  false,
+				Columns: []*schema.Column{PublicLinksColumns[4], PublicLinksColumns[7]},
+			},
+		},
+	}
 	// RefundTicketsColumns holds the columns for the "refund_tickets" table.
 	RefundTicketsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -543,6 +583,7 @@ var (
 		OrderItemsTable,
 		PaymentsTable,
 		PlayersTable,
+		PublicLinksTable,
 		RefundTicketsTable,
 		RegistrationsTable,
 		SeasonsTable,
@@ -582,6 +623,9 @@ func init() {
 	}
 	PaymentsTable.Annotation.Checks = map[string]string{
 		"amount_non_negative": "amount >= 0",
+	}
+	PublicLinksTable.Annotation = &entsql.Annotation{
+		Table: "public_links",
 	}
 	RefundTicketsTable.Annotation = &entsql.Annotation{
 		Table: "refund_tickets",

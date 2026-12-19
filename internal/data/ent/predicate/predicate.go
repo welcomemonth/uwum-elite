@@ -30,6 +30,9 @@ type Payment func(*sql.Selector)
 // Player is the predicate function for player builders.
 type Player func(*sql.Selector)
 
+// PublicLink is the predicate function for publiclink builders.
+type PublicLink func(*sql.Selector)
+
 // RefundTicket is the predicate function for refundticket builders.
 type RefundTicket func(*sql.Selector)
 

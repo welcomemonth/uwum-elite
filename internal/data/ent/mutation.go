@@ -21,6 +21,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/predicate"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
@@ -44,6 +45,7 @@ const (
 	TypeOrderItem    = "OrderItem"
 	TypePayment      = "Payment"
 	TypePlayer       = "Player"
+	TypePublicLink   = "PublicLink"
 	TypeRefundTicket = "RefundTicket"
 	TypeRegistration = "Registration"
 	TypeSeason       = "Season"
@@ -8239,6 +8241,1122 @@ func (m *PlayerMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *PlayerMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Player edge %s", name)
+}
+
+// PublicLinkMutation represents an operation that mutates the PublicLink nodes in the graph.
+type PublicLinkMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uuid.UUID
+	created_at          *time.Time
+	updated_at          *time.Time
+	token               *string
+	kind                *string
+	title               *string
+	auth_policy         *string
+	status              *string
+	start_at            *time.Time
+	end_at              *time.Time
+	share_desc          *string
+	share_image         *string
+	_config             *string
+	created_by_admin_id *uuid.UUID
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*PublicLink, error)
+	predicates          []predicate.PublicLink
+}
+
+var _ ent.Mutation = (*PublicLinkMutation)(nil)
+
+// publiclinkOption allows management of the mutation configuration using functional options.
+type publiclinkOption func(*PublicLinkMutation)
+
+// newPublicLinkMutation creates new mutation for the PublicLink entity.
+func newPublicLinkMutation(c config, op Op, opts ...publiclinkOption) *PublicLinkMutation {
+	m := &PublicLinkMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePublicLink,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPublicLinkID sets the ID field of the mutation.
+func withPublicLinkID(id uuid.UUID) publiclinkOption {
+	return func(m *PublicLinkMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PublicLink
+		)
+		m.oldValue = func(ctx context.Context) (*PublicLink, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PublicLink.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPublicLink sets the old PublicLink of the mutation.
+func withPublicLink(node *PublicLink) publiclinkOption {
+	return func(m *PublicLinkMutation) {
+		m.oldValue = func(context.Context) (*PublicLink, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PublicLinkMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PublicLinkMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PublicLink entities.
+func (m *PublicLinkMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PublicLinkMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PublicLinkMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PublicLink.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PublicLinkMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PublicLinkMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PublicLinkMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PublicLinkMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PublicLinkMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PublicLinkMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetToken sets the "token" field.
+func (m *PublicLinkMutation) SetToken(s string) {
+	m.token = &s
+}
+
+// Token returns the value of the "token" field in the mutation.
+func (m *PublicLinkMutation) Token() (r string, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldToken returns the old "token" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldToken(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldToken is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldToken requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldToken: %w", err)
+	}
+	return oldValue.Token, nil
+}
+
+// ResetToken resets all changes to the "token" field.
+func (m *PublicLinkMutation) ResetToken() {
+	m.token = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *PublicLinkMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *PublicLinkMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *PublicLinkMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetTitle sets the "title" field.
+func (m *PublicLinkMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *PublicLinkMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldTitle(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ClearTitle clears the value of the "title" field.
+func (m *PublicLinkMutation) ClearTitle() {
+	m.title = nil
+	m.clearedFields[publiclink.FieldTitle] = struct{}{}
+}
+
+// TitleCleared returns if the "title" field was cleared in this mutation.
+func (m *PublicLinkMutation) TitleCleared() bool {
+	_, ok := m.clearedFields[publiclink.FieldTitle]
+	return ok
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *PublicLinkMutation) ResetTitle() {
+	m.title = nil
+	delete(m.clearedFields, publiclink.FieldTitle)
+}
+
+// SetAuthPolicy sets the "auth_policy" field.
+func (m *PublicLinkMutation) SetAuthPolicy(s string) {
+	m.auth_policy = &s
+}
+
+// AuthPolicy returns the value of the "auth_policy" field in the mutation.
+func (m *PublicLinkMutation) AuthPolicy() (r string, exists bool) {
+	v := m.auth_policy
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuthPolicy returns the old "auth_policy" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldAuthPolicy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuthPolicy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuthPolicy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuthPolicy: %w", err)
+	}
+	return oldValue.AuthPolicy, nil
+}
+
+// ResetAuthPolicy resets all changes to the "auth_policy" field.
+func (m *PublicLinkMutation) ResetAuthPolicy() {
+	m.auth_policy = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *PublicLinkMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *PublicLinkMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *PublicLinkMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetStartAt sets the "start_at" field.
+func (m *PublicLinkMutation) SetStartAt(t time.Time) {
+	m.start_at = &t
+}
+
+// StartAt returns the value of the "start_at" field in the mutation.
+func (m *PublicLinkMutation) StartAt() (r time.Time, exists bool) {
+	v := m.start_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartAt returns the old "start_at" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldStartAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartAt: %w", err)
+	}
+	return oldValue.StartAt, nil
+}
+
+// ClearStartAt clears the value of the "start_at" field.
+func (m *PublicLinkMutation) ClearStartAt() {
+	m.start_at = nil
+	m.clearedFields[publiclink.FieldStartAt] = struct{}{}
+}
+
+// StartAtCleared returns if the "start_at" field was cleared in this mutation.
+func (m *PublicLinkMutation) StartAtCleared() bool {
+	_, ok := m.clearedFields[publiclink.FieldStartAt]
+	return ok
+}
+
+// ResetStartAt resets all changes to the "start_at" field.
+func (m *PublicLinkMutation) ResetStartAt() {
+	m.start_at = nil
+	delete(m.clearedFields, publiclink.FieldStartAt)
+}
+
+// SetEndAt sets the "end_at" field.
+func (m *PublicLinkMutation) SetEndAt(t time.Time) {
+	m.end_at = &t
+}
+
+// EndAt returns the value of the "end_at" field in the mutation.
+func (m *PublicLinkMutation) EndAt() (r time.Time, exists bool) {
+	v := m.end_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndAt returns the old "end_at" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldEndAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndAt: %w", err)
+	}
+	return oldValue.EndAt, nil
+}
+
+// ClearEndAt clears the value of the "end_at" field.
+func (m *PublicLinkMutation) ClearEndAt() {
+	m.end_at = nil
+	m.clearedFields[publiclink.FieldEndAt] = struct{}{}
+}
+
+// EndAtCleared returns if the "end_at" field was cleared in this mutation.
+func (m *PublicLinkMutation) EndAtCleared() bool {
+	_, ok := m.clearedFields[publiclink.FieldEndAt]
+	return ok
+}
+
+// ResetEndAt resets all changes to the "end_at" field.
+func (m *PublicLinkMutation) ResetEndAt() {
+	m.end_at = nil
+	delete(m.clearedFields, publiclink.FieldEndAt)
+}
+
+// SetShareDesc sets the "share_desc" field.
+func (m *PublicLinkMutation) SetShareDesc(s string) {
+	m.share_desc = &s
+}
+
+// ShareDesc returns the value of the "share_desc" field in the mutation.
+func (m *PublicLinkMutation) ShareDesc() (r string, exists bool) {
+	v := m.share_desc
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShareDesc returns the old "share_desc" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldShareDesc(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShareDesc is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShareDesc requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShareDesc: %w", err)
+	}
+	return oldValue.ShareDesc, nil
+}
+
+// ClearShareDesc clears the value of the "share_desc" field.
+func (m *PublicLinkMutation) ClearShareDesc() {
+	m.share_desc = nil
+	m.clearedFields[publiclink.FieldShareDesc] = struct{}{}
+}
+
+// ShareDescCleared returns if the "share_desc" field was cleared in this mutation.
+func (m *PublicLinkMutation) ShareDescCleared() bool {
+	_, ok := m.clearedFields[publiclink.FieldShareDesc]
+	return ok
+}
+
+// ResetShareDesc resets all changes to the "share_desc" field.
+func (m *PublicLinkMutation) ResetShareDesc() {
+	m.share_desc = nil
+	delete(m.clearedFields, publiclink.FieldShareDesc)
+}
+
+// SetShareImage sets the "share_image" field.
+func (m *PublicLinkMutation) SetShareImage(s string) {
+	m.share_image = &s
+}
+
+// ShareImage returns the value of the "share_image" field in the mutation.
+func (m *PublicLinkMutation) ShareImage() (r string, exists bool) {
+	v := m.share_image
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShareImage returns the old "share_image" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldShareImage(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShareImage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShareImage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShareImage: %w", err)
+	}
+	return oldValue.ShareImage, nil
+}
+
+// ClearShareImage clears the value of the "share_image" field.
+func (m *PublicLinkMutation) ClearShareImage() {
+	m.share_image = nil
+	m.clearedFields[publiclink.FieldShareImage] = struct{}{}
+}
+
+// ShareImageCleared returns if the "share_image" field was cleared in this mutation.
+func (m *PublicLinkMutation) ShareImageCleared() bool {
+	_, ok := m.clearedFields[publiclink.FieldShareImage]
+	return ok
+}
+
+// ResetShareImage resets all changes to the "share_image" field.
+func (m *PublicLinkMutation) ResetShareImage() {
+	m.share_image = nil
+	delete(m.clearedFields, publiclink.FieldShareImage)
+}
+
+// SetConfig sets the "config" field.
+func (m *PublicLinkMutation) SetConfig(s string) {
+	m._config = &s
+}
+
+// Config returns the value of the "config" field in the mutation.
+func (m *PublicLinkMutation) Config() (r string, exists bool) {
+	v := m._config
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfig returns the old "config" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldConfig(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfig is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfig requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfig: %w", err)
+	}
+	return oldValue.Config, nil
+}
+
+// ClearConfig clears the value of the "config" field.
+func (m *PublicLinkMutation) ClearConfig() {
+	m._config = nil
+	m.clearedFields[publiclink.FieldConfig] = struct{}{}
+}
+
+// ConfigCleared returns if the "config" field was cleared in this mutation.
+func (m *PublicLinkMutation) ConfigCleared() bool {
+	_, ok := m.clearedFields[publiclink.FieldConfig]
+	return ok
+}
+
+// ResetConfig resets all changes to the "config" field.
+func (m *PublicLinkMutation) ResetConfig() {
+	m._config = nil
+	delete(m.clearedFields, publiclink.FieldConfig)
+}
+
+// SetCreatedByAdminID sets the "created_by_admin_id" field.
+func (m *PublicLinkMutation) SetCreatedByAdminID(u uuid.UUID) {
+	m.created_by_admin_id = &u
+}
+
+// CreatedByAdminID returns the value of the "created_by_admin_id" field in the mutation.
+func (m *PublicLinkMutation) CreatedByAdminID() (r uuid.UUID, exists bool) {
+	v := m.created_by_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedByAdminID returns the old "created_by_admin_id" field's value of the PublicLink entity.
+// If the PublicLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PublicLinkMutation) OldCreatedByAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedByAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedByAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedByAdminID: %w", err)
+	}
+	return oldValue.CreatedByAdminID, nil
+}
+
+// ClearCreatedByAdminID clears the value of the "created_by_admin_id" field.
+func (m *PublicLinkMutation) ClearCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	m.clearedFields[publiclink.FieldCreatedByAdminID] = struct{}{}
+}
+
+// CreatedByAdminIDCleared returns if the "created_by_admin_id" field was cleared in this mutation.
+func (m *PublicLinkMutation) CreatedByAdminIDCleared() bool {
+	_, ok := m.clearedFields[publiclink.FieldCreatedByAdminID]
+	return ok
+}
+
+// ResetCreatedByAdminID resets all changes to the "created_by_admin_id" field.
+func (m *PublicLinkMutation) ResetCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	delete(m.clearedFields, publiclink.FieldCreatedByAdminID)
+}
+
+// Where appends a list predicates to the PublicLinkMutation builder.
+func (m *PublicLinkMutation) Where(ps ...predicate.PublicLink) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PublicLinkMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PublicLinkMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PublicLink, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PublicLinkMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PublicLinkMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PublicLink).
+func (m *PublicLinkMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PublicLinkMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.created_at != nil {
+		fields = append(fields, publiclink.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, publiclink.FieldUpdatedAt)
+	}
+	if m.token != nil {
+		fields = append(fields, publiclink.FieldToken)
+	}
+	if m.kind != nil {
+		fields = append(fields, publiclink.FieldKind)
+	}
+	if m.title != nil {
+		fields = append(fields, publiclink.FieldTitle)
+	}
+	if m.auth_policy != nil {
+		fields = append(fields, publiclink.FieldAuthPolicy)
+	}
+	if m.status != nil {
+		fields = append(fields, publiclink.FieldStatus)
+	}
+	if m.start_at != nil {
+		fields = append(fields, publiclink.FieldStartAt)
+	}
+	if m.end_at != nil {
+		fields = append(fields, publiclink.FieldEndAt)
+	}
+	if m.share_desc != nil {
+		fields = append(fields, publiclink.FieldShareDesc)
+	}
+	if m.share_image != nil {
+		fields = append(fields, publiclink.FieldShareImage)
+	}
+	if m._config != nil {
+		fields = append(fields, publiclink.FieldConfig)
+	}
+	if m.created_by_admin_id != nil {
+		fields = append(fields, publiclink.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PublicLinkMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case publiclink.FieldCreatedAt:
+		return m.CreatedAt()
+	case publiclink.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case publiclink.FieldToken:
+		return m.Token()
+	case publiclink.FieldKind:
+		return m.Kind()
+	case publiclink.FieldTitle:
+		return m.Title()
+	case publiclink.FieldAuthPolicy:
+		return m.AuthPolicy()
+	case publiclink.FieldStatus:
+		return m.Status()
+	case publiclink.FieldStartAt:
+		return m.StartAt()
+	case publiclink.FieldEndAt:
+		return m.EndAt()
+	case publiclink.FieldShareDesc:
+		return m.ShareDesc()
+	case publiclink.FieldShareImage:
+		return m.ShareImage()
+	case publiclink.FieldConfig:
+		return m.Config()
+	case publiclink.FieldCreatedByAdminID:
+		return m.CreatedByAdminID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PublicLinkMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case publiclink.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case publiclink.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case publiclink.FieldToken:
+		return m.OldToken(ctx)
+	case publiclink.FieldKind:
+		return m.OldKind(ctx)
+	case publiclink.FieldTitle:
+		return m.OldTitle(ctx)
+	case publiclink.FieldAuthPolicy:
+		return m.OldAuthPolicy(ctx)
+	case publiclink.FieldStatus:
+		return m.OldStatus(ctx)
+	case publiclink.FieldStartAt:
+		return m.OldStartAt(ctx)
+	case publiclink.FieldEndAt:
+		return m.OldEndAt(ctx)
+	case publiclink.FieldShareDesc:
+		return m.OldShareDesc(ctx)
+	case publiclink.FieldShareImage:
+		return m.OldShareImage(ctx)
+	case publiclink.FieldConfig:
+		return m.OldConfig(ctx)
+	case publiclink.FieldCreatedByAdminID:
+		return m.OldCreatedByAdminID(ctx)
+	}
+	return nil, fmt.Errorf("unknown PublicLink field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PublicLinkMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case publiclink.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case publiclink.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case publiclink.FieldToken:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetToken(v)
+		return nil
+	case publiclink.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case publiclink.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case publiclink.FieldAuthPolicy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuthPolicy(v)
+		return nil
+	case publiclink.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case publiclink.FieldStartAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartAt(v)
+		return nil
+	case publiclink.FieldEndAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndAt(v)
+		return nil
+	case publiclink.FieldShareDesc:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShareDesc(v)
+		return nil
+	case publiclink.FieldShareImage:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShareImage(v)
+		return nil
+	case publiclink.FieldConfig:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfig(v)
+		return nil
+	case publiclink.FieldCreatedByAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedByAdminID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PublicLink field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PublicLinkMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PublicLinkMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PublicLinkMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PublicLink numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PublicLinkMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(publiclink.FieldTitle) {
+		fields = append(fields, publiclink.FieldTitle)
+	}
+	if m.FieldCleared(publiclink.FieldStartAt) {
+		fields = append(fields, publiclink.FieldStartAt)
+	}
+	if m.FieldCleared(publiclink.FieldEndAt) {
+		fields = append(fields, publiclink.FieldEndAt)
+	}
+	if m.FieldCleared(publiclink.FieldShareDesc) {
+		fields = append(fields, publiclink.FieldShareDesc)
+	}
+	if m.FieldCleared(publiclink.FieldShareImage) {
+		fields = append(fields, publiclink.FieldShareImage)
+	}
+	if m.FieldCleared(publiclink.FieldConfig) {
+		fields = append(fields, publiclink.FieldConfig)
+	}
+	if m.FieldCleared(publiclink.FieldCreatedByAdminID) {
+		fields = append(fields, publiclink.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PublicLinkMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PublicLinkMutation) ClearField(name string) error {
+	switch name {
+	case publiclink.FieldTitle:
+		m.ClearTitle()
+		return nil
+	case publiclink.FieldStartAt:
+		m.ClearStartAt()
+		return nil
+	case publiclink.FieldEndAt:
+		m.ClearEndAt()
+		return nil
+	case publiclink.FieldShareDesc:
+		m.ClearShareDesc()
+		return nil
+	case publiclink.FieldShareImage:
+		m.ClearShareImage()
+		return nil
+	case publiclink.FieldConfig:
+		m.ClearConfig()
+		return nil
+	case publiclink.FieldCreatedByAdminID:
+		m.ClearCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown PublicLink nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PublicLinkMutation) ResetField(name string) error {
+	switch name {
+	case publiclink.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case publiclink.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case publiclink.FieldToken:
+		m.ResetToken()
+		return nil
+	case publiclink.FieldKind:
+		m.ResetKind()
+		return nil
+	case publiclink.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case publiclink.FieldAuthPolicy:
+		m.ResetAuthPolicy()
+		return nil
+	case publiclink.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case publiclink.FieldStartAt:
+		m.ResetStartAt()
+		return nil
+	case publiclink.FieldEndAt:
+		m.ResetEndAt()
+		return nil
+	case publiclink.FieldShareDesc:
+		m.ResetShareDesc()
+		return nil
+	case publiclink.FieldShareImage:
+		m.ResetShareImage()
+		return nil
+	case publiclink.FieldConfig:
+		m.ResetConfig()
+		return nil
+	case publiclink.FieldCreatedByAdminID:
+		m.ResetCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown PublicLink field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PublicLinkMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PublicLinkMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PublicLinkMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PublicLinkMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PublicLinkMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PublicLinkMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PublicLinkMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PublicLink unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PublicLinkMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PublicLink edge %s", name)
 }
 
 // RefundTicketMutation represents an operation that mutates the RefundTicket nodes in the graph.

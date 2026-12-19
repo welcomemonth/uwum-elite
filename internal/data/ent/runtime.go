@@ -14,6 +14,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
@@ -397,6 +398,45 @@ func init() {
 	playerDescID := playerMixinFields0[0].Descriptor()
 	// player.DefaultID holds the default value on creation for the id field.
 	player.DefaultID = playerDescID.Default.(func() uuid.UUID)
+	publiclinkMixin := schema.PublicLink{}.Mixin()
+	publiclinkMixinFields0 := publiclinkMixin[0].Fields()
+	_ = publiclinkMixinFields0
+	publiclinkMixinFields1 := publiclinkMixin[1].Fields()
+	_ = publiclinkMixinFields1
+	publiclinkFields := schema.PublicLink{}.Fields()
+	_ = publiclinkFields
+	// publiclinkDescCreatedAt is the schema descriptor for created_at field.
+	publiclinkDescCreatedAt := publiclinkMixinFields1[0].Descriptor()
+	// publiclink.DefaultCreatedAt holds the default value on creation for the created_at field.
+	publiclink.DefaultCreatedAt = publiclinkDescCreatedAt.Default.(func() time.Time)
+	// publiclinkDescUpdatedAt is the schema descriptor for updated_at field.
+	publiclinkDescUpdatedAt := publiclinkMixinFields1[1].Descriptor()
+	// publiclink.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	publiclink.DefaultUpdatedAt = publiclinkDescUpdatedAt.Default.(func() time.Time)
+	// publiclink.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	publiclink.UpdateDefaultUpdatedAt = publiclinkDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// publiclinkDescToken is the schema descriptor for token field.
+	publiclinkDescToken := publiclinkFields[0].Descriptor()
+	// publiclink.TokenValidator is a validator for the "token" field. It is called by the builders before save.
+	publiclink.TokenValidator = publiclinkDescToken.Validators[0].(func(string) error)
+	// publiclinkDescKind is the schema descriptor for kind field.
+	publiclinkDescKind := publiclinkFields[1].Descriptor()
+	// publiclink.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	publiclink.KindValidator = publiclinkDescKind.Validators[0].(func(string) error)
+	// publiclinkDescAuthPolicy is the schema descriptor for auth_policy field.
+	publiclinkDescAuthPolicy := publiclinkFields[3].Descriptor()
+	// publiclink.AuthPolicyValidator is a validator for the "auth_policy" field. It is called by the builders before save.
+	publiclink.AuthPolicyValidator = publiclinkDescAuthPolicy.Validators[0].(func(string) error)
+	// publiclinkDescStatus is the schema descriptor for status field.
+	publiclinkDescStatus := publiclinkFields[4].Descriptor()
+	// publiclink.DefaultStatus holds the default value on creation for the status field.
+	publiclink.DefaultStatus = publiclinkDescStatus.Default.(string)
+	// publiclink.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	publiclink.StatusValidator = publiclinkDescStatus.Validators[0].(func(string) error)
+	// publiclinkDescID is the schema descriptor for id field.
+	publiclinkDescID := publiclinkMixinFields0[0].Descriptor()
+	// publiclink.DefaultID holds the default value on creation for the id field.
+	publiclink.DefaultID = publiclinkDescID.Default.(func() uuid.UUID)
 	refundticketMixin := schema.RefundTicket{}.Mixin()
 	refundticketMixinFields0 := refundticketMixin[0].Fields()
 	_ = refundticketMixinFields0

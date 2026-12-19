@@ -23,6 +23,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
@@ -52,6 +53,8 @@ type Client struct {
 	Payment *PaymentClient
 	// Player is the client for interacting with the Player builders.
 	Player *PlayerClient
+	// PublicLink is the client for interacting with the PublicLink builders.
+	PublicLink *PublicLinkClient
 	// RefundTicket is the client for interacting with the RefundTicket builders.
 	RefundTicket *RefundTicketClient
 	// Registration is the client for interacting with the Registration builders.
@@ -79,6 +82,7 @@ func (c *Client) init() {
 	c.OrderItem = NewOrderItemClient(c.config)
 	c.Payment = NewPaymentClient(c.config)
 	c.Player = NewPlayerClient(c.config)
+	c.PublicLink = NewPublicLinkClient(c.config)
 	c.RefundTicket = NewRefundTicketClient(c.config)
 	c.Registration = NewRegistrationClient(c.config)
 	c.Season = NewSeasonClient(c.config)
@@ -183,6 +187,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OrderItem:    NewOrderItemClient(cfg),
 		Payment:      NewPaymentClient(cfg),
 		Player:       NewPlayerClient(cfg),
+		PublicLink:   NewPublicLinkClient(cfg),
 		RefundTicket: NewRefundTicketClient(cfg),
 		Registration: NewRegistrationClient(cfg),
 		Season:       NewSeasonClient(cfg),
@@ -214,6 +219,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OrderItem:    NewOrderItemClient(cfg),
 		Payment:      NewPaymentClient(cfg),
 		Player:       NewPlayerClient(cfg),
+		PublicLink:   NewPublicLinkClient(cfg),
 		RefundTicket: NewRefundTicketClient(cfg),
 		Registration: NewRegistrationClient(cfg),
 		Season:       NewSeasonClient(cfg),
@@ -248,7 +254,7 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.Order, c.OrderItem, c.Payment,
-		c.Player, c.RefundTicket, c.Registration, c.Season, c.Waitlist,
+		c.Player, c.PublicLink, c.RefundTicket, c.Registration, c.Season, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -259,7 +265,7 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.Order, c.OrderItem, c.Payment,
-		c.Player, c.RefundTicket, c.Registration, c.Season, c.Waitlist,
+		c.Player, c.PublicLink, c.RefundTicket, c.Registration, c.Season, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -284,6 +290,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Payment.mutate(ctx, m)
 	case *PlayerMutation:
 		return c.Player.mutate(ctx, m)
+	case *PublicLinkMutation:
+		return c.PublicLink.mutate(ctx, m)
 	case *RefundTicketMutation:
 		return c.RefundTicket.mutate(ctx, m)
 	case *RegistrationMutation:
@@ -1361,6 +1369,139 @@ func (c *PlayerClient) mutate(ctx context.Context, m *PlayerMutation) (Value, er
 	}
 }
 
+// PublicLinkClient is a client for the PublicLink schema.
+type PublicLinkClient struct {
+	config
+}
+
+// NewPublicLinkClient returns a client for the PublicLink from the given config.
+func NewPublicLinkClient(c config) *PublicLinkClient {
+	return &PublicLinkClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `publiclink.Hooks(f(g(h())))`.
+func (c *PublicLinkClient) Use(hooks ...Hook) {
+	c.hooks.PublicLink = append(c.hooks.PublicLink, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `publiclink.Intercept(f(g(h())))`.
+func (c *PublicLinkClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PublicLink = append(c.inters.PublicLink, interceptors...)
+}
+
+// Create returns a builder for creating a PublicLink entity.
+func (c *PublicLinkClient) Create() *PublicLinkCreate {
+	mutation := newPublicLinkMutation(c.config, OpCreate)
+	return &PublicLinkCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PublicLink entities.
+func (c *PublicLinkClient) CreateBulk(builders ...*PublicLinkCreate) *PublicLinkCreateBulk {
+	return &PublicLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PublicLinkClient) MapCreateBulk(slice any, setFunc func(*PublicLinkCreate, int)) *PublicLinkCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PublicLinkCreateBulk{err: fmt.Errorf("calling to PublicLinkClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PublicLinkCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PublicLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PublicLink.
+func (c *PublicLinkClient) Update() *PublicLinkUpdate {
+	mutation := newPublicLinkMutation(c.config, OpUpdate)
+	return &PublicLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PublicLinkClient) UpdateOne(_m *PublicLink) *PublicLinkUpdateOne {
+	mutation := newPublicLinkMutation(c.config, OpUpdateOne, withPublicLink(_m))
+	return &PublicLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PublicLinkClient) UpdateOneID(id uuid.UUID) *PublicLinkUpdateOne {
+	mutation := newPublicLinkMutation(c.config, OpUpdateOne, withPublicLinkID(id))
+	return &PublicLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PublicLink.
+func (c *PublicLinkClient) Delete() *PublicLinkDelete {
+	mutation := newPublicLinkMutation(c.config, OpDelete)
+	return &PublicLinkDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PublicLinkClient) DeleteOne(_m *PublicLink) *PublicLinkDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PublicLinkClient) DeleteOneID(id uuid.UUID) *PublicLinkDeleteOne {
+	builder := c.Delete().Where(publiclink.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PublicLinkDeleteOne{builder}
+}
+
+// Query returns a query builder for PublicLink.
+func (c *PublicLinkClient) Query() *PublicLinkQuery {
+	return &PublicLinkQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePublicLink},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PublicLink entity by its id.
+func (c *PublicLinkClient) Get(ctx context.Context, id uuid.UUID) (*PublicLink, error) {
+	return c.Query().Where(publiclink.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PublicLinkClient) GetX(ctx context.Context, id uuid.UUID) *PublicLink {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PublicLinkClient) Hooks() []Hook {
+	return c.hooks.PublicLink
+}
+
+// Interceptors returns the client interceptors.
+func (c *PublicLinkClient) Interceptors() []Interceptor {
+	return c.inters.PublicLink
+}
+
+func (c *PublicLinkClient) mutate(ctx context.Context, m *PublicLinkMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PublicLinkCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PublicLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PublicLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PublicLinkDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PublicLink mutation op: %q", m.Op())
+	}
+}
+
 // RefundTicketClient is a client for the RefundTicket schema.
 type RefundTicketClient struct {
 	config
@@ -1897,11 +2038,11 @@ func (c *WaitlistClient) mutate(ctx context.Context, m *WaitlistMutation) (Value
 type (
 	hooks struct {
 		AddOnService, Admin, Event, EventGroup, Order, OrderItem, Payment, Player,
-		RefundTicket, Registration, Season, Waitlist []ent.Hook
+		PublicLink, RefundTicket, Registration, Season, Waitlist []ent.Hook
 	}
 	inters struct {
 		AddOnService, Admin, Event, EventGroup, Order, OrderItem, Payment, Player,
-		RefundTicket, Registration, Season, Waitlist []ent.Interceptor
+		PublicLink, RefundTicket, Registration, Season, Waitlist []ent.Interceptor
 	}
 )
 
