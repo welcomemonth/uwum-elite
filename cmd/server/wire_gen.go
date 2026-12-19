@@ -8,6 +8,7 @@ package main
 
 import (
 	"github.com/go-kratos/kratos/v3"
+	"github.com/welcomemonth/uwum-elite/internal/biz/addon"
 	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
 	"github.com/welcomemonth/uwum-elite/internal/biz/player"
@@ -54,8 +55,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	waitlistRepo := data.NewWaitlistRepo(dataData)
 	waitlistUsecase := waitlist.NewWaitlistUsecase(waitlistRepo, eventRepo, eventGroupRepo, playerRepo, registrationRepo)
 	waitlistService := service.NewWaitlistService(waitlistUsecase)
-	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService)
-	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService)
+	addOnServiceRepo := data.NewAddOnServiceRepo(dataData)
+	addOnServiceUsecase := addon.NewAddOnServiceUsecase(addOnServiceRepo)
+	addOnServiceService := service.NewAddOnServiceService(addOnServiceUsecase)
+	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService)
+	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
