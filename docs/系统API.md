@@ -1616,7 +1616,8 @@ curl "https://api.example.com/h5/audio-review/a8K2mP9x?keyword=%E5%BC%A0%E5%B0%8
 - token 重新生成后旧链接立即失效；单 token 限流 60 次/分钟/IP。
 - 独立批次来源的 `keyword` 同时匹配姓名、节目名与原文件名；返回顺序按原始文件名自然排序（`U11-A1` → `U11-A2` → `U11-A10` → `U13-B1`），无文件名的条目排在最后。
 - `updated_at` 为音频上传/最近更新时间（批次来源取条目创建时间，赛事报名来源取 `material_updated_at`）；H5 列表默认按上传时间倒序展示（最新在前，时间相同按文件名），页面不展示具体时间。微信内打开时使用 JS-SDK 配置转发标题（`伴奏校对 | 赛事名`）、摘要与封面缩略图。
-- 审核完整 URL 由后台按配置 `server.public_base_url` 拼接（`/audio-review/{token}`），不依赖请求 Host；重新生成即失效旧链接。
+- 审核完整 URL 由后台按配置 `server.h5_base_url`（缺省回退 `server.public_base_url`）拼接前端公共 H5 地址（`/audio-review/{token}`），不依赖请求 Host；重新生成即失效旧链接。
+- 前端公共 H5（`frontend/h5-public`）可独立部署，抽签页 `/lottery/{token}`、音频核对页 `/audio-review/{token}`；本地默认端口：后台 5173 / 机构端 5174 / H5 5175 / 官网 5176（`configs/sqlite/config.yaml` 已配置，通过 `GET /v1/site-config` 读取各前端地址）。
 - 音频 URL 建议加 referer/短期签名校验，防止被站外盗链。
 
 ---
