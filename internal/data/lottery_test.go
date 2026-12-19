@@ -1,0 +1,320 @@
+package data
+
+import (
+	"context"
+	"sort"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
+	lotbiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
+	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
+)
+
+func lotSessionBase(name, token string, groups []*lotbiz.LotteryGroup, entries []*lotbiz.LotteryEntry) *lotbiz.LotterySession {
+	return &lotbiz.LotterySession{
+		LinkToken:          token,
+		EventName:          name,
+		Source:             lotbiz.SourceExcel,
+		RemindBeforeMinutes: 120,
+		Groups:             groups,
+		Entries:            entries,
+	}
+}
+
+func lotGroup(genre, age, letter string, size int) *lotbiz.LotteryGroup {
+	return &lotbiz.LotteryGroup{Genre: genre, AgeGroup: age, Letter: letter, Size: size}
+}
+
+func lotEntry(playerID uuid.UUID, genre, age, name string) *lotbiz.LotteryEntry {
+	return &lotbiz.LotteryEntry{PlayerID: playerID, Genre: genre, AgeGroup: age, NameSnapshot: name}
+}
+
+func TestLotteryRepo_CreateSessionCreatesLinkAndCascades(t *testing.T) {
+	d := newTestData(t)
+	repo := NewLotterySessionRepo(d)
+	ctx := context.Background()
+	p1 := newTestPlayer(t, d, "no90001")
+	p2 := newTestPlayer(t, d, "no90002")
+	token := "lotterytoken00000001"
+
+	created, err := repo.CreateSession(ctx, lotSessionBase("独立抽签", token,
+		[]*lotbiz.LotteryGroup{lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 5)},
+		[]*lotbiz.LotteryEntry{
+			lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三"),
+			lotEntry(p2, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "李四"),
+		}))
+	if err != nil {
+		t.Fatalf("创建抽签会话失败: %v", err)
+	}
+	if created.ID == uuid.Nil || created.LinkID == uuid.Nil || created.LinkToken != token {
+		t.Fatalf("创建结果异常: %+v", created)
+	}
+	if len(created.Groups) != 1 || len(created.Entries) != 2 {
+		t.Fatalf("分组/条目数量异常: %d/%d", len(created.Groups), len(created.Entries))
+	}
+	// public_links 同步创建
+	link, err := NewPublicLinkRepo(d).FindByID(ctx, created.LinkID)
+	if err != nil {
+		t.Fatalf("关联 public_link 未创建: %v", err)
+	}
+	if link.Token != token || link.Kind != linkbiz.KindLottery || link.AuthPolicy != linkbiz.AuthPolicyWechatOAuth || link.Status != linkbiz.StatusActive {
+		t.Fatalf("关联 public_link 内容异常: %+v", link)
+	}
+
+	// 读取：带分组/条目与 link token
+	got, err := repo.FindSessionByID(ctx, created.ID)
+	if err != nil {
+		t.Fatalf("查询会话失败: %v", err)
+	}
+	if got.LinkToken != token || len(got.Groups) != 1 || len(got.Entries) != 2 {
+		t.Fatalf("查询结果异常: %+v", got)
+	}
+
+	// token 冲突：映射为 publiclink.ErrPublicLinkTokenConflict 且不残留会话
+	p3 := newTestPlayer(t, d, "no90003")
+	_, err = repo.CreateSession(ctx, lotSessionBase("冲突", token,
+		[]*lotbiz.LotteryGroup{lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 5)},
+		[]*lotbiz.LotteryEntry{lotEntry(p3, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "王五")}))
+	if err != linkbiz.ErrPublicLinkTokenConflict {
+		t.Fatalf("token 冲突应返回 ErrPublicLinkTokenConflict，实际=%v", err)
+	}
+	if n, _ := d.db.LotterySession.Query().Count(ctx); n != 1 {
+		t.Fatalf("冲突后不应残留会话，实际=%d", n)
+	}
+
+	// 条目唯一冲突（同选手同舞种）→ ErrLotteryEntryDuplicate，且整体回滚
+	token2 := "lotterytoken00000002"
+	_, err = repo.CreateSession(ctx, lotSessionBase("重复条目", token2,
+		[]*lotbiz.LotteryGroup{lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 5)},
+		[]*lotbiz.LotteryEntry{
+			lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三"),
+			lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三重复"),
+		}))
+	if err != lotbiz.ErrLotteryEntryDuplicate {
+		t.Fatalf("重复条目应返回 ErrLotteryEntryDuplicate，实际=%v", err)
+	}
+	if n, _ := d.db.LotterySession.Query().Count(ctx); n != 1 {
+		t.Fatalf("冲突后不应残留会话，实际=%d", n)
+	}
+	if _, err := NewPublicLinkRepo(d).FindByToken(ctx, token2); err != linkbiz.ErrPublicLinkNotFound {
+		t.Fatalf("冲突后不应残留 public_link，实际=%v", err)
+	}
+
+	// 更新设置：仅更新设置字段，不可变字段不被改写
+	now := time.Now().UTC()
+	venue := "新场馆"
+	upd, err := repo.UpdateSession(ctx, &lotbiz.LotterySession{
+		ID:                  created.ID,
+		LinkID:              uuid.New(),
+		EventName:           "被篡改",
+		Source:              lotbiz.SourceEvent,
+		RemindBeforeMinutes: 60,
+		StartAt:             &now,
+		CompetitionVenue:    &venue,
+	})
+	if err != nil {
+		t.Fatalf("更新会话失败: %v", err)
+	}
+	if upd.RemindBeforeMinutes != 60 || upd.CompetitionVenue == nil || *upd.CompetitionVenue != venue || upd.StartAt == nil {
+		t.Fatalf("设置未更新: %+v", upd)
+	}
+	if upd.LinkID != created.LinkID || upd.EventName != "独立抽签" || upd.Source != lotbiz.SourceExcel {
+		t.Fatalf("不可变字段被改写: %+v", upd)
+	}
+
+	// 删除会话：级联删除分组/条目与关联 public_link
+	if err := repo.DeleteSession(ctx, created.ID); err != nil {
+		t.Fatalf("删除会话失败: %v", err)
+	}
+	if _, err := repo.FindSessionByID(ctx, created.ID); err != lotbiz.ErrLotterySessionNotFound {
+		t.Fatalf("删除后应不存在，实际=%v", err)
+	}
+	if n, _ := d.db.LotteryGroup.Query().Count(ctx); n != 0 {
+		t.Fatalf("分组应级联删除，剩余=%d", n)
+	}
+	if n, _ := d.db.LotteryEntry.Query().Count(ctx); n != 0 {
+		t.Fatalf("条目应级联删除，剩余=%d", n)
+	}
+	if _, err := NewPublicLinkRepo(d).FindByID(ctx, created.LinkID); err != linkbiz.ErrPublicLinkNotFound {
+		t.Fatalf("关联 public_link 应删除，实际=%v", err)
+	}
+}
+
+func TestLotteryRepo_DrawEntry(t *testing.T) {
+	d := newTestData(t)
+	repo := NewLotterySessionRepo(d)
+	ctx := context.Background()
+	p1 := newTestPlayer(t, d, "no90011")
+	p2 := newTestPlayer(t, d, "no90012")
+	p3 := newTestPlayer(t, d, "no90013")
+	p4 := newTestPlayer(t, d, "no90014")
+
+	created, err := repo.CreateSession(ctx, lotSessionBase("抽签", "lotterytoken00000011",
+		[]*lotbiz.LotteryGroup{
+			lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 2),
+			lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "B", 1),
+		},
+		[]*lotbiz.LotteryEntry{
+			lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三"),
+			lotEntry(p2, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "李四"),
+			lotEntry(p3, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "王五"),
+			lotEntry(p4, eventbiz.DanceTypeFolk, eventbiz.LevelU11, "赵六"),
+		}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]*lotbiz.LotteryEntry{}
+	for _, e := range created.Entries {
+		byName[e.NameSnapshot] = e
+	}
+	now := time.Now().UTC()
+	userID := uuid.New()
+	letterA := "A"
+	letterB := "B"
+	letterZ := "Z"
+
+	// 手动抽 A 组第 1 人
+	got, err := repo.DrawEntry(ctx, created.ID, byName["张三"].ID, &letterA, &userID, nil, now)
+	if err != nil {
+		t.Fatalf("手动抽签失败: %v", err)
+	}
+	if got.GroupLetter == nil || *got.GroupLetter != "A" || got.SlotNo == nil || *got.SlotNo < 1 || *got.SlotNo > 2 ||
+		got.DrawnAt == nil || got.AutoDrawn || got.DrawnByUserID == nil || *got.DrawnByUserID != userID {
+		t.Fatalf("抽签结果异常: %+v", got)
+	}
+	firstSlot := *got.SlotNo
+
+	// A 组第 2 人
+	second, err := repo.DrawEntry(ctx, created.ID, byName["李四"].ID, &letterA, nil, nil, now)
+	if err != nil {
+		t.Fatalf("第二人抽签失败: %v", err)
+	}
+	if second.SlotNo == nil || *second.SlotNo == firstSlot || *second.SlotNo < 1 || *second.SlotNo > 2 {
+		t.Fatalf("第二人槽位异常: %v (first=%d)", second.SlotNo, firstSlot)
+	}
+
+	// A 组已满
+	_, err = repo.DrawEntry(ctx, created.ID, byName["王五"].ID, &letterA, nil, nil, now)
+	if err != lotbiz.ErrLotteryNoSlot {
+		t.Fatalf("组满应返回 ErrLotteryNoSlot，实际=%v", err)
+	}
+	// 重复抽签
+	_, err = repo.DrawEntry(ctx, created.ID, byName["张三"].ID, &letterA, nil, nil, now)
+	if err != lotbiz.ErrLotteryEntryAlreadyDrawn {
+		t.Fatalf("重复抽签应返回 ErrLotteryEntryAlreadyDrawn，实际=%v", err)
+	}
+	// 指定不存在的字母组
+	_, err = repo.DrawEntry(ctx, created.ID, byName["王五"].ID, &letterZ, nil, nil, now)
+	if err != lotbiz.ErrLotteryGroupNotFound {
+		t.Fatalf("不存在字母组应返回 ErrLotteryGroupNotFound，实际=%v", err)
+	}
+	// 无对应分组（folk 没有组）
+	_, err = repo.DrawEntry(ctx, created.ID, byName["赵六"].ID, nil, nil, nil, now)
+	if err != lotbiz.ErrLotteryNoSlot {
+		t.Fatalf("无可用分组应返回 ErrLotteryNoSlot，实际=%v", err)
+	}
+	// 王五改抽 B 组
+	third, err := repo.DrawEntry(ctx, created.ID, byName["王五"].ID, &letterB, nil, nil, now)
+	if err != nil {
+		t.Fatalf("B 组抽签失败: %v", err)
+	}
+	if third.GroupLetter == nil || *third.GroupLetter != "B" || third.SlotNo == nil || *third.SlotNo != 1 {
+		t.Fatalf("B 组抽签结果异常: %+v", third)
+	}
+
+	// 会话不存在/条目不存在
+	_, err = repo.DrawEntry(ctx, uuid.New(), byName["张三"].ID, &letterA, nil, nil, now)
+	if err != lotbiz.ErrLotterySessionNotFound {
+		t.Fatalf("会话不存在应返回 ErrLotterySessionNotFound，实际=%v", err)
+	}
+	_, err = repo.DrawEntry(ctx, created.ID, uuid.New(), &letterA, nil, nil, now)
+	if err != lotbiz.ErrLotteryEntryNotFound {
+		t.Fatalf("条目不存在应返回 ErrLotteryEntryNotFound，实际=%v", err)
+	}
+}
+
+func TestLotteryRepo_AutoDrawAndRollback(t *testing.T) {
+	d := newTestData(t)
+	repo := NewLotterySessionRepo(d)
+	ctx := context.Background()
+	p1 := newTestPlayer(t, d, "no90021")
+	p2 := newTestPlayer(t, d, "no90022")
+	now := time.Now().UTC()
+
+	// 容量足够：自动分配两条
+	s1, err := repo.CreateSession(ctx, lotSessionBase("自动抽签", "lotterytoken00000021",
+		[]*lotbiz.LotteryGroup{lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 2)},
+		[]*lotbiz.LotteryEntry{
+			lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三"),
+			lotEntry(p2, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "李四"),
+		}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, err := repo.AutoDraw(ctx, s1.ID, now)
+	if err != nil {
+		t.Fatalf("自动分配失败: %v", err)
+	}
+	if len(entries) != 2 {
+		t.Fatalf("应返回 2 条条目，实际=%d", len(entries))
+	}
+	slots := make([]int, 0, 2)
+	for _, e := range entries {
+		if e.SlotNo == nil || e.GroupLetter == nil || *e.GroupLetter != "A" || e.DrawnAt == nil || !e.AutoDrawn {
+			t.Fatalf("自动分配结果异常: %+v", e)
+		}
+		slots = append(slots, *e.SlotNo)
+	}
+	sort.Ints(slots)
+	if slots[0] != 1 || slots[1] != 2 {
+		t.Fatalf("槽位应覆盖 1、2，实际=%v", slots)
+	}
+
+	// 容量不足：整笔回滚，所有条目保持未抽状态
+	s2, err := repo.CreateSession(ctx, lotSessionBase("容量不足", "lotterytoken00000022",
+		[]*lotbiz.LotteryGroup{lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 1)},
+		[]*lotbiz.LotteryEntry{
+			lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三"),
+			lotEntry(p2, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "李四"),
+		}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = repo.AutoDraw(ctx, s2.ID, now)
+	if err != lotbiz.ErrLotteryNoSlot {
+		t.Fatalf("容量不足应返回 ErrLotteryNoSlot，实际=%v", err)
+	}
+	got2, _ := repo.FindSessionByID(ctx, s2.ID)
+	for _, e := range got2.Entries {
+		if e.SlotNo != nil || e.GroupLetter != nil {
+			t.Fatalf("容量不足回滚后条目不应分配槽位: %+v", e)
+		}
+	}
+}
+
+func TestLotteryRepo_ListPagination(t *testing.T) {
+	d := newTestData(t)
+	repo := NewLotterySessionRepo(d)
+	ctx := context.Background()
+	p1 := newTestPlayer(t, d, "no90031")
+	for i, token := range []string{"lotterytoken00000031", "lotterytoken00000032", "lotterytoken00000033"} {
+		if _, err := repo.CreateSession(ctx, lotSessionBase("抽签"+string(rune('A'+i)), token,
+			[]*lotbiz.LotteryGroup{lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 5)},
+			[]*lotbiz.LotteryEntry{lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三")})); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list, err := repo.ListSessions(ctx, biz.ListLimit(2))
+	if err != nil || len(list) != 2 {
+		t.Fatalf("分页异常: len=%d err=%v", len(list), err)
+	}
+	if len(list[0].Groups) != 1 || len(list[0].Entries) != 1 {
+		t.Fatalf("列表应带分组/条目: %+v", list[0])
+	}
+	if _, err := repo.FindSessionByID(ctx, uuid.New()); err != lotbiz.ErrLotterySessionNotFound {
+		t.Fatalf("不存在应返回 ErrLotterySessionNotFound，实际=%v", err)
+	}
+}
