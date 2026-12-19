@@ -186,7 +186,9 @@ assert_status 200 "登记退款工单"
 TICKET_ID="$(json_field id)"
 http_call POST "/v1/refund-tickets/${TICKET_ID}/approve" '{"amount":1000}'
 assert_status 200 "同意退款"
-http_call POST "/v1/refund-tickets/${TICKET_ID}/complete" '{"refund_id":"5000009999"}'
+REFUND_ID="$(json_field refundId)"
+[[ "$REFUND_ID" == mock-refund-* ]] || fail "同意退款应持久化 mock 退款单号，实际=${REFUND_ID}"
+http_call POST "/v1/refund-tickets/${TICKET_ID}/complete" "{\"refund_id\":\"${REFUND_ID}\"}"
 assert_status 200 "完成退款"
 pass "退款登记/同意/完成正常"
 

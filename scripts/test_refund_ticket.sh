@@ -222,6 +222,8 @@ http_call POST "/v1/refund-tickets/${TICKET1}/approve" '{"amount":49000,"adjust_
 assert_status 200 "同意退款（调价）"
 assert_field status approved "同意后工单状态"
 assert_field amount 49000 "同意金额"
+REFUND1="$(json_field refundId)"
+[[ "$REFUND1" == mock-refund-* ]] || fail "同意退款应持久化 mock 微信退款单号，实际=${REFUND1}"
 [[ "$(json_field handlerId)" != "" ]] || fail "同意后应记录 handler_id"
 [[ "$(json_field handledAt)" != "" ]] || fail "同意后应记录 handled_at"
 http_call GET "/v1/orders/${ORDER1}"
@@ -235,6 +237,8 @@ assert_status 200 "登记工单乙"
 TICKET3="$(json_field id)"
 http_call POST "/v1/refund-tickets/${TICKET3}/approve" '{"amount":98000}'
 assert_status 200 "同意退款乙"
+REFUND3="$(json_field refundId)"
+[[ "$REFUND3" == mock-refund-* ]] || fail "同意退款乙应持久化退款单号，实际=${REFUND3}"
 http_call POST "/v1/refund-tickets/${TICKET3}/fail" '{"fail_reason":"微信退款接口失败"}'
 assert_status 200 "模拟退款失败"
 assert_field status refund_failed "退款失败状态"
@@ -243,7 +247,8 @@ assert_field status paid "退款失败后订单回退 paid"
 http_call POST "/v1/refund-tickets/${TICKET3}/approve" '{"amount":98000}'
 assert_status 200 "退款失败后重试同意"
 assert_field status approved "重试后状态"
-http_call POST "/v1/refund-tickets/${TICKET3}/complete" '{"refund_id":"5000000001"}'
+assert_field refundId "$REFUND3" "重试复用同一退款单号"
+http_call POST "/v1/refund-tickets/${TICKET3}/complete" "{\"refund_id\":\"${REFUND3}\"}"
 assert_status 200 "退款成功完成"
 assert_field status refunded "完成后退款工单状态"
 http_call GET "/v1/orders/${ORDER3}"
@@ -252,7 +257,7 @@ http_call GET "/v1/registrations/${REG3}"
 assert_field status withdrawn "退款成功后报名单状态"
 
 # 完成工单甲的退款（调整金额 49000）
-http_call POST "/v1/refund-tickets/${TICKET1}/complete" '{"refund_id":"5000000002"}'
+http_call POST "/v1/refund-tickets/${TICKET1}/complete" "{\"refund_id\":\"${REFUND1}\"}"
 assert_status 200 "完成工单甲退款"
 assert_field status refunded "工单甲最终状态"
 http_call GET "/v1/orders/${ORDER1}"
@@ -326,12 +331,12 @@ con = sqlite3.connect(sys.argv[1])
 tables = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
 assert "refund_tickets" in tables
 index_sql = {r[0]: r[1] for r in con.execute("select name, sql from sqlite_master where type='index'")}
-for name in ("uq_refund_tickets_ticket_no", "idx_refund_tickets_order", "idx_refund_tickets_status"):
+for name in ("uq_refund_tickets_ticket_no", "uq_refund_tickets_refund_id", "idx_refund_tickets_order", "idx_refund_tickets_status"):
     assert name in index_sql, f"缺少索引 {name}"
 sql = con.execute("select sql from sqlite_master where name='refund_tickets'").fetchone()[0]
 assert "amount >= 0" in sql, sql
 
-rows = con.execute("select id, ticket_no, order_id, reason, applicant, amount, status, handler_id, reject_reason, handled_at, created_by_admin_id from refund_tickets").fetchall()
+rows = con.execute("select id, ticket_no, order_id, reason, applicant, amount, status, handler_id, reject_reason, handled_at, created_by_admin_id, refund_id from refund_tickets").fetchall()
 assert len(rows) == 3, len(rows)
 assert len({r[1] for r in rows}) == 3
 statuses = sorted(r[6] for r in rows)
@@ -343,6 +348,9 @@ rejected = next(r for r in rows if r[6] == "rejected")
 assert rejected[8] == "已过退费期"
 amounts = sorted(r[5] for r in rows)
 assert amounts == [49000, 98000, 98000], amounts
+refunded_rows = [r for r in rows if r[6] == "refunded"]
+assert all(r[11] and r[11].startswith("mock-refund-") for r in refunded_rows), refunded_rows
+expected_refund_ids = sorted(r[11] for r in refunded_rows)
 
 order_status = dict(con.execute("select id, status from orders").fetchall())
 assert sorted(order_status.values()) == ["paid", "pending_payment", "refunded", "refunded"], sorted(order_status.values())
@@ -354,7 +362,7 @@ assert taken == 1, taken
 refund_pays = con.execute("select order_id, amount, status, refund_id from payments where type='refund'").fetchall()
 assert len(refund_pays) == 2, refund_pays
 assert sorted(int(r[1]) for r in refund_pays) == [49000, 98000]
-assert sorted(r[3] for r in refund_pays) == ["5000000001", "5000000002"]
+assert sorted(r[3] for r in refund_pays) == expected_refund_ids
 assert all(r[2] == "success" for r in refund_pays)
 PY
 pass "数据库表结构、索引、CHECK 与退款联动落库校验通过"

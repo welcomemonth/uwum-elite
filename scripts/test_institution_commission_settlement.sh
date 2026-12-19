@@ -251,15 +251,23 @@ PY
 }
 
 refund_ticket_complete() {
-  local order="$1" amount="$2" refund_id="$3"
+  local order="$1" amount="$2" tag="$3"
   http_call POST /v1/refund-tickets "{\"order_id\":\"${order}\",\"reason\":\"退赛退款\",\"amount\":${amount}}"
-  assert_status 200 "登记退款工单 ${refund_id}"
+  assert_status 200 "登记退款工单 ${tag}"
   local ticket
   ticket="$(json_field id)"
   http_call POST "/v1/refund-tickets/${ticket}/approve" "{\"amount\":${amount}}"
-  assert_status 200 "同意退款 ${refund_id}"
+  assert_status 200 "同意退款 ${tag}"
+  local refund_id
+  refund_id="$(json_field refundId)"
+  [[ "$refund_id" == mock-refund-* ]] || fail "同意退款应持久化 mock 退款单号: ${refund_id}"
+  echo "${tag} ${refund_id}" >> "$TMP_DIR/refund_ids"
   http_call POST "/v1/refund-tickets/${ticket}/complete" "{\"refund_id\":\"${refund_id}\"}"
-  assert_status 200 "完成退款 ${refund_id}"
+  assert_status 200 "完成退款 ${tag}"
+}
+
+refund_id_by_tag() {
+  awk -v tag="$1" '$1 == tag {print $2}' "$TMP_DIR/refund_ids"
 }
 
 # 3. 结算：赛事 finished 且过退款窗口
@@ -358,6 +366,7 @@ pass "结算事件状态/窗口参数可配置与 event_id 过滤正常"
 # 5. 未结算佣金部分退款：重算 base_amount/commission_amount + commission_cancel 流水
 read -r E3 I3 O3 C3 <<< "$(setup_scenario "未结算部分退款机构" "SET-C1" "110101201601014003" "4200009003" 98000)"
 refund_ticket_complete "$O3" 49000 "R9003"
+REFUND3="$(refund_id_by_tag R9003)"
 jar_call "$JAR" GET "/v1/institution-commissions/${C3}"
 assert_status 200 "查询部分退款后佣金"
 python3 - "$BODY_FILE" <<'PY' || fail "未结算部分退款佣金异常"
@@ -374,13 +383,13 @@ b = json.load(open(sys.argv[1], encoding="utf-8"))
 assert int(b["pendingAmount"]) == 4900 and int(b["availableAmount"]) == 0, b
 PY
 jar_call "$JAR" GET "/v1/institution-balance-logs?institution_id=${I3}&type=commission_cancel"
-python3 - "$BODY_FILE" "$C3" <<'PY' || fail "未结算部分退款流水异常"
+python3 - "$BODY_FILE" "$C3" "$REFUND3" <<'PY' || fail "未结算部分退款流水异常"
 import json, sys
 logs = json.load(open(sys.argv[1], encoding="utf-8")).get("logs") or []
 assert len(logs) == 1, logs
 l = logs[0]
 assert int(l["amount"]) == 4900 and int(l["pendingBefore"]) == 9800 and int(l["pendingAfter"]) == 4900, l
-assert l["idempotencyKey"] == "commission_cancel:" + sys.argv[2] + ":refund:R9003", l
+assert l["idempotencyKey"] == "commission_cancel:" + sys.argv[2] + ":refund:" + sys.argv[3], l
 assert l["refType"] == "commission" and l["refId"] == sys.argv[2], l
 PY
 jar_call "$JAR" GET "/v1/orders/${O3}"
@@ -390,6 +399,7 @@ pass "未结算佣金部分退款重算与流水正常"
 # 6. 未结算佣金全额退款：置 canceled、pending 清零
 read -r E4 I4 O4 C4 <<< "$(setup_scenario "未结算全额退款机构" "SET-D1" "110101201601014004" "4200009004" 50000)"
 refund_ticket_complete "$O4" 50000 "R9004"
+REFUND4="$(refund_id_by_tag R9004)"
 jar_call "$JAR" GET "/v1/institution-commissions/${C4}"
 assert_status 200 "查询全额退款后佣金"
 python3 - "$BODY_FILE" <<'PY' || fail "未结算全额退款佣金异常"
@@ -406,13 +416,13 @@ b = json.load(open(sys.argv[1], encoding="utf-8"))
 assert int(b["pendingAmount"]) == 0, b
 PY
 jar_call "$JAR" GET "/v1/institution-balance-logs?institution_id=${I4}&type=commission_cancel"
-python3 - "$BODY_FILE" "$C4" <<'PY' || fail "未结算全额退款流水异常"
+python3 - "$BODY_FILE" "$C4" "$REFUND4" <<'PY' || fail "未结算全额退款流水异常"
 import json, sys
 logs = json.load(open(sys.argv[1], encoding="utf-8")).get("logs") or []
 assert len(logs) == 1, logs
 l = logs[0]
 assert int(l["amount"]) == 5000 and int(l["pendingBefore"]) == 5000 and int(l["pendingAfter"]) == 0, l
-assert l["idempotencyKey"] == "commission_cancel:" + sys.argv[2] + ":refund:R9004", l
+assert l["idempotencyKey"] == "commission_cancel:" + sys.argv[2] + ":refund:" + sys.argv[3], l
 PY
 pass "未结算佣金全额退款取消与流水正常"
 
@@ -425,6 +435,7 @@ assert_field settledCount 1 "场景 E 结算数量"
 jar_call "$JAR" POST "/v1/institution-balances/${I5}/adjust" '{"available_delta":-9800,"remark":"资金已使用"}'
 assert_status 200 "调减可提现余额为 0"
 refund_ticket_complete "$O5" 49000 "R9005"
+REFUND5="$(refund_id_by_tag R9005)"
 jar_call "$JAR" GET "/v1/institution-commissions/${C5}"
 assert_status 200 "查询已结算退款后佣金"
 python3 - "$BODY_FILE" <<'PY' || fail "已结算退款冲正佣金异常"
@@ -442,13 +453,13 @@ assert int(b["availableAmount"]) == -4900 and int(b["totalEarned"]) == 4900, b
 assert int(b["pendingAmount"]) == 0, b
 PY
 jar_call "$JAR" GET "/v1/institution-balance-logs?institution_id=${I5}&type=commission_reverse"
-python3 - "$BODY_FILE" "$C5" <<'PY' || fail "已结算退款冲正流水异常"
+python3 - "$BODY_FILE" "$C5" "$REFUND5" <<'PY' || fail "已结算退款冲正流水异常"
 import json, sys
 logs = json.load(open(sys.argv[1], encoding="utf-8")).get("logs") or []
 assert len(logs) == 1, logs
 l = logs[0]
 assert int(l["amount"]) == 4900 and int(l["availableBefore"]) == 0 and int(l["availableAfter"]) == -4900, l
-assert l["idempotencyKey"] == "commission_reverse:" + sys.argv[2] + ":refund:R9005", l
+assert l["idempotencyKey"] == "commission_reverse:" + sys.argv[2] + ":refund:" + sys.argv[3], l
 assert l["refType"] == "commission" and l["refId"] == sys.argv[2], l
 PY
 pass "已结算佣金退款按比例冲正（available 为负）正常"
@@ -587,9 +598,9 @@ pass "后台佣金调整/冲正接口、幂等、状态与参数校验正常"
 
 # 9. 数据库落库与审计日志校验
 python3 - "$DB_FILE" "$C1" "$C2" "$C3" "$C4" "$C5" "$C6" \
-  "$I1" "$I2" "$I3" "$I4" "$I5" "$I6" "$ADMIN_ID" <<'PY' || fail "数据库落库/审计校验失败"
+  "$I1" "$I2" "$I3" "$I4" "$I5" "$I6" "$ADMIN_ID" "$REFUND3" "$REFUND4" "$REFUND5" <<'PY' || fail "数据库落库/审计校验失败"
 import json, sqlite3, sys
-(db, c1, c2, c3, c4, c5, c6, i1, i2, i3, i4, i5, i6, admin_id) = sys.argv[1:15]
+(db, c1, c2, c3, c4, c5, c6, i1, i2, i3, i4, i5, i6, admin_id, rf3, rf4, rf5) = sys.argv[1:18]
 con = sqlite3.connect(db)
 
 commissions = {r[0]: r for r in con.execute(
@@ -643,9 +654,9 @@ for inst, want in expected_bals.items():
     assert (pb, ab, wb) == want[:3], (inst, pb, ab, wb, want)
 
 assert "settle:" + c1 in by_key and "settle:" + c2 in by_key, "缺少 settle 流水"
-assert "commission_cancel:" + c3 + ":refund:R9003" in by_key
-assert "commission_cancel:" + c4 + ":refund:R9004" in by_key
-assert "commission_reverse:" + c5 + ":refund:R9005" in by_key
+assert "commission_cancel:" + c3 + ":refund:" + rf3 in by_key
+assert "commission_cancel:" + c4 + ":refund:" + rf4 in by_key
+assert "commission_reverse:" + c5 + ":refund:" + rf5 in by_key
 assert "commission_reverse:" + c5 + ":manual:rev-script-3" in by_key
 assert "commission_adjust:" + c6 + ":manual:adj-script-1" in by_key
 assert "commission_adjust:" + c6 + ":manual:adj-script-2" in by_key
@@ -659,7 +670,7 @@ refund_pays = con.execute(
     "select order_id, amount, refund_id from payments where type='refund' order by amount").fetchall()
 assert len(refund_pays) == 3, refund_pays
 assert [int(r[1]) for r in refund_pays] == [49000, 49000, 50000], refund_pays
-assert sorted(r[2] for r in refund_pays) == ["R9003", "R9004", "R9005"], refund_pays
+assert sorted(r[2] for r in refund_pays) == sorted([rf3, rf4, rf5]), refund_pays
 
 # 审计日志：结算触发、调整、冲正均记录操作管理员与详情
 rows = con.execute(
