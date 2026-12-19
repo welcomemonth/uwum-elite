@@ -15,6 +15,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 )
 
@@ -79,6 +80,7 @@ func checkColumn(t, c string) error {
 			admin.Table:      admin.ValidColumn,
 			event.Table:      event.ValidColumn,
 			eventgroup.Table: eventgroup.ValidColumn,
+			player.Table:     player.ValidColumn,
 			season.Table:     season.ValidColumn,
 		})
 	})

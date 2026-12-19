@@ -20,6 +20,8 @@ type Tx struct {
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
 	EventGroup *EventGroupClient
+	// Player is the client for interacting with the Player builders.
+	Player *PlayerClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
 
@@ -156,6 +158,7 @@ func (tx *Tx) init() {
 	tx.Admin = NewAdminClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.EventGroup = NewEventGroupClient(tx.config)
+	tx.Player = NewPlayerClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)
 }
 

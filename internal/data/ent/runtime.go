@@ -9,6 +9,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 )
@@ -192,6 +193,45 @@ func init() {
 	eventgroupDescID := eventgroupMixinFields0[0].Descriptor()
 	// eventgroup.DefaultID holds the default value on creation for the id field.
 	eventgroup.DefaultID = eventgroupDescID.Default.(func() uuid.UUID)
+	playerMixin := schema.Player{}.Mixin()
+	playerMixinFields0 := playerMixin[0].Fields()
+	_ = playerMixinFields0
+	playerMixinFields1 := playerMixin[1].Fields()
+	_ = playerMixinFields1
+	playerFields := schema.Player{}.Fields()
+	_ = playerFields
+	// playerDescCreatedAt is the schema descriptor for created_at field.
+	playerDescCreatedAt := playerMixinFields1[0].Descriptor()
+	// player.DefaultCreatedAt holds the default value on creation for the created_at field.
+	player.DefaultCreatedAt = playerDescCreatedAt.Default.(func() time.Time)
+	// playerDescUpdatedAt is the schema descriptor for updated_at field.
+	playerDescUpdatedAt := playerMixinFields1[1].Descriptor()
+	// player.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	player.DefaultUpdatedAt = playerDescUpdatedAt.Default.(func() time.Time)
+	// player.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	player.UpdateDefaultUpdatedAt = playerDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// playerDescPlayerNo is the schema descriptor for player_no field.
+	playerDescPlayerNo := playerFields[0].Descriptor()
+	// player.PlayerNoValidator is a validator for the "player_no" field. It is called by the builders before save.
+	player.PlayerNoValidator = playerDescPlayerNo.Validators[0].(func(string) error)
+	// playerDescName is the schema descriptor for name field.
+	playerDescName := playerFields[1].Descriptor()
+	// player.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	player.NameValidator = playerDescName.Validators[0].(func(string) error)
+	// playerDescIDType is the schema descriptor for id_type field.
+	playerDescIDType := playerFields[3].Descriptor()
+	// player.DefaultIDType holds the default value on creation for the id_type field.
+	player.DefaultIDType = playerDescIDType.Default.(string)
+	// player.IDTypeValidator is a validator for the "id_type" field. It is called by the builders before save.
+	player.IDTypeValidator = playerDescIDType.Validators[0].(func(string) error)
+	// playerDescGender is the schema descriptor for gender field.
+	playerDescGender := playerFields[4].Descriptor()
+	// player.GenderValidator is a validator for the "gender" field. It is called by the builders before save.
+	player.GenderValidator = playerDescGender.Validators[0].(func(string) error)
+	// playerDescID is the schema descriptor for id field.
+	playerDescID := playerMixinFields0[0].Descriptor()
+	// player.DefaultID holds the default value on creation for the id field.
+	player.DefaultID = playerDescID.Default.(func() uuid.UUID)
 	seasonMixin := schema.Season{}.Mixin()
 	seasonMixinFields0 := seasonMixin[0].Fields()
 	_ = seasonMixinFields0

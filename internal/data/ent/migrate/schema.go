@@ -122,6 +122,49 @@ var (
 			},
 		},
 	}
+	// PlayersColumns holds the columns for the "players" table.
+	PlayersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "player_no", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString},
+		{Name: "id_card_hash", Type: field.TypeString, Nullable: true},
+		{Name: "id_type", Type: field.TypeString, Default: "id_card"},
+		{Name: "gender", Type: field.TypeString, Nullable: true},
+		{Name: "birth_date", Type: field.TypeTime, Nullable: true},
+		{Name: "nationality", Type: field.TypeString, Nullable: true},
+		{Name: "avatar_path", Type: field.TypeString, Nullable: true},
+		{Name: "merged_into", Type: field.TypeUUID, Nullable: true},
+	}
+	// PlayersTable holds the schema information for the "players" table.
+	PlayersTable = &schema.Table{
+		Name:       "players",
+		Columns:    PlayersColumns,
+		PrimaryKey: []*schema.Column{PlayersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "player_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{PlayersColumns[2]},
+			},
+			{
+				Name:    "uq_players_player_no",
+				Unique:  true,
+				Columns: []*schema.Column{PlayersColumns[3]},
+			},
+			{
+				Name:    "uq_players_id_card_hash",
+				Unique:  true,
+				Columns: []*schema.Column{PlayersColumns[5]},
+			},
+			{
+				Name:    "idx_players_merged_into",
+				Unique:  false,
+				Columns: []*schema.Column{PlayersColumns[11]},
+			},
+		},
+	}
 	// SeasonsColumns holds the columns for the "seasons" table.
 	SeasonsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -160,6 +203,7 @@ var (
 		AdminsTable,
 		EventsTable,
 		EventGroupsTable,
+		PlayersTable,
 		SeasonsTable,
 	}
 )
