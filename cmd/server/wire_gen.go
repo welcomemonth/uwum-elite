@@ -11,6 +11,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/addon"
 	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
+	"github.com/welcomemonth/uwum-elite/internal/biz/order"
 	"github.com/welcomemonth/uwum-elite/internal/biz/player"
 	"github.com/welcomemonth/uwum-elite/internal/biz/registration"
 	"github.com/welcomemonth/uwum-elite/internal/biz/season"
@@ -58,8 +59,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	addOnServiceRepo := data.NewAddOnServiceRepo(dataData)
 	addOnServiceUsecase := addon.NewAddOnServiceUsecase(addOnServiceRepo)
 	addOnServiceService := service.NewAddOnServiceService(addOnServiceUsecase)
-	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService)
-	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService)
+	orderRepo := data.NewOrderRepo(dataData)
+	orderUsecase := order.NewOrderUsecase(orderRepo)
+	orderService := service.NewOrderService(orderUsecase)
+	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService)
+	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
