@@ -726,6 +726,74 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/order.v1.Order'
+    /v1/payments:
+        get:
+            tags:
+                - PaymentService
+            operationId: PaymentService_ListPayments
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：order_id、type、status、transaction_id、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：amount、notified_at、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/payment.v1.PaymentSet'
+    /v1/payments/notify:
+        post:
+            tags:
+                - PaymentService
+            operationId: PaymentService_NotifyPayment
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/payment.v1.NotifyPaymentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/payment.v1.Payment'
+    /v1/payments/{id}:
+        get:
+            tags:
+                - PaymentService
+            operationId: PaymentService_GetPayment
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/payment.v1.Payment'
     /v1/players:
         get:
             tags:
@@ -1747,6 +1815,67 @@ components:
             properties:
                 id:
                     type: string
+        payment.v1.NotifyPaymentRequest:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                transactionId:
+                    type: string
+                amount:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：success / failed / closed
+                rawCallback:
+                    type: string
+                prepayId:
+                    type: string
+        payment.v1.Payment:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderId:
+                    type: string
+                type:
+                    type: string
+                    description: type 取值：pay / refund
+                prepayId:
+                    type: string
+                transactionId:
+                    type: string
+                    description: transaction_id 是微信支付订单号（回调幂等键）
+                refundId:
+                    type: string
+                    description: refund_id 是微信退款单号
+                amount:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：success / failed / closed
+                rawCallback:
+                    type: string
+                    description: raw_callback 是微信回调原文 JSON
+                notifiedAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Payment 是支付流水（含支付与退款流水）。
+        payment.v1.PaymentSet:
+            type: object
+            properties:
+                payments:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/payment.v1.Payment'
+                nextPageToken:
+                    type: string
         player.v1.CreatePlayerRequest:
             type: object
             properties:
@@ -2094,6 +2223,8 @@ tags:
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
     - name: OrderService
       description: OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
+    - name: PaymentService
+      description: PaymentService 是后台支付流水管理的 BFF，只声明 HTTP 绑定。
     - name: PlayerService
       description: PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
     - name: RegistrationService

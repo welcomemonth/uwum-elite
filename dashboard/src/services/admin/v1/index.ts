@@ -1230,6 +1230,134 @@ export type orderv1_CancelOrderRequest = {
   cancelReason: string | undefined;
 };
 
+// PaymentService 是后台支付流水管理的 BFF，只声明 HTTP 绑定。
+export interface PaymentService {
+  ListPayments(request: paymentv1_ListPaymentsRequest): Promise<paymentv1_PaymentSet>;
+  GetPayment(request: paymentv1_GetPaymentRequest): Promise<paymentv1_Payment>;
+  NotifyPayment(request: paymentv1_NotifyPaymentRequest): Promise<paymentv1_Payment>;
+}
+
+export function createPaymentServiceClient(
+  handler: RequestHandler
+): PaymentService {
+  return {
+    ListPayments(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/payments`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PaymentService",
+        method: "ListPayments",
+      }) as Promise<paymentv1_PaymentSet>;
+    },
+    GetPayment(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/payments/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PaymentService",
+        method: "GetPayment",
+      }) as Promise<paymentv1_Payment>;
+    },
+    NotifyPayment(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/payments/notify`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "PaymentService",
+        method: "NotifyPayment",
+      }) as Promise<paymentv1_Payment>;
+    },
+  };
+}
+export type paymentv1_ListPaymentsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：order_id、type、status、transaction_id、created_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：amount、notified_at、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type paymentv1_PaymentSet = {
+  payments: paymentv1_Payment[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// Payment 是支付流水（含支付与退款流水）。
+export type paymentv1_Payment = {
+  id: string | undefined;
+  orderId: string | undefined;
+  // type 取值：pay / refund
+  type: string | undefined;
+  prepayId: string | undefined;
+  // transaction_id 是微信支付订单号（回调幂等键）
+  transactionId: string | undefined;
+  // refund_id 是微信退款单号
+  refundId: string | undefined;
+  amount: number | undefined;
+  // status 取值：success / failed / closed
+  status: string | undefined;
+  // raw_callback 是微信回调原文 JSON
+  rawCallback: string | undefined;
+  notifiedAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type paymentv1_GetPaymentRequest = {
+  id: string | undefined;
+};
+
+export type paymentv1_NotifyPaymentRequest = {
+  orderId: string | undefined;
+  transactionId: string | undefined;
+  amount: number | undefined;
+  // status 取值：success / failed / closed
+  status: string | undefined;
+  rawCallback: string | undefined;
+  prepayId: string | undefined;
+};
+
 // PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
 export interface PlayerService {
   ListPlayers(request: playerv1_ListPlayersRequest): Promise<playerv1_PlayerSet>;

@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package payment.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/payment/v1;paymentv1";
+option java_multiple_files = true;
+option java_package = "api.payment.v1";
+
+// Payment 是支付流水（含支付与退款流水）。
+message Payment {
+  string id = 1;
+  string order_id = 2;
+  // type 取值：pay / refund
+  string type = 3;
+  string prepay_id = 4;
+  // transaction_id 是微信支付订单号（回调幂等键）
+  string transaction_id = 5;
+  // refund_id 是微信退款单号
+  string refund_id = 6;
+  int64 amount = 7;
+  // status 取值：success / failed / closed
+  string status = 8;
+  // raw_callback 是微信回调原文 JSON
+  string raw_callback = 9;
+  google.protobuf.Timestamp notified_at = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message PaymentSet {
+  repeated Payment payments = 1;
+  string next_page_token = 2;
+}
+
+message ListPaymentsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：order_id、type、status、transaction_id、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：amount、notified_at、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetPaymentRequest {
+  string id = 1;
+}
+
+message NotifyPaymentRequest {
+  string order_id = 1;
+  string transaction_id = 2;
+  int64 amount = 3;
+  // status 取值：success / failed / closed
+  string status = 4;
+  string raw_callback = 5;
+  string prepay_id = 6;
+}
+
+// PaymentService 是支付领域契约，不带 HTTP 注解。
+service PaymentService {
+  rpc ListPayments(ListPaymentsRequest) returns (PaymentSet) {}
+  rpc GetPayment(GetPaymentRequest) returns (Payment) {}
+  rpc NotifyPayment(NotifyPaymentRequest) returns (Payment) {}
+}

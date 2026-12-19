@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package payment.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/payment/v1;paymentv1";
+option java_multiple_files = true;
+option java_package = "api.payment.v1";
+
+// ErrorReason 是支付域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 支付流水不存在
+  PAYMENT_NOT_FOUND = 1;
+  // 支付流水 ID 不是合法 UUID
+  INVALID_PAYMENT_ID = 2;
+  // 支付回调字段校验失败（交易号、金额、状态等）
+  INVALID_PAYMENT_PARAMETER = 3;
+  // 订单当前状态不允许支付入账
+  INVALID_PAYMENT_STATUS = 4;
+  // 交易号/退款单号重复
+  PAYMENT_TRANSACTION_DUPLICATE = 5;
+}

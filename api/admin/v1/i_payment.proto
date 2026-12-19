@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "payment/v1/payment.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// PaymentService 是后台支付流水管理的 BFF，只声明 HTTP 绑定。
+service PaymentService {
+  rpc ListPayments (payment.v1.ListPaymentsRequest) returns (payment.v1.PaymentSet) {
+    option (google.api.http) = {
+      get: "/v1/payments"
+    };
+  }
+
+  rpc GetPayment (payment.v1.GetPaymentRequest) returns (payment.v1.Payment) {
+    option (google.api.http) = {
+      get: "/v1/payments/{id}"
+    };
+  }
+
+  rpc NotifyPayment (payment.v1.NotifyPaymentRequest) returns (payment.v1.Payment) {
+    option (google.api.http) = {
+      post: "/v1/payments/notify"
+      body: "*"
+    };
+  }
+}
