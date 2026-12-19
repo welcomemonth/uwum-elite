@@ -13,6 +13,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/materialcontact"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -20,6 +21,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
@@ -360,6 +363,19 @@ func init() {
 	lotterysessionDescID := lotterysessionMixinFields0[0].Descriptor()
 	// lotterysession.DefaultID holds the default value on creation for the id field.
 	lotterysession.DefaultID = lotterysessionDescID.Default.(func() uuid.UUID)
+	materialcontactMixin := schema.MaterialContact{}.Mixin()
+	materialcontactMixinFields0 := materialcontactMixin[0].Fields()
+	_ = materialcontactMixinFields0
+	materialcontactFields := schema.MaterialContact{}.Fields()
+	_ = materialcontactFields
+	// materialcontactDescCreatedAt is the schema descriptor for created_at field.
+	materialcontactDescCreatedAt := materialcontactFields[3].Descriptor()
+	// materialcontact.DefaultCreatedAt holds the default value on creation for the created_at field.
+	materialcontact.DefaultCreatedAt = materialcontactDescCreatedAt.Default.(func() time.Time)
+	// materialcontactDescID is the schema descriptor for id field.
+	materialcontactDescID := materialcontactMixinFields0[0].Descriptor()
+	// materialcontact.DefaultID holds the default value on creation for the id field.
+	materialcontact.DefaultID = materialcontactDescID.Default.(func() uuid.UUID)
 	orderMixin := schema.Order{}.Mixin()
 	orderMixinFields0 := orderMixin[0].Fields()
 	_ = orderMixinFields0
@@ -637,6 +653,57 @@ func init() {
 	registrationDescID := registrationMixinFields0[0].Descriptor()
 	// registration.DefaultID holds the default value on creation for the id field.
 	registration.DefaultID = registrationDescID.Default.(func() uuid.UUID)
+	registrationformFields := schema.RegistrationForm{}.Fields()
+	_ = registrationformFields
+	// registrationformDescCreatedAt is the schema descriptor for created_at field.
+	registrationformDescCreatedAt := registrationformFields[6].Descriptor()
+	// registrationform.DefaultCreatedAt holds the default value on creation for the created_at field.
+	registrationform.DefaultCreatedAt = registrationformDescCreatedAt.Default.(func() time.Time)
+	// registrationformDescUpdatedAt is the schema descriptor for updated_at field.
+	registrationformDescUpdatedAt := registrationformFields[7].Descriptor()
+	// registrationform.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	registrationform.DefaultUpdatedAt = registrationformDescUpdatedAt.Default.(func() time.Time)
+	// registrationform.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	registrationform.UpdateDefaultUpdatedAt = registrationformDescUpdatedAt.UpdateDefault.(func() time.Time)
+	registrationmaterialMixin := schema.RegistrationMaterial{}.Mixin()
+	registrationmaterialMixinFields0 := registrationmaterialMixin[0].Fields()
+	_ = registrationmaterialMixinFields0
+	registrationmaterialFields := schema.RegistrationMaterial{}.Fields()
+	_ = registrationmaterialFields
+	// registrationmaterialDescKind is the schema descriptor for kind field.
+	registrationmaterialDescKind := registrationmaterialFields[1].Descriptor()
+	// registrationmaterial.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	registrationmaterial.KindValidator = registrationmaterialDescKind.Validators[0].(func(string) error)
+	// registrationmaterialDescPath is the schema descriptor for path field.
+	registrationmaterialDescPath := registrationmaterialFields[2].Descriptor()
+	// registrationmaterial.PathValidator is a validator for the "path" field. It is called by the builders before save.
+	registrationmaterial.PathValidator = registrationmaterialDescPath.Validators[0].(func(string) error)
+	// registrationmaterialDescOriginalName is the schema descriptor for original_name field.
+	registrationmaterialDescOriginalName := registrationmaterialFields[3].Descriptor()
+	// registrationmaterial.OriginalNameValidator is a validator for the "original_name" field. It is called by the builders before save.
+	registrationmaterial.OriginalNameValidator = registrationmaterialDescOriginalName.Validators[0].(func(string) error)
+	// registrationmaterialDescSizeBytes is the schema descriptor for size_bytes field.
+	registrationmaterialDescSizeBytes := registrationmaterialFields[4].Descriptor()
+	// registrationmaterial.SizeBytesValidator is a validator for the "size_bytes" field. It is called by the builders before save.
+	registrationmaterial.SizeBytesValidator = registrationmaterialDescSizeBytes.Validators[0].(func(int64) error)
+	// registrationmaterialDescMimeType is the schema descriptor for mime_type field.
+	registrationmaterialDescMimeType := registrationmaterialFields[5].Descriptor()
+	// registrationmaterial.MimeTypeValidator is a validator for the "mime_type" field. It is called by the builders before save.
+	registrationmaterial.MimeTypeValidator = registrationmaterialDescMimeType.Validators[0].(func(string) error)
+	// registrationmaterialDescStatus is the schema descriptor for status field.
+	registrationmaterialDescStatus := registrationmaterialFields[8].Descriptor()
+	// registrationmaterial.DefaultStatus holds the default value on creation for the status field.
+	registrationmaterial.DefaultStatus = registrationmaterialDescStatus.Default.(string)
+	// registrationmaterial.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	registrationmaterial.StatusValidator = registrationmaterialDescStatus.Validators[0].(func(string) error)
+	// registrationmaterialDescUploadedAt is the schema descriptor for uploaded_at field.
+	registrationmaterialDescUploadedAt := registrationmaterialFields[9].Descriptor()
+	// registrationmaterial.DefaultUploadedAt holds the default value on creation for the uploaded_at field.
+	registrationmaterial.DefaultUploadedAt = registrationmaterialDescUploadedAt.Default.(func() time.Time)
+	// registrationmaterialDescID is the schema descriptor for id field.
+	registrationmaterialDescID := registrationmaterialMixinFields0[0].Descriptor()
+	// registrationmaterial.DefaultID holds the default value on creation for the id field.
+	registrationmaterial.DefaultID = registrationmaterialDescID.Default.(func() uuid.UUID)
 	seasonMixin := schema.Season{}.Mixin()
 	seasonMixinFields0 := seasonMixin[0].Fields()
 	_ = seasonMixinFields0

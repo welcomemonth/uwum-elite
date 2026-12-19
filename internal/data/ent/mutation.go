@@ -19,6 +19,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/materialcontact"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -27,6 +28,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 )
@@ -40,22 +43,25 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAddOnService   = "AddOnService"
-	TypeAdmin          = "Admin"
-	TypeEvent          = "Event"
-	TypeEventGroup     = "EventGroup"
-	TypeLotteryEntry   = "LotteryEntry"
-	TypeLotteryGroup   = "LotteryGroup"
-	TypeLotterySession = "LotterySession"
-	TypeOrder          = "Order"
-	TypeOrderItem      = "OrderItem"
-	TypePayment        = "Payment"
-	TypePlayer         = "Player"
-	TypePublicLink     = "PublicLink"
-	TypeRefundTicket   = "RefundTicket"
-	TypeRegistration   = "Registration"
-	TypeSeason         = "Season"
-	TypeWaitlist       = "Waitlist"
+	TypeAddOnService         = "AddOnService"
+	TypeAdmin                = "Admin"
+	TypeEvent                = "Event"
+	TypeEventGroup           = "EventGroup"
+	TypeLotteryEntry         = "LotteryEntry"
+	TypeLotteryGroup         = "LotteryGroup"
+	TypeLotterySession       = "LotterySession"
+	TypeMaterialContact      = "MaterialContact"
+	TypeOrder                = "Order"
+	TypeOrderItem            = "OrderItem"
+	TypePayment              = "Payment"
+	TypePlayer               = "Player"
+	TypePublicLink           = "PublicLink"
+	TypeRefundTicket         = "RefundTicket"
+	TypeRegistration         = "Registration"
+	TypeRegistrationForm     = "RegistrationForm"
+	TypeRegistrationMaterial = "RegistrationMaterial"
+	TypeSeason               = "Season"
+	TypeWaitlist             = "Waitlist"
 )
 
 // AddOnServiceMutation represents an operation that mutates the AddOnService nodes in the graph.
@@ -7517,6 +7523,541 @@ func (m *LotterySessionMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *LotterySessionMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown LotterySession edge %s", name)
+}
+
+// MaterialContactMutation represents an operation that mutates the MaterialContact nodes in the graph.
+type MaterialContactMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uuid.UUID
+	registration_id     *uuid.UUID
+	note                *string
+	created_by_admin_id *uuid.UUID
+	created_at          *time.Time
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*MaterialContact, error)
+	predicates          []predicate.MaterialContact
+}
+
+var _ ent.Mutation = (*MaterialContactMutation)(nil)
+
+// materialcontactOption allows management of the mutation configuration using functional options.
+type materialcontactOption func(*MaterialContactMutation)
+
+// newMaterialContactMutation creates new mutation for the MaterialContact entity.
+func newMaterialContactMutation(c config, op Op, opts ...materialcontactOption) *MaterialContactMutation {
+	m := &MaterialContactMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMaterialContact,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMaterialContactID sets the ID field of the mutation.
+func withMaterialContactID(id uuid.UUID) materialcontactOption {
+	return func(m *MaterialContactMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MaterialContact
+		)
+		m.oldValue = func(ctx context.Context) (*MaterialContact, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MaterialContact.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMaterialContact sets the old MaterialContact of the mutation.
+func withMaterialContact(node *MaterialContact) materialcontactOption {
+	return func(m *MaterialContactMutation) {
+		m.oldValue = func(context.Context) (*MaterialContact, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MaterialContactMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MaterialContactMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MaterialContact entities.
+func (m *MaterialContactMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MaterialContactMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MaterialContactMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MaterialContact.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetRegistrationID sets the "registration_id" field.
+func (m *MaterialContactMutation) SetRegistrationID(u uuid.UUID) {
+	m.registration_id = &u
+}
+
+// RegistrationID returns the value of the "registration_id" field in the mutation.
+func (m *MaterialContactMutation) RegistrationID() (r uuid.UUID, exists bool) {
+	v := m.registration_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRegistrationID returns the old "registration_id" field's value of the MaterialContact entity.
+// If the MaterialContact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaterialContactMutation) OldRegistrationID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRegistrationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRegistrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRegistrationID: %w", err)
+	}
+	return oldValue.RegistrationID, nil
+}
+
+// ResetRegistrationID resets all changes to the "registration_id" field.
+func (m *MaterialContactMutation) ResetRegistrationID() {
+	m.registration_id = nil
+}
+
+// SetNote sets the "note" field.
+func (m *MaterialContactMutation) SetNote(s string) {
+	m.note = &s
+}
+
+// Note returns the value of the "note" field in the mutation.
+func (m *MaterialContactMutation) Note() (r string, exists bool) {
+	v := m.note
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNote returns the old "note" field's value of the MaterialContact entity.
+// If the MaterialContact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaterialContactMutation) OldNote(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNote is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNote requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNote: %w", err)
+	}
+	return oldValue.Note, nil
+}
+
+// ClearNote clears the value of the "note" field.
+func (m *MaterialContactMutation) ClearNote() {
+	m.note = nil
+	m.clearedFields[materialcontact.FieldNote] = struct{}{}
+}
+
+// NoteCleared returns if the "note" field was cleared in this mutation.
+func (m *MaterialContactMutation) NoteCleared() bool {
+	_, ok := m.clearedFields[materialcontact.FieldNote]
+	return ok
+}
+
+// ResetNote resets all changes to the "note" field.
+func (m *MaterialContactMutation) ResetNote() {
+	m.note = nil
+	delete(m.clearedFields, materialcontact.FieldNote)
+}
+
+// SetCreatedByAdminID sets the "created_by_admin_id" field.
+func (m *MaterialContactMutation) SetCreatedByAdminID(u uuid.UUID) {
+	m.created_by_admin_id = &u
+}
+
+// CreatedByAdminID returns the value of the "created_by_admin_id" field in the mutation.
+func (m *MaterialContactMutation) CreatedByAdminID() (r uuid.UUID, exists bool) {
+	v := m.created_by_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedByAdminID returns the old "created_by_admin_id" field's value of the MaterialContact entity.
+// If the MaterialContact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaterialContactMutation) OldCreatedByAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedByAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedByAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedByAdminID: %w", err)
+	}
+	return oldValue.CreatedByAdminID, nil
+}
+
+// ClearCreatedByAdminID clears the value of the "created_by_admin_id" field.
+func (m *MaterialContactMutation) ClearCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	m.clearedFields[materialcontact.FieldCreatedByAdminID] = struct{}{}
+}
+
+// CreatedByAdminIDCleared returns if the "created_by_admin_id" field was cleared in this mutation.
+func (m *MaterialContactMutation) CreatedByAdminIDCleared() bool {
+	_, ok := m.clearedFields[materialcontact.FieldCreatedByAdminID]
+	return ok
+}
+
+// ResetCreatedByAdminID resets all changes to the "created_by_admin_id" field.
+func (m *MaterialContactMutation) ResetCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	delete(m.clearedFields, materialcontact.FieldCreatedByAdminID)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MaterialContactMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MaterialContactMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MaterialContact entity.
+// If the MaterialContact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaterialContactMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MaterialContactMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the MaterialContactMutation builder.
+func (m *MaterialContactMutation) Where(ps ...predicate.MaterialContact) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MaterialContactMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MaterialContactMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MaterialContact, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MaterialContactMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MaterialContactMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MaterialContact).
+func (m *MaterialContactMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MaterialContactMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.registration_id != nil {
+		fields = append(fields, materialcontact.FieldRegistrationID)
+	}
+	if m.note != nil {
+		fields = append(fields, materialcontact.FieldNote)
+	}
+	if m.created_by_admin_id != nil {
+		fields = append(fields, materialcontact.FieldCreatedByAdminID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, materialcontact.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MaterialContactMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case materialcontact.FieldRegistrationID:
+		return m.RegistrationID()
+	case materialcontact.FieldNote:
+		return m.Note()
+	case materialcontact.FieldCreatedByAdminID:
+		return m.CreatedByAdminID()
+	case materialcontact.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MaterialContactMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case materialcontact.FieldRegistrationID:
+		return m.OldRegistrationID(ctx)
+	case materialcontact.FieldNote:
+		return m.OldNote(ctx)
+	case materialcontact.FieldCreatedByAdminID:
+		return m.OldCreatedByAdminID(ctx)
+	case materialcontact.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MaterialContact field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MaterialContactMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case materialcontact.FieldRegistrationID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRegistrationID(v)
+		return nil
+	case materialcontact.FieldNote:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNote(v)
+		return nil
+	case materialcontact.FieldCreatedByAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedByAdminID(v)
+		return nil
+	case materialcontact.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MaterialContact field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MaterialContactMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MaterialContactMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MaterialContactMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown MaterialContact numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MaterialContactMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(materialcontact.FieldNote) {
+		fields = append(fields, materialcontact.FieldNote)
+	}
+	if m.FieldCleared(materialcontact.FieldCreatedByAdminID) {
+		fields = append(fields, materialcontact.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MaterialContactMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MaterialContactMutation) ClearField(name string) error {
+	switch name {
+	case materialcontact.FieldNote:
+		m.ClearNote()
+		return nil
+	case materialcontact.FieldCreatedByAdminID:
+		m.ClearCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown MaterialContact nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MaterialContactMutation) ResetField(name string) error {
+	switch name {
+	case materialcontact.FieldRegistrationID:
+		m.ResetRegistrationID()
+		return nil
+	case materialcontact.FieldNote:
+		m.ResetNote()
+		return nil
+	case materialcontact.FieldCreatedByAdminID:
+		m.ResetCreatedByAdminID()
+		return nil
+	case materialcontact.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MaterialContact field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MaterialContactMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MaterialContactMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MaterialContactMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MaterialContactMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MaterialContactMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MaterialContactMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MaterialContactMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MaterialContact unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MaterialContactMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MaterialContact edge %s", name)
 }
 
 // OrderMutation represents an operation that mutates the Order nodes in the graph.
@@ -15006,6 +15547,1801 @@ func (m *RegistrationMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *RegistrationMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Registration edge %s", name)
+}
+
+// RegistrationFormMutation represents an operation that mutates the RegistrationForm nodes in the graph.
+type RegistrationFormMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *uuid.UUID
+	program_name    *string
+	teacher_name    *string
+	express_address *string
+	work_intro      *string
+	special_req     *string
+	created_at      *time.Time
+	updated_at      *time.Time
+	clearedFields   map[string]struct{}
+	done            bool
+	oldValue        func(context.Context) (*RegistrationForm, error)
+	predicates      []predicate.RegistrationForm
+}
+
+var _ ent.Mutation = (*RegistrationFormMutation)(nil)
+
+// registrationformOption allows management of the mutation configuration using functional options.
+type registrationformOption func(*RegistrationFormMutation)
+
+// newRegistrationFormMutation creates new mutation for the RegistrationForm entity.
+func newRegistrationFormMutation(c config, op Op, opts ...registrationformOption) *RegistrationFormMutation {
+	m := &RegistrationFormMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeRegistrationForm,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withRegistrationFormID sets the ID field of the mutation.
+func withRegistrationFormID(id uuid.UUID) registrationformOption {
+	return func(m *RegistrationFormMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *RegistrationForm
+		)
+		m.oldValue = func(ctx context.Context) (*RegistrationForm, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().RegistrationForm.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withRegistrationForm sets the old RegistrationForm of the mutation.
+func withRegistrationForm(node *RegistrationForm) registrationformOption {
+	return func(m *RegistrationFormMutation) {
+		m.oldValue = func(context.Context) (*RegistrationForm, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m RegistrationFormMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m RegistrationFormMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of RegistrationForm entities.
+func (m *RegistrationFormMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *RegistrationFormMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *RegistrationFormMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().RegistrationForm.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetProgramName sets the "program_name" field.
+func (m *RegistrationFormMutation) SetProgramName(s string) {
+	m.program_name = &s
+}
+
+// ProgramName returns the value of the "program_name" field in the mutation.
+func (m *RegistrationFormMutation) ProgramName() (r string, exists bool) {
+	v := m.program_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProgramName returns the old "program_name" field's value of the RegistrationForm entity.
+// If the RegistrationForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationFormMutation) OldProgramName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProgramName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProgramName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProgramName: %w", err)
+	}
+	return oldValue.ProgramName, nil
+}
+
+// ClearProgramName clears the value of the "program_name" field.
+func (m *RegistrationFormMutation) ClearProgramName() {
+	m.program_name = nil
+	m.clearedFields[registrationform.FieldProgramName] = struct{}{}
+}
+
+// ProgramNameCleared returns if the "program_name" field was cleared in this mutation.
+func (m *RegistrationFormMutation) ProgramNameCleared() bool {
+	_, ok := m.clearedFields[registrationform.FieldProgramName]
+	return ok
+}
+
+// ResetProgramName resets all changes to the "program_name" field.
+func (m *RegistrationFormMutation) ResetProgramName() {
+	m.program_name = nil
+	delete(m.clearedFields, registrationform.FieldProgramName)
+}
+
+// SetTeacherName sets the "teacher_name" field.
+func (m *RegistrationFormMutation) SetTeacherName(s string) {
+	m.teacher_name = &s
+}
+
+// TeacherName returns the value of the "teacher_name" field in the mutation.
+func (m *RegistrationFormMutation) TeacherName() (r string, exists bool) {
+	v := m.teacher_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTeacherName returns the old "teacher_name" field's value of the RegistrationForm entity.
+// If the RegistrationForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationFormMutation) OldTeacherName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTeacherName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTeacherName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTeacherName: %w", err)
+	}
+	return oldValue.TeacherName, nil
+}
+
+// ClearTeacherName clears the value of the "teacher_name" field.
+func (m *RegistrationFormMutation) ClearTeacherName() {
+	m.teacher_name = nil
+	m.clearedFields[registrationform.FieldTeacherName] = struct{}{}
+}
+
+// TeacherNameCleared returns if the "teacher_name" field was cleared in this mutation.
+func (m *RegistrationFormMutation) TeacherNameCleared() bool {
+	_, ok := m.clearedFields[registrationform.FieldTeacherName]
+	return ok
+}
+
+// ResetTeacherName resets all changes to the "teacher_name" field.
+func (m *RegistrationFormMutation) ResetTeacherName() {
+	m.teacher_name = nil
+	delete(m.clearedFields, registrationform.FieldTeacherName)
+}
+
+// SetExpressAddress sets the "express_address" field.
+func (m *RegistrationFormMutation) SetExpressAddress(s string) {
+	m.express_address = &s
+}
+
+// ExpressAddress returns the value of the "express_address" field in the mutation.
+func (m *RegistrationFormMutation) ExpressAddress() (r string, exists bool) {
+	v := m.express_address
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpressAddress returns the old "express_address" field's value of the RegistrationForm entity.
+// If the RegistrationForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationFormMutation) OldExpressAddress(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpressAddress is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpressAddress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpressAddress: %w", err)
+	}
+	return oldValue.ExpressAddress, nil
+}
+
+// ClearExpressAddress clears the value of the "express_address" field.
+func (m *RegistrationFormMutation) ClearExpressAddress() {
+	m.express_address = nil
+	m.clearedFields[registrationform.FieldExpressAddress] = struct{}{}
+}
+
+// ExpressAddressCleared returns if the "express_address" field was cleared in this mutation.
+func (m *RegistrationFormMutation) ExpressAddressCleared() bool {
+	_, ok := m.clearedFields[registrationform.FieldExpressAddress]
+	return ok
+}
+
+// ResetExpressAddress resets all changes to the "express_address" field.
+func (m *RegistrationFormMutation) ResetExpressAddress() {
+	m.express_address = nil
+	delete(m.clearedFields, registrationform.FieldExpressAddress)
+}
+
+// SetWorkIntro sets the "work_intro" field.
+func (m *RegistrationFormMutation) SetWorkIntro(s string) {
+	m.work_intro = &s
+}
+
+// WorkIntro returns the value of the "work_intro" field in the mutation.
+func (m *RegistrationFormMutation) WorkIntro() (r string, exists bool) {
+	v := m.work_intro
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkIntro returns the old "work_intro" field's value of the RegistrationForm entity.
+// If the RegistrationForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationFormMutation) OldWorkIntro(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkIntro is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkIntro requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkIntro: %w", err)
+	}
+	return oldValue.WorkIntro, nil
+}
+
+// ClearWorkIntro clears the value of the "work_intro" field.
+func (m *RegistrationFormMutation) ClearWorkIntro() {
+	m.work_intro = nil
+	m.clearedFields[registrationform.FieldWorkIntro] = struct{}{}
+}
+
+// WorkIntroCleared returns if the "work_intro" field was cleared in this mutation.
+func (m *RegistrationFormMutation) WorkIntroCleared() bool {
+	_, ok := m.clearedFields[registrationform.FieldWorkIntro]
+	return ok
+}
+
+// ResetWorkIntro resets all changes to the "work_intro" field.
+func (m *RegistrationFormMutation) ResetWorkIntro() {
+	m.work_intro = nil
+	delete(m.clearedFields, registrationform.FieldWorkIntro)
+}
+
+// SetSpecialReq sets the "special_req" field.
+func (m *RegistrationFormMutation) SetSpecialReq(s string) {
+	m.special_req = &s
+}
+
+// SpecialReq returns the value of the "special_req" field in the mutation.
+func (m *RegistrationFormMutation) SpecialReq() (r string, exists bool) {
+	v := m.special_req
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSpecialReq returns the old "special_req" field's value of the RegistrationForm entity.
+// If the RegistrationForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationFormMutation) OldSpecialReq(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSpecialReq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSpecialReq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSpecialReq: %w", err)
+	}
+	return oldValue.SpecialReq, nil
+}
+
+// ClearSpecialReq clears the value of the "special_req" field.
+func (m *RegistrationFormMutation) ClearSpecialReq() {
+	m.special_req = nil
+	m.clearedFields[registrationform.FieldSpecialReq] = struct{}{}
+}
+
+// SpecialReqCleared returns if the "special_req" field was cleared in this mutation.
+func (m *RegistrationFormMutation) SpecialReqCleared() bool {
+	_, ok := m.clearedFields[registrationform.FieldSpecialReq]
+	return ok
+}
+
+// ResetSpecialReq resets all changes to the "special_req" field.
+func (m *RegistrationFormMutation) ResetSpecialReq() {
+	m.special_req = nil
+	delete(m.clearedFields, registrationform.FieldSpecialReq)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *RegistrationFormMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *RegistrationFormMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the RegistrationForm entity.
+// If the RegistrationForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationFormMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *RegistrationFormMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *RegistrationFormMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *RegistrationFormMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the RegistrationForm entity.
+// If the RegistrationForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationFormMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *RegistrationFormMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the RegistrationFormMutation builder.
+func (m *RegistrationFormMutation) Where(ps ...predicate.RegistrationForm) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the RegistrationFormMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *RegistrationFormMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.RegistrationForm, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *RegistrationFormMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *RegistrationFormMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (RegistrationForm).
+func (m *RegistrationFormMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *RegistrationFormMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.program_name != nil {
+		fields = append(fields, registrationform.FieldProgramName)
+	}
+	if m.teacher_name != nil {
+		fields = append(fields, registrationform.FieldTeacherName)
+	}
+	if m.express_address != nil {
+		fields = append(fields, registrationform.FieldExpressAddress)
+	}
+	if m.work_intro != nil {
+		fields = append(fields, registrationform.FieldWorkIntro)
+	}
+	if m.special_req != nil {
+		fields = append(fields, registrationform.FieldSpecialReq)
+	}
+	if m.created_at != nil {
+		fields = append(fields, registrationform.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, registrationform.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *RegistrationFormMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case registrationform.FieldProgramName:
+		return m.ProgramName()
+	case registrationform.FieldTeacherName:
+		return m.TeacherName()
+	case registrationform.FieldExpressAddress:
+		return m.ExpressAddress()
+	case registrationform.FieldWorkIntro:
+		return m.WorkIntro()
+	case registrationform.FieldSpecialReq:
+		return m.SpecialReq()
+	case registrationform.FieldCreatedAt:
+		return m.CreatedAt()
+	case registrationform.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *RegistrationFormMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case registrationform.FieldProgramName:
+		return m.OldProgramName(ctx)
+	case registrationform.FieldTeacherName:
+		return m.OldTeacherName(ctx)
+	case registrationform.FieldExpressAddress:
+		return m.OldExpressAddress(ctx)
+	case registrationform.FieldWorkIntro:
+		return m.OldWorkIntro(ctx)
+	case registrationform.FieldSpecialReq:
+		return m.OldSpecialReq(ctx)
+	case registrationform.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case registrationform.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown RegistrationForm field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RegistrationFormMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case registrationform.FieldProgramName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProgramName(v)
+		return nil
+	case registrationform.FieldTeacherName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTeacherName(v)
+		return nil
+	case registrationform.FieldExpressAddress:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpressAddress(v)
+		return nil
+	case registrationform.FieldWorkIntro:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkIntro(v)
+		return nil
+	case registrationform.FieldSpecialReq:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSpecialReq(v)
+		return nil
+	case registrationform.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case registrationform.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RegistrationForm field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *RegistrationFormMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *RegistrationFormMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RegistrationFormMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown RegistrationForm numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *RegistrationFormMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(registrationform.FieldProgramName) {
+		fields = append(fields, registrationform.FieldProgramName)
+	}
+	if m.FieldCleared(registrationform.FieldTeacherName) {
+		fields = append(fields, registrationform.FieldTeacherName)
+	}
+	if m.FieldCleared(registrationform.FieldExpressAddress) {
+		fields = append(fields, registrationform.FieldExpressAddress)
+	}
+	if m.FieldCleared(registrationform.FieldWorkIntro) {
+		fields = append(fields, registrationform.FieldWorkIntro)
+	}
+	if m.FieldCleared(registrationform.FieldSpecialReq) {
+		fields = append(fields, registrationform.FieldSpecialReq)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *RegistrationFormMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *RegistrationFormMutation) ClearField(name string) error {
+	switch name {
+	case registrationform.FieldProgramName:
+		m.ClearProgramName()
+		return nil
+	case registrationform.FieldTeacherName:
+		m.ClearTeacherName()
+		return nil
+	case registrationform.FieldExpressAddress:
+		m.ClearExpressAddress()
+		return nil
+	case registrationform.FieldWorkIntro:
+		m.ClearWorkIntro()
+		return nil
+	case registrationform.FieldSpecialReq:
+		m.ClearSpecialReq()
+		return nil
+	}
+	return fmt.Errorf("unknown RegistrationForm nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *RegistrationFormMutation) ResetField(name string) error {
+	switch name {
+	case registrationform.FieldProgramName:
+		m.ResetProgramName()
+		return nil
+	case registrationform.FieldTeacherName:
+		m.ResetTeacherName()
+		return nil
+	case registrationform.FieldExpressAddress:
+		m.ResetExpressAddress()
+		return nil
+	case registrationform.FieldWorkIntro:
+		m.ResetWorkIntro()
+		return nil
+	case registrationform.FieldSpecialReq:
+		m.ResetSpecialReq()
+		return nil
+	case registrationform.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case registrationform.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown RegistrationForm field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *RegistrationFormMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *RegistrationFormMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *RegistrationFormMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *RegistrationFormMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *RegistrationFormMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *RegistrationFormMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *RegistrationFormMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown RegistrationForm unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *RegistrationFormMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown RegistrationForm edge %s", name)
+}
+
+// RegistrationMaterialMutation represents an operation that mutates the RegistrationMaterial nodes in the graph.
+type RegistrationMaterialMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *uuid.UUID
+	registration_id      *uuid.UUID
+	kind                 *string
+	_path                *string
+	original_name        *string
+	size_bytes           *int64
+	addsize_bytes        *int64
+	mime_type            *string
+	uploaded_by_user_id  *uuid.UUID
+	uploaded_by_admin_id *uuid.UUID
+	status               *string
+	uploaded_at          *time.Time
+	deleted_at           *time.Time
+	cleaned_at           *time.Time
+	clearedFields        map[string]struct{}
+	done                 bool
+	oldValue             func(context.Context) (*RegistrationMaterial, error)
+	predicates           []predicate.RegistrationMaterial
+}
+
+var _ ent.Mutation = (*RegistrationMaterialMutation)(nil)
+
+// registrationmaterialOption allows management of the mutation configuration using functional options.
+type registrationmaterialOption func(*RegistrationMaterialMutation)
+
+// newRegistrationMaterialMutation creates new mutation for the RegistrationMaterial entity.
+func newRegistrationMaterialMutation(c config, op Op, opts ...registrationmaterialOption) *RegistrationMaterialMutation {
+	m := &RegistrationMaterialMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeRegistrationMaterial,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withRegistrationMaterialID sets the ID field of the mutation.
+func withRegistrationMaterialID(id uuid.UUID) registrationmaterialOption {
+	return func(m *RegistrationMaterialMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *RegistrationMaterial
+		)
+		m.oldValue = func(ctx context.Context) (*RegistrationMaterial, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().RegistrationMaterial.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withRegistrationMaterial sets the old RegistrationMaterial of the mutation.
+func withRegistrationMaterial(node *RegistrationMaterial) registrationmaterialOption {
+	return func(m *RegistrationMaterialMutation) {
+		m.oldValue = func(context.Context) (*RegistrationMaterial, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m RegistrationMaterialMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m RegistrationMaterialMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of RegistrationMaterial entities.
+func (m *RegistrationMaterialMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *RegistrationMaterialMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *RegistrationMaterialMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().RegistrationMaterial.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetRegistrationID sets the "registration_id" field.
+func (m *RegistrationMaterialMutation) SetRegistrationID(u uuid.UUID) {
+	m.registration_id = &u
+}
+
+// RegistrationID returns the value of the "registration_id" field in the mutation.
+func (m *RegistrationMaterialMutation) RegistrationID() (r uuid.UUID, exists bool) {
+	v := m.registration_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRegistrationID returns the old "registration_id" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldRegistrationID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRegistrationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRegistrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRegistrationID: %w", err)
+	}
+	return oldValue.RegistrationID, nil
+}
+
+// ResetRegistrationID resets all changes to the "registration_id" field.
+func (m *RegistrationMaterialMutation) ResetRegistrationID() {
+	m.registration_id = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *RegistrationMaterialMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *RegistrationMaterialMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *RegistrationMaterialMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetPath sets the "path" field.
+func (m *RegistrationMaterialMutation) SetPath(s string) {
+	m._path = &s
+}
+
+// Path returns the value of the "path" field in the mutation.
+func (m *RegistrationMaterialMutation) Path() (r string, exists bool) {
+	v := m._path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPath returns the old "path" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPath: %w", err)
+	}
+	return oldValue.Path, nil
+}
+
+// ResetPath resets all changes to the "path" field.
+func (m *RegistrationMaterialMutation) ResetPath() {
+	m._path = nil
+}
+
+// SetOriginalName sets the "original_name" field.
+func (m *RegistrationMaterialMutation) SetOriginalName(s string) {
+	m.original_name = &s
+}
+
+// OriginalName returns the value of the "original_name" field in the mutation.
+func (m *RegistrationMaterialMutation) OriginalName() (r string, exists bool) {
+	v := m.original_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOriginalName returns the old "original_name" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldOriginalName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOriginalName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOriginalName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOriginalName: %w", err)
+	}
+	return oldValue.OriginalName, nil
+}
+
+// ResetOriginalName resets all changes to the "original_name" field.
+func (m *RegistrationMaterialMutation) ResetOriginalName() {
+	m.original_name = nil
+}
+
+// SetSizeBytes sets the "size_bytes" field.
+func (m *RegistrationMaterialMutation) SetSizeBytes(i int64) {
+	m.size_bytes = &i
+	m.addsize_bytes = nil
+}
+
+// SizeBytes returns the value of the "size_bytes" field in the mutation.
+func (m *RegistrationMaterialMutation) SizeBytes() (r int64, exists bool) {
+	v := m.size_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSizeBytes returns the old "size_bytes" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldSizeBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSizeBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSizeBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSizeBytes: %w", err)
+	}
+	return oldValue.SizeBytes, nil
+}
+
+// AddSizeBytes adds i to the "size_bytes" field.
+func (m *RegistrationMaterialMutation) AddSizeBytes(i int64) {
+	if m.addsize_bytes != nil {
+		*m.addsize_bytes += i
+	} else {
+		m.addsize_bytes = &i
+	}
+}
+
+// AddedSizeBytes returns the value that was added to the "size_bytes" field in this mutation.
+func (m *RegistrationMaterialMutation) AddedSizeBytes() (r int64, exists bool) {
+	v := m.addsize_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSizeBytes resets all changes to the "size_bytes" field.
+func (m *RegistrationMaterialMutation) ResetSizeBytes() {
+	m.size_bytes = nil
+	m.addsize_bytes = nil
+}
+
+// SetMimeType sets the "mime_type" field.
+func (m *RegistrationMaterialMutation) SetMimeType(s string) {
+	m.mime_type = &s
+}
+
+// MimeType returns the value of the "mime_type" field in the mutation.
+func (m *RegistrationMaterialMutation) MimeType() (r string, exists bool) {
+	v := m.mime_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMimeType returns the old "mime_type" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldMimeType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMimeType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMimeType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMimeType: %w", err)
+	}
+	return oldValue.MimeType, nil
+}
+
+// ResetMimeType resets all changes to the "mime_type" field.
+func (m *RegistrationMaterialMutation) ResetMimeType() {
+	m.mime_type = nil
+}
+
+// SetUploadedByUserID sets the "uploaded_by_user_id" field.
+func (m *RegistrationMaterialMutation) SetUploadedByUserID(u uuid.UUID) {
+	m.uploaded_by_user_id = &u
+}
+
+// UploadedByUserID returns the value of the "uploaded_by_user_id" field in the mutation.
+func (m *RegistrationMaterialMutation) UploadedByUserID() (r uuid.UUID, exists bool) {
+	v := m.uploaded_by_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUploadedByUserID returns the old "uploaded_by_user_id" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldUploadedByUserID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUploadedByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUploadedByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUploadedByUserID: %w", err)
+	}
+	return oldValue.UploadedByUserID, nil
+}
+
+// ClearUploadedByUserID clears the value of the "uploaded_by_user_id" field.
+func (m *RegistrationMaterialMutation) ClearUploadedByUserID() {
+	m.uploaded_by_user_id = nil
+	m.clearedFields[registrationmaterial.FieldUploadedByUserID] = struct{}{}
+}
+
+// UploadedByUserIDCleared returns if the "uploaded_by_user_id" field was cleared in this mutation.
+func (m *RegistrationMaterialMutation) UploadedByUserIDCleared() bool {
+	_, ok := m.clearedFields[registrationmaterial.FieldUploadedByUserID]
+	return ok
+}
+
+// ResetUploadedByUserID resets all changes to the "uploaded_by_user_id" field.
+func (m *RegistrationMaterialMutation) ResetUploadedByUserID() {
+	m.uploaded_by_user_id = nil
+	delete(m.clearedFields, registrationmaterial.FieldUploadedByUserID)
+}
+
+// SetUploadedByAdminID sets the "uploaded_by_admin_id" field.
+func (m *RegistrationMaterialMutation) SetUploadedByAdminID(u uuid.UUID) {
+	m.uploaded_by_admin_id = &u
+}
+
+// UploadedByAdminID returns the value of the "uploaded_by_admin_id" field in the mutation.
+func (m *RegistrationMaterialMutation) UploadedByAdminID() (r uuid.UUID, exists bool) {
+	v := m.uploaded_by_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUploadedByAdminID returns the old "uploaded_by_admin_id" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldUploadedByAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUploadedByAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUploadedByAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUploadedByAdminID: %w", err)
+	}
+	return oldValue.UploadedByAdminID, nil
+}
+
+// ClearUploadedByAdminID clears the value of the "uploaded_by_admin_id" field.
+func (m *RegistrationMaterialMutation) ClearUploadedByAdminID() {
+	m.uploaded_by_admin_id = nil
+	m.clearedFields[registrationmaterial.FieldUploadedByAdminID] = struct{}{}
+}
+
+// UploadedByAdminIDCleared returns if the "uploaded_by_admin_id" field was cleared in this mutation.
+func (m *RegistrationMaterialMutation) UploadedByAdminIDCleared() bool {
+	_, ok := m.clearedFields[registrationmaterial.FieldUploadedByAdminID]
+	return ok
+}
+
+// ResetUploadedByAdminID resets all changes to the "uploaded_by_admin_id" field.
+func (m *RegistrationMaterialMutation) ResetUploadedByAdminID() {
+	m.uploaded_by_admin_id = nil
+	delete(m.clearedFields, registrationmaterial.FieldUploadedByAdminID)
+}
+
+// SetStatus sets the "status" field.
+func (m *RegistrationMaterialMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *RegistrationMaterialMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *RegistrationMaterialMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetUploadedAt sets the "uploaded_at" field.
+func (m *RegistrationMaterialMutation) SetUploadedAt(t time.Time) {
+	m.uploaded_at = &t
+}
+
+// UploadedAt returns the value of the "uploaded_at" field in the mutation.
+func (m *RegistrationMaterialMutation) UploadedAt() (r time.Time, exists bool) {
+	v := m.uploaded_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUploadedAt returns the old "uploaded_at" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldUploadedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUploadedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUploadedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUploadedAt: %w", err)
+	}
+	return oldValue.UploadedAt, nil
+}
+
+// ResetUploadedAt resets all changes to the "uploaded_at" field.
+func (m *RegistrationMaterialMutation) ResetUploadedAt() {
+	m.uploaded_at = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *RegistrationMaterialMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *RegistrationMaterialMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *RegistrationMaterialMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[registrationmaterial.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *RegistrationMaterialMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[registrationmaterial.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *RegistrationMaterialMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, registrationmaterial.FieldDeletedAt)
+}
+
+// SetCleanedAt sets the "cleaned_at" field.
+func (m *RegistrationMaterialMutation) SetCleanedAt(t time.Time) {
+	m.cleaned_at = &t
+}
+
+// CleanedAt returns the value of the "cleaned_at" field in the mutation.
+func (m *RegistrationMaterialMutation) CleanedAt() (r time.Time, exists bool) {
+	v := m.cleaned_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCleanedAt returns the old "cleaned_at" field's value of the RegistrationMaterial entity.
+// If the RegistrationMaterial object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RegistrationMaterialMutation) OldCleanedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCleanedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCleanedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCleanedAt: %w", err)
+	}
+	return oldValue.CleanedAt, nil
+}
+
+// ClearCleanedAt clears the value of the "cleaned_at" field.
+func (m *RegistrationMaterialMutation) ClearCleanedAt() {
+	m.cleaned_at = nil
+	m.clearedFields[registrationmaterial.FieldCleanedAt] = struct{}{}
+}
+
+// CleanedAtCleared returns if the "cleaned_at" field was cleared in this mutation.
+func (m *RegistrationMaterialMutation) CleanedAtCleared() bool {
+	_, ok := m.clearedFields[registrationmaterial.FieldCleanedAt]
+	return ok
+}
+
+// ResetCleanedAt resets all changes to the "cleaned_at" field.
+func (m *RegistrationMaterialMutation) ResetCleanedAt() {
+	m.cleaned_at = nil
+	delete(m.clearedFields, registrationmaterial.FieldCleanedAt)
+}
+
+// Where appends a list predicates to the RegistrationMaterialMutation builder.
+func (m *RegistrationMaterialMutation) Where(ps ...predicate.RegistrationMaterial) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the RegistrationMaterialMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *RegistrationMaterialMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.RegistrationMaterial, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *RegistrationMaterialMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *RegistrationMaterialMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (RegistrationMaterial).
+func (m *RegistrationMaterialMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *RegistrationMaterialMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.registration_id != nil {
+		fields = append(fields, registrationmaterial.FieldRegistrationID)
+	}
+	if m.kind != nil {
+		fields = append(fields, registrationmaterial.FieldKind)
+	}
+	if m._path != nil {
+		fields = append(fields, registrationmaterial.FieldPath)
+	}
+	if m.original_name != nil {
+		fields = append(fields, registrationmaterial.FieldOriginalName)
+	}
+	if m.size_bytes != nil {
+		fields = append(fields, registrationmaterial.FieldSizeBytes)
+	}
+	if m.mime_type != nil {
+		fields = append(fields, registrationmaterial.FieldMimeType)
+	}
+	if m.uploaded_by_user_id != nil {
+		fields = append(fields, registrationmaterial.FieldUploadedByUserID)
+	}
+	if m.uploaded_by_admin_id != nil {
+		fields = append(fields, registrationmaterial.FieldUploadedByAdminID)
+	}
+	if m.status != nil {
+		fields = append(fields, registrationmaterial.FieldStatus)
+	}
+	if m.uploaded_at != nil {
+		fields = append(fields, registrationmaterial.FieldUploadedAt)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, registrationmaterial.FieldDeletedAt)
+	}
+	if m.cleaned_at != nil {
+		fields = append(fields, registrationmaterial.FieldCleanedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *RegistrationMaterialMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case registrationmaterial.FieldRegistrationID:
+		return m.RegistrationID()
+	case registrationmaterial.FieldKind:
+		return m.Kind()
+	case registrationmaterial.FieldPath:
+		return m.Path()
+	case registrationmaterial.FieldOriginalName:
+		return m.OriginalName()
+	case registrationmaterial.FieldSizeBytes:
+		return m.SizeBytes()
+	case registrationmaterial.FieldMimeType:
+		return m.MimeType()
+	case registrationmaterial.FieldUploadedByUserID:
+		return m.UploadedByUserID()
+	case registrationmaterial.FieldUploadedByAdminID:
+		return m.UploadedByAdminID()
+	case registrationmaterial.FieldStatus:
+		return m.Status()
+	case registrationmaterial.FieldUploadedAt:
+		return m.UploadedAt()
+	case registrationmaterial.FieldDeletedAt:
+		return m.DeletedAt()
+	case registrationmaterial.FieldCleanedAt:
+		return m.CleanedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *RegistrationMaterialMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case registrationmaterial.FieldRegistrationID:
+		return m.OldRegistrationID(ctx)
+	case registrationmaterial.FieldKind:
+		return m.OldKind(ctx)
+	case registrationmaterial.FieldPath:
+		return m.OldPath(ctx)
+	case registrationmaterial.FieldOriginalName:
+		return m.OldOriginalName(ctx)
+	case registrationmaterial.FieldSizeBytes:
+		return m.OldSizeBytes(ctx)
+	case registrationmaterial.FieldMimeType:
+		return m.OldMimeType(ctx)
+	case registrationmaterial.FieldUploadedByUserID:
+		return m.OldUploadedByUserID(ctx)
+	case registrationmaterial.FieldUploadedByAdminID:
+		return m.OldUploadedByAdminID(ctx)
+	case registrationmaterial.FieldStatus:
+		return m.OldStatus(ctx)
+	case registrationmaterial.FieldUploadedAt:
+		return m.OldUploadedAt(ctx)
+	case registrationmaterial.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	case registrationmaterial.FieldCleanedAt:
+		return m.OldCleanedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown RegistrationMaterial field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RegistrationMaterialMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case registrationmaterial.FieldRegistrationID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRegistrationID(v)
+		return nil
+	case registrationmaterial.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case registrationmaterial.FieldPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPath(v)
+		return nil
+	case registrationmaterial.FieldOriginalName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOriginalName(v)
+		return nil
+	case registrationmaterial.FieldSizeBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSizeBytes(v)
+		return nil
+	case registrationmaterial.FieldMimeType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMimeType(v)
+		return nil
+	case registrationmaterial.FieldUploadedByUserID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUploadedByUserID(v)
+		return nil
+	case registrationmaterial.FieldUploadedByAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUploadedByAdminID(v)
+		return nil
+	case registrationmaterial.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case registrationmaterial.FieldUploadedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUploadedAt(v)
+		return nil
+	case registrationmaterial.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	case registrationmaterial.FieldCleanedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCleanedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RegistrationMaterial field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *RegistrationMaterialMutation) AddedFields() []string {
+	var fields []string
+	if m.addsize_bytes != nil {
+		fields = append(fields, registrationmaterial.FieldSizeBytes)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *RegistrationMaterialMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case registrationmaterial.FieldSizeBytes:
+		return m.AddedSizeBytes()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RegistrationMaterialMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case registrationmaterial.FieldSizeBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSizeBytes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RegistrationMaterial numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *RegistrationMaterialMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(registrationmaterial.FieldUploadedByUserID) {
+		fields = append(fields, registrationmaterial.FieldUploadedByUserID)
+	}
+	if m.FieldCleared(registrationmaterial.FieldUploadedByAdminID) {
+		fields = append(fields, registrationmaterial.FieldUploadedByAdminID)
+	}
+	if m.FieldCleared(registrationmaterial.FieldDeletedAt) {
+		fields = append(fields, registrationmaterial.FieldDeletedAt)
+	}
+	if m.FieldCleared(registrationmaterial.FieldCleanedAt) {
+		fields = append(fields, registrationmaterial.FieldCleanedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *RegistrationMaterialMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *RegistrationMaterialMutation) ClearField(name string) error {
+	switch name {
+	case registrationmaterial.FieldUploadedByUserID:
+		m.ClearUploadedByUserID()
+		return nil
+	case registrationmaterial.FieldUploadedByAdminID:
+		m.ClearUploadedByAdminID()
+		return nil
+	case registrationmaterial.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	case registrationmaterial.FieldCleanedAt:
+		m.ClearCleanedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown RegistrationMaterial nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *RegistrationMaterialMutation) ResetField(name string) error {
+	switch name {
+	case registrationmaterial.FieldRegistrationID:
+		m.ResetRegistrationID()
+		return nil
+	case registrationmaterial.FieldKind:
+		m.ResetKind()
+		return nil
+	case registrationmaterial.FieldPath:
+		m.ResetPath()
+		return nil
+	case registrationmaterial.FieldOriginalName:
+		m.ResetOriginalName()
+		return nil
+	case registrationmaterial.FieldSizeBytes:
+		m.ResetSizeBytes()
+		return nil
+	case registrationmaterial.FieldMimeType:
+		m.ResetMimeType()
+		return nil
+	case registrationmaterial.FieldUploadedByUserID:
+		m.ResetUploadedByUserID()
+		return nil
+	case registrationmaterial.FieldUploadedByAdminID:
+		m.ResetUploadedByAdminID()
+		return nil
+	case registrationmaterial.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case registrationmaterial.FieldUploadedAt:
+		m.ResetUploadedAt()
+		return nil
+	case registrationmaterial.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	case registrationmaterial.FieldCleanedAt:
+		m.ResetCleanedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown RegistrationMaterial field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *RegistrationMaterialMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *RegistrationMaterialMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *RegistrationMaterialMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *RegistrationMaterialMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *RegistrationMaterialMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *RegistrationMaterialMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *RegistrationMaterialMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown RegistrationMaterial unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *RegistrationMaterialMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown RegistrationMaterial edge %s", name)
 }
 
 // SeasonMutation represents an operation that mutates the Season nodes in the graph.

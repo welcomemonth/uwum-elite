@@ -22,6 +22,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/materialcontact"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -29,6 +30,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 
@@ -54,6 +57,8 @@ type Client struct {
 	LotteryGroup *LotteryGroupClient
 	// LotterySession is the client for interacting with the LotterySession builders.
 	LotterySession *LotterySessionClient
+	// MaterialContact is the client for interacting with the MaterialContact builders.
+	MaterialContact *MaterialContactClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderItem is the client for interacting with the OrderItem builders.
@@ -68,6 +73,10 @@ type Client struct {
 	RefundTicket *RefundTicketClient
 	// Registration is the client for interacting with the Registration builders.
 	Registration *RegistrationClient
+	// RegistrationForm is the client for interacting with the RegistrationForm builders.
+	RegistrationForm *RegistrationFormClient
+	// RegistrationMaterial is the client for interacting with the RegistrationMaterial builders.
+	RegistrationMaterial *RegistrationMaterialClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
 	// Waitlist is the client for interacting with the Waitlist builders.
@@ -90,6 +99,7 @@ func (c *Client) init() {
 	c.LotteryEntry = NewLotteryEntryClient(c.config)
 	c.LotteryGroup = NewLotteryGroupClient(c.config)
 	c.LotterySession = NewLotterySessionClient(c.config)
+	c.MaterialContact = NewMaterialContactClient(c.config)
 	c.Order = NewOrderClient(c.config)
 	c.OrderItem = NewOrderItemClient(c.config)
 	c.Payment = NewPaymentClient(c.config)
@@ -97,6 +107,8 @@ func (c *Client) init() {
 	c.PublicLink = NewPublicLinkClient(c.config)
 	c.RefundTicket = NewRefundTicketClient(c.config)
 	c.Registration = NewRegistrationClient(c.config)
+	c.RegistrationForm = NewRegistrationFormClient(c.config)
+	c.RegistrationMaterial = NewRegistrationMaterialClient(c.config)
 	c.Season = NewSeasonClient(c.config)
 	c.Waitlist = NewWaitlistClient(c.config)
 }
@@ -189,24 +201,27 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:            ctx,
-		config:         cfg,
-		AddOnService:   NewAddOnServiceClient(cfg),
-		Admin:          NewAdminClient(cfg),
-		Event:          NewEventClient(cfg),
-		EventGroup:     NewEventGroupClient(cfg),
-		LotteryEntry:   NewLotteryEntryClient(cfg),
-		LotteryGroup:   NewLotteryGroupClient(cfg),
-		LotterySession: NewLotterySessionClient(cfg),
-		Order:          NewOrderClient(cfg),
-		OrderItem:      NewOrderItemClient(cfg),
-		Payment:        NewPaymentClient(cfg),
-		Player:         NewPlayerClient(cfg),
-		PublicLink:     NewPublicLinkClient(cfg),
-		RefundTicket:   NewRefundTicketClient(cfg),
-		Registration:   NewRegistrationClient(cfg),
-		Season:         NewSeasonClient(cfg),
-		Waitlist:       NewWaitlistClient(cfg),
+		ctx:                  ctx,
+		config:               cfg,
+		AddOnService:         NewAddOnServiceClient(cfg),
+		Admin:                NewAdminClient(cfg),
+		Event:                NewEventClient(cfg),
+		EventGroup:           NewEventGroupClient(cfg),
+		LotteryEntry:         NewLotteryEntryClient(cfg),
+		LotteryGroup:         NewLotteryGroupClient(cfg),
+		LotterySession:       NewLotterySessionClient(cfg),
+		MaterialContact:      NewMaterialContactClient(cfg),
+		Order:                NewOrderClient(cfg),
+		OrderItem:            NewOrderItemClient(cfg),
+		Payment:              NewPaymentClient(cfg),
+		Player:               NewPlayerClient(cfg),
+		PublicLink:           NewPublicLinkClient(cfg),
+		RefundTicket:         NewRefundTicketClient(cfg),
+		Registration:         NewRegistrationClient(cfg),
+		RegistrationForm:     NewRegistrationFormClient(cfg),
+		RegistrationMaterial: NewRegistrationMaterialClient(cfg),
+		Season:               NewSeasonClient(cfg),
+		Waitlist:             NewWaitlistClient(cfg),
 	}, nil
 }
 
@@ -224,24 +239,27 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:            ctx,
-		config:         cfg,
-		AddOnService:   NewAddOnServiceClient(cfg),
-		Admin:          NewAdminClient(cfg),
-		Event:          NewEventClient(cfg),
-		EventGroup:     NewEventGroupClient(cfg),
-		LotteryEntry:   NewLotteryEntryClient(cfg),
-		LotteryGroup:   NewLotteryGroupClient(cfg),
-		LotterySession: NewLotterySessionClient(cfg),
-		Order:          NewOrderClient(cfg),
-		OrderItem:      NewOrderItemClient(cfg),
-		Payment:        NewPaymentClient(cfg),
-		Player:         NewPlayerClient(cfg),
-		PublicLink:     NewPublicLinkClient(cfg),
-		RefundTicket:   NewRefundTicketClient(cfg),
-		Registration:   NewRegistrationClient(cfg),
-		Season:         NewSeasonClient(cfg),
-		Waitlist:       NewWaitlistClient(cfg),
+		ctx:                  ctx,
+		config:               cfg,
+		AddOnService:         NewAddOnServiceClient(cfg),
+		Admin:                NewAdminClient(cfg),
+		Event:                NewEventClient(cfg),
+		EventGroup:           NewEventGroupClient(cfg),
+		LotteryEntry:         NewLotteryEntryClient(cfg),
+		LotteryGroup:         NewLotteryGroupClient(cfg),
+		LotterySession:       NewLotterySessionClient(cfg),
+		MaterialContact:      NewMaterialContactClient(cfg),
+		Order:                NewOrderClient(cfg),
+		OrderItem:            NewOrderItemClient(cfg),
+		Payment:              NewPaymentClient(cfg),
+		Player:               NewPlayerClient(cfg),
+		PublicLink:           NewPublicLinkClient(cfg),
+		RefundTicket:         NewRefundTicketClient(cfg),
+		Registration:         NewRegistrationClient(cfg),
+		RegistrationForm:     NewRegistrationFormClient(cfg),
+		RegistrationMaterial: NewRegistrationMaterialClient(cfg),
+		Season:               NewSeasonClient(cfg),
+		Waitlist:             NewWaitlistClient(cfg),
 	}, nil
 }
 
@@ -272,8 +290,9 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.LotteryEntry, c.LotteryGroup,
-		c.LotterySession, c.Order, c.OrderItem, c.Payment, c.Player, c.PublicLink,
-		c.RefundTicket, c.Registration, c.Season, c.Waitlist,
+		c.LotterySession, c.MaterialContact, c.Order, c.OrderItem, c.Payment, c.Player,
+		c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
+		c.RegistrationMaterial, c.Season, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -284,8 +303,9 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.LotteryEntry, c.LotteryGroup,
-		c.LotterySession, c.Order, c.OrderItem, c.Payment, c.Player, c.PublicLink,
-		c.RefundTicket, c.Registration, c.Season, c.Waitlist,
+		c.LotterySession, c.MaterialContact, c.Order, c.OrderItem, c.Payment, c.Player,
+		c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
+		c.RegistrationMaterial, c.Season, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -308,6 +328,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.LotteryGroup.mutate(ctx, m)
 	case *LotterySessionMutation:
 		return c.LotterySession.mutate(ctx, m)
+	case *MaterialContactMutation:
+		return c.MaterialContact.mutate(ctx, m)
 	case *OrderMutation:
 		return c.Order.mutate(ctx, m)
 	case *OrderItemMutation:
@@ -322,6 +344,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RefundTicket.mutate(ctx, m)
 	case *RegistrationMutation:
 		return c.Registration.mutate(ctx, m)
+	case *RegistrationFormMutation:
+		return c.RegistrationForm.mutate(ctx, m)
+	case *RegistrationMaterialMutation:
+		return c.RegistrationMaterial.mutate(ctx, m)
 	case *SeasonMutation:
 		return c.Season.mutate(ctx, m)
 	case *WaitlistMutation:
@@ -1262,6 +1288,139 @@ func (c *LotterySessionClient) mutate(ctx context.Context, m *LotterySessionMuta
 	}
 }
 
+// MaterialContactClient is a client for the MaterialContact schema.
+type MaterialContactClient struct {
+	config
+}
+
+// NewMaterialContactClient returns a client for the MaterialContact from the given config.
+func NewMaterialContactClient(c config) *MaterialContactClient {
+	return &MaterialContactClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `materialcontact.Hooks(f(g(h())))`.
+func (c *MaterialContactClient) Use(hooks ...Hook) {
+	c.hooks.MaterialContact = append(c.hooks.MaterialContact, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `materialcontact.Intercept(f(g(h())))`.
+func (c *MaterialContactClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MaterialContact = append(c.inters.MaterialContact, interceptors...)
+}
+
+// Create returns a builder for creating a MaterialContact entity.
+func (c *MaterialContactClient) Create() *MaterialContactCreate {
+	mutation := newMaterialContactMutation(c.config, OpCreate)
+	return &MaterialContactCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MaterialContact entities.
+func (c *MaterialContactClient) CreateBulk(builders ...*MaterialContactCreate) *MaterialContactCreateBulk {
+	return &MaterialContactCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MaterialContactClient) MapCreateBulk(slice any, setFunc func(*MaterialContactCreate, int)) *MaterialContactCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MaterialContactCreateBulk{err: fmt.Errorf("calling to MaterialContactClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MaterialContactCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MaterialContactCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MaterialContact.
+func (c *MaterialContactClient) Update() *MaterialContactUpdate {
+	mutation := newMaterialContactMutation(c.config, OpUpdate)
+	return &MaterialContactUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MaterialContactClient) UpdateOne(_m *MaterialContact) *MaterialContactUpdateOne {
+	mutation := newMaterialContactMutation(c.config, OpUpdateOne, withMaterialContact(_m))
+	return &MaterialContactUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MaterialContactClient) UpdateOneID(id uuid.UUID) *MaterialContactUpdateOne {
+	mutation := newMaterialContactMutation(c.config, OpUpdateOne, withMaterialContactID(id))
+	return &MaterialContactUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MaterialContact.
+func (c *MaterialContactClient) Delete() *MaterialContactDelete {
+	mutation := newMaterialContactMutation(c.config, OpDelete)
+	return &MaterialContactDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MaterialContactClient) DeleteOne(_m *MaterialContact) *MaterialContactDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MaterialContactClient) DeleteOneID(id uuid.UUID) *MaterialContactDeleteOne {
+	builder := c.Delete().Where(materialcontact.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MaterialContactDeleteOne{builder}
+}
+
+// Query returns a query builder for MaterialContact.
+func (c *MaterialContactClient) Query() *MaterialContactQuery {
+	return &MaterialContactQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMaterialContact},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MaterialContact entity by its id.
+func (c *MaterialContactClient) Get(ctx context.Context, id uuid.UUID) (*MaterialContact, error) {
+	return c.Query().Where(materialcontact.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MaterialContactClient) GetX(ctx context.Context, id uuid.UUID) *MaterialContact {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MaterialContactClient) Hooks() []Hook {
+	return c.hooks.MaterialContact
+}
+
+// Interceptors returns the client interceptors.
+func (c *MaterialContactClient) Interceptors() []Interceptor {
+	return c.inters.MaterialContact
+}
+
+func (c *MaterialContactClient) mutate(ctx context.Context, m *MaterialContactMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MaterialContactCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MaterialContactUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MaterialContactUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MaterialContactDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MaterialContact mutation op: %q", m.Op())
+	}
+}
+
 // OrderClient is a client for the Order schema.
 type OrderClient struct {
 	config
@@ -2193,6 +2352,272 @@ func (c *RegistrationClient) mutate(ctx context.Context, m *RegistrationMutation
 	}
 }
 
+// RegistrationFormClient is a client for the RegistrationForm schema.
+type RegistrationFormClient struct {
+	config
+}
+
+// NewRegistrationFormClient returns a client for the RegistrationForm from the given config.
+func NewRegistrationFormClient(c config) *RegistrationFormClient {
+	return &RegistrationFormClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `registrationform.Hooks(f(g(h())))`.
+func (c *RegistrationFormClient) Use(hooks ...Hook) {
+	c.hooks.RegistrationForm = append(c.hooks.RegistrationForm, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `registrationform.Intercept(f(g(h())))`.
+func (c *RegistrationFormClient) Intercept(interceptors ...Interceptor) {
+	c.inters.RegistrationForm = append(c.inters.RegistrationForm, interceptors...)
+}
+
+// Create returns a builder for creating a RegistrationForm entity.
+func (c *RegistrationFormClient) Create() *RegistrationFormCreate {
+	mutation := newRegistrationFormMutation(c.config, OpCreate)
+	return &RegistrationFormCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of RegistrationForm entities.
+func (c *RegistrationFormClient) CreateBulk(builders ...*RegistrationFormCreate) *RegistrationFormCreateBulk {
+	return &RegistrationFormCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *RegistrationFormClient) MapCreateBulk(slice any, setFunc func(*RegistrationFormCreate, int)) *RegistrationFormCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &RegistrationFormCreateBulk{err: fmt.Errorf("calling to RegistrationFormClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*RegistrationFormCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &RegistrationFormCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for RegistrationForm.
+func (c *RegistrationFormClient) Update() *RegistrationFormUpdate {
+	mutation := newRegistrationFormMutation(c.config, OpUpdate)
+	return &RegistrationFormUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *RegistrationFormClient) UpdateOne(_m *RegistrationForm) *RegistrationFormUpdateOne {
+	mutation := newRegistrationFormMutation(c.config, OpUpdateOne, withRegistrationForm(_m))
+	return &RegistrationFormUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *RegistrationFormClient) UpdateOneID(id uuid.UUID) *RegistrationFormUpdateOne {
+	mutation := newRegistrationFormMutation(c.config, OpUpdateOne, withRegistrationFormID(id))
+	return &RegistrationFormUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for RegistrationForm.
+func (c *RegistrationFormClient) Delete() *RegistrationFormDelete {
+	mutation := newRegistrationFormMutation(c.config, OpDelete)
+	return &RegistrationFormDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *RegistrationFormClient) DeleteOne(_m *RegistrationForm) *RegistrationFormDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *RegistrationFormClient) DeleteOneID(id uuid.UUID) *RegistrationFormDeleteOne {
+	builder := c.Delete().Where(registrationform.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &RegistrationFormDeleteOne{builder}
+}
+
+// Query returns a query builder for RegistrationForm.
+func (c *RegistrationFormClient) Query() *RegistrationFormQuery {
+	return &RegistrationFormQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeRegistrationForm},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a RegistrationForm entity by its id.
+func (c *RegistrationFormClient) Get(ctx context.Context, id uuid.UUID) (*RegistrationForm, error) {
+	return c.Query().Where(registrationform.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *RegistrationFormClient) GetX(ctx context.Context, id uuid.UUID) *RegistrationForm {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *RegistrationFormClient) Hooks() []Hook {
+	return c.hooks.RegistrationForm
+}
+
+// Interceptors returns the client interceptors.
+func (c *RegistrationFormClient) Interceptors() []Interceptor {
+	return c.inters.RegistrationForm
+}
+
+func (c *RegistrationFormClient) mutate(ctx context.Context, m *RegistrationFormMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&RegistrationFormCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&RegistrationFormUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&RegistrationFormUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&RegistrationFormDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown RegistrationForm mutation op: %q", m.Op())
+	}
+}
+
+// RegistrationMaterialClient is a client for the RegistrationMaterial schema.
+type RegistrationMaterialClient struct {
+	config
+}
+
+// NewRegistrationMaterialClient returns a client for the RegistrationMaterial from the given config.
+func NewRegistrationMaterialClient(c config) *RegistrationMaterialClient {
+	return &RegistrationMaterialClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `registrationmaterial.Hooks(f(g(h())))`.
+func (c *RegistrationMaterialClient) Use(hooks ...Hook) {
+	c.hooks.RegistrationMaterial = append(c.hooks.RegistrationMaterial, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `registrationmaterial.Intercept(f(g(h())))`.
+func (c *RegistrationMaterialClient) Intercept(interceptors ...Interceptor) {
+	c.inters.RegistrationMaterial = append(c.inters.RegistrationMaterial, interceptors...)
+}
+
+// Create returns a builder for creating a RegistrationMaterial entity.
+func (c *RegistrationMaterialClient) Create() *RegistrationMaterialCreate {
+	mutation := newRegistrationMaterialMutation(c.config, OpCreate)
+	return &RegistrationMaterialCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of RegistrationMaterial entities.
+func (c *RegistrationMaterialClient) CreateBulk(builders ...*RegistrationMaterialCreate) *RegistrationMaterialCreateBulk {
+	return &RegistrationMaterialCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *RegistrationMaterialClient) MapCreateBulk(slice any, setFunc func(*RegistrationMaterialCreate, int)) *RegistrationMaterialCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &RegistrationMaterialCreateBulk{err: fmt.Errorf("calling to RegistrationMaterialClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*RegistrationMaterialCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &RegistrationMaterialCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for RegistrationMaterial.
+func (c *RegistrationMaterialClient) Update() *RegistrationMaterialUpdate {
+	mutation := newRegistrationMaterialMutation(c.config, OpUpdate)
+	return &RegistrationMaterialUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *RegistrationMaterialClient) UpdateOne(_m *RegistrationMaterial) *RegistrationMaterialUpdateOne {
+	mutation := newRegistrationMaterialMutation(c.config, OpUpdateOne, withRegistrationMaterial(_m))
+	return &RegistrationMaterialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *RegistrationMaterialClient) UpdateOneID(id uuid.UUID) *RegistrationMaterialUpdateOne {
+	mutation := newRegistrationMaterialMutation(c.config, OpUpdateOne, withRegistrationMaterialID(id))
+	return &RegistrationMaterialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for RegistrationMaterial.
+func (c *RegistrationMaterialClient) Delete() *RegistrationMaterialDelete {
+	mutation := newRegistrationMaterialMutation(c.config, OpDelete)
+	return &RegistrationMaterialDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *RegistrationMaterialClient) DeleteOne(_m *RegistrationMaterial) *RegistrationMaterialDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *RegistrationMaterialClient) DeleteOneID(id uuid.UUID) *RegistrationMaterialDeleteOne {
+	builder := c.Delete().Where(registrationmaterial.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &RegistrationMaterialDeleteOne{builder}
+}
+
+// Query returns a query builder for RegistrationMaterial.
+func (c *RegistrationMaterialClient) Query() *RegistrationMaterialQuery {
+	return &RegistrationMaterialQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeRegistrationMaterial},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a RegistrationMaterial entity by its id.
+func (c *RegistrationMaterialClient) Get(ctx context.Context, id uuid.UUID) (*RegistrationMaterial, error) {
+	return c.Query().Where(registrationmaterial.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *RegistrationMaterialClient) GetX(ctx context.Context, id uuid.UUID) *RegistrationMaterial {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *RegistrationMaterialClient) Hooks() []Hook {
+	return c.hooks.RegistrationMaterial
+}
+
+// Interceptors returns the client interceptors.
+func (c *RegistrationMaterialClient) Interceptors() []Interceptor {
+	return c.inters.RegistrationMaterial
+}
+
+func (c *RegistrationMaterialClient) mutate(ctx context.Context, m *RegistrationMaterialMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&RegistrationMaterialCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&RegistrationMaterialUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&RegistrationMaterialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&RegistrationMaterialDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown RegistrationMaterial mutation op: %q", m.Op())
+	}
+}
+
 // SeasonClient is a client for the Season schema.
 type SeasonClient struct {
 	config
@@ -2463,13 +2888,15 @@ func (c *WaitlistClient) mutate(ctx context.Context, m *WaitlistMutation) (Value
 type (
 	hooks struct {
 		AddOnService, Admin, Event, EventGroup, LotteryEntry, LotteryGroup,
-		LotterySession, Order, OrderItem, Payment, Player, PublicLink, RefundTicket,
-		Registration, Season, Waitlist []ent.Hook
+		LotterySession, MaterialContact, Order, OrderItem, Payment, Player, PublicLink,
+		RefundTicket, Registration, RegistrationForm, RegistrationMaterial, Season,
+		Waitlist []ent.Hook
 	}
 	inters struct {
 		AddOnService, Admin, Event, EventGroup, LotteryEntry, LotteryGroup,
-		LotterySession, Order, OrderItem, Payment, Player, PublicLink, RefundTicket,
-		Registration, Season, Waitlist []ent.Interceptor
+		LotterySession, MaterialContact, Order, OrderItem, Payment, Player, PublicLink,
+		RefundTicket, Registration, RegistrationForm, RegistrationMaterial, Season,
+		Waitlist []ent.Interceptor
 	}
 )
 

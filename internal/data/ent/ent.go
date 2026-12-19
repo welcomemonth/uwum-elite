@@ -19,6 +19,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/materialcontact"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -26,6 +27,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 )
@@ -88,22 +91,25 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			addonservice.Table:   addonservice.ValidColumn,
-			admin.Table:          admin.ValidColumn,
-			event.Table:          event.ValidColumn,
-			eventgroup.Table:     eventgroup.ValidColumn,
-			lotteryentry.Table:   lotteryentry.ValidColumn,
-			lotterygroup.Table:   lotterygroup.ValidColumn,
-			lotterysession.Table: lotterysession.ValidColumn,
-			order.Table:          order.ValidColumn,
-			orderitem.Table:      orderitem.ValidColumn,
-			payment.Table:        payment.ValidColumn,
-			player.Table:         player.ValidColumn,
-			publiclink.Table:     publiclink.ValidColumn,
-			refundticket.Table:   refundticket.ValidColumn,
-			registration.Table:   registration.ValidColumn,
-			season.Table:         season.ValidColumn,
-			waitlist.Table:       waitlist.ValidColumn,
+			addonservice.Table:         addonservice.ValidColumn,
+			admin.Table:                admin.ValidColumn,
+			event.Table:                event.ValidColumn,
+			eventgroup.Table:           eventgroup.ValidColumn,
+			lotteryentry.Table:         lotteryentry.ValidColumn,
+			lotterygroup.Table:         lotterygroup.ValidColumn,
+			lotterysession.Table:       lotterysession.ValidColumn,
+			materialcontact.Table:      materialcontact.ValidColumn,
+			order.Table:                order.ValidColumn,
+			orderitem.Table:            orderitem.ValidColumn,
+			payment.Table:              payment.ValidColumn,
+			player.Table:               player.ValidColumn,
+			publiclink.Table:           publiclink.ValidColumn,
+			refundticket.Table:         refundticket.ValidColumn,
+			registration.Table:         registration.ValidColumn,
+			registrationform.Table:     registrationform.ValidColumn,
+			registrationmaterial.Table: registrationmaterial.ValidColumn,
+			season.Table:               season.ValidColumn,
+			waitlist.Table:             waitlist.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

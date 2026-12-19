@@ -27,6 +27,9 @@ type LotteryGroup func(*sql.Selector)
 // LotterySession is the predicate function for lotterysession builders.
 type LotterySession func(*sql.Selector)
 
+// MaterialContact is the predicate function for materialcontact builders.
+type MaterialContact func(*sql.Selector)
+
 // Order is the predicate function for order builders.
 type Order func(*sql.Selector)
 
@@ -47,6 +50,12 @@ type RefundTicket func(*sql.Selector)
 
 // Registration is the predicate function for registration builders.
 type Registration func(*sql.Selector)
+
+// RegistrationForm is the predicate function for registrationform builders.
+type RegistrationForm func(*sql.Selector)
+
+// RegistrationMaterial is the predicate function for registrationmaterial builders.
+type RegistrationMaterial func(*sql.Selector)
 
 // Season is the predicate function for season builders.
 type Season func(*sql.Selector)

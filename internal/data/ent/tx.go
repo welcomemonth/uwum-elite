@@ -28,6 +28,8 @@ type Tx struct {
 	LotteryGroup *LotteryGroupClient
 	// LotterySession is the client for interacting with the LotterySession builders.
 	LotterySession *LotterySessionClient
+	// MaterialContact is the client for interacting with the MaterialContact builders.
+	MaterialContact *MaterialContactClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderItem is the client for interacting with the OrderItem builders.
@@ -42,6 +44,10 @@ type Tx struct {
 	RefundTicket *RefundTicketClient
 	// Registration is the client for interacting with the Registration builders.
 	Registration *RegistrationClient
+	// RegistrationForm is the client for interacting with the RegistrationForm builders.
+	RegistrationForm *RegistrationFormClient
+	// RegistrationMaterial is the client for interacting with the RegistrationMaterial builders.
+	RegistrationMaterial *RegistrationMaterialClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
 	// Waitlist is the client for interacting with the Waitlist builders.
@@ -184,6 +190,7 @@ func (tx *Tx) init() {
 	tx.LotteryEntry = NewLotteryEntryClient(tx.config)
 	tx.LotteryGroup = NewLotteryGroupClient(tx.config)
 	tx.LotterySession = NewLotterySessionClient(tx.config)
+	tx.MaterialContact = NewMaterialContactClient(tx.config)
 	tx.Order = NewOrderClient(tx.config)
 	tx.OrderItem = NewOrderItemClient(tx.config)
 	tx.Payment = NewPaymentClient(tx.config)
@@ -191,6 +198,8 @@ func (tx *Tx) init() {
 	tx.PublicLink = NewPublicLinkClient(tx.config)
 	tx.RefundTicket = NewRefundTicketClient(tx.config)
 	tx.Registration = NewRegistrationClient(tx.config)
+	tx.RegistrationForm = NewRegistrationFormClient(tx.config)
+	tx.RegistrationMaterial = NewRegistrationMaterialClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)
 	tx.Waitlist = NewWaitlistClient(tx.config)
 }

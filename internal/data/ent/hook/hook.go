@@ -93,6 +93,18 @@ func (f LotterySessionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LotterySessionMutation", m)
 }
 
+// The MaterialContactFunc type is an adapter to allow the use of ordinary
+// function as MaterialContact mutator.
+type MaterialContactFunc func(context.Context, *ent.MaterialContactMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MaterialContactFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MaterialContactMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MaterialContactMutation", m)
+}
+
 // The OrderFunc type is an adapter to allow the use of ordinary
 // function as Order mutator.
 type OrderFunc func(context.Context, *ent.OrderMutation) (ent.Value, error)
@@ -175,6 +187,30 @@ func (f RegistrationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RegistrationMutation", m)
+}
+
+// The RegistrationFormFunc type is an adapter to allow the use of ordinary
+// function as RegistrationForm mutator.
+type RegistrationFormFunc func(context.Context, *ent.RegistrationFormMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f RegistrationFormFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.RegistrationFormMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RegistrationFormMutation", m)
+}
+
+// The RegistrationMaterialFunc type is an adapter to allow the use of ordinary
+// function as RegistrationMaterial mutator.
+type RegistrationMaterialFunc func(context.Context, *ent.RegistrationMaterialMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f RegistrationMaterialFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.RegistrationMaterialMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RegistrationMaterialMutation", m)
 }
 
 // The SeasonFunc type is an adapter to allow the use of ordinary

@@ -301,6 +301,27 @@ var (
 			},
 		},
 	}
+	// MaterialContactsColumns holds the columns for the "material_contacts" table.
+	MaterialContactsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "registration_id", Type: field.TypeUUID},
+		{Name: "note", Type: field.TypeString, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// MaterialContactsTable holds the schema information for the "material_contacts" table.
+	MaterialContactsTable = &schema.Table{
+		Name:       "material_contacts",
+		Columns:    MaterialContactsColumns,
+		PrimaryKey: []*schema.Column{MaterialContactsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_material_contacts_registration",
+				Unique:  false,
+				Columns: []*schema.Column{MaterialContactsColumns[1]},
+			},
+		},
+	}
 	// OrdersColumns holds the columns for the "orders" table.
 	OrdersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -640,6 +661,60 @@ var (
 			},
 		},
 	}
+	// RegistrationFormsColumns holds the columns for the "registration_forms" table.
+	RegistrationFormsColumns = []*schema.Column{
+		{Name: "registration_id", Type: field.TypeUUID},
+		{Name: "program_name", Type: field.TypeString, Nullable: true},
+		{Name: "teacher_name", Type: field.TypeString, Nullable: true},
+		{Name: "express_address", Type: field.TypeString, Nullable: true},
+		{Name: "work_intro", Type: field.TypeString, Nullable: true},
+		{Name: "special_req", Type: field.TypeString, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// RegistrationFormsTable holds the schema information for the "registration_forms" table.
+	RegistrationFormsTable = &schema.Table{
+		Name:       "registration_forms",
+		Columns:    RegistrationFormsColumns,
+		PrimaryKey: []*schema.Column{RegistrationFormsColumns[0]},
+	}
+	// RegistrationMaterialsColumns holds the columns for the "registration_materials" table.
+	RegistrationMaterialsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "registration_id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "path", Type: field.TypeString},
+		{Name: "original_name", Type: field.TypeString},
+		{Name: "size_bytes", Type: field.TypeInt64},
+		{Name: "mime_type", Type: field.TypeString},
+		{Name: "uploaded_by_user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "uploaded_by_admin_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+		{Name: "uploaded_at", Type: field.TypeTime},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "cleaned_at", Type: field.TypeTime, Nullable: true},
+	}
+	// RegistrationMaterialsTable holds the schema information for the "registration_materials" table.
+	RegistrationMaterialsTable = &schema.Table{
+		Name:       "registration_materials",
+		Columns:    RegistrationMaterialsColumns,
+		PrimaryKey: []*schema.Column{RegistrationMaterialsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uq_registration_materials_active",
+				Unique:  true,
+				Columns: []*schema.Column{RegistrationMaterialsColumns[1], RegistrationMaterialsColumns[2]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status = 'active'",
+				},
+			},
+			{
+				Name:    "idx_registration_materials_registration",
+				Unique:  false,
+				Columns: []*schema.Column{RegistrationMaterialsColumns[1], RegistrationMaterialsColumns[9]},
+			},
+		},
+	}
 	// SeasonsColumns holds the columns for the "seasons" table.
 	SeasonsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -732,6 +807,7 @@ var (
 		LotteryEntriesTable,
 		LotteryGroupsTable,
 		LotterySessionsTable,
+		MaterialContactsTable,
 		OrdersTable,
 		OrderItemsTable,
 		PaymentsTable,
@@ -739,6 +815,8 @@ var (
 		PublicLinksTable,
 		RefundTicketsTable,
 		RegistrationsTable,
+		RegistrationFormsTable,
+		RegistrationMaterialsTable,
 		SeasonsTable,
 		WaitlistsTable,
 	}
@@ -772,6 +850,9 @@ func init() {
 	LotterySessionsTable.Annotation.Checks = map[string]string{
 		"remind_before_minutes_non_negative": "remind_before_minutes >= 0",
 	}
+	MaterialContactsTable.Annotation = &entsql.Annotation{
+		Table: "material_contacts",
+	}
 	OrdersTable.Annotation = &entsql.Annotation{
 		Table: "orders",
 	}
@@ -800,5 +881,14 @@ func init() {
 	}
 	RefundTicketsTable.Annotation.Checks = map[string]string{
 		"amount_non_negative": "amount >= 0",
+	}
+	RegistrationFormsTable.Annotation = &entsql.Annotation{
+		Table: "registration_forms",
+	}
+	RegistrationMaterialsTable.Annotation = &entsql.Annotation{
+		Table: "registration_materials",
+	}
+	RegistrationMaterialsTable.Annotation.Checks = map[string]string{
+		"size_bytes_non_negative": "size_bytes >= 0",
 	}
 }
