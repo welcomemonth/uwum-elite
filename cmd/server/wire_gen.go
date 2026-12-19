@@ -180,7 +180,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	scoreImportUsecase := ranking.NewScoreImportUsecase(rankingUsecase, playerUsecase)
 	scoreImportService := service.NewScoreImportService(scoreImportUsecase, rankingUsecase, auditUsecase)
 	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService, institutionService, institutionRateService, institutionAttributionService, institutionAccountService, institutionPayoutAccountService, institutionClaimService, institutionCommissionService, institutionBalanceService, institutionWithdrawalService, materialArchiveService, exportService, miniappService, miniappRegistrationService, miniappAccountService, scoreImportService)
-	schedulerServer, err := server.NewSchedulerServer(scheduler, logger, paymentUsecase)
+	schedulerServer, err := server.NewSchedulerServer(scheduler, logger, paymentUsecase, lotterySessionUsecase)
 	if err != nil {
 		cleanup()
 		return nil, nil, err

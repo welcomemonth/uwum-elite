@@ -159,6 +159,10 @@ func (r *fakeImportLotteryRepo) AutoDraw(context.Context, uuid.UUID, time.Time) 
 	return nil, nil
 }
 
+func (r *fakeImportLotteryRepo) ListDueAutoDrawSessions(context.Context, time.Time, int) ([]*LotterySession, error) {
+	return nil, nil
+}
+
 func (r *fakeImportLotteryRepo) FindSessionByEventID(_ context.Context, eventID uuid.UUID) (*LotterySession, error) {
 	for _, s := range r.items {
 		if s.EventID != nil && *s.EventID == eventID {

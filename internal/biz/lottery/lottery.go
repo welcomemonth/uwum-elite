@@ -31,7 +31,9 @@ type LotterySession struct {
 	ID     uuid.UUID
 	LinkID uuid.UUID
 	// LinkToken 仅创建时用于生成 public_links.token，读取时由 data 层回填。
-	LinkToken           string
+	LinkToken string
+	// LinkStatus 是关联 public_links 状态（active/disabled），读取时由 data 层回填。
+	LinkStatus          string
 	EventID             *uuid.UUID
 	EventName           string
 	Source              string
@@ -97,6 +99,9 @@ type LotterySessionRepo interface {
 	DrawEntry(context.Context, uuid.UUID, uuid.UUID, *string, *uuid.UUID, *uuid.UUID, time.Time) (*LotteryEntry, error)
 	// AutoDraw 在事务内为所有未抽条目自动分配槽位；容量不足整体回滚。
 	AutoDraw(context.Context, uuid.UUID, time.Time) ([]*LotteryEntry, error)
+	// ListDueAutoDrawSessions 查询已到截止时间且仍有未抽条目的抽签会话（含关联链接状态），
+	// 供调度任务在截止后自动分配槽位；是否跳过停用链接由业务层判断。
+	ListDueAutoDrawSessions(ctx context.Context, now time.Time, limit int) ([]*LotterySession, error)
 }
 
 // LotterySessionUsecase 负责抽签会话的业务规则。
@@ -300,18 +305,30 @@ func (uc *LotterySessionUsecase) DrawEntry(ctx context.Context, sessionID, entry
 
 // AutoDraw 为所有未抽条目自动分配槽位。
 func (uc *LotterySessionUsecase) AutoDraw(ctx context.Context, sessionID uuid.UUID) ([]*LotteryEntry, error) {
-	if _, err := uc.repo.FindSessionByID(ctx, sessionID); err != nil {
+	session, err := uc.repo.FindSessionByID(ctx, sessionID)
+	if err != nil {
 		return nil, err
 	}
+	pending := countUndrawnEntries(session.Entries)
 	entries, err := uc.repo.AutoDraw(ctx, sessionID, time.Now().UTC())
 	if err != nil {
 		return nil, err
 	}
 	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionLotteryAutoDraw, "lottery_session", sessionID.String(),
 		audit.Change(nil, map[string]any{
-			"session_id": sessionID.String(), "drawn_count": len(entries), "auto_drawn": true,
+			"session_id": sessionID.String(), "drawn_count": pending, "auto_drawn": true,
 		})))
 	return entries, nil
+}
+
+func countUndrawnEntries(entries []*LotteryEntry) int {
+	count := 0
+	for _, e := range entries {
+		if e != nil && e.SlotNo == nil {
+			count++
+		}
+	}
+	return count
 }
 
 // buildEventEntries 从赛事的有效报名生成抽签条目。

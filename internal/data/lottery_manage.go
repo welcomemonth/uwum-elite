@@ -35,7 +35,8 @@ func (r *lotteryRepo) FindSessionByEventID(ctx context.Context, eventID uuid.UUI
 	if err != nil {
 		return nil, err
 	}
-	return toBizLotterySession(po, groups, entries, r.linkTokenByLinkID(ctx, po.LinkID)), nil
+	linkToken, linkStatus := r.linkMetaByLinkID(ctx, po.LinkID)
+	return toBizLotterySession(po, groups, entries, linkToken, linkStatus), nil
 }
 
 // ReplaceSession 在同一事务内覆盖抽签会话：沿用原 public_links 与 token，
@@ -111,9 +112,9 @@ func (r *lotteryRepo) ReplaceSession(ctx context.Context, s *lotbiz.LotterySessi
 		rollback()
 		return nil, err
 	}
-	linkToken := ""
+	linkToken, linkStatus := "", ""
 	if linkPo != nil {
-		linkToken = linkPo.Token
+		linkToken, linkStatus = linkPo.Token, linkPo.Status
 		title := s.EventName
 		if _, err := tx.PublicLink.UpdateOneID(linkPo.ID).SetTitle(title).Save(ctx); err != nil {
 			rollback()
@@ -205,5 +206,5 @@ func (r *lotteryRepo) ReplaceSession(ctx context.Context, s *lotbiz.LotterySessi
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	return toBizLotterySession(sessPo, groupPOs, entryPOs, linkToken), nil
+	return toBizLotterySession(sessPo, groupPOs, entryPOs, linkToken, linkStatus), nil
 }

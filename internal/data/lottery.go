@@ -57,7 +57,7 @@ func toBizLotteryEntry(po *ent.LotteryEntry) *lotbiz.LotteryEntry {
 	}
 }
 
-func toBizLotterySession(po *ent.LotterySession, groupPOs []*ent.LotteryGroup, entryPOs []*ent.LotteryEntry, linkToken string) *lotbiz.LotterySession {
+func toBizLotterySession(po *ent.LotterySession, groupPOs []*ent.LotteryGroup, entryPOs []*ent.LotteryEntry, linkToken, linkStatus string) *lotbiz.LotterySession {
 	groups := make([]*lotbiz.LotteryGroup, 0, len(groupPOs))
 	for _, g := range groupPOs {
 		groups = append(groups, toBizLotteryGroup(g))
@@ -70,6 +70,7 @@ func toBizLotterySession(po *ent.LotterySession, groupPOs []*ent.LotteryGroup, e
 		ID:                  po.ID,
 		LinkID:              po.LinkID,
 		LinkToken:           linkToken,
+		LinkStatus:          linkStatus,
 		EventID:             po.EventID,
 		EventName:           po.EventName,
 		Source:              po.Source,
@@ -131,12 +132,12 @@ func (r *lotteryRepo) entriesBySession(ctx context.Context, sessionID uuid.UUID)
 		All(ctx)
 }
 
-func (r *lotteryRepo) linkTokenByLinkID(ctx context.Context, linkID uuid.UUID) string {
+func (r *lotteryRepo) linkMetaByLinkID(ctx context.Context, linkID uuid.UUID) (token, status string) {
 	po, err := r.data.db.PublicLink.Query().Where(publiclink.IDEQ(linkID)).Only(ctx)
 	if err != nil {
-		return ""
+		return "", ""
 	}
-	return po.Token
+	return po.Token, po.Status
 }
 
 // FindSessionByID 查询会话及其分组、条目与关联链接 token。
@@ -156,7 +157,8 @@ func (r *lotteryRepo) FindSessionByID(ctx context.Context, id uuid.UUID) (*lotbi
 	if err != nil {
 		return nil, err
 	}
-	return toBizLotterySession(po, groups, entries, r.linkTokenByLinkID(ctx, po.LinkID)), nil
+	linkToken, linkStatus := r.linkMetaByLinkID(ctx, po.LinkID)
+	return toBizLotterySession(po, groups, entries, linkToken, linkStatus), nil
 }
 
 // ListSessions 按 ListOption 查询抽签会话列表。
@@ -188,7 +190,8 @@ func (r *lotteryRepo) ListSessions(ctx context.Context, opts ...biz.ListOption) 
 		if err != nil {
 			return nil, err
 		}
-		list = append(list, toBizLotterySession(po, groups, entries, r.linkTokenByLinkID(ctx, po.LinkID)))
+		linkToken, linkStatus := r.linkMetaByLinkID(ctx, po.LinkID)
+		list = append(list, toBizLotterySession(po, groups, entries, linkToken, linkStatus))
 	}
 	return list, nil
 }
@@ -277,7 +280,7 @@ func (r *lotteryRepo) CreateSession(ctx context.Context, s *lotbiz.LotterySessio
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	return toBizLotterySession(sessPo, groupPOs, entryPOs, linkPo.Token), nil
+	return toBizLotterySession(sessPo, groupPOs, entryPOs, linkPo.Token, linkPo.Status), nil
 }
 
 // UpdateSession 仅更新会话设置字段，返回带分组/条目的完整会话。
@@ -352,9 +355,9 @@ func (r *lotteryRepo) UpdateSession(ctx context.Context, s *lotbiz.LotterySessio
 		return nil, err
 	}
 	linkPo, err := tx.PublicLink.Query().Where(publiclink.IDEQ(po.LinkID)).Only(ctx)
-	linkToken := ""
+	linkToken, linkStatus := "", ""
 	if err == nil {
-		linkToken = linkPo.Token
+		linkToken, linkStatus = linkPo.Token, linkPo.Status
 	} else if !ent.IsNotFound(err) {
 		rollback()
 		return nil, err
@@ -362,7 +365,7 @@ func (r *lotteryRepo) UpdateSession(ctx context.Context, s *lotbiz.LotterySessio
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	return toBizLotterySession(po, groups, entries, linkToken), nil
+	return toBizLotterySession(po, groups, entries, linkToken, linkStatus), nil
 }
 
 // DeleteSession 级联删除条目、分组、会话及关联 public_link。
@@ -540,6 +543,55 @@ func (r *lotteryRepo) DrawEntry(ctx context.Context, sessionID, entryID uuid.UUI
 	}
 	rollback()
 	return nil, lotbiz.ErrLotteryNoSlot
+}
+
+// ListDueAutoDrawSessions 查询已到截止时间且仍有未抽条目的抽签会话（含关联链接状态）。
+// 停用链接的会话也会返回（由业务层跳过），便于统一统计与日志。
+func (r *lotteryRepo) ListDueAutoDrawSessions(ctx context.Context, now time.Time, limit int) ([]*lotbiz.LotterySession, error) {
+	if limit <= 0 {
+		limit = 100
+	}
+	pos, err := r.data.db.LotterySession.Query().
+		Where(
+			lotsession.EndAtNotNil(),
+			lotsession.EndAtLTE(now),
+		).
+		Order(lotsession.ByEndAt(sql.OrderAsc()), lotsession.ByCreatedAt(sql.OrderAsc()), lotsession.ByID(sql.OrderAsc())).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*lotbiz.LotterySession, 0)
+	for _, po := range pos {
+		entries, err := r.entriesBySession(ctx, po.ID)
+		if err != nil {
+			return nil, err
+		}
+		hasUndrawn := false
+		for _, e := range entries {
+			if e.SlotNo == nil {
+				hasUndrawn = true
+				break
+			}
+		}
+		if !hasUndrawn {
+			continue
+		}
+		groups, err := r.groupsBySession(ctx, po.ID)
+		if err != nil {
+			return nil, err
+		}
+		linkToken, linkStatus := r.linkMetaByLinkID(ctx, po.LinkID)
+		// 停用/缺失链接的会话跳过，不占用本轮 limit 配额
+		if linkStatus != linkbiz.StatusActive {
+			continue
+		}
+		out = append(out, toBizLotterySession(po, groups, entries, linkToken, linkStatus))
+		if len(out) >= limit {
+			break
+		}
+	}
+	return out, nil
 }
 
 // AutoDraw 为所有未抽条目自动按最小可用槽位分配；容量不足整体回滚。

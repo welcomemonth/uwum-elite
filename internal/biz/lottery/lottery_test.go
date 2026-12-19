@@ -103,6 +103,7 @@ type fakeLotteryRepo struct {
 	deleteCalls   int
 	drawCalls     int
 	autoDrawCalls int
+	autoDrawErr   error
 }
 
 func newFakeLotteryRepo() *fakeLotteryRepo {
@@ -218,8 +219,35 @@ func (r *fakeLotteryRepo) DrawEntry(_ context.Context, sessionID, entryID uuid.U
 	return nil, ErrLotteryEntryNotFound
 }
 
+func (r *fakeLotteryRepo) ListDueAutoDrawSessions(_ context.Context, now time.Time, limit int) ([]*LotterySession, error) {
+	out := make([]*LotterySession, 0)
+	for _, s := range r.items {
+		if s.EndAt == nil || s.EndAt.After(now) {
+			continue
+		}
+		undrawn := false
+		for _, e := range s.Entries {
+			if e.SlotNo == nil {
+				undrawn = true
+				break
+			}
+		}
+		if !undrawn {
+			continue
+		}
+		out = append(out, cloneSession(s))
+	}
+	if limit > 0 && len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
+}
+
 func (r *fakeLotteryRepo) AutoDraw(_ context.Context, sessionID uuid.UUID, now time.Time) ([]*LotteryEntry, error) {
 	r.autoDrawCalls++
+	if r.autoDrawErr != nil {
+		return nil, r.autoDrawErr
+	}
 	s, ok := r.items[sessionID]
 	if !ok {
 		return nil, ErrLotterySessionNotFound

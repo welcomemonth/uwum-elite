@@ -318,3 +318,82 @@ func TestLotteryRepo_ListPagination(t *testing.T) {
 		t.Fatalf("不存在应返回 ErrLotterySessionNotFound，实际=%v", err)
 	}
 }
+
+func TestLotteryRepo_ListDueAutoDrawSessionsAndLinkStatus(t *testing.T) {
+	d := newTestData(t)
+	repo := NewLotterySessionRepo(d)
+	ctx := context.Background()
+	p1 := newTestPlayer(t, d, "no90101")
+	p2 := newTestPlayer(t, d, "no90102")
+	p3 := newTestPlayer(t, d, "no90103")
+	p4 := newTestPlayer(t, d, "no90104")
+	now := time.Now().UTC()
+	past := now.Add(-time.Minute)
+	future := now.Add(time.Hour)
+
+	groups := []*lotbiz.LotteryGroup{lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 5)}
+	// S1：已截止且未抽完（active 链接）-> 命中
+	base1 := lotSessionBase("到期未抽完", "lotterytoken00000101", groups,
+		[]*lotbiz.LotteryEntry{lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三")})
+	base1.EndAt = &past
+	s1, err := repo.CreateSession(ctx, base1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// S2：已截止但已全部抽完 -> 不命中
+	base2 := lotSessionBase("到期已抽完", "lotterytoken00000102", groups,
+		[]*lotbiz.LotteryEntry{lotEntry(p2, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "李四")})
+	base2.EndAt = &past
+	s2, err := repo.CreateSession(ctx, base2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repo.AutoDraw(ctx, s2.ID, now); err != nil {
+		t.Fatalf("准备已抽完会话失败: %v", err)
+	}
+	// S3：未到截止时间 -> 不命中
+	base3 := lotSessionBase("未到期", "lotterytoken00000103", groups,
+		[]*lotbiz.LotteryEntry{lotEntry(p3, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "王五")})
+	base3.EndAt = &future
+	if _, err := repo.CreateSession(ctx, base3); err != nil {
+		t.Fatal(err)
+	}
+	// S4：已截止未抽完但链接已停用 -> 命中且 LinkStatus=disabled（由业务层跳过）
+	base4 := lotSessionBase("停用链接", "lotterytoken00000104", groups,
+		[]*lotbiz.LotteryEntry{lotEntry(p4, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "赵六")})
+	base4.EndAt = &past
+	s4, err := repo.CreateSession(ctx, base4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.db.PublicLink.UpdateOneID(s4.LinkID).SetStatus(linkbiz.StatusDisabled).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// S5：无 end_at -> 不命中
+	base5 := lotSessionBase("无截止时间", "lotterytoken00000105", groups,
+		[]*lotbiz.LotteryEntry{lotEntry(newTestPlayer(t, d, "no90105"), eventbiz.DanceTypeClassical, eventbiz.LevelU11, "钱七")})
+	if _, err := repo.CreateSession(ctx, base5); err != nil {
+		t.Fatal(err)
+	}
+
+	list, err := repo.ListDueAutoDrawSessions(ctx, now, 10)
+	if err != nil {
+		t.Fatalf("查询到期抽签会话失败: %v", err)
+	}
+	if len(list) != 1 {
+		t.Fatalf("应仅返回 1 个 active 链接的到期未抽完会话，实际=%d: %+v", len(list), list)
+	}
+	if got := list[0]; got.ID != s1.ID || got.LinkStatus != linkbiz.StatusActive || got.LinkToken != "lotterytoken00000101" {
+		t.Fatalf("S1 结果异常: %+v", got)
+	}
+	// FindSessionByID 也回填 LinkStatus
+	full, err := repo.FindSessionByID(ctx, s4.ID)
+	if err != nil || full.LinkStatus != linkbiz.StatusDisabled {
+		t.Fatalf("FindSessionByID LinkStatus 异常: %+v err=%v", full, err)
+	}
+	// limit 生效（停用会话不占用配额）
+	limited, err := repo.ListDueAutoDrawSessions(ctx, now, 1)
+	if err != nil || len(limited) != 1 || limited[0].ID != s1.ID {
+		t.Fatalf("limit 应生效: len=%d err=%v", len(limited), err)
+	}
+}
