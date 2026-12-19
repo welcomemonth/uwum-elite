@@ -121,7 +121,7 @@ assert_field() {
 # 1. 启动服务
 echo ">>> 构建服务..."
 go build -o "$TMP_DIR/server" ./cmd/server
-SMS_MOCK=1 "$TMP_DIR/server" -conf "$CONF_DIR" > "$TMP_DIR/server.log" 2>&1 &
+SMS_MOCK=1 WECHAT_PAY_MOCK=1 "$TMP_DIR/server" -conf "$CONF_DIR" > "$TMP_DIR/server.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 1 50); do
   if curl -s -o /dev/null "${BASE}/v1/messages"; then
