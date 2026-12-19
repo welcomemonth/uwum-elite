@@ -1025,6 +1025,211 @@ export type eventv1_ReopenEventGroupRequest = {
   id: string | undefined;
 };
 
+// OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
+export interface OrderService {
+  ListOrders(request: orderv1_ListOrdersRequest): Promise<orderv1_OrderSet>;
+  GetOrder(request: orderv1_GetOrderRequest): Promise<orderv1_Order>;
+  CreateOrder(request: orderv1_CreateOrderRequest): Promise<orderv1_Order>;
+  PayOrder(request: orderv1_PayOrderRequest): Promise<orderv1_Order>;
+  CancelOrder(request: orderv1_CancelOrderRequest): Promise<orderv1_Order>;
+}
+
+export function createOrderServiceClient(
+  handler: RequestHandler
+): OrderService {
+  return {
+    ListOrders(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/orders`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "OrderService",
+        method: "ListOrders",
+      }) as Promise<orderv1_OrderSet>;
+    },
+    GetOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/orders/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "OrderService",
+        method: "GetOrder",
+      }) as Promise<orderv1_Order>;
+    },
+    CreateOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/orders`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "OrderService",
+        method: "CreateOrder",
+      }) as Promise<orderv1_Order>;
+    },
+    PayOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/orders/${request.id}/pay`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "OrderService",
+        method: "PayOrder",
+      }) as Promise<orderv1_Order>;
+    },
+    CancelOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/orders/${request.id}/cancel`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "OrderService",
+        method: "CancelOrder",
+      }) as Promise<orderv1_Order>;
+    },
+  };
+}
+export type orderv1_ListOrdersRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：order_no、user_id、source、status、created_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：order_no、amount、paid_at、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type orderv1_OrderSet = {
+  orders: orderv1_Order[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// Order 是订单领域模型。
+export type orderv1_Order = {
+  id: string | undefined;
+  orderNo: string | undefined;
+  userId: string | undefined;
+  // source 取值：miniapp / manual
+  source: string | undefined;
+  // status 取值：pending_payment / paid / canceled / refunding / refunded
+  status: string | undefined;
+  amount: number | undefined;
+  requestId: string | undefined;
+  prepayId: string | undefined;
+  expireAt: wellKnownTimestamp | undefined;
+  paidAt: wellKnownTimestamp | undefined;
+  canceledAt: wellKnownTimestamp | undefined;
+  // cancel_reason 取值：user_cancel / pay_failed / system
+  cancelReason: string | undefined;
+  createdByAdminId: string | undefined;
+  items: orderv1_OrderItem[] | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+// OrderItem 是订单明细（只追加，创建后不可修改）。
+export type orderv1_OrderItem = {
+  id: string | undefined;
+  orderId: string | undefined;
+  // item_type 取值：registration_fee / add_on
+  itemType: string | undefined;
+  // ref_id 指向 registrations.id 或 add_on_services.id，快照型明细可为空
+  refId: string | undefined;
+  nameSnapshot: string | undefined;
+  // unit_price 是下单时单价（分）
+  unitPrice: number | undefined;
+  quantity: number | undefined;
+  // amount = unit_price * quantity（分）
+  amount: number | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+export type orderv1_GetOrderRequest = {
+  id: string | undefined;
+};
+
+export type orderv1_CreateOrderRequest = {
+  userId: string | undefined;
+  // source 为空时，后台创建默认记为 manual
+  source: string | undefined;
+  requestId: string | undefined;
+  items: orderv1_OrderItemInput[] | undefined;
+};
+
+export type orderv1_OrderItemInput = {
+  itemType: string | undefined;
+  refId: string | undefined;
+  nameSnapshot: string | undefined;
+  unitPrice: number | undefined;
+  quantity: number | undefined;
+};
+
+export type orderv1_PayOrderRequest = {
+  id: string | undefined;
+};
+
+export type orderv1_CancelOrderRequest = {
+  id: string | undefined;
+  // cancel_reason 取值：user_cancel / pay_failed / system，可空
+  cancelReason: string | undefined;
+};
+
 // PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
 export interface PlayerService {
   ListPlayers(request: playerv1_ListPlayersRequest): Promise<playerv1_PlayerSet>;

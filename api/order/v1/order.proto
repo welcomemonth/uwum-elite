@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package order.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/order/v1;orderv1";
+option java_multiple_files = true;
+option java_package = "api.order.v1";
+
+// OrderItem 是订单明细（只追加，创建后不可修改）。
+message OrderItem {
+  string id = 1;
+  string order_id = 2;
+  // item_type 取值：registration_fee / add_on
+  string item_type = 3;
+  // ref_id 指向 registrations.id 或 add_on_services.id，快照型明细可为空
+  string ref_id = 4;
+  string name_snapshot = 5;
+  // unit_price 是下单时单价（分）
+  int64 unit_price = 6;
+  int32 quantity = 7;
+  // amount = unit_price * quantity（分）
+  int64 amount = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+// Order 是订单领域模型。
+message Order {
+  string id = 1;
+  string order_no = 2;
+  string user_id = 3;
+  // source 取值：miniapp / manual
+  string source = 4;
+  // status 取值：pending_payment / paid / canceled / refunding / refunded
+  string status = 5;
+  int64 amount = 6;
+  string request_id = 7;
+  string prepay_id = 8;
+  google.protobuf.Timestamp expire_at = 9;
+  google.protobuf.Timestamp paid_at = 10;
+  google.protobuf.Timestamp canceled_at = 11;
+  // cancel_reason 取值：user_cancel / pay_failed / system
+  string cancel_reason = 12;
+  string created_by_admin_id = 13;
+  repeated OrderItem items = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+}
+
+message OrderSet {
+  repeated Order orders = 1;
+  string next_page_token = 2;
+}
+
+message ListOrdersRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：order_no、user_id、source、status、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：order_no、amount、paid_at、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetOrderRequest {
+  string id = 1;
+}
+
+message OrderItemInput {
+  string item_type = 1;
+  string ref_id = 2;
+  string name_snapshot = 3;
+  int64 unit_price = 4;
+  int32 quantity = 5;
+}
+
+message CreateOrderRequest {
+  string user_id = 1;
+  // source 为空时，后台创建默认记为 manual
+  string source = 2;
+  string request_id = 3;
+  repeated OrderItemInput items = 4;
+}
+
+message PayOrderRequest {
+  string id = 1;
+}
+
+message CancelOrderRequest {
+  string id = 1;
+  // cancel_reason 取值：user_cancel / pay_failed / system，可空
+  string cancel_reason = 2;
+}
+
+// OrderService 是订单领域契约，不带 HTTP 注解。
+service OrderService {
+  rpc ListOrders(ListOrdersRequest) returns (OrderSet) {}
+  rpc GetOrder(GetOrderRequest) returns (Order) {}
+  rpc CreateOrder(CreateOrderRequest) returns (Order) {}
+  rpc PayOrder(PayOrderRequest) returns (Order) {}
+  rpc CancelOrder(CancelOrderRequest) returns (Order) {}
+}

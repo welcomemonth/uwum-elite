@@ -611,6 +611,121 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/event.v1.Event'
+    /v1/orders:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_ListOrders
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：order_no、user_id、source、status、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：order_no、amount、paid_at、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.OrderSet'
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_CreateOrder
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.CreateOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.Order'
+    /v1/orders/{id}:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_GetOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.Order'
+    /v1/orders/{id}/cancel:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_CancelOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.CancelOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.Order'
+    /v1/orders/{id}/pay:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_PayOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.PayOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.Order'
     /v1/players:
         get:
             tags:
@@ -1508,6 +1623,130 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        order.v1.CancelOrderRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                cancelReason:
+                    type: string
+                    description: cancel_reason 取值：user_cancel / pay_failed / system，可空
+        order.v1.CreateOrderRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                source:
+                    type: string
+                    description: source 为空时，后台创建默认记为 manual
+                requestId:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/order.v1.OrderItemInput'
+        order.v1.Order:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderNo:
+                    type: string
+                userId:
+                    type: string
+                source:
+                    type: string
+                    description: source 取值：miniapp / manual
+                status:
+                    type: string
+                    description: status 取值：pending_payment / paid / canceled / refunding / refunded
+                amount:
+                    type: string
+                requestId:
+                    type: string
+                prepayId:
+                    type: string
+                expireAt:
+                    type: string
+                    format: date-time
+                paidAt:
+                    type: string
+                    format: date-time
+                canceledAt:
+                    type: string
+                    format: date-time
+                cancelReason:
+                    type: string
+                    description: cancel_reason 取值：user_cancel / pay_failed / system
+                createdByAdminId:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/order.v1.OrderItem'
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Order 是订单领域模型。
+        order.v1.OrderItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderId:
+                    type: string
+                itemType:
+                    type: string
+                    description: item_type 取值：registration_fee / add_on
+                refId:
+                    type: string
+                    description: ref_id 指向 registrations.id 或 add_on_services.id，快照型明细可为空
+                nameSnapshot:
+                    type: string
+                unitPrice:
+                    type: string
+                    description: unit_price 是下单时单价（分）
+                quantity:
+                    type: integer
+                    format: int32
+                amount:
+                    type: string
+                    description: amount = unit_price * quantity（分）
+                createdAt:
+                    type: string
+                    format: date-time
+            description: OrderItem 是订单明细（只追加，创建后不可修改）。
+        order.v1.OrderItemInput:
+            type: object
+            properties:
+                itemType:
+                    type: string
+                refId:
+                    type: string
+                nameSnapshot:
+                    type: string
+                unitPrice:
+                    type: string
+                quantity:
+                    type: integer
+                    format: int32
+        order.v1.OrderSet:
+            type: object
+            properties:
+                orders:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/order.v1.Order'
+                nextPageToken:
+                    type: string
+        order.v1.PayOrderRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         player.v1.CreatePlayerRequest:
             type: object
             properties:
@@ -1853,6 +2092,8 @@ tags:
       description: EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
     - name: EventService
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
+    - name: OrderService
+      description: OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
     - name: PlayerService
       description: PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
     - name: RegistrationService

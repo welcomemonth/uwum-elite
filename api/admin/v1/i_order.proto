@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "order/v1/order.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
+service OrderService {
+  rpc ListOrders (order.v1.ListOrdersRequest) returns (order.v1.OrderSet) {
+    option (google.api.http) = {
+      get: "/v1/orders"
+    };
+  }
+
+  rpc GetOrder (order.v1.GetOrderRequest) returns (order.v1.Order) {
+    option (google.api.http) = {
+      get: "/v1/orders/{id}"
+    };
+  }
+
+  rpc CreateOrder (order.v1.CreateOrderRequest) returns (order.v1.Order) {
+    option (google.api.http) = {
+      post: "/v1/orders"
+      body: "*"
+    };
+  }
+
+  rpc PayOrder (order.v1.PayOrderRequest) returns (order.v1.Order) {
+    option (google.api.http) = {
+      post: "/v1/orders/{id}/pay"
+      body: "*"
+    };
+  }
+
+  rpc CancelOrder (order.v1.CancelOrderRequest) returns (order.v1.Order) {
+    option (google.api.http) = {
+      post: "/v1/orders/{id}/cancel"
+      body: "*"
+    };
+  }
+}
