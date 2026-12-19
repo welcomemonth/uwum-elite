@@ -32,5 +32,5 @@ export async function copyText(text: string): Promise<boolean> {
 export function h5Url(kind: string | undefined, token: string | undefined) {
   if (!token) return ''
   const path = kind === 'audio_review' ? `/audio-review/${token}` : `/lottery/${token}`
-  return `${appConfig.frontendUrl}${path}`
+  return `${appConfig.h5Url}${path}`
 }

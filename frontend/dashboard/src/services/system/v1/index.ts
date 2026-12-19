@@ -125,6 +125,14 @@ export type SiteConfig = {
   adminBaseUrl: string | undefined;
   // public_base_url 是前端用户访问地址（官网、抽签、音频核对、机构登录等）
   publicBaseUrl: string | undefined;
+  // dashboard_base_url 是管理端前端访问地址
+  dashboardBaseUrl: string | undefined;
+  // institution_base_url 是机构端前端访问地址
+  institutionBaseUrl: string | undefined;
+  // h5_base_url 是公共 H5（抽签、音频核对）前端访问地址
+  h5BaseUrl: string | undefined;
+  // website_base_url 是官网访问地址
+  websiteBaseUrl: string | undefined;
 };
 
 export type GetSiteConfigRequest = {

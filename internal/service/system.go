@@ -97,9 +97,28 @@ func (s *SystemService) GetSiteConfig(_ context.Context, _ *systemv1.GetSiteConf
 	if s.server == nil {
 		return &systemv1.SiteConfig{}, nil
 	}
+	trim := func(v string) string { return strings.TrimRight(strings.TrimSpace(v), "/") }
+	adminBase := trim(s.server.GetAdminBaseUrl())
+	publicBase := trim(s.server.GetPublicBaseUrl())
+	first := func(values ...string) string {
+		for _, v := range values {
+			if strings.TrimSpace(v) != "" {
+				return trim(v)
+			}
+		}
+		return ""
+	}
+	dashboardBase := first(s.server.GetDashboardBaseUrl(), adminBase, publicBase)
+	institutionBase := first(s.server.GetInstitutionBaseUrl(), publicBase, adminBase)
+	h5Base := first(s.server.GetH5BaseUrl(), publicBase, adminBase)
+	websiteBase := first(s.server.GetWebsiteBaseUrl(), publicBase, adminBase)
 	return &systemv1.SiteConfig{
-		AdminBaseUrl:  strings.TrimRight(strings.TrimSpace(s.server.GetAdminBaseUrl()), "/"),
-		PublicBaseUrl: strings.TrimRight(strings.TrimSpace(s.server.GetPublicBaseUrl()), "/"),
+		AdminBaseUrl:       adminBase,
+		PublicBaseUrl:      publicBase,
+		DashboardBaseUrl:   dashboardBase,
+		InstitutionBaseUrl: institutionBase,
+		H5BaseUrl:          h5Base,
+		WebsiteBaseUrl:     websiteBase,
 	}, nil
 }
 

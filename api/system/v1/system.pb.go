@@ -884,8 +884,16 @@ type SiteConfig struct {
 	AdminBaseUrl string `protobuf:"bytes,1,opt,name=admin_base_url,json=adminBaseUrl,proto3" json:"admin_base_url,omitempty"`
 	// public_base_url 是前端用户访问地址（官网、抽签、音频核对、机构登录等）
 	PublicBaseUrl string `protobuf:"bytes,2,opt,name=public_base_url,json=publicBaseUrl,proto3" json:"public_base_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// dashboard_base_url 是管理端前端访问地址
+	DashboardBaseUrl string `protobuf:"bytes,3,opt,name=dashboard_base_url,json=dashboardBaseUrl,proto3" json:"dashboard_base_url,omitempty"`
+	// institution_base_url 是机构端前端访问地址
+	InstitutionBaseUrl string `protobuf:"bytes,4,opt,name=institution_base_url,json=institutionBaseUrl,proto3" json:"institution_base_url,omitempty"`
+	// h5_base_url 是公共 H5（抽签、音频核对）前端访问地址
+	H5BaseUrl string `protobuf:"bytes,5,opt,name=h5_base_url,json=h5BaseUrl,proto3" json:"h5_base_url,omitempty"`
+	// website_base_url 是官网访问地址
+	WebsiteBaseUrl string `protobuf:"bytes,6,opt,name=website_base_url,json=websiteBaseUrl,proto3" json:"website_base_url,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *SiteConfig) Reset() {
@@ -928,6 +936,34 @@ func (x *SiteConfig) GetAdminBaseUrl() string {
 func (x *SiteConfig) GetPublicBaseUrl() string {
 	if x != nil {
 		return x.PublicBaseUrl
+	}
+	return ""
+}
+
+func (x *SiteConfig) GetDashboardBaseUrl() string {
+	if x != nil {
+		return x.DashboardBaseUrl
+	}
+	return ""
+}
+
+func (x *SiteConfig) GetInstitutionBaseUrl() string {
+	if x != nil {
+		return x.InstitutionBaseUrl
+	}
+	return ""
+}
+
+func (x *SiteConfig) GetH5BaseUrl() string {
+	if x != nil {
+		return x.H5BaseUrl
+	}
+	return ""
+}
+
+func (x *SiteConfig) GetWebsiteBaseUrl() string {
+	if x != nil {
+		return x.WebsiteBaseUrl
 	}
 	return ""
 }
@@ -1047,11 +1083,15 @@ const file_system_v1_system_proto_rawDesc = "" +
 	"\x15UpdateCSTicketRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x16\n" +
-	"\x06remark\x18\x03 \x01(\tR\x06remark\"Z\n" +
+	"\x06remark\x18\x03 \x01(\tR\x06remark\"\x84\x02\n" +
 	"\n" +
 	"SiteConfig\x12$\n" +
 	"\x0eadmin_base_url\x18\x01 \x01(\tR\fadminBaseUrl\x12&\n" +
-	"\x0fpublic_base_url\x18\x02 \x01(\tR\rpublicBaseUrl\"\x16\n" +
+	"\x0fpublic_base_url\x18\x02 \x01(\tR\rpublicBaseUrl\x12,\n" +
+	"\x12dashboard_base_url\x18\x03 \x01(\tR\x10dashboardBaseUrl\x120\n" +
+	"\x14institution_base_url\x18\x04 \x01(\tR\x12institutionBaseUrl\x12\x1e\n" +
+	"\vh5_base_url\x18\x05 \x01(\tR\th5BaseUrl\x12(\n" +
+	"\x10website_base_url\x18\x06 \x01(\tR\x0ewebsiteBaseUrl\"\x16\n" +
 	"\x14GetSiteConfigRequest2\xd7\x04\n" +
 	"\rSystemService\x12I\n" +
 	"\rGetSiteConfig\x12\x1f.system.v1.GetSiteConfigRequest\x1a\x15.system.v1.SiteConfig\"\x00\x12@\n" +

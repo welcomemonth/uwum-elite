@@ -161,9 +161,14 @@ type Server struct {
 	// public_base_url 是前端用户访问地址（官网、抽签页、音频核对页、机构登录等）
 	PublicBaseUrl string `protobuf:"bytes,3,opt,name=public_base_url,json=publicBaseUrl,proto3" json:"public_base_url,omitempty"`
 	// admin_base_url 是后台管理端访问地址
-	AdminBaseUrl  string `protobuf:"bytes,4,opt,name=admin_base_url,json=adminBaseUrl,proto3" json:"admin_base_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AdminBaseUrl string `protobuf:"bytes,4,opt,name=admin_base_url,json=adminBaseUrl,proto3" json:"admin_base_url,omitempty"`
+	// 以下为各独立前端访问地址（本地可用不同端口）；缺省回退 admin_base_url/public_base_url
+	DashboardBaseUrl   string `protobuf:"bytes,5,opt,name=dashboard_base_url,json=dashboardBaseUrl,proto3" json:"dashboard_base_url,omitempty"`
+	InstitutionBaseUrl string `protobuf:"bytes,6,opt,name=institution_base_url,json=institutionBaseUrl,proto3" json:"institution_base_url,omitempty"`
+	H5BaseUrl          string `protobuf:"bytes,7,opt,name=h5_base_url,json=h5BaseUrl,proto3" json:"h5_base_url,omitempty"`
+	WebsiteBaseUrl     string `protobuf:"bytes,8,opt,name=website_base_url,json=websiteBaseUrl,proto3" json:"website_base_url,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Server) Reset() {
@@ -220,6 +225,34 @@ func (x *Server) GetPublicBaseUrl() string {
 func (x *Server) GetAdminBaseUrl() string {
 	if x != nil {
 		return x.AdminBaseUrl
+	}
+	return ""
+}
+
+func (x *Server) GetDashboardBaseUrl() string {
+	if x != nil {
+		return x.DashboardBaseUrl
+	}
+	return ""
+}
+
+func (x *Server) GetInstitutionBaseUrl() string {
+	if x != nil {
+		return x.InstitutionBaseUrl
+	}
+	return ""
+}
+
+func (x *Server) GetH5BaseUrl() string {
+	if x != nil {
+		return x.H5BaseUrl
+	}
+	return ""
+}
+
+func (x *Server) GetWebsiteBaseUrl() string {
+	if x != nil {
+		return x.WebsiteBaseUrl
 	}
 	return ""
 }
@@ -549,12 +582,16 @@ const file_conf_conf_proto_rawDesc = "" +
 	"\x13status_tick_seconds\x18\x01 \x01(\x05R\x11statusTickSeconds\x120\n" +
 	"\x14task_timeout_seconds\x18\x02 \x01(\x05R\x12taskTimeoutSeconds\x126\n" +
 	"\x17refund_watchdog_minutes\x18\x03 \x01(\x05R\x15refundWatchdogMinutes\x12?\n" +
-	"\x1cmaterial_cleanup_delay_hours\x18\x04 \x01(\x05R\x19materialCleanupDelayHours\"\x86\x03\n" +
+	"\x1cmaterial_cleanup_delay_hours\x18\x04 \x01(\x05R\x19materialCleanupDelayHours\"\xb0\x04\n" +
 	"\x06Server\x12+\n" +
 	"\x04http\x18\x01 \x01(\v2\x17.kratos.api.Server.HTTPR\x04http\x12+\n" +
 	"\x04grpc\x18\x02 \x01(\v2\x17.kratos.api.Server.GRPCR\x04grpc\x12&\n" +
 	"\x0fpublic_base_url\x18\x03 \x01(\tR\rpublicBaseUrl\x12$\n" +
-	"\x0eadmin_base_url\x18\x04 \x01(\tR\fadminBaseUrl\x1ai\n" +
+	"\x0eadmin_base_url\x18\x04 \x01(\tR\fadminBaseUrl\x12,\n" +
+	"\x12dashboard_base_url\x18\x05 \x01(\tR\x10dashboardBaseUrl\x120\n" +
+	"\x14institution_base_url\x18\x06 \x01(\tR\x12institutionBaseUrl\x12\x1e\n" +
+	"\vh5_base_url\x18\a \x01(\tR\th5BaseUrl\x12(\n" +
+	"\x10website_base_url\x18\b \x01(\tR\x0ewebsiteBaseUrl\x1ai\n" +
 	"\x04HTTP\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
 	"\x04addr\x18\x02 \x01(\tR\x04addr\x123\n" +

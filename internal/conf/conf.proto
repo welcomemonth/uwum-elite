@@ -39,6 +39,11 @@ message Server {
   string public_base_url = 3;
   // admin_base_url 是后台管理端访问地址
   string admin_base_url = 4;
+  // 以下为各独立前端访问地址（本地可用不同端口）；缺省回退 admin_base_url/public_base_url
+  string dashboard_base_url = 5;
+  string institution_base_url = 6;
+  string h5_base_url = 7;
+  string website_base_url = 8;
 }
 
 message Data {
