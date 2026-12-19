@@ -10,6 +10,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 )
@@ -232,6 +233,51 @@ func init() {
 	playerDescID := playerMixinFields0[0].Descriptor()
 	// player.DefaultID holds the default value on creation for the id field.
 	player.DefaultID = playerDescID.Default.(func() uuid.UUID)
+	registrationMixin := schema.Registration{}.Mixin()
+	registrationMixinFields0 := registrationMixin[0].Fields()
+	_ = registrationMixinFields0
+	registrationMixinFields1 := registrationMixin[1].Fields()
+	_ = registrationMixinFields1
+	registrationFields := schema.Registration{}.Fields()
+	_ = registrationFields
+	// registrationDescCreatedAt is the schema descriptor for created_at field.
+	registrationDescCreatedAt := registrationMixinFields1[0].Descriptor()
+	// registration.DefaultCreatedAt holds the default value on creation for the created_at field.
+	registration.DefaultCreatedAt = registrationDescCreatedAt.Default.(func() time.Time)
+	// registrationDescUpdatedAt is the schema descriptor for updated_at field.
+	registrationDescUpdatedAt := registrationMixinFields1[1].Descriptor()
+	// registration.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	registration.DefaultUpdatedAt = registrationDescUpdatedAt.Default.(func() time.Time)
+	// registration.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	registration.UpdateDefaultUpdatedAt = registrationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// registrationDescLevel is the schema descriptor for level field.
+	registrationDescLevel := registrationFields[4].Descriptor()
+	// registration.LevelValidator is a validator for the "level" field. It is called by the builders before save.
+	registration.LevelValidator = registrationDescLevel.Validators[0].(func(string) error)
+	// registrationDescDanceType is the schema descriptor for dance_type field.
+	registrationDescDanceType := registrationFields[5].Descriptor()
+	// registration.DanceTypeValidator is a validator for the "dance_type" field. It is called by the builders before save.
+	registration.DanceTypeValidator = registrationDescDanceType.Validators[0].(func(string) error)
+	// registrationDescStatus is the schema descriptor for status field.
+	registrationDescStatus := registrationFields[7].Descriptor()
+	// registration.DefaultStatus holds the default value on creation for the status field.
+	registration.DefaultStatus = registrationDescStatus.Default.(string)
+	// registration.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	registration.StatusValidator = registrationDescStatus.Validators[0].(func(string) error)
+	// registrationDescSource is the schema descriptor for source field.
+	registrationDescSource := registrationFields[8].Descriptor()
+	// registration.DefaultSource holds the default value on creation for the source field.
+	registration.DefaultSource = registrationDescSource.Default.(string)
+	// registration.SourceValidator is a validator for the "source" field. It is called by the builders before save.
+	registration.SourceValidator = registrationDescSource.Validators[0].(func(string) error)
+	// registrationDescSubmittedAt is the schema descriptor for submitted_at field.
+	registrationDescSubmittedAt := registrationFields[10].Descriptor()
+	// registration.DefaultSubmittedAt holds the default value on creation for the submitted_at field.
+	registration.DefaultSubmittedAt = registrationDescSubmittedAt.Default.(func() time.Time)
+	// registrationDescID is the schema descriptor for id field.
+	registrationDescID := registrationMixinFields0[0].Descriptor()
+	// registration.DefaultID holds the default value on creation for the id field.
+	registration.DefaultID = registrationDescID.Default.(func() uuid.UUID)
 	seasonMixin := schema.Season{}.Mixin()
 	seasonMixinFields0 := seasonMixin[0].Fields()
 	_ = seasonMixinFields0

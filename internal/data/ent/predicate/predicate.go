@@ -18,5 +18,8 @@ type EventGroup func(*sql.Selector)
 // Player is the predicate function for player builders.
 type Player func(*sql.Selector)
 
+// Registration is the predicate function for registration builders.
+type Registration func(*sql.Selector)
+
 // Season is the predicate function for season builders.
 type Season func(*sql.Selector)

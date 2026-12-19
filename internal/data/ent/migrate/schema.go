@@ -165,6 +165,75 @@ var (
 			},
 		},
 	}
+	// RegistrationsColumns holds the columns for the "registrations" table.
+	RegistrationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "group_id", Type: field.TypeUUID},
+		{Name: "player_id", Type: field.TypeUUID},
+		{Name: "user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "level", Type: field.TypeString},
+		{Name: "dance_type", Type: field.TypeString},
+		{Name: "contact_phone", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "pending_payment"},
+		{Name: "source", Type: field.TypeString, Default: "miniapp"},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "submitted_at", Type: field.TypeTime},
+		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "canceled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "withdrawn_at", Type: field.TypeTime, Nullable: true},
+	}
+	// RegistrationsTable holds the schema information for the "registrations" table.
+	RegistrationsTable = &schema.Table{
+		Name:       "registrations",
+		Columns:    RegistrationsColumns,
+		PrimaryKey: []*schema.Column{RegistrationsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "registration_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{RegistrationsColumns[2]},
+			},
+			{
+				Name:    "uq_registrations_level_in_flight",
+				Unique:  true,
+				Columns: []*schema.Column{RegistrationsColumns[3], RegistrationsColumns[5], RegistrationsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status IN ('pending_payment', 'active')",
+				},
+			},
+			{
+				Name:    "uq_registrations_group_in_flight",
+				Unique:  true,
+				Columns: []*schema.Column{RegistrationsColumns[3], RegistrationsColumns[5], RegistrationsColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status IN ('pending_payment', 'active')",
+				},
+			},
+			{
+				Name:    "idx_registrations_event_status",
+				Unique:  false,
+				Columns: []*schema.Column{RegistrationsColumns[3], RegistrationsColumns[10]},
+			},
+			{
+				Name:    "idx_registrations_group_status",
+				Unique:  false,
+				Columns: []*schema.Column{RegistrationsColumns[4], RegistrationsColumns[10]},
+			},
+			{
+				Name:    "idx_registrations_user",
+				Unique:  false,
+				Columns: []*schema.Column{RegistrationsColumns[6]},
+			},
+			{
+				Name:    "idx_registrations_player",
+				Unique:  false,
+				Columns: []*schema.Column{RegistrationsColumns[5]},
+			},
+		},
+	}
 	// SeasonsColumns holds the columns for the "seasons" table.
 	SeasonsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -204,6 +273,7 @@ var (
 		EventsTable,
 		EventGroupsTable,
 		PlayersTable,
+		RegistrationsTable,
 		SeasonsTable,
 	}
 )

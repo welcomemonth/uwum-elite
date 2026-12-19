@@ -16,6 +16,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 )
 
@@ -77,11 +78,12 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			admin.Table:      admin.ValidColumn,
-			event.Table:      event.ValidColumn,
-			eventgroup.Table: eventgroup.ValidColumn,
-			player.Table:     player.ValidColumn,
-			season.Table:     season.ValidColumn,
+			admin.Table:        admin.ValidColumn,
+			event.Table:        event.ValidColumn,
+			eventgroup.Table:   eventgroup.ValidColumn,
+			player.Table:       player.ValidColumn,
+			registration.Table: registration.ValidColumn,
+			season.Table:       season.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)
