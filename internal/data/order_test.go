@@ -297,3 +297,95 @@ func TestOrderRepo_RefreshPrepayID(t *testing.T) {
 		t.Fatalf("已支付订单不可刷新 prepay_id，实际=%v", err)
 	}
 }
+
+func TestOrderRepo_ListExpiredPendingOrders(t *testing.T) {
+	d := newTestData(t)
+	repo := NewOrderRepo(d)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	past := now.Add(-time.Minute)
+	future := now.Add(15 * time.Minute)
+
+	// 1. expire_at 已过期 -> 命中
+	expired := baseOrder("20270101093000002001")
+	expired.ExpireAt = &past
+	oExpired, err := repo.CreateOrder(ctx, expired)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 2. expire_at 未过期 -> 不命中
+	unexpired := baseOrder("20270101093000002002")
+	unexpired.ExpireAt = &future
+	if _, err := repo.CreateOrder(ctx, unexpired); err != nil {
+		t.Fatal(err)
+	}
+	// 3. expire_at 为空且 created_at 超过默认有效期 -> 命中
+	fallback := baseOrder("20270101093000002003")
+	fallback.ExpireAt = nil
+	oFallback, err := repo.CreateOrder(ctx, fallback)
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldCreated := now.Add(-time.Duration(orderbiz.DefaultOrderExpireMinutes+1) * time.Minute)
+	if _, err := d.db.ExecContext(ctx, `update orders set expire_at = NULL, created_at = ? where id = ?`, oldCreated, oFallback.ID); err != nil {
+		t.Fatal(err)
+	}
+	// 4. expire_at 为空且 created_at 较新 -> 不命中
+	recent := baseOrder("20270101093000002004")
+	recent.ExpireAt = nil
+	oRecent, err := repo.CreateOrder(ctx, recent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.db.ExecContext(ctx, `update orders set expire_at = NULL, created_at = ? where id = ?`, now, oRecent.ID); err != nil {
+		t.Fatal(err)
+	}
+	// 5. 已取消/已支付的过期订单 -> 不命中
+	canceled := baseOrder("20270101093000002005")
+	canceled.ExpireAt = &past
+	oCanceled, err := repo.CreateOrder(ctx, canceled)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reason := orderbiz.CancelReasonSystem
+	if _, _, err := repo.CancelOrderWithRegistrations(ctx, oCanceled.ID, &reason, now); err != nil {
+		t.Fatal(err)
+	}
+	paid := baseOrder("20270101093000002006")
+	paid.ExpireAt = &past
+	oPaid, err := repo.CreateOrder(ctx, paid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repo.PayOrder(ctx, oPaid.ID, now); err != nil {
+		t.Fatal(err)
+	}
+
+	list, err := repo.ListExpiredPendingOrders(ctx, now, 10)
+	if err != nil {
+		t.Fatalf("查询过期订单失败: %v", err)
+	}
+	if len(list) != 2 {
+		t.Fatalf("应返回 2 条过期待支付订单，实际=%d: %+v", len(list), list)
+	}
+	got := map[uuid.UUID]bool{}
+	for _, o := range list {
+		got[o.ID] = true
+		if len(o.Items) != 1 {
+			t.Fatalf("过期订单应加载明细: %+v", o)
+		}
+	}
+	if !got[oExpired.ID] || !got[oFallback.ID] {
+		t.Fatalf("过期订单集合异常: %v", got)
+	}
+	// limit 生效
+	limited, err := repo.ListExpiredPendingOrders(ctx, now, 1)
+	if err != nil || len(limited) != 1 {
+		t.Fatalf("limit 应生效: len=%d err=%v", len(limited), err)
+	}
+	// 时间早于过期时间时不返回
+	before, err := repo.ListExpiredPendingOrders(ctx, now.Add(-2*time.Hour), 10)
+	if err != nil || len(before) != 0 {
+		t.Fatalf("未到期不应返回: len=%d err=%v", len(before), err)
+	}
+}

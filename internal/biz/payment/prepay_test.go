@@ -31,6 +31,8 @@ type fakeGateway struct {
 	queryOutTradeNo []string
 	queryResult     *wechatpay.OrderQueryResult
 	queryErr        error
+	queryResults    map[string]*wechatpay.OrderQueryResult
+	queryErrors     map[string]error
 	notifyEnvelope  *wechatpay.NotifyEnvelope
 	notifyErr       error
 	notifyCalls     int
@@ -81,8 +83,19 @@ func (g *fakeGateway) QueryOrder(_ context.Context, outTradeNo string) (*wechatp
 	defer g.mu.Unlock()
 	g.queryCalls++
 	g.queryOutTradeNo = append(g.queryOutTradeNo, outTradeNo)
+	if g.queryErrors != nil {
+		if err, ok := g.queryErrors[outTradeNo]; ok {
+			return nil, err
+		}
+	}
 	if g.queryErr != nil {
 		return nil, g.queryErr
+	}
+	if g.queryResults != nil {
+		if res, ok := g.queryResults[outTradeNo]; ok {
+			cp := *res
+			return &cp, nil
+		}
 	}
 	if g.queryResult != nil {
 		cp := *g.queryResult

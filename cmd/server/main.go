@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/welcomemonth/uwum-elite/internal/conf"
+	"github.com/welcomemonth/uwum-elite/internal/server"
 	"github.com/welcomemonth/uwum-elite/pkg/logging"
 
 	"github.com/go-kratos/kratos/v3"
@@ -34,7 +35,7 @@ func init() {
 	flag.StringVar(&flagconf, "conf", "../../configs", "config path, eg: -conf config.yaml")
 }
 
-func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server) *kratos.App {
+func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, scheduler *server.SchedulerServer) *kratos.App {
 	return kratos.New(
 		kratos.ID(id),
 		kratos.Name(Name),
@@ -44,6 +45,7 @@ func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server) *kratos.App {
 		kratos.Server(
 			gs,
 			hs,
+			scheduler,
 		),
 	)
 }
@@ -74,7 +76,7 @@ func main() {
 		panic(err)
 	}
 
-	app, cleanup, err := wireApp(bc.Server, bc.Data, logger)
+	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Scheduler, logger)
 	if err != nil {
 		panic(err)
 	}

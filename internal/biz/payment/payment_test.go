@@ -51,6 +51,30 @@ func (r *fakeOrderRepo) FindByUserAndRequest(context.Context, uuid.UUID, string)
 func (r *fakeOrderRepo) ListOrders(context.Context, ...biz.ListOption) ([]*orderbiz.Order, error) {
 	return nil, nil
 }
+func (r *fakeOrderRepo) ListExpiredPendingOrders(_ context.Context, now time.Time, limit int) ([]*orderbiz.Order, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	out := make([]*orderbiz.Order, 0)
+	for _, o := range r.items {
+		if o.Status != orderbiz.StatusPendingPayment {
+			continue
+		}
+		expired := false
+		if o.ExpireAt != nil {
+			expired = !o.ExpireAt.After(now)
+		} else if !o.CreatedAt.IsZero() {
+			expired = !o.CreatedAt.Add(orderbiz.DefaultOrderExpireMinutes * time.Minute).After(now)
+		}
+		if expired {
+			cp := *o
+			out = append(out, &cp)
+		}
+	}
+	if limit > 0 && len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
+}
 func (r *fakeOrderRepo) CreateOrder(context.Context, *orderbiz.Order) (*orderbiz.Order, error) {
 	return nil, nil
 }

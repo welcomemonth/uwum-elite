@@ -42,7 +42,7 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) (*kratos.App, func(), error) {
+func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Scheduler, logger *slog.Logger) (*kratos.App, func(), error) {
 	dataData, cleanup, err := data.NewData(confData)
 	if err != nil {
 		return nil, nil, err
@@ -180,7 +180,12 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	scoreImportUsecase := ranking.NewScoreImportUsecase(rankingUsecase, playerUsecase)
 	scoreImportService := service.NewScoreImportService(scoreImportUsecase, rankingUsecase, auditUsecase)
 	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService, institutionService, institutionRateService, institutionAttributionService, institutionAccountService, institutionPayoutAccountService, institutionClaimService, institutionCommissionService, institutionBalanceService, institutionWithdrawalService, materialArchiveService, exportService, miniappService, miniappRegistrationService, miniappAccountService, scoreImportService)
-	app := newApp(logger, grpcServer, httpServer)
+	schedulerServer, err := server.NewSchedulerServer(scheduler, logger, paymentUsecase)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	app := newApp(logger, grpcServer, httpServer, schedulerServer)
 	return app, func() {
 		cleanup()
 	}, nil

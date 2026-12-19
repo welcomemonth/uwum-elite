@@ -8,6 +8,14 @@ import "google/protobuf/duration.proto";
 message Bootstrap {
   Server server = 1;
   Data data = 2;
+  Scheduler scheduler = 3;
+}
+
+message Scheduler {
+  // status_tick_seconds 是调度器扫描周期（秒），<=0 时默认 60。
+  int32 status_tick_seconds = 1;
+  // task_timeout_seconds 是单个任务单轮执行超时（秒），<=0 时默认 30。
+  int32 task_timeout_seconds = 2;
 }
 
 message Server {

@@ -90,6 +90,9 @@ type OrderRepo interface {
 	FindByOrderNo(context.Context, string) (*Order, error)
 	FindByUserAndRequest(context.Context, uuid.UUID, string) (*Order, error)
 	ListOrders(context.Context, ...biz.ListOption) ([]*Order, error)
+	// ListExpiredPendingOrders 查询已超过有效期的 pending_payment 订单：
+	// expire_at <= now；expire_at 为空时按 created_at + DefaultOrderExpireMinutes 计算。
+	ListExpiredPendingOrders(ctx context.Context, now time.Time, limit int) ([]*Order, error)
 	// CreateOrder 在同一事务内写入订单与全部明细，约束冲突映射为领域错误。
 	CreateOrder(context.Context, *Order) (*Order, error)
 	// SetPrepayID 仅在 pending_payment 且 prepay_id 为空时写入微信预支付单号；

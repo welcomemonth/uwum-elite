@@ -37,6 +37,9 @@ func (r *fakeOrderRepo) FindByUserAndRequest(context.Context, uuid.UUID, string)
 func (r *fakeOrderRepo) ListOrders(context.Context, ...biz.ListOption) ([]*orderbiz.Order, error) {
 	return nil, nil
 }
+func (r *fakeOrderRepo) ListExpiredPendingOrders(context.Context, time.Time, int) ([]*orderbiz.Order, error) {
+	return nil, nil
+}
 func (r *fakeOrderRepo) CreateOrder(context.Context, *orderbiz.Order) (*orderbiz.Order, error) {
 	return nil, nil
 }

@@ -22,3 +22,8 @@ data:
     addr: ${REDIS_ADDR:127.0.0.1:6379}
     read_timeout: 0.2s
     write_timeout: 0.2s
+
+scheduler:
+  # 进程内调度器扫描周期与单任务超时（秒）
+  status_tick_seconds: 60
+  task_timeout_seconds: 30

@@ -91,6 +91,41 @@ func (r *orderRepo) loadOrderItems(ctx context.Context, orderID uuid.UUID) ([]*e
 		All(ctx)
 }
 
+// ListExpiredPendingOrders 查询已超过有效期的待支付订单（expire_at <= now；
+// expire_at 为空时按 created_at + DefaultOrderExpireMinutes 兜底），按创建时间升序返回。
+func (r *orderRepo) ListExpiredPendingOrders(ctx context.Context, now time.Time, limit int) ([]*orderbiz.Order, error) {
+	if limit <= 0 {
+		limit = 100
+	}
+	fallbackBefore := now.Add(-time.Duration(orderbiz.DefaultOrderExpireMinutes) * time.Minute)
+	pos, err := r.data.db.Order.Query().
+		Where(
+			entorder.StatusEQ(string(orderbiz.StatusPendingPayment)),
+			entorder.Or(
+				entorder.And(entorder.ExpireAtNotNil(), entorder.ExpireAtLTE(now)),
+				entorder.And(entorder.ExpireAtIsNil(), entorder.CreatedAtLTE(fallbackBefore)),
+			),
+		).
+		Order(entorder.ByCreatedAt(sql.OrderAsc()), entorder.ByID(sql.OrderAsc())).
+		Limit(limit).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list := make([]*orderbiz.Order, 0, len(pos))
+	for _, po := range pos {
+		items, err := r.data.db.OrderItem.Query().
+			Where(orderitem.OrderIDEQ(po.ID)).
+			Order(orderitem.ByCreatedAt(sql.OrderAsc()), orderitem.ByID(sql.OrderAsc())).
+			All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, toBizOrder(po, items))
+	}
+	return list, nil
+}
+
 // FindByID 按主键查询订单及其明细。
 func (r *orderRepo) FindByID(ctx context.Context, id uuid.UUID) (*orderbiz.Order, error) {
 	po, err := r.data.db.Order.Query().Where(entorder.IDEQ(id)).Only(ctx)

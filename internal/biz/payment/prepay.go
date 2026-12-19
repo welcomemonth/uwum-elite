@@ -281,58 +281,66 @@ func (uc *PaymentUsecase) QueryPaymentOrder(ctx context.Context, orderID uuid.UU
 	out.LocalPaid = order.Status == orderbiz.StatusPaid
 	if out.WechatPaid && !out.LocalPaid {
 		// 查单命中 SUCCESS：执行与回调一致的幂等结账事务（流水/订单/报名/佣金余额同一事务）
-		if out.AmountTotal != order.Amount {
-			uc.logAmountMismatch(ctx, order.OrderNo, out.TransactionID, order.Amount, out.AmountTotal)
-			return nil, ErrPaymentAmountMismatch.WithCause(errors.New("查单金额与订单金额不一致"))
-		}
-		txID := strings.TrimSpace(out.TransactionID)
-		if txID == "" {
-			err := ErrPaymentGatewayFailed.WithCause(errors.New("查单结果缺少 transaction_id"))
-			uc.logNotifyFailed(ctx, order.OrderNo, out.TransactionID, err)
+		if err := uc.settleQueriedOrder(ctx, order, out); err != nil {
 			return nil, err
 		}
-		if order.Status != orderbiz.StatusPendingPayment {
-			err := ErrInvalidPaymentStatus.WithCause(errors.New("订单当前状态不允许结账"))
-			uc.logNotifyFailed(ctx, order.OrderNo, txID, err)
-			return nil, err
-		}
-		now := time.Now().UTC()
-		_, created, err := uc.repo.RecordPayment(ctx, &Payment{
-			OrderID:       order.ID,
-			Type:          TypePay,
-			PrepayID:      order.PrepayID,
-			TransactionID: &txID,
-			Amount:        out.AmountTotal,
-			Status:        StatusSuccess,
-			NotifiedAt:    &now,
-		}, now)
-		if err != nil {
-			if errors.Is(err, ErrPaymentTransactionDuplicate) {
-				if existing, ferr := uc.repo.FindByTransactionID(ctx, txID); ferr == nil && existing != nil {
-					out.Settled = true
-					out.LocalPaid = true
-					out.OrderStatus = orderbiz.StatusPaid
-					return out, nil
-				}
-			}
-			uc.logNotifyFailed(ctx, order.OrderNo, txID, err)
-			return nil, err
-		}
-		if created {
-			out.Settled = true
-			uc.callbackLogger().InfoContext(ctx, "支付成功已结账",
-				slog.String("event", "payment.settled"),
-				slog.String("order_no", order.OrderNo),
-				slog.String("transaction_id", txID),
-				slog.Int64("amount", out.AmountTotal),
-				slog.String("registration_id", firstRegistrationID(order)),
-				slog.String("source", "query"),
-			)
-		}
-		out.LocalPaid = true
-		out.OrderStatus = orderbiz.StatusPaid
 	}
 	return out, nil
+}
+
+// settleQueriedOrder 将微信查单命中的 SUCCESS 结果幂等结账（供后台查单与超时回收复用）。
+func (uc *PaymentUsecase) settleQueriedOrder(ctx context.Context, order *orderbiz.Order, out *PaymentOrderQuery) error {
+	if out.AmountTotal != order.Amount {
+		uc.logAmountMismatch(ctx, order.OrderNo, out.TransactionID, order.Amount, out.AmountTotal)
+		return ErrPaymentAmountMismatch.WithCause(errors.New("查单金额与订单金额不一致"))
+	}
+	txID := strings.TrimSpace(out.TransactionID)
+	if txID == "" {
+		err := ErrPaymentGatewayFailed.WithCause(errors.New("查单结果缺少 transaction_id"))
+		uc.logNotifyFailed(ctx, order.OrderNo, out.TransactionID, err)
+		return err
+	}
+	if order.Status != orderbiz.StatusPendingPayment {
+		err := ErrInvalidPaymentStatus.WithCause(errors.New("订单当前状态不允许结账"))
+		uc.logNotifyFailed(ctx, order.OrderNo, txID, err)
+		return err
+	}
+	now := time.Now().UTC()
+	_, created, err := uc.repo.RecordPayment(ctx, &Payment{
+		OrderID:       order.ID,
+		Type:          TypePay,
+		PrepayID:      order.PrepayID,
+		TransactionID: &txID,
+		Amount:        out.AmountTotal,
+		Status:        StatusSuccess,
+		NotifiedAt:    &now,
+	}, now)
+	if err != nil {
+		if errors.Is(err, ErrPaymentTransactionDuplicate) {
+			if existing, ferr := uc.repo.FindByTransactionID(ctx, txID); ferr == nil && existing != nil {
+				out.Settled = true
+				out.LocalPaid = true
+				out.OrderStatus = orderbiz.StatusPaid
+				return nil
+			}
+		}
+		uc.logNotifyFailed(ctx, order.OrderNo, txID, err)
+		return err
+	}
+	if created {
+		out.Settled = true
+		uc.callbackLogger().InfoContext(ctx, "支付成功已结账",
+			slog.String("event", "payment.settled"),
+			slog.String("order_no", order.OrderNo),
+			slog.String("transaction_id", txID),
+			slog.Int64("amount", out.AmountTotal),
+			slog.String("registration_id", firstRegistrationID(order)),
+			slog.String("source", "query"),
+		)
+	}
+	out.LocalPaid = true
+	out.OrderStatus = orderbiz.StatusPaid
+	return nil
 }
 
 // gatewayFailure 将微信支付网关错误包装为统一领域错误并保留 cause 便于排查。

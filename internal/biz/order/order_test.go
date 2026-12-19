@@ -57,6 +57,28 @@ func (r *fakeOrderRepo) ListOrders(context.Context, ...biz.ListOption) ([]*Order
 	return out, nil
 }
 
+func (r *fakeOrderRepo) ListExpiredPendingOrders(_ context.Context, now time.Time, limit int) ([]*Order, error) {
+	out := make([]*Order, 0)
+	for _, o := range r.items {
+		if o.Status != StatusPendingPayment {
+			continue
+		}
+		expired := false
+		if o.ExpireAt != nil {
+			expired = !o.ExpireAt.After(now)
+		} else if !o.CreatedAt.IsZero() {
+			expired = !o.CreatedAt.Add(DefaultOrderExpireMinutes * time.Minute).After(now)
+		}
+		if expired {
+			out = append(out, cloneOrder(o))
+		}
+	}
+	if limit > 0 && len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
+}
+
 func (r *fakeOrderRepo) CreateOrder(_ context.Context, o *Order) (*Order, error) {
 	r.createCalls++
 	if o.ID == uuid.Nil {
