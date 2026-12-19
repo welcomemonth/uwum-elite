@@ -507,6 +507,120 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/event.v1.Event'
+    /v1/players:
+        get:
+            tags:
+                - PlayerService
+            operationId: PlayerService_ListPlayers
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：name、player_no、id_type、gender、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：name、player_no、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/player.v1.PlayerSet'
+        post:
+            tags:
+                - PlayerService
+            operationId: PlayerService_CreatePlayer
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/player.v1.CreatePlayerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/player.v1.Player'
+    /v1/players/{id}:
+        get:
+            tags:
+                - PlayerService
+            operationId: PlayerService_GetPlayer
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/player.v1.Player'
+        put:
+            tags:
+                - PlayerService
+            operationId: PlayerService_UpdatePlayer
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/player.v1.UpdatePlayerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/player.v1.Player'
+    /v1/players/{id}/merge:
+        post:
+            tags:
+                - PlayerService
+            operationId: PlayerService_MergePlayer
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/player.v1.MergePlayerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/player.v1.MergePlayerResponse'
     /v1/seasons:
         get:
             tags:
@@ -926,6 +1040,84 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        player.v1.CreatePlayerRequest:
+            type: object
+            properties:
+                player:
+                    $ref: '#/components/schemas/player.v1.Player'
+                idCard:
+                    type: string
+                    description: id_card 是证件号明文，仅用于服务端即时哈希，不落库、不返回
+        player.v1.MergePlayerRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                targetPlayerId:
+                    type: string
+            description: MergePlayerRequest 将 id 指向的档案合并到 target_player_id 档案。
+        player.v1.MergePlayerResponse:
+            type: object
+            properties:
+                playerId:
+                    type: string
+                mergedInto:
+                    type: string
+        player.v1.Player:
+            type: object
+            properties:
+                id:
+                    type: string
+                playerNo:
+                    type: string
+                    description: player_no 是 8 位字母数字随机编号，系统内对外主标识
+                name:
+                    type: string
+                idType:
+                    type: string
+                    description: id_type 取值：id_card / passport / hk_macau / other
+                gender:
+                    type: string
+                    description: gender 取值：male / female，可空
+                birthDate:
+                    type: string
+                    format: date-time
+                nationality:
+                    type: string
+                avatarPath:
+                    type: string
+                mergedInto:
+                    type: string
+                    description: merged_into 非空表示档案已合并到目标档案
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Player 是选手档案领域模型。证件号明文永不返回，仅以 player_no 对外标识。
+        player.v1.PlayerSet:
+            type: object
+            properties:
+                players:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/player.v1.Player'
+                nextPageToken:
+                    type: string
+        player.v1.UpdatePlayerRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                player:
+                    $ref: '#/components/schemas/player.v1.Player'
+                idCard:
+                    type: string
+                    description: id_card 为空表示不修改证件号；非空则重新计算哈希
+                updateMask:
+                    type: string
+                    format: field-mask
         season.v1.ActivateSeasonRequest:
             type: object
             properties:
@@ -998,5 +1190,7 @@ tags:
       description: EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
     - name: EventService
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
+    - name: PlayerService
+      description: PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
     - name: SeasonService
       description: SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。

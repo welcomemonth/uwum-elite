@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "player/v1/player.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
+service PlayerService {
+  rpc ListPlayers (player.v1.ListPlayersRequest) returns (player.v1.PlayerSet) {
+    option (google.api.http) = {
+      get: "/v1/players"
+    };
+  }
+
+  rpc GetPlayer (player.v1.GetPlayerRequest) returns (player.v1.Player) {
+    option (google.api.http) = {
+      get: "/v1/players/{id}"
+    };
+  }
+
+  rpc CreatePlayer (player.v1.CreatePlayerRequest) returns (player.v1.Player) {
+    option (google.api.http) = {
+      post: "/v1/players"
+      body: "*"
+    };
+  }
+
+  rpc UpdatePlayer (player.v1.UpdatePlayerRequest) returns (player.v1.Player) {
+    option (google.api.http) = {
+      put: "/v1/players/{id}"
+      body: "*"
+    };
+  }
+
+  rpc MergePlayer (player.v1.MergePlayerRequest) returns (player.v1.MergePlayerResponse) {
+    option (google.api.http) = {
+      post: "/v1/players/{id}/merge"
+      body: "*"
+    };
+  }
+}

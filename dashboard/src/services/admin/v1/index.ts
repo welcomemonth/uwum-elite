@@ -850,6 +850,189 @@ export type eventv1_ReopenEventGroupRequest = {
   id: string | undefined;
 };
 
+// PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
+export interface PlayerService {
+  ListPlayers(request: playerv1_ListPlayersRequest): Promise<playerv1_PlayerSet>;
+  GetPlayer(request: playerv1_GetPlayerRequest): Promise<playerv1_Player>;
+  CreatePlayer(request: playerv1_CreatePlayerRequest): Promise<playerv1_Player>;
+  UpdatePlayer(request: playerv1_UpdatePlayerRequest): Promise<playerv1_Player>;
+  MergePlayer(request: playerv1_MergePlayerRequest): Promise<playerv1_MergePlayerResponse>;
+}
+
+export function createPlayerServiceClient(
+  handler: RequestHandler
+): PlayerService {
+  return {
+    ListPlayers(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/players`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PlayerService",
+        method: "ListPlayers",
+      }) as Promise<playerv1_PlayerSet>;
+    },
+    GetPlayer(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/players/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PlayerService",
+        method: "GetPlayer",
+      }) as Promise<playerv1_Player>;
+    },
+    CreatePlayer(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/players`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "PlayerService",
+        method: "CreatePlayer",
+      }) as Promise<playerv1_Player>;
+    },
+    UpdatePlayer(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/players/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "PlayerService",
+        method: "UpdatePlayer",
+      }) as Promise<playerv1_Player>;
+    },
+    MergePlayer(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/players/${request.id}/merge`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "PlayerService",
+        method: "MergePlayer",
+      }) as Promise<playerv1_MergePlayerResponse>;
+    },
+  };
+}
+export type playerv1_ListPlayersRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：name、player_no、id_type、gender、created_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：name、player_no、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type playerv1_PlayerSet = {
+  players: playerv1_Player[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// Player 是选手档案领域模型。证件号明文永不返回，仅以 player_no 对外标识。
+export type playerv1_Player = {
+  id: string | undefined;
+  // player_no 是 8 位字母数字随机编号，系统内对外主标识
+  playerNo: string | undefined;
+  name: string | undefined;
+  // id_type 取值：id_card / passport / hk_macau / other
+  idType: string | undefined;
+  // gender 取值：male / female，可空
+  gender: string | undefined;
+  birthDate: wellKnownTimestamp | undefined;
+  nationality: string | undefined;
+  avatarPath: string | undefined;
+  // merged_into 非空表示档案已合并到目标档案
+  mergedInto: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type playerv1_GetPlayerRequest = {
+  id: string | undefined;
+};
+
+export type playerv1_CreatePlayerRequest = {
+  player: playerv1_Player | undefined;
+  // id_card 是证件号明文，仅用于服务端即时哈希，不落库、不返回
+  idCard: string | undefined;
+};
+
+export type playerv1_UpdatePlayerRequest = {
+  id: string | undefined;
+  player: playerv1_Player | undefined;
+  // id_card 为空表示不修改证件号；非空则重新计算哈希
+  idCard: string | undefined;
+  updateMask: wellKnownFieldMask | undefined;
+};
+
+// MergePlayerRequest 将 id 指向的档案合并到 target_player_id 档案。
+export type playerv1_MergePlayerRequest = {
+  id: string | undefined;
+  targetPlayerId: string | undefined;
+};
+
+export type playerv1_MergePlayerResponse = {
+  playerId: string | undefined;
+  mergedInto: string | undefined;
+};
+
 // SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
 export interface SeasonService {
   ListSeasons(request: seasonv1_ListSeasonsRequest): Promise<seasonv1_SeasonSet>;

@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package player.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/player/v1;playerv1";
+option java_multiple_files = true;
+option java_package = "api.player.v1";
+
+// Player 是选手档案领域模型。证件号明文永不返回，仅以 player_no 对外标识。
+message Player {
+  string id = 1;
+  // player_no 是 8 位字母数字随机编号，系统内对外主标识
+  string player_no = 2;
+  string name = 3;
+  // id_type 取值：id_card / passport / hk_macau / other
+  string id_type = 4;
+  // gender 取值：male / female，可空
+  string gender = 5;
+  google.protobuf.Timestamp birth_date = 6;
+  string nationality = 7;
+  string avatar_path = 8;
+  // merged_into 非空表示档案已合并到目标档案
+  string merged_into = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message PlayerSet {
+  repeated Player players = 1;
+  string next_page_token = 2;
+}
+
+message ListPlayersRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：name、player_no、id_type、gender、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：name、player_no、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetPlayerRequest {
+  string id = 1;
+}
+
+message CreatePlayerRequest {
+  Player player = 1;
+  // id_card 是证件号明文，仅用于服务端即时哈希，不落库、不返回
+  string id_card = 2;
+}
+
+message UpdatePlayerRequest {
+  string id = 1;
+  Player player = 2;
+  // id_card 为空表示不修改证件号；非空则重新计算哈希
+  string id_card = 3;
+  google.protobuf.FieldMask update_mask = 4;
+}
+
+// MergePlayerRequest 将 id 指向的档案合并到 target_player_id 档案。
+message MergePlayerRequest {
+  string id = 1;
+  string target_player_id = 2;
+}
+
+message MergePlayerResponse {
+  string player_id = 1;
+  string merged_into = 2;
+}
+
+// PlayerService 是选手档案领域契约，不带 HTTP 注解。
+service PlayerService {
+  rpc ListPlayers(ListPlayersRequest) returns (PlayerSet) {}
+  rpc GetPlayer(GetPlayerRequest) returns (Player) {}
+  rpc CreatePlayer(CreatePlayerRequest) returns (Player) {}
+  rpc UpdatePlayer(UpdatePlayerRequest) returns (Player) {}
+  rpc MergePlayer(MergePlayerRequest) returns (MergePlayerResponse) {}
+}

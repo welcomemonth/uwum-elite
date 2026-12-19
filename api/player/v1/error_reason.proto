@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package player.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/player/v1;playerv1";
+option java_multiple_files = true;
+option java_package = "api.player.v1";
+
+// ErrorReason 是选手域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 选手档案不存在
+  PLAYER_NOT_FOUND = 1;
+  // 选手 ID 不是合法 UUID
+  INVALID_PLAYER_ID = 2;
+  // 选手字段校验失败（姓名、证件类型、性别、证件号等）
+  INVALID_PLAYER_PARAMETER = 3;
+  // 同一证件号已存在选手档案
+  PLAYER_ID_CARD_EXISTS = 4;
+  // 选手档案已合并，不可再编辑或合并
+  PLAYER_ALREADY_MERGED = 5;
+  // 合并操作不合法（如合并到自身、目标档案已合并）
+  INVALID_PLAYER_MERGE = 6;
+  // 选手编号生成冲突（服务端重试耗尽）
+  PLAYER_NO_CONFLICT = 7;
+}
