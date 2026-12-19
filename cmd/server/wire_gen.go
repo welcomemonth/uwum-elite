@@ -11,6 +11,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
 	"github.com/welcomemonth/uwum-elite/internal/biz/player"
+	"github.com/welcomemonth/uwum-elite/internal/biz/registration"
 	"github.com/welcomemonth/uwum-elite/internal/biz/season"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/data"
@@ -46,8 +47,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	playerRepo := data.NewPlayerRepo(dataData)
 	playerUsecase := player.NewPlayerUsecase(playerRepo)
 	playerService := service.NewPlayerService(playerUsecase)
-	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService)
-	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService)
+	registrationRepo := data.NewRegistrationRepo(dataData)
+	registrationUsecase := registration.NewRegistrationUsecase(registrationRepo, eventRepo, eventGroupRepo, playerRepo)
+	registrationService := service.NewRegistrationService(registrationUsecase)
+	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService)
+	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
