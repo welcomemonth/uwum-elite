@@ -51,7 +51,13 @@ func (r *fakePlayerRepo) FindByID(_ context.Context, id uuid.UUID) (*playerbiz.P
 func (r *fakePlayerRepo) FindByPlayerNo(context.Context, string) (*playerbiz.Player, error) {
 	return nil, playerbiz.ErrPlayerNotFound
 }
-func (r *fakePlayerRepo) FindByIDCardHash(context.Context, string) (*playerbiz.Player, error) {
+func (r *fakePlayerRepo) FindByIDCardHash(_ context.Context, hash string) (*playerbiz.Player, error) {
+	for _, p := range r.items {
+		if p.IDCardHash != nil && *p.IDCardHash == hash {
+			cp := *p
+			return &cp, nil
+		}
+	}
 	return nil, playerbiz.ErrPlayerNotFound
 }
 func (r *fakePlayerRepo) ListPlayers(context.Context, ...biz.ListOption) ([]*playerbiz.Player, error) {
@@ -200,7 +206,10 @@ func (r *fakeLotteryRepo) DrawEntry(_ context.Context, sessionID, entryID uuid.U
 			return nil, ErrLotteryEntryAlreadyDrawn
 		}
 		if letter == nil {
-			return nil, ErrLotteryGroupNotFound
+			if len(s.Groups) == 0 {
+				return nil, ErrLotteryGroupNotFound
+			}
+			letter = &s.Groups[0].Letter
 		}
 		slot := 1
 		for _, other := range s.Entries {
@@ -217,6 +226,15 @@ func (r *fakeLotteryRepo) DrawEntry(_ context.Context, sessionID, entryID uuid.U
 		return &cp, nil
 	}
 	return nil, ErrLotteryEntryNotFound
+}
+
+func (r *fakeLotteryRepo) FindSessionByToken(_ context.Context, token string) (*LotterySession, error) {
+	for _, s := range r.items {
+		if s.LinkToken == token {
+			return cloneSession(s), nil
+		}
+	}
+	return nil, ErrLotterySessionNotFound
 }
 
 func (r *fakeLotteryRepo) ListDueAutoDrawSessions(_ context.Context, now time.Time, limit int) ([]*LotterySession, error) {

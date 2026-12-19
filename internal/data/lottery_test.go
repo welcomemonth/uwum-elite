@@ -397,3 +397,33 @@ func TestLotteryRepo_ListDueAutoDrawSessionsAndLinkStatus(t *testing.T) {
 		t.Fatalf("limit 应生效: len=%d err=%v", len(limited), err)
 	}
 }
+
+func TestLotteryRepo_FindSessionByToken(t *testing.T) {
+	d := newTestData(t)
+	repo := NewLotterySessionRepo(d)
+	ctx := context.Background()
+	p1 := newTestPlayer(t, d, "no90201")
+	session, err := repo.CreateSession(ctx, lotSessionBase("H5 抽签", "lotterytoken00000201",
+		[]*lotbiz.LotteryGroup{lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 5)},
+		[]*lotbiz.LotteryEntry{lotEntry(p1, eventbiz.DanceTypeClassical, eventbiz.LevelU11, "张三")}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := repo.FindSessionByToken(ctx, "lotterytoken00000201")
+	if err != nil {
+		t.Fatalf("FindSessionByToken 失败: %v", err)
+	}
+	if got.ID != session.ID || got.LinkStatus != linkbiz.StatusActive || len(got.Entries) != 1 {
+		t.Fatalf("FindSessionByToken 结果异常: %+v", got)
+	}
+	if _, err := repo.FindSessionByToken(ctx, "NO-SUCH-TOKEN"); err != lotbiz.ErrLotterySessionNotFound {
+		t.Fatalf("不存在 token 应返回 ErrLotterySessionNotFound，实际=%v", err)
+	}
+	if _, err := d.db.PublicLink.UpdateOneID(session.LinkID).SetStatus(linkbiz.StatusDisabled).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+	got, err = repo.FindSessionByToken(ctx, "lotterytoken00000201")
+	if err != nil || got.LinkStatus != linkbiz.StatusDisabled {
+		t.Fatalf("停用后应返回 LinkStatus=disabled: %+v err=%v", got, err)
+	}
+}

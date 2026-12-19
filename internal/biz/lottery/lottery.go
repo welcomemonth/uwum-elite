@@ -102,6 +102,8 @@ type LotterySessionRepo interface {
 	// ListDueAutoDrawSessions 查询已到截止时间且仍有未抽条目的抽签会话（含关联链接状态），
 	// 供调度任务在截止后自动分配槽位；是否跳过停用链接由业务层判断。
 	ListDueAutoDrawSessions(ctx context.Context, now time.Time, limit int) ([]*LotterySession, error)
+	// FindSessionByToken 按关联 public_links.token（kind=lottery）查询抽签会话（含链接状态）。
+	FindSessionByToken(ctx context.Context, token string) (*LotterySession, error)
 }
 
 // LotterySessionUsecase 负责抽签会话的业务规则。

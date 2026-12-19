@@ -163,6 +163,15 @@ func (r *fakeImportLotteryRepo) ListDueAutoDrawSessions(context.Context, time.Ti
 	return nil, nil
 }
 
+func (r *fakeImportLotteryRepo) FindSessionByToken(_ context.Context, token string) (*LotterySession, error) {
+	for _, s := range r.items {
+		if s.LinkToken == token {
+			return cloneSession(s), nil
+		}
+	}
+	return nil, ErrLotterySessionNotFound
+}
+
 func (r *fakeImportLotteryRepo) FindSessionByEventID(_ context.Context, eventID uuid.UUID) (*LotterySession, error) {
 	for _, s := range r.items {
 		if s.EventID != nil && *s.EventID == eventID {

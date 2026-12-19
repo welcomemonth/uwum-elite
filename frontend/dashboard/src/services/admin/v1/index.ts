@@ -3696,6 +3696,11 @@ export interface LotterySessionService {
   DeleteLotterySession(request: lotteryv1_DeleteLotterySessionRequest): Promise<wellKnownEmpty>;
   DrawLotteryEntry(request: lotteryv1_DrawLotteryEntryRequest): Promise<lotteryv1_LotteryEntry>;
   AutoDrawLotterySession(request: lotteryv1_AutoDrawLotterySessionRequest): Promise<lotteryv1_LotterySession>;
+  // ---- 抽签 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+  GetH5LotteryMeta(request: lotteryv1_H5LotteryMetaRequest): Promise<lotteryv1_H5LotteryMetaResponse>;
+  LookupH5Lottery(request: lotteryv1_H5LotteryLookupRequest): Promise<lotteryv1_H5LotteryEntrySet>;
+  QueryH5Lottery(request: lotteryv1_H5LotteryQueryRequest): Promise<lotteryv1_H5LotteryEntrySet>;
+  DrawH5Lottery(request: lotteryv1_H5LotteryDrawRequest): Promise<lotteryv1_H5LotteryDrawResponse>;
 }
 
 export function createLotterySessionServiceClient(
@@ -3851,6 +3856,86 @@ export function createLotterySessionServiceClient(
         method: "AutoDrawLotterySession",
       }) as Promise<lotteryv1_LotterySession>;
     },
+    GetH5LotteryMeta(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/lottery/${request.token}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "GetH5LotteryMeta",
+      }) as Promise<lotteryv1_H5LotteryMetaResponse>;
+    },
+    LookupH5Lottery(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/lottery/${request.token}/lookup`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "LookupH5Lottery",
+      }) as Promise<lotteryv1_H5LotteryEntrySet>;
+    },
+    QueryH5Lottery(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/lottery/${request.token}/query`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "QueryH5Lottery",
+      }) as Promise<lotteryv1_H5LotteryEntrySet>;
+    },
+    DrawH5Lottery(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/lottery/${request.token}/draw`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "DrawH5Lottery",
+      }) as Promise<lotteryv1_H5LotteryDrawResponse>;
+    },
   };
 }
 export type lotteryv1_ListLotterySessionsRequest = {
@@ -3991,6 +4076,81 @@ export type lotteryv1_DrawLotteryEntryRequest = {
 
 export type lotteryv1_AutoDrawLotterySessionRequest = {
   id: string | undefined;
+};
+
+export type lotteryv1_H5LotteryMetaRequest = {
+  token: string | undefined;
+};
+
+export type lotteryv1_H5LotteryMetaResponse = {
+  eventName: string | undefined;
+  genres: lotteryv1_H5LotteryGenre[] | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  endAt: wellKnownTimestamp | undefined;
+  serverTime: wellKnownTimestamp | undefined;
+  // status 取值：not_started / ongoing / ended
+  status: string | undefined;
+  disabled: boolean | undefined;
+  competitionTime: string | undefined;
+  competitionVenue: string | undefined;
+  authorized: boolean | undefined;
+};
+
+export type lotteryv1_H5LotteryGenre = {
+  key: string | undefined;
+  label: string | undefined;
+};
+
+export type lotteryv1_H5LotteryLookupRequest = {
+  token: string | undefined;
+  idCard: string | undefined;
+  name: string | undefined;
+};
+
+export type lotteryv1_H5LotteryEntrySet = {
+  entries: lotteryv1_H5LotteryEntry[] | undefined;
+};
+
+export type lotteryv1_H5LotteryEntry = {
+  name: string | undefined;
+  genre: string | undefined;
+  genreLabel: string | undefined;
+  ageGroup: string | undefined;
+  program: string | undefined;
+  institution: string | undefined;
+  slot: lotteryv1_H5LotterySlot | undefined;
+  drawnAt: wellKnownTimestamp | undefined;
+  autoDrawn: boolean | undefined;
+  drawn: boolean | undefined;
+};
+
+export type lotteryv1_H5LotterySlot = {
+  letter: string | undefined;
+  no: number | undefined;
+};
+
+export type lotteryv1_H5LotteryQueryRequest = {
+  token: string | undefined;
+  idCard: string | undefined;
+};
+
+export type lotteryv1_H5LotteryDrawRequest = {
+  token: string | undefined;
+  name: string | undefined;
+  idCard: string | undefined;
+  genre: string | undefined;
+};
+
+export type lotteryv1_H5LotteryDrawResponse = {
+  // status 取值：drawn / already_drawn / choose_genre
+  status: string | undefined;
+  entries: lotteryv1_H5LotteryEntry[] | undefined;
+  choices: lotteryv1_H5LotteryChoice[] | undefined;
+};
+
+export type lotteryv1_H5LotteryChoice = {
+  key: string | undefined;
+  label: string | undefined;
 };
 
 // MaterialService 是后台报名资料管理的 BFF，只声明 HTTP 绑定。
@@ -7092,6 +7252,14 @@ export type systemv1_SiteConfig = {
   adminBaseUrl: string | undefined;
   // public_base_url 是前端用户访问地址（官网、抽签、音频核对、机构登录等）
   publicBaseUrl: string | undefined;
+  // dashboard_base_url 是管理端前端访问地址
+  dashboardBaseUrl: string | undefined;
+  // institution_base_url 是机构端前端访问地址
+  institutionBaseUrl: string | undefined;
+  // h5_base_url 是公共 H5（抽签、音频核对）前端访问地址
+  h5BaseUrl: string | undefined;
+  // website_base_url 是官网访问地址
+  websiteBaseUrl: string | undefined;
 };
 
 export type systemv1_GetContentRequest = {

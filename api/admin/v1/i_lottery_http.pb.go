@@ -22,18 +22,27 @@ const _ = http.SupportPackageIsVersion3
 const OperationLotterySessionServiceAutoDrawLotterySession = "/admin.v1.LotterySessionService/AutoDrawLotterySession"
 const OperationLotterySessionServiceCreateLotterySession = "/admin.v1.LotterySessionService/CreateLotterySession"
 const OperationLotterySessionServiceDeleteLotterySession = "/admin.v1.LotterySessionService/DeleteLotterySession"
+const OperationLotterySessionServiceDrawH5Lottery = "/admin.v1.LotterySessionService/DrawH5Lottery"
 const OperationLotterySessionServiceDrawLotteryEntry = "/admin.v1.LotterySessionService/DrawLotteryEntry"
+const OperationLotterySessionServiceGetH5LotteryMeta = "/admin.v1.LotterySessionService/GetH5LotteryMeta"
 const OperationLotterySessionServiceGetLotterySession = "/admin.v1.LotterySessionService/GetLotterySession"
 const OperationLotterySessionServiceListLotterySessions = "/admin.v1.LotterySessionService/ListLotterySessions"
+const OperationLotterySessionServiceLookupH5Lottery = "/admin.v1.LotterySessionService/LookupH5Lottery"
+const OperationLotterySessionServiceQueryH5Lottery = "/admin.v1.LotterySessionService/QueryH5Lottery"
 const OperationLotterySessionServiceUpdateLotterySessionSettings = "/admin.v1.LotterySessionService/UpdateLotterySessionSettings"
 
 type LotterySessionServiceHTTPServer interface {
 	AutoDrawLotterySession(context.Context, *v1.AutoDrawLotterySessionRequest) (*v1.LotterySession, error)
 	CreateLotterySession(context.Context, *v1.CreateLotterySessionRequest) (*v1.LotterySession, error)
 	DeleteLotterySession(context.Context, *v1.DeleteLotterySessionRequest) (*emptypb.Empty, error)
+	DrawH5Lottery(context.Context, *v1.H5LotteryDrawRequest) (*v1.H5LotteryDrawResponse, error)
 	DrawLotteryEntry(context.Context, *v1.DrawLotteryEntryRequest) (*v1.LotteryEntry, error)
+	// GetH5LotteryMeta ---- 抽签 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+	GetH5LotteryMeta(context.Context, *v1.H5LotteryMetaRequest) (*v1.H5LotteryMetaResponse, error)
 	GetLotterySession(context.Context, *v1.GetLotterySessionRequest) (*v1.LotterySession, error)
 	ListLotterySessions(context.Context, *v1.ListLotterySessionsRequest) (*v1.LotterySessionSet, error)
+	LookupH5Lottery(context.Context, *v1.H5LotteryLookupRequest) (*v1.H5LotteryEntrySet, error)
+	QueryH5Lottery(context.Context, *v1.H5LotteryQueryRequest) (*v1.H5LotteryEntrySet, error)
 	UpdateLotterySessionSettings(context.Context, *v1.UpdateLotterySessionSettingsRequest) (*v1.LotterySession, error)
 }
 
@@ -46,6 +55,10 @@ func RegisterLotterySessionServiceHTTPServer(s *http.Server, srv LotterySessionS
 	r.Handle("DELETE", "/v1/lottery-sessions/{id}", _LotterySessionService_DeleteLotterySession0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/lottery-sessions/{id}/entries/{entry_id}/draw", _LotterySessionService_DrawLotteryEntry0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/lottery-sessions/{id}/auto-draw", _LotterySessionService_AutoDrawLotterySession0_HTTP_Handler(srv))
+	r.Handle("GET", "/h5/lottery/{token}", _LotterySessionService_GetH5LotteryMeta0_HTTP_Handler(srv))
+	r.Handle("POST", "/h5/lottery/{token}/lookup", _LotterySessionService_LookupH5Lottery0_HTTP_Handler(srv))
+	r.Handle("POST", "/h5/lottery/{token}/query", _LotterySessionService_QueryH5Lottery0_HTTP_Handler(srv))
+	r.Handle("POST", "/h5/lottery/{token}/draw", _LotterySessionService_DrawH5Lottery0_HTTP_Handler(srv))
 }
 
 func _LotterySessionService_ListLotterySessions0_HTTP_Handler(srv LotterySessionServiceHTTPServer) func(ctx http.Context) error {
@@ -196,13 +209,106 @@ func _LotterySessionService_AutoDrawLotterySession0_HTTP_Handler(srv LotterySess
 	}
 }
 
+func _LotterySessionService_GetH5LotteryMeta0_HTTP_Handler(srv LotterySessionServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.H5LotteryMetaRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationLotterySessionServiceGetH5LotteryMeta)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetH5LotteryMeta(ctx, req.(*v1.H5LotteryMetaRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.H5LotteryMetaResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _LotterySessionService_LookupH5Lottery0_HTTP_Handler(srv LotterySessionServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.H5LotteryLookupRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationLotterySessionServiceLookupH5Lottery)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.LookupH5Lottery(ctx, req.(*v1.H5LotteryLookupRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.H5LotteryEntrySet)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _LotterySessionService_QueryH5Lottery0_HTTP_Handler(srv LotterySessionServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.H5LotteryQueryRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationLotterySessionServiceQueryH5Lottery)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.QueryH5Lottery(ctx, req.(*v1.H5LotteryQueryRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.H5LotteryEntrySet)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _LotterySessionService_DrawH5Lottery0_HTTP_Handler(srv LotterySessionServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.H5LotteryDrawRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationLotterySessionServiceDrawH5Lottery)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DrawH5Lottery(ctx, req.(*v1.H5LotteryDrawRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.H5LotteryDrawResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type LotterySessionServiceHTTPClient interface {
 	AutoDrawLotterySession(ctx context.Context, req *v1.AutoDrawLotterySessionRequest, opts ...http.CallOption) (rsp *v1.LotterySession, err error)
 	CreateLotterySession(ctx context.Context, req *v1.CreateLotterySessionRequest, opts ...http.CallOption) (rsp *v1.LotterySession, err error)
 	DeleteLotterySession(ctx context.Context, req *v1.DeleteLotterySessionRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	DrawH5Lottery(ctx context.Context, req *v1.H5LotteryDrawRequest, opts ...http.CallOption) (rsp *v1.H5LotteryDrawResponse, err error)
 	DrawLotteryEntry(ctx context.Context, req *v1.DrawLotteryEntryRequest, opts ...http.CallOption) (rsp *v1.LotteryEntry, err error)
+	// GetH5LotteryMeta ---- 抽签 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+	GetH5LotteryMeta(ctx context.Context, req *v1.H5LotteryMetaRequest, opts ...http.CallOption) (rsp *v1.H5LotteryMetaResponse, err error)
 	GetLotterySession(ctx context.Context, req *v1.GetLotterySessionRequest, opts ...http.CallOption) (rsp *v1.LotterySession, err error)
 	ListLotterySessions(ctx context.Context, req *v1.ListLotterySessionsRequest, opts ...http.CallOption) (rsp *v1.LotterySessionSet, err error)
+	LookupH5Lottery(ctx context.Context, req *v1.H5LotteryLookupRequest, opts ...http.CallOption) (rsp *v1.H5LotteryEntrySet, err error)
+	QueryH5Lottery(ctx context.Context, req *v1.H5LotteryQueryRequest, opts ...http.CallOption) (rsp *v1.H5LotteryEntrySet, err error)
 	UpdateLotterySessionSettings(ctx context.Context, req *v1.UpdateLotterySessionSettingsRequest, opts ...http.CallOption) (rsp *v1.LotterySession, err error)
 }
 
@@ -264,6 +370,23 @@ func (c *LotterySessionServiceHTTPClientImpl) DeleteLotterySession(ctx context.C
 	return &out, nil
 }
 
+func (c *LotterySessionServiceHTTPClientImpl) DrawH5Lottery(ctx context.Context, in *v1.H5LotteryDrawRequest, opts ...http.CallOption) (*v1.H5LotteryDrawResponse, error) {
+	var out v1.H5LotteryDrawResponse
+	pattern := "/h5/lottery/{token}/draw"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationLotterySessionServiceDrawH5Lottery),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *LotterySessionServiceHTTPClientImpl) DrawLotteryEntry(ctx context.Context, in *v1.DrawLotteryEntryRequest, opts ...http.CallOption) (*v1.LotteryEntry, error) {
 	var out v1.LotteryEntry
 	pattern := "/v1/lottery-sessions/{id}/entries/{entry_id}/draw"
@@ -275,6 +398,23 @@ func (c *LotterySessionServiceHTTPClientImpl) DrawLotteryEntry(ctx context.Conte
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetH5LotteryMeta ---- 抽签 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+func (c *LotterySessionServiceHTTPClientImpl) GetH5LotteryMeta(ctx context.Context, in *v1.H5LotteryMetaRequest, opts ...http.CallOption) (*v1.H5LotteryMetaResponse, error) {
+	var out v1.H5LotteryMetaResponse
+	pattern := "/h5/lottery/{token}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationLotterySessionServiceGetH5LotteryMeta),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -307,6 +447,40 @@ func (c *LotterySessionServiceHTTPClientImpl) ListLotterySessions(ctx context.Co
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *LotterySessionServiceHTTPClientImpl) LookupH5Lottery(ctx context.Context, in *v1.H5LotteryLookupRequest, opts ...http.CallOption) (*v1.H5LotteryEntrySet, error) {
+	var out v1.H5LotteryEntrySet
+	pattern := "/h5/lottery/{token}/lookup"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationLotterySessionServiceLookupH5Lottery),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *LotterySessionServiceHTTPClientImpl) QueryH5Lottery(ctx context.Context, in *v1.H5LotteryQueryRequest, opts ...http.CallOption) (*v1.H5LotteryEntrySet, error) {
+	var out v1.H5LotteryEntrySet
+	pattern := "/h5/lottery/{token}/query"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationLotterySessionServiceQueryH5Lottery),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

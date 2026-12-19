@@ -142,11 +142,12 @@ type LotterySessionService struct {
 	adminv1.UnimplementedLotterySessionServiceServer
 
 	uc *lotbiz.LotterySessionUsecase
+	h5 *lotbiz.LotteryH5Usecase
 }
 
-// NewLotterySessionService 构造抽签后台服务。
-func NewLotterySessionService(uc *lotbiz.LotterySessionUsecase) *LotterySessionService {
-	return &LotterySessionService{uc: uc}
+// NewLotterySessionService 构造抽签后台与 H5 服务。
+func NewLotterySessionService(uc *lotbiz.LotterySessionUsecase, h5 *lotbiz.LotteryH5Usecase) *LotterySessionService {
+	return &LotterySessionService{uc: uc, h5: h5}
 }
 
 // ListLotterySessions 实现抽签列表查询，支持 AIP 过滤、排序、分页。

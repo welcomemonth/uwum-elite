@@ -27,4 +27,12 @@ enum ErrorReason {
   LOTTERY_NO_SLOT = 8;
   // 抽签条目 ID 不是合法 UUID
   INVALID_LOTTERY_ENTRY_ID = 9;
+  // 抽签 H5 未完成公众号网页授权或授权已过期
+  LOTTERY_H5_UNAUTHORIZED = 10;
+  // 抽签 H5 关联公开链接已停用
+  LOTTERY_H5_LINK_DISABLED = 11;
+  // 抽签尚未开始
+  LOTTERY_H5_NOT_STARTED = 12;
+  // 未查询到报名信息（证件号/姓名不匹配）
+  LOTTERY_H5_NOT_MATCHED = 13;
 }

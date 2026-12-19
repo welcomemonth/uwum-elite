@@ -272,11 +272,11 @@ func classify(method, path string) (category, keyKind, bool) {
 	if isSMSSendPath(method, path) {
 		return categorySMSSend, keyAccount, true
 	}
+	if strings.HasPrefix(path, "/h5/") && (method == http.MethodGet || method == http.MethodPost) {
+		return categoryPublicH5, keyIP, true
+	}
 	if method != http.MethodGet {
 		return "", keyIP, false
-	}
-	if strings.HasPrefix(path, "/h5/") {
-		return categoryPublicH5, keyIP, true
 	}
 	if isPublicReadPath(path) {
 		return categoryPublicRead, keyIP, true

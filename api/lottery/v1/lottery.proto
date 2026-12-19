@@ -149,6 +149,83 @@ message AutoDrawLotterySessionRequest {
   string id = 1;
 }
 
+// ---- 抽签 H5（免登录 token + 公众号网页授权） ----
+
+message H5LotteryMetaRequest {
+  string token = 1;
+}
+
+message H5LotteryGenre {
+  string key = 1;
+  string label = 2;
+}
+
+message H5LotteryMetaResponse {
+  string event_name = 1;
+  repeated H5LotteryGenre genres = 2;
+  google.protobuf.Timestamp start_at = 3;
+  google.protobuf.Timestamp end_at = 4;
+  google.protobuf.Timestamp server_time = 5;
+  // status 取值：not_started / ongoing / ended
+  string status = 6;
+  bool disabled = 7;
+  string competition_time = 8;
+  string competition_venue = 9;
+  bool authorized = 10;
+}
+
+message H5LotterySlot {
+  string letter = 1;
+  int32 no = 2;
+}
+
+message H5LotteryEntry {
+  string name = 1;
+  string genre = 2;
+  string genre_label = 3;
+  string age_group = 4;
+  string program = 5;
+  string institution = 6;
+  H5LotterySlot slot = 7;
+  google.protobuf.Timestamp drawn_at = 8;
+  bool auto_drawn = 9;
+  bool drawn = 10;
+}
+
+message H5LotteryEntrySet {
+  repeated H5LotteryEntry entries = 1;
+}
+
+message H5LotteryLookupRequest {
+  string token = 1;
+  string id_card = 2;
+  string name = 3;
+}
+
+message H5LotteryQueryRequest {
+  string token = 1;
+  string id_card = 2;
+}
+
+message H5LotteryDrawRequest {
+  string token = 1;
+  string name = 2;
+  string id_card = 3;
+  string genre = 4;
+}
+
+message H5LotteryChoice {
+  string key = 1;
+  string label = 2;
+}
+
+message H5LotteryDrawResponse {
+  // status 取值：drawn / already_drawn / choose_genre
+  string status = 1;
+  repeated H5LotteryEntry entries = 2;
+  repeated H5LotteryChoice choices = 3;
+}
+
 // LotterySessionService 是抽签领域契约，不带 HTTP 注解。
 service LotterySessionService {
   rpc ListLotterySessions(ListLotterySessionsRequest) returns (LotterySessionSet) {}
@@ -158,4 +235,8 @@ service LotterySessionService {
   rpc DeleteLotterySession(DeleteLotterySessionRequest) returns (google.protobuf.Empty) {}
   rpc DrawLotteryEntry(DrawLotteryEntryRequest) returns (LotteryEntry) {}
   rpc AutoDrawLotterySession(AutoDrawLotterySessionRequest) returns (LotterySession) {}
+  rpc GetH5LotteryMeta(H5LotteryMetaRequest) returns (H5LotteryMetaResponse) {}
+  rpc LookupH5Lottery(H5LotteryLookupRequest) returns (H5LotteryEntrySet) {}
+  rpc QueryH5Lottery(H5LotteryQueryRequest) returns (H5LotteryEntrySet) {}
+  rpc DrawH5Lottery(H5LotteryDrawRequest) returns (H5LotteryDrawResponse) {}
 }

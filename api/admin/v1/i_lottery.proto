@@ -58,4 +58,32 @@ service LotterySessionService {
       body: "*"
     };
   }
+
+  // ---- 抽签 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+  rpc GetH5LotteryMeta (lottery.v1.H5LotteryMetaRequest) returns (lottery.v1.H5LotteryMetaResponse) {
+    option (google.api.http) = {
+      get: "/h5/lottery/{token}"
+    };
+  }
+
+  rpc LookupH5Lottery (lottery.v1.H5LotteryLookupRequest) returns (lottery.v1.H5LotteryEntrySet) {
+    option (google.api.http) = {
+      post: "/h5/lottery/{token}/lookup"
+      body: "*"
+    };
+  }
+
+  rpc QueryH5Lottery (lottery.v1.H5LotteryQueryRequest) returns (lottery.v1.H5LotteryEntrySet) {
+    option (google.api.http) = {
+      post: "/h5/lottery/{token}/query"
+      body: "*"
+    };
+  }
+
+  rpc DrawH5Lottery (lottery.v1.H5LotteryDrawRequest) returns (lottery.v1.H5LotteryDrawResponse) {
+    option (google.api.http) = {
+      post: "/h5/lottery/{token}/draw"
+      body: "*"
+    };
+  }
 }

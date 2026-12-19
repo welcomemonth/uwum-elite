@@ -27,7 +27,7 @@ var File_admin_v1_i_lottery_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_lottery_proto_rawDesc = "" +
 	"\n" +
-	"\x18admin/v1/i_lottery.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x18lottery/v1/lottery.proto2\xc8\a\n" +
+	"\x18admin/v1/i_lottery.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x18lottery/v1/lottery.proto2\xb0\v\n" +
 	"\x15LotterySessionService\x12z\n" +
 	"\x13ListLotterySessions\x12&.lottery.v1.ListLotterySessionsRequest\x1a\x1d.lottery.v1.LotterySessionSet\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/lottery-sessions\x12x\n" +
 	"\x11GetLotterySession\x12$.lottery.v1.GetLotterySessionRequest\x1a\x1a.lottery.v1.LotterySession\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/lottery-sessions/{id}\x12|\n" +
@@ -35,7 +35,11 @@ const file_admin_v1_i_lottery_proto_rawDesc = "" +
 	"\x1cUpdateLotterySessionSettings\x12/.lottery.v1.UpdateLotterySessionSettingsRequest\x1a\x1a.lottery.v1.LotterySession\"-\x82\xd3\xe4\x93\x02':\x01*\x1a\"/v1/lottery-sessions/{id}/settings\x12z\n" +
 	"\x14DeleteLotterySession\x12'.lottery.v1.DeleteLotterySessionRequest\x1a\x16.google.protobuf.Empty\"!\x82\xd3\xe4\x93\x02\x1b*\x19/v1/lottery-sessions/{id}\x12\x8f\x01\n" +
 	"\x10DrawLotteryEntry\x12#.lottery.v1.DrawLotteryEntryRequest\x1a\x18.lottery.v1.LotteryEntry\"<\x82\xd3\xe4\x93\x026:\x01*\"1/v1/lottery-sessions/{id}/entries/{entry_id}/draw\x12\x8f\x01\n" +
-	"\x16AutoDrawLotterySession\x12).lottery.v1.AutoDrawLotterySessionRequest\x1a\x1a.lottery.v1.LotterySession\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/lottery-sessions/{id}/auto-drawBD\n" +
+	"\x16AutoDrawLotterySession\x12).lottery.v1.AutoDrawLotterySessionRequest\x1a\x1a.lottery.v1.LotterySession\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/lottery-sessions/{id}/auto-draw\x12t\n" +
+	"\x10GetH5LotteryMeta\x12 .lottery.v1.H5LotteryMetaRequest\x1a!.lottery.v1.H5LotteryMetaResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/h5/lottery/{token}\x12{\n" +
+	"\x0fLookupH5Lottery\x12\".lottery.v1.H5LotteryLookupRequest\x1a\x1d.lottery.v1.H5LotteryEntrySet\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/h5/lottery/{token}/lookup\x12x\n" +
+	"\x0eQueryH5Lottery\x12!.lottery.v1.H5LotteryQueryRequest\x1a\x1d.lottery.v1.H5LotteryEntrySet\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/h5/lottery/{token}/query\x12y\n" +
+	"\rDrawH5Lottery\x12 .lottery.v1.H5LotteryDrawRequest\x1a!.lottery.v1.H5LotteryDrawResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/h5/lottery/{token}/drawBD\n" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var file_admin_v1_i_lottery_proto_goTypes = []any{
@@ -46,10 +50,17 @@ var file_admin_v1_i_lottery_proto_goTypes = []any{
 	(*v1.DeleteLotterySessionRequest)(nil),         // 4: lottery.v1.DeleteLotterySessionRequest
 	(*v1.DrawLotteryEntryRequest)(nil),             // 5: lottery.v1.DrawLotteryEntryRequest
 	(*v1.AutoDrawLotterySessionRequest)(nil),       // 6: lottery.v1.AutoDrawLotterySessionRequest
-	(*v1.LotterySessionSet)(nil),                   // 7: lottery.v1.LotterySessionSet
-	(*v1.LotterySession)(nil),                      // 8: lottery.v1.LotterySession
-	(*emptypb.Empty)(nil),                          // 9: google.protobuf.Empty
-	(*v1.LotteryEntry)(nil),                        // 10: lottery.v1.LotteryEntry
+	(*v1.H5LotteryMetaRequest)(nil),                // 7: lottery.v1.H5LotteryMetaRequest
+	(*v1.H5LotteryLookupRequest)(nil),              // 8: lottery.v1.H5LotteryLookupRequest
+	(*v1.H5LotteryQueryRequest)(nil),               // 9: lottery.v1.H5LotteryQueryRequest
+	(*v1.H5LotteryDrawRequest)(nil),                // 10: lottery.v1.H5LotteryDrawRequest
+	(*v1.LotterySessionSet)(nil),                   // 11: lottery.v1.LotterySessionSet
+	(*v1.LotterySession)(nil),                      // 12: lottery.v1.LotterySession
+	(*emptypb.Empty)(nil),                          // 13: google.protobuf.Empty
+	(*v1.LotteryEntry)(nil),                        // 14: lottery.v1.LotteryEntry
+	(*v1.H5LotteryMetaResponse)(nil),               // 15: lottery.v1.H5LotteryMetaResponse
+	(*v1.H5LotteryEntrySet)(nil),                   // 16: lottery.v1.H5LotteryEntrySet
+	(*v1.H5LotteryDrawResponse)(nil),               // 17: lottery.v1.H5LotteryDrawResponse
 }
 var file_admin_v1_i_lottery_proto_depIdxs = []int32{
 	0,  // 0: admin.v1.LotterySessionService.ListLotterySessions:input_type -> lottery.v1.ListLotterySessionsRequest
@@ -59,15 +70,23 @@ var file_admin_v1_i_lottery_proto_depIdxs = []int32{
 	4,  // 4: admin.v1.LotterySessionService.DeleteLotterySession:input_type -> lottery.v1.DeleteLotterySessionRequest
 	5,  // 5: admin.v1.LotterySessionService.DrawLotteryEntry:input_type -> lottery.v1.DrawLotteryEntryRequest
 	6,  // 6: admin.v1.LotterySessionService.AutoDrawLotterySession:input_type -> lottery.v1.AutoDrawLotterySessionRequest
-	7,  // 7: admin.v1.LotterySessionService.ListLotterySessions:output_type -> lottery.v1.LotterySessionSet
-	8,  // 8: admin.v1.LotterySessionService.GetLotterySession:output_type -> lottery.v1.LotterySession
-	8,  // 9: admin.v1.LotterySessionService.CreateLotterySession:output_type -> lottery.v1.LotterySession
-	8,  // 10: admin.v1.LotterySessionService.UpdateLotterySessionSettings:output_type -> lottery.v1.LotterySession
-	9,  // 11: admin.v1.LotterySessionService.DeleteLotterySession:output_type -> google.protobuf.Empty
-	10, // 12: admin.v1.LotterySessionService.DrawLotteryEntry:output_type -> lottery.v1.LotteryEntry
-	8,  // 13: admin.v1.LotterySessionService.AutoDrawLotterySession:output_type -> lottery.v1.LotterySession
-	7,  // [7:14] is the sub-list for method output_type
-	0,  // [0:7] is the sub-list for method input_type
+	7,  // 7: admin.v1.LotterySessionService.GetH5LotteryMeta:input_type -> lottery.v1.H5LotteryMetaRequest
+	8,  // 8: admin.v1.LotterySessionService.LookupH5Lottery:input_type -> lottery.v1.H5LotteryLookupRequest
+	9,  // 9: admin.v1.LotterySessionService.QueryH5Lottery:input_type -> lottery.v1.H5LotteryQueryRequest
+	10, // 10: admin.v1.LotterySessionService.DrawH5Lottery:input_type -> lottery.v1.H5LotteryDrawRequest
+	11, // 11: admin.v1.LotterySessionService.ListLotterySessions:output_type -> lottery.v1.LotterySessionSet
+	12, // 12: admin.v1.LotterySessionService.GetLotterySession:output_type -> lottery.v1.LotterySession
+	12, // 13: admin.v1.LotterySessionService.CreateLotterySession:output_type -> lottery.v1.LotterySession
+	12, // 14: admin.v1.LotterySessionService.UpdateLotterySessionSettings:output_type -> lottery.v1.LotterySession
+	13, // 15: admin.v1.LotterySessionService.DeleteLotterySession:output_type -> google.protobuf.Empty
+	14, // 16: admin.v1.LotterySessionService.DrawLotteryEntry:output_type -> lottery.v1.LotteryEntry
+	12, // 17: admin.v1.LotterySessionService.AutoDrawLotterySession:output_type -> lottery.v1.LotterySession
+	15, // 18: admin.v1.LotterySessionService.GetH5LotteryMeta:output_type -> lottery.v1.H5LotteryMetaResponse
+	16, // 19: admin.v1.LotterySessionService.LookupH5Lottery:output_type -> lottery.v1.H5LotteryEntrySet
+	16, // 20: admin.v1.LotterySessionService.QueryH5Lottery:output_type -> lottery.v1.H5LotteryEntrySet
+	17, // 21: admin.v1.LotterySessionService.DrawH5Lottery:output_type -> lottery.v1.H5LotteryDrawResponse
+	11, // [11:22] is the sub-list for method output_type
+	0,  // [0:11] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

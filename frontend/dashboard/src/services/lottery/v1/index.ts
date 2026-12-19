@@ -22,7 +22,15 @@ export type ErrorReason =
   // 无可用分组或槽位
   | "LOTTERY_NO_SLOT"
   // 抽签条目 ID 不是合法 UUID
-  | "INVALID_LOTTERY_ENTRY_ID";
+  | "INVALID_LOTTERY_ENTRY_ID"
+  // 抽签 H5 未完成公众号网页授权或授权已过期
+  | "LOTTERY_H5_UNAUTHORIZED"
+  // 抽签 H5 关联公开链接已停用
+  | "LOTTERY_H5_LINK_DISABLED"
+  // 抽签尚未开始
+  | "LOTTERY_H5_NOT_STARTED"
+  // 未查询到报名信息（证件号/姓名不匹配）
+  | "LOTTERY_H5_NOT_MATCHED";
 // LotteryGroup 是抽签字母分组。
 export type LotteryGroup = {
   id: string | undefined;
@@ -166,6 +174,81 @@ export type DrawLotteryEntryRequest = {
 
 export type AutoDrawLotterySessionRequest = {
   id: string | undefined;
+};
+
+export type H5LotteryMetaRequest = {
+  token: string | undefined;
+};
+
+export type H5LotteryGenre = {
+  key: string | undefined;
+  label: string | undefined;
+};
+
+export type H5LotteryMetaResponse = {
+  eventName: string | undefined;
+  genres: H5LotteryGenre[] | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  endAt: wellKnownTimestamp | undefined;
+  serverTime: wellKnownTimestamp | undefined;
+  // status 取值：not_started / ongoing / ended
+  status: string | undefined;
+  disabled: boolean | undefined;
+  competitionTime: string | undefined;
+  competitionVenue: string | undefined;
+  authorized: boolean | undefined;
+};
+
+export type H5LotterySlot = {
+  letter: string | undefined;
+  no: number | undefined;
+};
+
+export type H5LotteryEntry = {
+  name: string | undefined;
+  genre: string | undefined;
+  genreLabel: string | undefined;
+  ageGroup: string | undefined;
+  program: string | undefined;
+  institution: string | undefined;
+  slot: H5LotterySlot | undefined;
+  drawnAt: wellKnownTimestamp | undefined;
+  autoDrawn: boolean | undefined;
+  drawn: boolean | undefined;
+};
+
+export type H5LotteryEntrySet = {
+  entries: H5LotteryEntry[] | undefined;
+};
+
+export type H5LotteryLookupRequest = {
+  token: string | undefined;
+  idCard: string | undefined;
+  name: string | undefined;
+};
+
+export type H5LotteryQueryRequest = {
+  token: string | undefined;
+  idCard: string | undefined;
+};
+
+export type H5LotteryDrawRequest = {
+  token: string | undefined;
+  name: string | undefined;
+  idCard: string | undefined;
+  genre: string | undefined;
+};
+
+export type H5LotteryChoice = {
+  key: string | undefined;
+  label: string | undefined;
+};
+
+export type H5LotteryDrawResponse = {
+  // status 取值：drawn / already_drawn / choose_genre
+  status: string | undefined;
+  entries: H5LotteryEntry[] | undefined;
+  choices: H5LotteryChoice[] | undefined;
 };
 
 // LotterySessionService 是抽签领域契约，不带 HTTP 注解。

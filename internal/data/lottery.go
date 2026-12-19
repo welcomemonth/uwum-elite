@@ -161,6 +161,39 @@ func (r *lotteryRepo) FindSessionByID(ctx context.Context, id uuid.UUID) (*lotbi
 	return toBizLotterySession(po, groups, entries, linkToken, linkStatus), nil
 }
 
+// FindSessionByToken 按关联 public_links.token 查询抽签会话（含链接状态）。
+func (r *lotteryRepo) FindSessionByToken(ctx context.Context, token string) (*lotbiz.LotterySession, error) {
+	token = strings.TrimSpace(token)
+	if token == "" {
+		return nil, lotbiz.ErrLotterySessionNotFound
+	}
+	linkPO, err := r.data.db.PublicLink.Query().
+		Where(publiclink.TokenEQ(token), publiclink.KindEQ(linkbiz.KindLottery)).
+		Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, lotbiz.ErrLotterySessionNotFound
+		}
+		return nil, err
+	}
+	po, err := r.data.db.LotterySession.Query().Where(lotsession.LinkIDEQ(linkPO.ID)).Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, lotbiz.ErrLotterySessionNotFound
+		}
+		return nil, err
+	}
+	groups, err := r.groupsBySession(ctx, po.ID)
+	if err != nil {
+		return nil, err
+	}
+	entries, err := r.entriesBySession(ctx, po.ID)
+	if err != nil {
+		return nil, err
+	}
+	return toBizLotterySession(po, groups, entries, linkPO.Token, linkPO.Status), nil
+}
+
 // ListSessions 按 ListOption 查询抽签会话列表。
 func (r *lotteryRepo) ListSessions(ctx context.Context, opts ...biz.ListOption) ([]*lotbiz.LotterySession, error) {
 	o := biz.ListOptions{Limit: 20}

@@ -28,6 +28,10 @@ const (
 	LotterySessionService_DeleteLotterySession_FullMethodName         = "/admin.v1.LotterySessionService/DeleteLotterySession"
 	LotterySessionService_DrawLotteryEntry_FullMethodName             = "/admin.v1.LotterySessionService/DrawLotteryEntry"
 	LotterySessionService_AutoDrawLotterySession_FullMethodName       = "/admin.v1.LotterySessionService/AutoDrawLotterySession"
+	LotterySessionService_GetH5LotteryMeta_FullMethodName             = "/admin.v1.LotterySessionService/GetH5LotteryMeta"
+	LotterySessionService_LookupH5Lottery_FullMethodName              = "/admin.v1.LotterySessionService/LookupH5Lottery"
+	LotterySessionService_QueryH5Lottery_FullMethodName               = "/admin.v1.LotterySessionService/QueryH5Lottery"
+	LotterySessionService_DrawH5Lottery_FullMethodName                = "/admin.v1.LotterySessionService/DrawH5Lottery"
 )
 
 // LotterySessionServiceClient is the client API for LotterySessionService service.
@@ -43,6 +47,11 @@ type LotterySessionServiceClient interface {
 	DeleteLotterySession(ctx context.Context, in *v1.DeleteLotterySessionRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	DrawLotteryEntry(ctx context.Context, in *v1.DrawLotteryEntryRequest, opts ...grpc.CallOption) (*v1.LotteryEntry, error)
 	AutoDrawLotterySession(ctx context.Context, in *v1.AutoDrawLotterySessionRequest, opts ...grpc.CallOption) (*v1.LotterySession, error)
+	// ---- 抽签 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+	GetH5LotteryMeta(ctx context.Context, in *v1.H5LotteryMetaRequest, opts ...grpc.CallOption) (*v1.H5LotteryMetaResponse, error)
+	LookupH5Lottery(ctx context.Context, in *v1.H5LotteryLookupRequest, opts ...grpc.CallOption) (*v1.H5LotteryEntrySet, error)
+	QueryH5Lottery(ctx context.Context, in *v1.H5LotteryQueryRequest, opts ...grpc.CallOption) (*v1.H5LotteryEntrySet, error)
+	DrawH5Lottery(ctx context.Context, in *v1.H5LotteryDrawRequest, opts ...grpc.CallOption) (*v1.H5LotteryDrawResponse, error)
 }
 
 type lotterySessionServiceClient struct {
@@ -123,6 +132,46 @@ func (c *lotterySessionServiceClient) AutoDrawLotterySession(ctx context.Context
 	return out, nil
 }
 
+func (c *lotterySessionServiceClient) GetH5LotteryMeta(ctx context.Context, in *v1.H5LotteryMetaRequest, opts ...grpc.CallOption) (*v1.H5LotteryMetaResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.H5LotteryMetaResponse)
+	err := c.cc.Invoke(ctx, LotterySessionService_GetH5LotteryMeta_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *lotterySessionServiceClient) LookupH5Lottery(ctx context.Context, in *v1.H5LotteryLookupRequest, opts ...grpc.CallOption) (*v1.H5LotteryEntrySet, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.H5LotteryEntrySet)
+	err := c.cc.Invoke(ctx, LotterySessionService_LookupH5Lottery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *lotterySessionServiceClient) QueryH5Lottery(ctx context.Context, in *v1.H5LotteryQueryRequest, opts ...grpc.CallOption) (*v1.H5LotteryEntrySet, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.H5LotteryEntrySet)
+	err := c.cc.Invoke(ctx, LotterySessionService_QueryH5Lottery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *lotterySessionServiceClient) DrawH5Lottery(ctx context.Context, in *v1.H5LotteryDrawRequest, opts ...grpc.CallOption) (*v1.H5LotteryDrawResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.H5LotteryDrawResponse)
+	err := c.cc.Invoke(ctx, LotterySessionService_DrawH5Lottery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // LotterySessionServiceServer is the server API for LotterySessionService service.
 // All implementations must embed UnimplementedLotterySessionServiceServer
 // for forward compatibility.
@@ -136,6 +185,11 @@ type LotterySessionServiceServer interface {
 	DeleteLotterySession(context.Context, *v1.DeleteLotterySessionRequest) (*emptypb.Empty, error)
 	DrawLotteryEntry(context.Context, *v1.DrawLotteryEntryRequest) (*v1.LotteryEntry, error)
 	AutoDrawLotterySession(context.Context, *v1.AutoDrawLotterySessionRequest) (*v1.LotterySession, error)
+	// ---- 抽签 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+	GetH5LotteryMeta(context.Context, *v1.H5LotteryMetaRequest) (*v1.H5LotteryMetaResponse, error)
+	LookupH5Lottery(context.Context, *v1.H5LotteryLookupRequest) (*v1.H5LotteryEntrySet, error)
+	QueryH5Lottery(context.Context, *v1.H5LotteryQueryRequest) (*v1.H5LotteryEntrySet, error)
+	DrawH5Lottery(context.Context, *v1.H5LotteryDrawRequest) (*v1.H5LotteryDrawResponse, error)
 	mustEmbedUnimplementedLotterySessionServiceServer()
 }
 
@@ -166,6 +220,18 @@ func (UnimplementedLotterySessionServiceServer) DrawLotteryEntry(context.Context
 }
 func (UnimplementedLotterySessionServiceServer) AutoDrawLotterySession(context.Context, *v1.AutoDrawLotterySessionRequest) (*v1.LotterySession, error) {
 	return nil, status.Error(codes.Unimplemented, "method AutoDrawLotterySession not implemented")
+}
+func (UnimplementedLotterySessionServiceServer) GetH5LotteryMeta(context.Context, *v1.H5LotteryMetaRequest) (*v1.H5LotteryMetaResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetH5LotteryMeta not implemented")
+}
+func (UnimplementedLotterySessionServiceServer) LookupH5Lottery(context.Context, *v1.H5LotteryLookupRequest) (*v1.H5LotteryEntrySet, error) {
+	return nil, status.Error(codes.Unimplemented, "method LookupH5Lottery not implemented")
+}
+func (UnimplementedLotterySessionServiceServer) QueryH5Lottery(context.Context, *v1.H5LotteryQueryRequest) (*v1.H5LotteryEntrySet, error) {
+	return nil, status.Error(codes.Unimplemented, "method QueryH5Lottery not implemented")
+}
+func (UnimplementedLotterySessionServiceServer) DrawH5Lottery(context.Context, *v1.H5LotteryDrawRequest) (*v1.H5LotteryDrawResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DrawH5Lottery not implemented")
 }
 func (UnimplementedLotterySessionServiceServer) mustEmbedUnimplementedLotterySessionServiceServer() {}
 func (UnimplementedLotterySessionServiceServer) testEmbeddedByValue()                               {}
@@ -314,6 +380,78 @@ func _LotterySessionService_AutoDrawLotterySession_Handler(srv interface{}, ctx 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _LotterySessionService_GetH5LotteryMeta_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.H5LotteryMetaRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LotterySessionServiceServer).GetH5LotteryMeta(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LotterySessionService_GetH5LotteryMeta_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LotterySessionServiceServer).GetH5LotteryMeta(ctx, req.(*v1.H5LotteryMetaRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _LotterySessionService_LookupH5Lottery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.H5LotteryLookupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LotterySessionServiceServer).LookupH5Lottery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LotterySessionService_LookupH5Lottery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LotterySessionServiceServer).LookupH5Lottery(ctx, req.(*v1.H5LotteryLookupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _LotterySessionService_QueryH5Lottery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.H5LotteryQueryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LotterySessionServiceServer).QueryH5Lottery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LotterySessionService_QueryH5Lottery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LotterySessionServiceServer).QueryH5Lottery(ctx, req.(*v1.H5LotteryQueryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _LotterySessionService_DrawH5Lottery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.H5LotteryDrawRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LotterySessionServiceServer).DrawH5Lottery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LotterySessionService_DrawH5Lottery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LotterySessionServiceServer).DrawH5Lottery(ctx, req.(*v1.H5LotteryDrawRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // LotterySessionService_ServiceDesc is the grpc.ServiceDesc for LotterySessionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -348,6 +486,22 @@ var LotterySessionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AutoDrawLotterySession",
 			Handler:    _LotterySessionService_AutoDrawLotterySession_Handler,
+		},
+		{
+			MethodName: "GetH5LotteryMeta",
+			Handler:    _LotterySessionService_GetH5LotteryMeta_Handler,
+		},
+		{
+			MethodName: "LookupH5Lottery",
+			Handler:    _LotterySessionService_LookupH5Lottery_Handler,
+		},
+		{
+			MethodName: "QueryH5Lottery",
+			Handler:    _LotterySessionService_QueryH5Lottery_Handler,
+		},
+		{
+			MethodName: "DrawH5Lottery",
+			Handler:    _LotterySessionService_DrawH5Lottery_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

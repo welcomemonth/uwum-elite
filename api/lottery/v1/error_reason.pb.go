@@ -44,21 +44,33 @@ const (
 	ErrorReason_LOTTERY_NO_SLOT ErrorReason = 8
 	// 抽签条目 ID 不是合法 UUID
 	ErrorReason_INVALID_LOTTERY_ENTRY_ID ErrorReason = 9
+	// 抽签 H5 未完成公众号网页授权或授权已过期
+	ErrorReason_LOTTERY_H5_UNAUTHORIZED ErrorReason = 10
+	// 抽签 H5 关联公开链接已停用
+	ErrorReason_LOTTERY_H5_LINK_DISABLED ErrorReason = 11
+	// 抽签尚未开始
+	ErrorReason_LOTTERY_H5_NOT_STARTED ErrorReason = 12
+	// 未查询到报名信息（证件号/姓名不匹配）
+	ErrorReason_LOTTERY_H5_NOT_MATCHED ErrorReason = 13
 )
 
 // Enum value maps for ErrorReason.
 var (
 	ErrorReason_name = map[int32]string{
-		0: "ERROR_REASON_UNSPECIFIED",
-		1: "LOTTERY_SESSION_NOT_FOUND",
-		2: "INVALID_LOTTERY_SESSION_ID",
-		3: "INVALID_LOTTERY_SESSION_PARAMETER",
-		4: "LOTTERY_ENTRY_NOT_FOUND",
-		5: "LOTTERY_ENTRY_DUPLICATE",
-		6: "LOTTERY_ENTRY_ALREADY_DRAWN",
-		7: "LOTTERY_GROUP_NOT_FOUND",
-		8: "LOTTERY_NO_SLOT",
-		9: "INVALID_LOTTERY_ENTRY_ID",
+		0:  "ERROR_REASON_UNSPECIFIED",
+		1:  "LOTTERY_SESSION_NOT_FOUND",
+		2:  "INVALID_LOTTERY_SESSION_ID",
+		3:  "INVALID_LOTTERY_SESSION_PARAMETER",
+		4:  "LOTTERY_ENTRY_NOT_FOUND",
+		5:  "LOTTERY_ENTRY_DUPLICATE",
+		6:  "LOTTERY_ENTRY_ALREADY_DRAWN",
+		7:  "LOTTERY_GROUP_NOT_FOUND",
+		8:  "LOTTERY_NO_SLOT",
+		9:  "INVALID_LOTTERY_ENTRY_ID",
+		10: "LOTTERY_H5_UNAUTHORIZED",
+		11: "LOTTERY_H5_LINK_DISABLED",
+		12: "LOTTERY_H5_NOT_STARTED",
+		13: "LOTTERY_H5_NOT_MATCHED",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":          0,
@@ -71,6 +83,10 @@ var (
 		"LOTTERY_GROUP_NOT_FOUND":           7,
 		"LOTTERY_NO_SLOT":                   8,
 		"INVALID_LOTTERY_ENTRY_ID":          9,
+		"LOTTERY_H5_UNAUTHORIZED":           10,
+		"LOTTERY_H5_LINK_DISABLED":          11,
+		"LOTTERY_H5_NOT_STARTED":            12,
+		"LOTTERY_H5_NOT_MATCHED":            13,
 	}
 )
 
@@ -106,7 +122,7 @@ var File_lottery_v1_error_reason_proto protoreflect.FileDescriptor
 const file_lottery_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
 	"\x1dlottery/v1/error_reason.proto\x12\n" +
-	"lottery.v1*\xbc\x02\n" +
+	"lottery.v1*\xaf\x03\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19LOTTERY_SESSION_NOT_FOUND\x10\x01\x12\x1e\n" +
@@ -117,7 +133,12 @@ const file_lottery_v1_error_reason_proto_rawDesc = "" +
 	"\x1bLOTTERY_ENTRY_ALREADY_DRAWN\x10\x06\x12\x1b\n" +
 	"\x17LOTTERY_GROUP_NOT_FOUND\x10\a\x12\x13\n" +
 	"\x0fLOTTERY_NO_SLOT\x10\b\x12\x1c\n" +
-	"\x18INVALID_LOTTERY_ENTRY_ID\x10\tBO\n" +
+	"\x18INVALID_LOTTERY_ENTRY_ID\x10\t\x12\x1b\n" +
+	"\x17LOTTERY_H5_UNAUTHORIZED\x10\n" +
+	"\x12\x1c\n" +
+	"\x18LOTTERY_H5_LINK_DISABLED\x10\v\x12\x1a\n" +
+	"\x16LOTTERY_H5_NOT_STARTED\x10\f\x12\x1a\n" +
+	"\x16LOTTERY_H5_NOT_MATCHED\x10\rBO\n" +
 	"\x0eapi.lottery.v1P\x01Z;github.com/welcomemonth/uwum-elite/api/lottery/v1;lotteryv1b\x06proto3"
 
 var (

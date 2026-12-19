@@ -99,6 +99,10 @@ func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminServ
 	uploadRouter.Handle("POST", "/v1/audio-review/sessions/{session_id}/items", audioReview.UploadAudioReviewItemHTTP)
 	// 内容图片上传（仅 official_account 支持）
 	uploadRouter.Handle("POST", "/v1/contents/{key}/image", system.UploadContentImageHTTP)
+	// 抽签 H5 公众号网页授权跳转与回调（免登录，需要 Set-Cookie/302）
+	h5AuthRouter := srv.Route("/")
+	h5AuthRouter.Handle("GET", "/h5/lottery/{token}/auth/start", lottery.H5AuthStartHTTP)
+	h5AuthRouter.Handle("GET", "/h5/lottery/{token}/auth/callback", lottery.H5AuthCallbackHTTP)
 	// 微信支付/退款结果回调（免登录，验签解密后处理）
 	uploadRouter.Handle("POST", "/v1/payments/wechat/notify", payment.WechatPayNotifyHTTP)
 	uploadRouter.Handle("POST", "/v1/payments/wechat/refund-notify", refund.WechatRefundNotifyHTTP)

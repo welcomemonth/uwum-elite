@@ -125,7 +125,7 @@ func IsPublicRoute(method, path string) bool {
 			"/v1/payments/wechat/notify", "/v1/payments/wechat/refund-notify":
 			return true
 		}
-		return false
+		return isH5LotteryPostPath(path)
 	}
 	if method != http.MethodGet {
 		return false
@@ -140,6 +140,26 @@ func IsPublicRoute(method, path string) bool {
 	return singleSegment(path, "/v1/dancers/") ||
 		singleSegment(path, "/v1/contents/") ||
 		singleSegment(path, "/v1/miniapp/events/")
+}
+
+// isH5LotteryPostPath 判断是否为抽签 H5 免登录 POST 接口：
+// /h5/lottery/{token}/lookup、/query、/draw（token 为单个非空路径段）。
+func isH5LotteryPostPath(path string) bool {
+	const prefix = "/h5/lottery/"
+	if !strings.HasPrefix(path, prefix) {
+		return false
+	}
+	rest := strings.TrimPrefix(path, prefix)
+	parts := strings.Split(rest, "/")
+	if len(parts) != 2 || parts[0] == "" {
+		return false
+	}
+	switch parts[1] {
+	case "lookup", "query", "draw":
+		return true
+	default:
+		return false
+	}
 }
 
 // IsUserRoute 判断是否为小程序用户接口命名空间（/v1/auth/phone 与 /v1/miniapp/ 前缀）。

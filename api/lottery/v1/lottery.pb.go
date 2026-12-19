@@ -1222,6 +1222,724 @@ func (x *AutoDrawLotterySessionRequest) GetId() string {
 	return ""
 }
 
+type H5LotteryMetaRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryMetaRequest) Reset() {
+	*x = H5LotteryMetaRequest{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryMetaRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryMetaRequest) ProtoMessage() {}
+
+func (x *H5LotteryMetaRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryMetaRequest.ProtoReflect.Descriptor instead.
+func (*H5LotteryMetaRequest) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *H5LotteryMetaRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type H5LotteryGenre struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Label         string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryGenre) Reset() {
+	*x = H5LotteryGenre{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryGenre) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryGenre) ProtoMessage() {}
+
+func (x *H5LotteryGenre) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryGenre.ProtoReflect.Descriptor instead.
+func (*H5LotteryGenre) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *H5LotteryGenre) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *H5LotteryGenre) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+type H5LotteryMetaResponse struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	EventName  string                 `protobuf:"bytes,1,opt,name=event_name,json=eventName,proto3" json:"event_name,omitempty"`
+	Genres     []*H5LotteryGenre      `protobuf:"bytes,2,rep,name=genres,proto3" json:"genres,omitempty"`
+	StartAt    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
+	EndAt      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=end_at,json=endAt,proto3" json:"end_at,omitempty"`
+	ServerTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=server_time,json=serverTime,proto3" json:"server_time,omitempty"`
+	// status 取值：not_started / ongoing / ended
+	Status           string `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
+	Disabled         bool   `protobuf:"varint,7,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	CompetitionTime  string `protobuf:"bytes,8,opt,name=competition_time,json=competitionTime,proto3" json:"competition_time,omitempty"`
+	CompetitionVenue string `protobuf:"bytes,9,opt,name=competition_venue,json=competitionVenue,proto3" json:"competition_venue,omitempty"`
+	Authorized       bool   `protobuf:"varint,10,opt,name=authorized,proto3" json:"authorized,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *H5LotteryMetaResponse) Reset() {
+	*x = H5LotteryMetaResponse{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryMetaResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryMetaResponse) ProtoMessage() {}
+
+func (x *H5LotteryMetaResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryMetaResponse.ProtoReflect.Descriptor instead.
+func (*H5LotteryMetaResponse) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *H5LotteryMetaResponse) GetEventName() string {
+	if x != nil {
+		return x.EventName
+	}
+	return ""
+}
+
+func (x *H5LotteryMetaResponse) GetGenres() []*H5LotteryGenre {
+	if x != nil {
+		return x.Genres
+	}
+	return nil
+}
+
+func (x *H5LotteryMetaResponse) GetStartAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartAt
+	}
+	return nil
+}
+
+func (x *H5LotteryMetaResponse) GetEndAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndAt
+	}
+	return nil
+}
+
+func (x *H5LotteryMetaResponse) GetServerTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ServerTime
+	}
+	return nil
+}
+
+func (x *H5LotteryMetaResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *H5LotteryMetaResponse) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
+func (x *H5LotteryMetaResponse) GetCompetitionTime() string {
+	if x != nil {
+		return x.CompetitionTime
+	}
+	return ""
+}
+
+func (x *H5LotteryMetaResponse) GetCompetitionVenue() string {
+	if x != nil {
+		return x.CompetitionVenue
+	}
+	return ""
+}
+
+func (x *H5LotteryMetaResponse) GetAuthorized() bool {
+	if x != nil {
+		return x.Authorized
+	}
+	return false
+}
+
+type H5LotterySlot struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Letter        string                 `protobuf:"bytes,1,opt,name=letter,proto3" json:"letter,omitempty"`
+	No            int32                  `protobuf:"varint,2,opt,name=no,proto3" json:"no,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotterySlot) Reset() {
+	*x = H5LotterySlot{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotterySlot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotterySlot) ProtoMessage() {}
+
+func (x *H5LotterySlot) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotterySlot.ProtoReflect.Descriptor instead.
+func (*H5LotterySlot) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *H5LotterySlot) GetLetter() string {
+	if x != nil {
+		return x.Letter
+	}
+	return ""
+}
+
+func (x *H5LotterySlot) GetNo() int32 {
+	if x != nil {
+		return x.No
+	}
+	return 0
+}
+
+type H5LotteryEntry struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Genre         string                 `protobuf:"bytes,2,opt,name=genre,proto3" json:"genre,omitempty"`
+	GenreLabel    string                 `protobuf:"bytes,3,opt,name=genre_label,json=genreLabel,proto3" json:"genre_label,omitempty"`
+	AgeGroup      string                 `protobuf:"bytes,4,opt,name=age_group,json=ageGroup,proto3" json:"age_group,omitempty"`
+	Program       string                 `protobuf:"bytes,5,opt,name=program,proto3" json:"program,omitempty"`
+	Institution   string                 `protobuf:"bytes,6,opt,name=institution,proto3" json:"institution,omitempty"`
+	Slot          *H5LotterySlot         `protobuf:"bytes,7,opt,name=slot,proto3" json:"slot,omitempty"`
+	DrawnAt       *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=drawn_at,json=drawnAt,proto3" json:"drawn_at,omitempty"`
+	AutoDrawn     bool                   `protobuf:"varint,9,opt,name=auto_drawn,json=autoDrawn,proto3" json:"auto_drawn,omitempty"`
+	Drawn         bool                   `protobuf:"varint,10,opt,name=drawn,proto3" json:"drawn,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryEntry) Reset() {
+	*x = H5LotteryEntry{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryEntry) ProtoMessage() {}
+
+func (x *H5LotteryEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryEntry.ProtoReflect.Descriptor instead.
+func (*H5LotteryEntry) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *H5LotteryEntry) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *H5LotteryEntry) GetGenre() string {
+	if x != nil {
+		return x.Genre
+	}
+	return ""
+}
+
+func (x *H5LotteryEntry) GetGenreLabel() string {
+	if x != nil {
+		return x.GenreLabel
+	}
+	return ""
+}
+
+func (x *H5LotteryEntry) GetAgeGroup() string {
+	if x != nil {
+		return x.AgeGroup
+	}
+	return ""
+}
+
+func (x *H5LotteryEntry) GetProgram() string {
+	if x != nil {
+		return x.Program
+	}
+	return ""
+}
+
+func (x *H5LotteryEntry) GetInstitution() string {
+	if x != nil {
+		return x.Institution
+	}
+	return ""
+}
+
+func (x *H5LotteryEntry) GetSlot() *H5LotterySlot {
+	if x != nil {
+		return x.Slot
+	}
+	return nil
+}
+
+func (x *H5LotteryEntry) GetDrawnAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DrawnAt
+	}
+	return nil
+}
+
+func (x *H5LotteryEntry) GetAutoDrawn() bool {
+	if x != nil {
+		return x.AutoDrawn
+	}
+	return false
+}
+
+func (x *H5LotteryEntry) GetDrawn() bool {
+	if x != nil {
+		return x.Drawn
+	}
+	return false
+}
+
+type H5LotteryEntrySet struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*H5LotteryEntry      `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryEntrySet) Reset() {
+	*x = H5LotteryEntrySet{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryEntrySet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryEntrySet) ProtoMessage() {}
+
+func (x *H5LotteryEntrySet) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryEntrySet.ProtoReflect.Descriptor instead.
+func (*H5LotteryEntrySet) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *H5LotteryEntrySet) GetEntries() []*H5LotteryEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+type H5LotteryLookupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	IdCard        string                 `protobuf:"bytes,2,opt,name=id_card,json=idCard,proto3" json:"id_card,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryLookupRequest) Reset() {
+	*x = H5LotteryLookupRequest{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryLookupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryLookupRequest) ProtoMessage() {}
+
+func (x *H5LotteryLookupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryLookupRequest.ProtoReflect.Descriptor instead.
+func (*H5LotteryLookupRequest) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *H5LotteryLookupRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *H5LotteryLookupRequest) GetIdCard() string {
+	if x != nil {
+		return x.IdCard
+	}
+	return ""
+}
+
+func (x *H5LotteryLookupRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type H5LotteryQueryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	IdCard        string                 `protobuf:"bytes,2,opt,name=id_card,json=idCard,proto3" json:"id_card,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryQueryRequest) Reset() {
+	*x = H5LotteryQueryRequest{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryQueryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryQueryRequest) ProtoMessage() {}
+
+func (x *H5LotteryQueryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryQueryRequest.ProtoReflect.Descriptor instead.
+func (*H5LotteryQueryRequest) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *H5LotteryQueryRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *H5LotteryQueryRequest) GetIdCard() string {
+	if x != nil {
+		return x.IdCard
+	}
+	return ""
+}
+
+type H5LotteryDrawRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	IdCard        string                 `protobuf:"bytes,3,opt,name=id_card,json=idCard,proto3" json:"id_card,omitempty"`
+	Genre         string                 `protobuf:"bytes,4,opt,name=genre,proto3" json:"genre,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryDrawRequest) Reset() {
+	*x = H5LotteryDrawRequest{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryDrawRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryDrawRequest) ProtoMessage() {}
+
+func (x *H5LotteryDrawRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryDrawRequest.ProtoReflect.Descriptor instead.
+func (*H5LotteryDrawRequest) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *H5LotteryDrawRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *H5LotteryDrawRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *H5LotteryDrawRequest) GetIdCard() string {
+	if x != nil {
+		return x.IdCard
+	}
+	return ""
+}
+
+func (x *H5LotteryDrawRequest) GetGenre() string {
+	if x != nil {
+		return x.Genre
+	}
+	return ""
+}
+
+type H5LotteryChoice struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Label         string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryChoice) Reset() {
+	*x = H5LotteryChoice{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryChoice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryChoice) ProtoMessage() {}
+
+func (x *H5LotteryChoice) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryChoice.ProtoReflect.Descriptor instead.
+func (*H5LotteryChoice) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *H5LotteryChoice) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *H5LotteryChoice) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+type H5LotteryDrawResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// status 取值：drawn / already_drawn / choose_genre
+	Status        string             `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	Entries       []*H5LotteryEntry  `protobuf:"bytes,2,rep,name=entries,proto3" json:"entries,omitempty"`
+	Choices       []*H5LotteryChoice `protobuf:"bytes,3,rep,name=choices,proto3" json:"choices,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5LotteryDrawResponse) Reset() {
+	*x = H5LotteryDrawResponse{}
+	mi := &file_lottery_v1_lottery_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5LotteryDrawResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5LotteryDrawResponse) ProtoMessage() {}
+
+func (x *H5LotteryDrawResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_v1_lottery_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5LotteryDrawResponse.ProtoReflect.Descriptor instead.
+func (*H5LotteryDrawResponse) Descriptor() ([]byte, []int) {
+	return file_lottery_v1_lottery_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *H5LotteryDrawResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *H5LotteryDrawResponse) GetEntries() []*H5LotteryEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *H5LotteryDrawResponse) GetChoices() []*H5LotteryChoice {
+	if x != nil {
+		return x.Choices
+	}
+	return nil
+}
+
 var File_lottery_v1_lottery_proto protoreflect.FileDescriptor
 
 const file_lottery_v1_lottery_proto_rawDesc = "" +
@@ -1346,7 +2064,66 @@ const file_lottery_v1_lottery_proto_rawDesc = "" +
 	"\x10drawn_by_user_id\x18\x04 \x01(\tR\rdrawnByUserId\x12/\n" +
 	"\x14drawn_by_identity_id\x18\x05 \x01(\tR\x11drawnByIdentityId\"/\n" +
 	"\x1dAutoDrawLotterySessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id2\xb1\x05\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\",\n" +
+	"\x14H5LotteryMetaRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"8\n" +
+	"\x0eH5LotteryGenre\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\"\xbd\x03\n" +
+	"\x15H5LotteryMetaResponse\x12\x1d\n" +
+	"\n" +
+	"event_name\x18\x01 \x01(\tR\teventName\x122\n" +
+	"\x06genres\x18\x02 \x03(\v2\x1a.lottery.v1.H5LotteryGenreR\x06genres\x125\n" +
+	"\bstart_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x121\n" +
+	"\x06end_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x05endAt\x12;\n" +
+	"\vserver_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"serverTime\x12\x16\n" +
+	"\x06status\x18\x06 \x01(\tR\x06status\x12\x1a\n" +
+	"\bdisabled\x18\a \x01(\bR\bdisabled\x12)\n" +
+	"\x10competition_time\x18\b \x01(\tR\x0fcompetitionTime\x12+\n" +
+	"\x11competition_venue\x18\t \x01(\tR\x10competitionVenue\x12\x1e\n" +
+	"\n" +
+	"authorized\x18\n" +
+	" \x01(\bR\n" +
+	"authorized\"7\n" +
+	"\rH5LotterySlot\x12\x16\n" +
+	"\x06letter\x18\x01 \x01(\tR\x06letter\x12\x0e\n" +
+	"\x02no\x18\x02 \x01(\x05R\x02no\"\xcf\x02\n" +
+	"\x0eH5LotteryEntry\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05genre\x18\x02 \x01(\tR\x05genre\x12\x1f\n" +
+	"\vgenre_label\x18\x03 \x01(\tR\n" +
+	"genreLabel\x12\x1b\n" +
+	"\tage_group\x18\x04 \x01(\tR\bageGroup\x12\x18\n" +
+	"\aprogram\x18\x05 \x01(\tR\aprogram\x12 \n" +
+	"\vinstitution\x18\x06 \x01(\tR\vinstitution\x12-\n" +
+	"\x04slot\x18\a \x01(\v2\x19.lottery.v1.H5LotterySlotR\x04slot\x125\n" +
+	"\bdrawn_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\adrawnAt\x12\x1d\n" +
+	"\n" +
+	"auto_drawn\x18\t \x01(\bR\tautoDrawn\x12\x14\n" +
+	"\x05drawn\x18\n" +
+	" \x01(\bR\x05drawn\"I\n" +
+	"\x11H5LotteryEntrySet\x124\n" +
+	"\aentries\x18\x01 \x03(\v2\x1a.lottery.v1.H5LotteryEntryR\aentries\"[\n" +
+	"\x16H5LotteryLookupRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12\x17\n" +
+	"\aid_card\x18\x02 \x01(\tR\x06idCard\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"F\n" +
+	"\x15H5LotteryQueryRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12\x17\n" +
+	"\aid_card\x18\x02 \x01(\tR\x06idCard\"o\n" +
+	"\x14H5LotteryDrawRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
+	"\aid_card\x18\x03 \x01(\tR\x06idCard\x12\x14\n" +
+	"\x05genre\x18\x04 \x01(\tR\x05genre\"9\n" +
+	"\x0fH5LotteryChoice\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\"\x9c\x01\n" +
+	"\x15H5LotteryDrawResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x124\n" +
+	"\aentries\x18\x02 \x03(\v2\x1a.lottery.v1.H5LotteryEntryR\aentries\x125\n" +
+	"\achoices\x18\x03 \x03(\v2\x1b.lottery.v1.H5LotteryChoiceR\achoices2\x92\b\n" +
 	"\x15LotterySessionService\x12^\n" +
 	"\x13ListLotterySessions\x12&.lottery.v1.ListLotterySessionsRequest\x1a\x1d.lottery.v1.LotterySessionSet\"\x00\x12W\n" +
 	"\x11GetLotterySession\x12$.lottery.v1.GetLotterySessionRequest\x1a\x1a.lottery.v1.LotterySession\"\x00\x12]\n" +
@@ -1354,7 +2131,11 @@ const file_lottery_v1_lottery_proto_rawDesc = "" +
 	"\x1cUpdateLotterySessionSettings\x12/.lottery.v1.UpdateLotterySessionSettingsRequest\x1a\x1a.lottery.v1.LotterySession\"\x00\x12Y\n" +
 	"\x14DeleteLotterySession\x12'.lottery.v1.DeleteLotterySessionRequest\x1a\x16.google.protobuf.Empty\"\x00\x12S\n" +
 	"\x10DrawLotteryEntry\x12#.lottery.v1.DrawLotteryEntryRequest\x1a\x18.lottery.v1.LotteryEntry\"\x00\x12a\n" +
-	"\x16AutoDrawLotterySession\x12).lottery.v1.AutoDrawLotterySessionRequest\x1a\x1a.lottery.v1.LotterySession\"\x00BO\n" +
+	"\x16AutoDrawLotterySession\x12).lottery.v1.AutoDrawLotterySessionRequest\x1a\x1a.lottery.v1.LotterySession\"\x00\x12Y\n" +
+	"\x10GetH5LotteryMeta\x12 .lottery.v1.H5LotteryMetaRequest\x1a!.lottery.v1.H5LotteryMetaResponse\"\x00\x12V\n" +
+	"\x0fLookupH5Lottery\x12\".lottery.v1.H5LotteryLookupRequest\x1a\x1d.lottery.v1.H5LotteryEntrySet\"\x00\x12T\n" +
+	"\x0eQueryH5Lottery\x12!.lottery.v1.H5LotteryQueryRequest\x1a\x1d.lottery.v1.H5LotteryEntrySet\"\x00\x12V\n" +
+	"\rDrawH5Lottery\x12 .lottery.v1.H5LotteryDrawRequest\x1a!.lottery.v1.H5LotteryDrawResponse\"\x00BO\n" +
 	"\x0eapi.lottery.v1P\x01Z;github.com/welcomemonth/uwum-elite/api/lottery/v1;lotteryv1b\x06proto3"
 
 var (
@@ -1369,7 +2150,7 @@ func file_lottery_v1_lottery_proto_rawDescGZIP() []byte {
 	return file_lottery_v1_lottery_proto_rawDescData
 }
 
-var file_lottery_v1_lottery_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_lottery_v1_lottery_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_lottery_v1_lottery_proto_goTypes = []any{
 	(*LotteryGroup)(nil),                        // 0: lottery.v1.LotteryGroup
 	(*LotteryEntry)(nil),                        // 1: lottery.v1.LotteryEntry
@@ -1384,47 +2165,75 @@ var file_lottery_v1_lottery_proto_goTypes = []any{
 	(*DeleteLotterySessionRequest)(nil),         // 10: lottery.v1.DeleteLotterySessionRequest
 	(*DrawLotteryEntryRequest)(nil),             // 11: lottery.v1.DrawLotteryEntryRequest
 	(*AutoDrawLotterySessionRequest)(nil),       // 12: lottery.v1.AutoDrawLotterySessionRequest
-	(*timestamppb.Timestamp)(nil),               // 13: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                       // 14: google.protobuf.Empty
+	(*H5LotteryMetaRequest)(nil),                // 13: lottery.v1.H5LotteryMetaRequest
+	(*H5LotteryGenre)(nil),                      // 14: lottery.v1.H5LotteryGenre
+	(*H5LotteryMetaResponse)(nil),               // 15: lottery.v1.H5LotteryMetaResponse
+	(*H5LotterySlot)(nil),                       // 16: lottery.v1.H5LotterySlot
+	(*H5LotteryEntry)(nil),                      // 17: lottery.v1.H5LotteryEntry
+	(*H5LotteryEntrySet)(nil),                   // 18: lottery.v1.H5LotteryEntrySet
+	(*H5LotteryLookupRequest)(nil),              // 19: lottery.v1.H5LotteryLookupRequest
+	(*H5LotteryQueryRequest)(nil),               // 20: lottery.v1.H5LotteryQueryRequest
+	(*H5LotteryDrawRequest)(nil),                // 21: lottery.v1.H5LotteryDrawRequest
+	(*H5LotteryChoice)(nil),                     // 22: lottery.v1.H5LotteryChoice
+	(*H5LotteryDrawResponse)(nil),               // 23: lottery.v1.H5LotteryDrawResponse
+	(*timestamppb.Timestamp)(nil),               // 24: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                       // 25: google.protobuf.Empty
 }
 var file_lottery_v1_lottery_proto_depIdxs = []int32{
-	13, // 0: lottery.v1.LotteryGroup.created_at:type_name -> google.protobuf.Timestamp
-	13, // 1: lottery.v1.LotteryGroup.updated_at:type_name -> google.protobuf.Timestamp
-	13, // 2: lottery.v1.LotteryEntry.drawn_at:type_name -> google.protobuf.Timestamp
-	13, // 3: lottery.v1.LotteryEntry.created_at:type_name -> google.protobuf.Timestamp
-	13, // 4: lottery.v1.LotteryEntry.updated_at:type_name -> google.protobuf.Timestamp
-	13, // 5: lottery.v1.LotterySession.start_at:type_name -> google.protobuf.Timestamp
-	13, // 6: lottery.v1.LotterySession.end_at:type_name -> google.protobuf.Timestamp
+	24, // 0: lottery.v1.LotteryGroup.created_at:type_name -> google.protobuf.Timestamp
+	24, // 1: lottery.v1.LotteryGroup.updated_at:type_name -> google.protobuf.Timestamp
+	24, // 2: lottery.v1.LotteryEntry.drawn_at:type_name -> google.protobuf.Timestamp
+	24, // 3: lottery.v1.LotteryEntry.created_at:type_name -> google.protobuf.Timestamp
+	24, // 4: lottery.v1.LotteryEntry.updated_at:type_name -> google.protobuf.Timestamp
+	24, // 5: lottery.v1.LotterySession.start_at:type_name -> google.protobuf.Timestamp
+	24, // 6: lottery.v1.LotterySession.end_at:type_name -> google.protobuf.Timestamp
 	0,  // 7: lottery.v1.LotterySession.groups:type_name -> lottery.v1.LotteryGroup
 	1,  // 8: lottery.v1.LotterySession.entries:type_name -> lottery.v1.LotteryEntry
-	13, // 9: lottery.v1.LotterySession.created_at:type_name -> google.protobuf.Timestamp
-	13, // 10: lottery.v1.LotterySession.updated_at:type_name -> google.protobuf.Timestamp
+	24, // 9: lottery.v1.LotterySession.created_at:type_name -> google.protobuf.Timestamp
+	24, // 10: lottery.v1.LotterySession.updated_at:type_name -> google.protobuf.Timestamp
 	2,  // 11: lottery.v1.LotterySessionSet.lottery_sessions:type_name -> lottery.v1.LotterySession
-	13, // 12: lottery.v1.CreateLotterySessionRequest.start_at:type_name -> google.protobuf.Timestamp
-	13, // 13: lottery.v1.CreateLotterySessionRequest.end_at:type_name -> google.protobuf.Timestamp
+	24, // 12: lottery.v1.CreateLotterySessionRequest.start_at:type_name -> google.protobuf.Timestamp
+	24, // 13: lottery.v1.CreateLotterySessionRequest.end_at:type_name -> google.protobuf.Timestamp
 	6,  // 14: lottery.v1.CreateLotterySessionRequest.groups:type_name -> lottery.v1.LotteryGroupInput
 	7,  // 15: lottery.v1.CreateLotterySessionRequest.entries:type_name -> lottery.v1.LotteryEntryInput
-	13, // 16: lottery.v1.UpdateLotterySessionSettingsRequest.start_at:type_name -> google.protobuf.Timestamp
-	13, // 17: lottery.v1.UpdateLotterySessionSettingsRequest.end_at:type_name -> google.protobuf.Timestamp
-	4,  // 18: lottery.v1.LotterySessionService.ListLotterySessions:input_type -> lottery.v1.ListLotterySessionsRequest
-	5,  // 19: lottery.v1.LotterySessionService.GetLotterySession:input_type -> lottery.v1.GetLotterySessionRequest
-	8,  // 20: lottery.v1.LotterySessionService.CreateLotterySession:input_type -> lottery.v1.CreateLotterySessionRequest
-	9,  // 21: lottery.v1.LotterySessionService.UpdateLotterySessionSettings:input_type -> lottery.v1.UpdateLotterySessionSettingsRequest
-	10, // 22: lottery.v1.LotterySessionService.DeleteLotterySession:input_type -> lottery.v1.DeleteLotterySessionRequest
-	11, // 23: lottery.v1.LotterySessionService.DrawLotteryEntry:input_type -> lottery.v1.DrawLotteryEntryRequest
-	12, // 24: lottery.v1.LotterySessionService.AutoDrawLotterySession:input_type -> lottery.v1.AutoDrawLotterySessionRequest
-	3,  // 25: lottery.v1.LotterySessionService.ListLotterySessions:output_type -> lottery.v1.LotterySessionSet
-	2,  // 26: lottery.v1.LotterySessionService.GetLotterySession:output_type -> lottery.v1.LotterySession
-	2,  // 27: lottery.v1.LotterySessionService.CreateLotterySession:output_type -> lottery.v1.LotterySession
-	2,  // 28: lottery.v1.LotterySessionService.UpdateLotterySessionSettings:output_type -> lottery.v1.LotterySession
-	14, // 29: lottery.v1.LotterySessionService.DeleteLotterySession:output_type -> google.protobuf.Empty
-	1,  // 30: lottery.v1.LotterySessionService.DrawLotteryEntry:output_type -> lottery.v1.LotteryEntry
-	2,  // 31: lottery.v1.LotterySessionService.AutoDrawLotterySession:output_type -> lottery.v1.LotterySession
-	25, // [25:32] is the sub-list for method output_type
-	18, // [18:25] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	24, // 16: lottery.v1.UpdateLotterySessionSettingsRequest.start_at:type_name -> google.protobuf.Timestamp
+	24, // 17: lottery.v1.UpdateLotterySessionSettingsRequest.end_at:type_name -> google.protobuf.Timestamp
+	14, // 18: lottery.v1.H5LotteryMetaResponse.genres:type_name -> lottery.v1.H5LotteryGenre
+	24, // 19: lottery.v1.H5LotteryMetaResponse.start_at:type_name -> google.protobuf.Timestamp
+	24, // 20: lottery.v1.H5LotteryMetaResponse.end_at:type_name -> google.protobuf.Timestamp
+	24, // 21: lottery.v1.H5LotteryMetaResponse.server_time:type_name -> google.protobuf.Timestamp
+	16, // 22: lottery.v1.H5LotteryEntry.slot:type_name -> lottery.v1.H5LotterySlot
+	24, // 23: lottery.v1.H5LotteryEntry.drawn_at:type_name -> google.protobuf.Timestamp
+	17, // 24: lottery.v1.H5LotteryEntrySet.entries:type_name -> lottery.v1.H5LotteryEntry
+	17, // 25: lottery.v1.H5LotteryDrawResponse.entries:type_name -> lottery.v1.H5LotteryEntry
+	22, // 26: lottery.v1.H5LotteryDrawResponse.choices:type_name -> lottery.v1.H5LotteryChoice
+	4,  // 27: lottery.v1.LotterySessionService.ListLotterySessions:input_type -> lottery.v1.ListLotterySessionsRequest
+	5,  // 28: lottery.v1.LotterySessionService.GetLotterySession:input_type -> lottery.v1.GetLotterySessionRequest
+	8,  // 29: lottery.v1.LotterySessionService.CreateLotterySession:input_type -> lottery.v1.CreateLotterySessionRequest
+	9,  // 30: lottery.v1.LotterySessionService.UpdateLotterySessionSettings:input_type -> lottery.v1.UpdateLotterySessionSettingsRequest
+	10, // 31: lottery.v1.LotterySessionService.DeleteLotterySession:input_type -> lottery.v1.DeleteLotterySessionRequest
+	11, // 32: lottery.v1.LotterySessionService.DrawLotteryEntry:input_type -> lottery.v1.DrawLotteryEntryRequest
+	12, // 33: lottery.v1.LotterySessionService.AutoDrawLotterySession:input_type -> lottery.v1.AutoDrawLotterySessionRequest
+	13, // 34: lottery.v1.LotterySessionService.GetH5LotteryMeta:input_type -> lottery.v1.H5LotteryMetaRequest
+	19, // 35: lottery.v1.LotterySessionService.LookupH5Lottery:input_type -> lottery.v1.H5LotteryLookupRequest
+	20, // 36: lottery.v1.LotterySessionService.QueryH5Lottery:input_type -> lottery.v1.H5LotteryQueryRequest
+	21, // 37: lottery.v1.LotterySessionService.DrawH5Lottery:input_type -> lottery.v1.H5LotteryDrawRequest
+	3,  // 38: lottery.v1.LotterySessionService.ListLotterySessions:output_type -> lottery.v1.LotterySessionSet
+	2,  // 39: lottery.v1.LotterySessionService.GetLotterySession:output_type -> lottery.v1.LotterySession
+	2,  // 40: lottery.v1.LotterySessionService.CreateLotterySession:output_type -> lottery.v1.LotterySession
+	2,  // 41: lottery.v1.LotterySessionService.UpdateLotterySessionSettings:output_type -> lottery.v1.LotterySession
+	25, // 42: lottery.v1.LotterySessionService.DeleteLotterySession:output_type -> google.protobuf.Empty
+	1,  // 43: lottery.v1.LotterySessionService.DrawLotteryEntry:output_type -> lottery.v1.LotteryEntry
+	2,  // 44: lottery.v1.LotterySessionService.AutoDrawLotterySession:output_type -> lottery.v1.LotterySession
+	15, // 45: lottery.v1.LotterySessionService.GetH5LotteryMeta:output_type -> lottery.v1.H5LotteryMetaResponse
+	18, // 46: lottery.v1.LotterySessionService.LookupH5Lottery:output_type -> lottery.v1.H5LotteryEntrySet
+	18, // 47: lottery.v1.LotterySessionService.QueryH5Lottery:output_type -> lottery.v1.H5LotteryEntrySet
+	23, // 48: lottery.v1.LotterySessionService.DrawH5Lottery:output_type -> lottery.v1.H5LotteryDrawResponse
+	38, // [38:49] is the sub-list for method output_type
+	27, // [27:38] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_lottery_v1_lottery_proto_init() }
@@ -1438,7 +2247,7 @@ func file_lottery_v1_lottery_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_lottery_v1_lottery_proto_rawDesc), len(file_lottery_v1_lottery_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
