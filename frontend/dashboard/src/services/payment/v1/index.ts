@@ -22,7 +22,11 @@ export type ErrorReason =
   // 微信支付网关调用失败
   | "PAYMENT_GATEWAY_FAILED"
   // 后台模拟支付回调仅在 mock/dev 环境开放
-  | "PAYMENT_MOCK_NOTIFY_DISABLED";
+  | "PAYMENT_MOCK_NOTIFY_DISABLED"
+  // 微信支付回调验签或解密失败
+  | "PAYMENT_NOTIFY_REJECTED"
+  // 微信支付回调/查单金额与订单金额不一致
+  | "PAYMENT_AMOUNT_MISMATCH";
 // Payment 是支付流水（含支付与退款流水）。
 export type Payment = {
   id: string | undefined;

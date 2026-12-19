@@ -8,8 +8,8 @@ import (
 	"github.com/go-kratos/aip-go/ents"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
-	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
+	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
@@ -233,6 +233,66 @@ func (r *paymentRepo) RecordPayment(ctx context.Context, p *paybiz.Payment, now 
 		}
 	}
 
+	if err := tx.Commit(); err != nil {
+		return nil, false, err
+	}
+	return toBizPayment(po), true, nil
+}
+
+// RecordClosedPayment 用于微信 CLOSED/REVOKED/PAYERROR 回调：
+// 在同一事务内写入关闭/失败流水、取消待支付订单并取消关联待支付报名单、释放名额。
+func (r *paymentRepo) RecordClosedPayment(ctx context.Context, p *paybiz.Payment, now time.Time) (*paybiz.Payment, bool, error) {
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	rollback := func() { _ = tx.Rollback() }
+
+	if p.TransactionID != nil {
+		existing, err := tx.Payment.Query().Where(payment.TransactionIDEQ(*p.TransactionID)).Only(ctx)
+		if err == nil {
+			rollback()
+			return toBizPayment(existing), false, nil
+		}
+		if !ent.IsNotFound(err) {
+			rollback()
+			return nil, false, err
+		}
+	}
+	order, err := tx.Order.Query().Where(entorder.IDEQ(p.OrderID)).Only(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsNotFound(err) {
+			return nil, false, orderbiz.ErrOrderNotFound
+		}
+		return nil, false, err
+	}
+	if order.Status != string(orderbiz.StatusPendingPayment) && order.Status != string(orderbiz.StatusCanceled) {
+		rollback()
+		return nil, false, paybiz.ErrInvalidPaymentStatus
+	}
+	po, err := tx.Payment.Create().
+		SetOrderID(p.OrderID).
+		SetType(p.Type).
+		SetNillablePrepayID(p.PrepayID).
+		SetNillableTransactionID(p.TransactionID).
+		SetNillableRefundID(p.RefundID).
+		SetAmount(p.Amount).
+		SetStatus(p.Status).
+		SetNillableRawCallback(p.RawCallback).
+		SetNillableNotifiedAt(p.NotifiedAt).
+		Save(ctx)
+	if err != nil {
+		rollback()
+		return nil, false, mapPaymentConstraintError(err)
+	}
+	if order.Status == string(orderbiz.StatusPendingPayment) {
+		reason := orderbiz.CancelReasonPayFailed
+		if _, _, _, err := cancelOrderWithRegistrationsTx(ctx, tx, order.ID, &reason, now); err != nil {
+			rollback()
+			return nil, false, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, false, err
 	}

@@ -197,3 +197,94 @@ func TestPaymentRepo_QueryAndErrors(t *testing.T) {
 }
 
 func strPtrData(s string) *string { return &s }
+
+func TestPaymentRepo_RecordClosedPaymentCancelsOrderAndReleasesQuota(t *testing.T) {
+	d := newTestData(t)
+	ctx := context.Background()
+	orderRepo := NewOrderRepo(d)
+	payRepo := NewPaymentRepo(d)
+
+	eventID := newTestEvent(t, d, string(eventbiz.EventStatusRegistering))
+	groupID := newTestRegistrationGroup(t, d, eventID, eventbiz.LevelU11, eventbiz.DanceTypeClassical, 5)
+	playerID := newTestPlayer(t, d, "no60010")
+	regID := newTestRegistrationRow(t, d, eventID, groupID, playerID)
+	if _, err := d.db.EventGroup.UpdateOneID(groupID).SetTaken(1).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+	order, err := orderRepo.CreateOrder(ctx, baseOrder("20270101093000000620",
+		&orderbiz.OrderItem{ItemType: orderbiz.ItemTypeRegistrationFee, RefID: &regID, NameSnapshot: "报名费", UnitPrice: 98000, Quantity: 1, Amount: 98000},
+	))
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	txID := "4200000620"
+	raw := `{"trade_state":"CLOSED"}`
+	payment, created, err := payRepo.RecordClosedPayment(ctx, &paybiz.Payment{
+		OrderID: order.ID, Type: paybiz.TypePay, TransactionID: &txID,
+		Amount: 98000, Status: paybiz.StatusClosed, RawCallback: &raw, NotifiedAt: &now,
+	}, now)
+	if err != nil || !created {
+		t.Fatalf("关闭回调流水入账失败: created=%v err=%v", created, err)
+	}
+	if payment.Status != paybiz.StatusClosed || payment.RawCallback == nil || *payment.RawCallback != raw ||
+		payment.NotifiedAt == nil {
+		t.Fatalf("关闭流水字段异常: %+v", payment)
+	}
+	canceled, err := orderRepo.FindByID(ctx, order.ID)
+	if err != nil || canceled.Status != orderbiz.StatusCanceled || canceled.CanceledAt == nil ||
+		canceled.CancelReason == nil || *canceled.CancelReason != orderbiz.CancelReasonPayFailed {
+		t.Fatalf("订单应取消并记录 pay_failed: %+v err=%v", canceled, err)
+	}
+	regPO, err := d.db.Registration.Get(ctx, regID)
+	if err != nil || regPO.Status != "canceled" || regPO.CanceledAt == nil {
+		t.Fatalf("报名单应同步取消并留痕: %+v err=%v", regPO, err)
+	}
+	group, err := d.db.EventGroup.Get(ctx, groupID)
+	if err != nil || group.Taken != 0 {
+		t.Fatalf("名额应释放为 0: %+v err=%v", group, err)
+	}
+	// 同一交易号重复回调幂等：不重复写流水/不重复释放名额
+	again, created, err := payRepo.RecordClosedPayment(ctx, &paybiz.Payment{
+		OrderID: order.ID, Type: paybiz.TypePay, TransactionID: &txID,
+		Amount: 98000, Status: paybiz.StatusClosed,
+	}, now)
+	if err != nil || created || again.ID != payment.ID {
+		t.Fatalf("重复关闭回调应幂等: again=%+v created=%v err=%v", again, created, err)
+	}
+	group, _ = d.db.EventGroup.Get(ctx, groupID)
+	if group.Taken != 0 {
+		t.Fatalf("重复关闭回调不得重复释放名额: taken=%d", group.Taken)
+	}
+	// 已支付订单不接受关闭回调
+	paidOrder, err := orderRepo.CreateOrder(ctx, baseOrder("20270101093000000621"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := orderRepo.PayOrder(ctx, paidOrder.ID, now); err != nil {
+		t.Fatal(err)
+	}
+	lateTx := "4200000621"
+	if _, _, err := payRepo.RecordClosedPayment(ctx, &paybiz.Payment{
+		OrderID: paidOrder.ID, Type: paybiz.TypePay, TransactionID: &lateTx,
+		Amount: 98000, Status: paybiz.StatusClosed,
+	}, now); err != paybiz.ErrInvalidPaymentStatus {
+		t.Fatalf("已支付订单关闭回调应返回 ErrInvalidPaymentStatus，实际=%v", err)
+	}
+	// 已取消订单（先前由其他流程取消）可留档关闭流水，但不再改变状态
+	canceledOrder, err := orderRepo.CreateOrder(ctx, baseOrder("20270101093000000622"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := orderRepo.CancelOrderWithRegistrations(ctx, canceledOrder.ID, nil, now); err != nil {
+		t.Fatal(err)
+	}
+	archiveTx := "4200000622"
+	archived, created, err := payRepo.RecordClosedPayment(ctx, &paybiz.Payment{
+		OrderID: canceledOrder.ID, Type: paybiz.TypePay, TransactionID: &archiveTx,
+		Amount: 98000, Status: paybiz.StatusClosed,
+	}, now)
+	if err != nil || !created || archived.Status != paybiz.StatusClosed {
+		t.Fatalf("已取消订单关闭流水留档异常: archived=%+v created=%v err=%v", archived, created, err)
+	}
+}

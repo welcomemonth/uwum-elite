@@ -34,6 +34,17 @@ func (r *fakeOrderRepo) FindByID(_ context.Context, id uuid.UUID) (*orderbiz.Ord
 	cp := *o
 	return &cp, nil
 }
+func (r *fakeOrderRepo) FindByOrderNo(_ context.Context, orderNo string) (*orderbiz.Order, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, o := range r.items {
+		if o.OrderNo == orderNo {
+			cp := *o
+			return &cp, nil
+		}
+	}
+	return nil, orderbiz.ErrOrderNotFound
+}
 func (r *fakeOrderRepo) FindByUserAndRequest(context.Context, uuid.UUID, string) (*orderbiz.Order, error) {
 	return nil, orderbiz.ErrOrderNotFound
 }
@@ -154,6 +165,8 @@ func (r *fakeOrderRepo) CancelOrder(_ context.Context, id uuid.UUID, reason *str
 type fakePaymentRepo struct {
 	items       map[uuid.UUID]*Payment
 	recordCalls int
+	closedCalls int
+	orders      *fakeOrderRepo
 }
 
 func newFakePaymentRepo() *fakePaymentRepo {
@@ -201,6 +214,51 @@ func (r *fakePaymentRepo) RecordPayment(_ context.Context, p *Payment, _ time.Ti
 	if p.ID == uuid.Nil {
 		p.ID = uuid.New()
 	}
+	if p.Status == StatusSuccess && r.orders != nil {
+		if o, ok := r.orders.items[p.OrderID]; ok && o.Status == orderbiz.StatusPendingPayment {
+			o.Status = orderbiz.StatusPaid
+			at := _nowOrZero(p.NotifiedAt)
+			o.PaidAt = &at
+		}
+	}
+	cp := *p
+	r.items[p.ID] = &cp
+	return &cp, true, nil
+}
+
+func _nowOrZero(t *time.Time) time.Time {
+	if t != nil {
+		return *t
+	}
+	return time.Now().UTC()
+}
+
+func (r *fakePaymentRepo) RecordClosedPayment(_ context.Context, p *Payment, _ time.Time) (*Payment, bool, error) {
+	r.closedCalls++
+	if p.TransactionID != nil {
+		for _, existing := range r.items {
+			if existing.TransactionID != nil && *existing.TransactionID == *p.TransactionID {
+				cp := *existing
+				return &cp, false, nil
+			}
+		}
+	}
+	if r.orders != nil {
+		if o, ok := r.orders.items[p.OrderID]; ok {
+			switch o.Status {
+			case orderbiz.StatusPendingPayment:
+				o.Status = orderbiz.StatusCanceled
+				reason := orderbiz.CancelReasonPayFailed
+				o.CancelReason = &reason
+			case orderbiz.StatusCanceled:
+			default:
+				return nil, false, ErrInvalidPaymentStatus
+			}
+		}
+	}
+	if p.ID == uuid.Nil {
+		p.ID = uuid.New()
+	}
 	cp := *p
 	r.items[p.ID] = &cp
 	return &cp, true, nil
@@ -223,7 +281,8 @@ func newFixture(orderStatus orderbiz.OrderStatus) (*PaymentUsecase, *fakePayment
 	orderID := uuid.New()
 	orders.items[orderID] = &orderbiz.Order{ID: orderID, OrderNo: "20270101093000000001", Status: orderStatus, Amount: 98000}
 	repo := newFakePaymentRepo()
-	return NewPaymentUsecase(repo, orders, nil, nil, PrepayOptions{AllowMockNotify: true}, nil), repo, orders, orderID
+	repo.orders = orders
+	return NewPaymentUsecase(repo, orders, nil, nil, PrepayOptions{AllowMockNotify: true}, nil, nil), repo, orders, orderID
 }
 
 func TestNotifyPayment_Success(t *testing.T) {
@@ -372,7 +431,7 @@ func TestNotifyPayment_DisabledWhenMockNotifyNotAllowed(t *testing.T) {
 		ID: orderID, OrderNo: "20270101093000000099", Status: orderbiz.StatusPendingPayment, Amount: 100,
 	}
 	repo := newFakePaymentRepo()
-	uc := NewPaymentUsecase(repo, orders, nil, nil, PrepayOptions{AllowMockNotify: false}, nil)
+	uc := NewPaymentUsecase(repo, orders, nil, nil, PrepayOptions{AllowMockNotify: false}, nil, nil)
 	txID := "4200009999"
 	_, err := uc.NotifyPayment(context.Background(), &Payment{
 		OrderID: orderID, TransactionID: &txID, Amount: 100, Status: StatusSuccess,

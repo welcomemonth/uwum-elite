@@ -31,6 +31,15 @@ func (r *fakeOrderRepo) FindByID(_ context.Context, id uuid.UUID) (*Order, error
 	return cloneOrder(o), nil
 }
 
+func (r *fakeOrderRepo) FindByOrderNo(_ context.Context, orderNo string) (*Order, error) {
+	for _, o := range r.items {
+		if o.OrderNo == orderNo {
+			return cloneOrder(o), nil
+		}
+	}
+	return nil, ErrOrderNotFound
+}
+
 func (r *fakeOrderRepo) FindByUserAndRequest(_ context.Context, userID uuid.UUID, requestID string) (*Order, error) {
 	for _, o := range r.items {
 		if o.UserID != nil && *o.UserID == userID && o.RequestID != nil && *o.RequestID == requestID {

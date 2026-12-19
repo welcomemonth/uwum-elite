@@ -107,6 +107,22 @@ func (r *orderRepo) FindByID(ctx context.Context, id uuid.UUID) (*orderbiz.Order
 	return toBizOrder(po, items), nil
 }
 
+// FindByOrderNo 按商户订单号查询订单及其明细。
+func (r *orderRepo) FindByOrderNo(ctx context.Context, orderNo string) (*orderbiz.Order, error) {
+	po, err := r.data.db.Order.Query().Where(entorder.OrderNoEQ(strings.TrimSpace(orderNo))).Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, orderbiz.ErrOrderNotFound
+		}
+		return nil, err
+	}
+	items, err := r.loadOrderItems(ctx, po.ID)
+	if err != nil {
+		return nil, err
+	}
+	return toBizOrder(po, items), nil
+}
+
 // FindByUserAndRequest 按用户与幂等键查询订单。
 func (r *orderRepo) FindByUserAndRequest(ctx context.Context, userID uuid.UUID, requestID string) (*orderbiz.Order, error) {
 	po, err := r.data.db.Order.Query().
@@ -374,30 +390,44 @@ func (r *orderRepo) CancelOrderWithRegistrations(ctx context.Context, id uuid.UU
 		return nil, nil, err
 	}
 	rollback := func() { _ = tx.Rollback() }
-
-	po, err := tx.Order.Query().Where(entorder.IDEQ(id)).Only(ctx)
+	po, itemPOs, regs, err := cancelOrderWithRegistrationsTx(ctx, tx, id, reason, now)
 	if err != nil {
 		rollback()
-		if ent.IsNotFound(err) {
-			return nil, nil, orderbiz.ErrOrderNotFound
-		}
 		return nil, nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, nil, err
+	}
+	return toBizOrder(po, itemPOs), regs, nil
+}
+
+// cancelOrderWithRegistrationsTx 在调用方事务内取消订单并取消关联待支付报名单、释放名额。
+func cancelOrderWithRegistrationsTx(
+	ctx context.Context,
+	tx *ent.Tx,
+	id uuid.UUID,
+	reason *string,
+	now time.Time,
+) (*ent.Order, []*ent.OrderItem, []uuid.UUID, error) {
+	po, err := tx.Order.Query().Where(entorder.IDEQ(id)).Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, nil, nil, orderbiz.ErrOrderNotFound
+		}
+		return nil, nil, nil, err
 	}
 	itemPOs, err := tx.OrderItem.Query().
 		Where(orderitem.OrderIDEQ(id)).
 		Order(orderitem.ByCreatedAt(sql.OrderAsc()), orderitem.ByID(sql.OrderAsc())).
 		All(ctx)
 	if err != nil {
-		rollback()
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	if po.Status == string(orderbiz.StatusCanceled) {
-		rollback()
-		return toBizOrder(po, itemPOs), []uuid.UUID{}, nil
+		return po, itemPOs, []uuid.UUID{}, nil
 	}
 	if po.Status != string(orderbiz.StatusPendingPayment) {
-		rollback()
-		return nil, nil, orderbiz.ErrInvalidOrderStatus
+		return nil, nil, nil, orderbiz.ErrInvalidOrderStatus
 	}
 	update := tx.Order.UpdateOneID(id).
 		SetStatus(string(orderbiz.StatusCanceled)).
@@ -410,11 +440,9 @@ func (r *orderRepo) CancelOrderWithRegistrations(ctx context.Context, id uuid.UU
 	}
 	updated, err := update.Save(ctx)
 	if err != nil {
-		rollback()
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 
-	// 关联的待支付报名单同步取消并释放名额（active 报名单不应出现在待支付订单中，忽略之）
 	canceledRegistrationIDs := make([]uuid.UUID, 0)
 	for _, it := range itemPOs {
 		if it.ItemType != orderbiz.ItemTypeRegistrationFee || it.RefID == nil {
@@ -430,30 +458,24 @@ func (r *orderRepo) CancelOrderWithRegistrations(ctx context.Context, id uuid.UU
 			if ent.IsNotFound(err) {
 				continue
 			}
-			rollback()
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		if _, err := tx.EventGroup.Update().
 			Where(eventgroup.IDEQ(reg.GroupID), takenGreaterThanZero()).
 			AddTaken(-1).
 			SetUpdatedAt(now).
 			Save(ctx); err != nil {
-			rollback()
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		if _, err := tx.Registration.UpdateOneID(reg.ID).
 			SetStatus("canceled").
 			SetCanceledAt(now).
 			Save(ctx); err != nil {
-			rollback()
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		canceledRegistrationIDs = append(canceledRegistrationIDs, reg.ID)
 	}
-	if err := tx.Commit(); err != nil {
-		return nil, nil, err
-	}
-	return toBizOrder(updated, itemPOs), canceledRegistrationIDs, nil
+	return updated, itemPOs, canceledRegistrationIDs, nil
 }
 
 // RefreshPrepayID 仅当订单为 pending_payment 且 prepay_id 仍等于 expectedOld 时替换为新值。

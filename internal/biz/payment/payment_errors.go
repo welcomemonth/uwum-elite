@@ -24,6 +24,10 @@ var (
 	ErrPaymentGatewayFailed = errors.ServiceUnavailable(paymentv1.ErrorReason_PAYMENT_GATEWAY_FAILED.String(), "微信支付网关调用失败")
 	// ErrPaymentMockNotifyDisabled 表示非 mock/dev 环境不允许调用后台模拟支付回调。
 	ErrPaymentMockNotifyDisabled = errors.Forbidden(paymentv1.ErrorReason_PAYMENT_MOCK_NOTIFY_DISABLED.String(), "模拟支付回调仅在本地/测试环境开放")
+	// ErrPaymentNotifyRejected 表示微信支付回调验签/解密/解密后资源格式校验失败。
+	ErrPaymentNotifyRejected = errors.Unauthorized(paymentv1.ErrorReason_PAYMENT_NOTIFY_REJECTED.String(), "微信支付回调验签或解密失败")
+	// ErrPaymentAmountMismatch 表示微信支付回调/查单金额与订单金额不一致。
+	ErrPaymentAmountMismatch = errors.BadRequest(paymentv1.ErrorReason_PAYMENT_AMOUNT_MISMATCH.String(), "支付金额与订单金额不一致")
 )
 
 // invalidPaymentParam 构造参数校验错误。

@@ -27,4 +27,8 @@ enum ErrorReason {
   PAYMENT_GATEWAY_FAILED = 8;
   // 后台模拟支付回调仅在 mock/dev 环境开放
   PAYMENT_MOCK_NOTIFY_DISABLED = 9;
+  // 微信支付回调验签或解密失败
+  PAYMENT_NOTIFY_REJECTED = 10;
+  // 微信支付回调/查单金额与订单金额不一致
+  PAYMENT_AMOUNT_MISMATCH = 11;
 }

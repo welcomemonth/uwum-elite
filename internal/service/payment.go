@@ -2,13 +2,19 @@ package service
 
 import (
 	"context"
-	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"encoding/json"
+	"io"
+	"net/http"
+	"strings"
 
+	kerrors "github.com/go-kratos/kratos/v3/errors"
+	httpk "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	paymentv1 "github.com/welcomemonth/uwum-elite/api/payment/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
 	"go.einride.tech/aip/pagination"
@@ -213,4 +219,40 @@ func (s *PaymentService) NotifyPayment(ctx context.Context, req *paymentv1.Notif
 		return nil, err
 	}
 	return convertPayment(payment), nil
+}
+
+const maxWechatNotifyBodyBytes = 1 << 20
+
+func writeWechatNotifyResponse(w http.ResponseWriter, status int, code, message string) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{"code": code, "message": message})
+}
+
+// WechatPayNotifyHTTP 处理微信支付结果回调（免登录）：校验签名/解密/金额，
+// 完成幂等结账或关闭取消；成功返回微信协议 {"code":"SUCCESS","message":"成功"}。
+func (s *PaymentService) WechatPayNotifyHTTP(ctx httpk.Context) error {
+	r := ctx.Request()
+	w := ctx.Response()
+	r.Body = http.MaxBytesReader(w, r.Body, maxWechatNotifyBodyBytes)
+	rawBody, err := io.ReadAll(r.Body)
+	if err != nil || len(strings.TrimSpace(string(rawBody))) == 0 {
+		writeWechatNotifyResponse(w, http.StatusBadRequest, "FAIL", "回调报文为空或超出限制")
+		return nil
+	}
+	if _, err := s.uc.HandleWechatPayNotify(r.Context(), r.Header.Clone(), rawBody); err != nil {
+		status := http.StatusInternalServerError
+		message := "支付回调处理失败"
+		switch {
+		case kerrors.Is(err, paybiz.ErrPaymentNotifyRejected):
+			status = http.StatusUnauthorized
+			message = "签名验证失败"
+		case kerrors.Is(err, paybiz.ErrPaymentAmountMismatch):
+			message = "支付金额与订单金额不一致"
+		}
+		writeWechatNotifyResponse(w, status, "FAIL", message)
+		return nil
+	}
+	writeWechatNotifyResponse(w, http.StatusOK, "SUCCESS", "成功")
+	return nil
 }

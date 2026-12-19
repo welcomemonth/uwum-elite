@@ -201,6 +201,9 @@ func (r *fakeAccOrderRepo) FindByID(_ context.Context, id uuid.UUID) (*orderbiz.
 	cp.Items = append([]*orderbiz.OrderItem(nil), o.Items...)
 	return &cp, nil
 }
+func (r *fakeAccOrderRepo) FindByOrderNo(context.Context, string) (*orderbiz.Order, error) {
+	return nil, orderbiz.ErrOrderNotFound
+}
 func (r *fakeAccOrderRepo) FindByUserAndRequest(context.Context, uuid.UUID, string) (*orderbiz.Order, error) {
 	return nil, orderbiz.ErrOrderNotFound
 }

@@ -120,7 +120,12 @@ func MiddlewareWithRevocationStore(store RevocationStore) httpm.FilterFunc {
 // 管理端路径严禁通过前缀或通配方式放开；公开接口只读，仅 GET（登录入口为 POST）。
 func IsPublicRoute(method, path string) bool {
 	if method == http.MethodPost {
-		return path == "/v1/admins/login" || path == "/v1/auth/wx-login" || path == "/v1/institution/auth/login"
+		switch path {
+		case "/v1/admins/login", "/v1/auth/wx-login", "/v1/institution/auth/login",
+			"/v1/payments/wechat/notify":
+			return true
+		}
+		return false
 	}
 	if method != http.MethodGet {
 		return false

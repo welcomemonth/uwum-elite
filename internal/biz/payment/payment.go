@@ -2,6 +2,7 @@ package payment
 
 import (
 	"context"
+	"log/slog"
 	"strings"
 	"sync"
 	"time"
@@ -52,6 +53,9 @@ type PaymentRepo interface {
 	// RecordPayment 在同一事务内写入流水；成功支付会同步推进订单与关联报名单；
 	// 交易号重复时幂等返回已有流水（created=false）。
 	RecordPayment(context.Context, *Payment, time.Time) (*Payment, bool, error)
+	// RecordClosedPayment 用于微信 CLOSED/REVOKED/PAYERROR 回调：同事务写关闭/失败流水、
+	// 取消待支付订单并取消关联待支付报名单、释放名额；交易号重复时幂等返回已有流水。
+	RecordClosedPayment(context.Context, *Payment, time.Time) (*Payment, bool, error)
 }
 
 // PaymentUsecase 负责支付流水与微信支付预下单/查单的业务规则。
@@ -62,6 +66,7 @@ type PaymentUsecase struct {
 	payer    PayerResolver
 	options  PrepayOptions
 	recorder audit.Recorder
+	logger   *slog.Logger
 
 	// prepayMu 串行化本进程内的预下单，保证同一订单并发请求只调用一次网关。
 	prepayMu sync.Mutex
@@ -75,6 +80,7 @@ func NewPaymentUsecase(
 	payer PayerResolver,
 	options PrepayOptions,
 	recorder audit.Recorder,
+	logger *slog.Logger,
 ) *PaymentUsecase {
 	return &PaymentUsecase{
 		repo:     repo,
@@ -83,6 +89,7 @@ func NewPaymentUsecase(
 		payer:    payer,
 		options:  options,
 		recorder: recorder,
+		logger:   logger,
 	}
 }
 

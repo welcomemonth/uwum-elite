@@ -31,6 +31,9 @@ type fakeGateway struct {
 	queryOutTradeNo []string
 	queryResult     *wechatpay.OrderQueryResult
 	queryErr        error
+	notifyEnvelope  *wechatpay.NotifyEnvelope
+	notifyErr       error
+	notifyCalls     int
 }
 
 func (g *fakeGateway) Prepay(_ context.Context, req *wechatpay.PrepayRequest) (*wechatpay.PrepayResponse, error) {
@@ -91,6 +94,16 @@ func (g *fakeGateway) QueryOrder(_ context.Context, outTradeNo string) (*wechatp
 func (g *fakeGateway) CloseOrder(context.Context, string) error { return nil }
 
 func (g *fakeGateway) VerifyAndDecryptNotify(_ http.Header, _ []byte) (*wechatpay.NotifyEnvelope, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.notifyCalls++
+	if g.notifyErr != nil {
+		return nil, g.notifyErr
+	}
+	if g.notifyEnvelope != nil {
+		cp := *g.notifyEnvelope
+		return &cp, nil
+	}
 	return nil, nil
 }
 
@@ -170,7 +183,9 @@ func newPrepayFixture(status orderbiz.OrderStatus) *prepayFixture {
 	gw := &fakeGateway{}
 	payer := &fakePayerResolver{openID: "openid-1"}
 	rec := &fakeAuditRecorder{}
-	uc := NewPaymentUsecase(newFakePaymentRepo(), orders, gw, payer, PrepayOptions{NotifyURL: "https://api.test/pay/notify", AllowMockNotify: true}, rec)
+	paymentRepo := newFakePaymentRepo()
+	paymentRepo.orders = orders
+	uc := NewPaymentUsecase(paymentRepo, orders, gw, payer, PrepayOptions{NotifyURL: "https://api.test/pay/notify", AllowMockNotify: true}, rec, nil)
 	return &prepayFixture{uc: uc, orders: orders, gateway: gw, payer: payer, recorder: rec, orderID: orderID, orderNo: orderNo}
 }
 
@@ -507,17 +522,20 @@ func TestQueryPaymentOrder(t *testing.T) {
 	if err != nil {
 		t.Fatalf("按订单查单失败: %v", err)
 	}
-	if got.OrderID != f.orderID || got.OrderNo != f.orderNo || got.OrderStatus != orderbiz.StatusPendingPayment {
+	if got.OrderID != f.orderID || got.OrderNo != f.orderNo {
 		t.Fatalf("本地订单信息异常: %+v", got)
 	}
-	if got.TradeState != wechatpay.TradeStateSuccess || !got.WechatPaid || got.LocalPaid {
+	if got.TradeState != wechatpay.TradeStateSuccess || !got.WechatPaid || !got.LocalPaid {
 		t.Fatalf("微信支付状态映射异常: %+v", got)
 	}
 	if got.TransactionID != "4200000001" || got.AmountTotal != 98000 || got.PayerOpenID != "openid-1" {
 		t.Fatalf("查单明细异常: %+v", got)
 	}
-	if got.Settled {
-		t.Fatal("T13 阶段查单不应声称已结账")
+	if !got.Settled {
+		t.Fatal("查单命中 SUCCESS 应执行幂等结账并标记 settled=true")
+	}
+	if got.OrderStatus != orderbiz.StatusPaid {
+		t.Fatalf("结账后本地订单状态应为 paid，实际=%s", got.OrderStatus)
 	}
 	if f.gateway.queryOutTradeNo[0] != f.orderNo {
 		t.Fatalf("应按订单号查单，实际=%s", f.gateway.queryOutTradeNo[0])

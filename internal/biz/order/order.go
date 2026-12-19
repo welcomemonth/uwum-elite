@@ -87,6 +87,7 @@ type OrderItem struct {
 // OrderRepo 是订单的持久化接口，由 data 层实现。
 type OrderRepo interface {
 	FindByID(context.Context, uuid.UUID) (*Order, error)
+	FindByOrderNo(context.Context, string) (*Order, error)
 	FindByUserAndRequest(context.Context, uuid.UUID, string) (*Order, error)
 	ListOrders(context.Context, ...biz.ListOption) ([]*Order, error)
 	// CreateOrder 在同一事务内写入订单与全部明细，约束冲突映射为领域错误。
