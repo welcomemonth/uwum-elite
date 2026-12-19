@@ -2713,6 +2713,782 @@ export type publiclinkv1_RegeneratePublicLinkTokenRequest = {
   id: string | undefined;
 };
 
+// RankingService 是榜单中心管理端与公开榜单的 BFF，只声明 HTTP 绑定。
+export interface RankingService {
+  CreateBoard(request: rankingv1_CreateBoardRequest): Promise<rankingv1_Board>;
+  ListBoards(request: rankingv1_ListBoardsRequest): Promise<rankingv1_BoardSet>;
+  PublishBoard(request: rankingv1_PublishBoardRequest): Promise<rankingv1_Board>;
+  ListResults(request: rankingv1_ListResultsRequest): Promise<rankingv1_ResultSet>;
+  PublishEventScores(request: rankingv1_PublishEventScoresRequest): Promise<rankingv1_PublishEventScoresResponse>;
+  CorrectResult(request: rankingv1_CorrectResultRequest): Promise<rankingv1_Result>;
+  ListBoardPoints(request: rankingv1_ListBoardPointsRequest): Promise<rankingv1_PlayerPointSet>;
+  UpdatePointVisibility(request: rankingv1_UpdatePointVisibilityRequest): Promise<rankingv1_PlayerPoint>;
+  ListQualifications(request: rankingv1_ListQualificationsRequest): Promise<rankingv1_QualificationSet>;
+  CreateQualification(request: rankingv1_CreateQualificationRequest): Promise<rankingv1_FinalQualification>;
+  CancelQualification(request: rankingv1_CancelQualificationRequest): Promise<rankingv1_FinalQualification>;
+  ListInstitutionPoints(request: rankingv1_ListInstitutionPointsRequest): Promise<rankingv1_InstitutionPointSet>;
+  ListPrizes(request: rankingv1_ListPrizesRequest): Promise<rankingv1_PrizeSet>;
+  UpdatePrize(request: rankingv1_UpdatePrizeRequest): Promise<rankingv1_Prize>;
+  GrantPrize(request: rankingv1_GrantPrizeRequest): Promise<rankingv1_Prize>;
+  // 公开榜单接口（免登录，认证中间件放行）。
+  PublicRanking(request: rankingv1_PublicRankingRequest): Promise<rankingv1_PublicRankingResponse>;
+  PublicInstitutionRanking(request: rankingv1_PublicInstitutionRankingRequest): Promise<rankingv1_PublicInstitutionRankingResponse>;
+  PublicDancer(request: rankingv1_PublicDancerRequest): Promise<rankingv1_PublicDancerResponse>;
+}
+
+export function createRankingServiceClient(
+  handler: RequestHandler
+): RankingService {
+  return {
+    CreateBoard(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/boards`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RankingService",
+        method: "CreateBoard",
+      }) as Promise<rankingv1_Board>;
+    },
+    ListBoards(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/boards`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.seasonId) {
+        queryParams.push(`seasonId=${encodeURIComponent(request.seasonId.toString())}`)
+      }
+      if (request.level) {
+        queryParams.push(`level=${encodeURIComponent(request.level.toString())}`)
+      }
+      if (request.danceType) {
+        queryParams.push(`danceType=${encodeURIComponent(request.danceType.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "ListBoards",
+      }) as Promise<rankingv1_BoardSet>;
+    },
+    PublishBoard(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/boards/${request.id}/publish`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RankingService",
+        method: "PublishBoard",
+      }) as Promise<rankingv1_Board>;
+    },
+    ListResults(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      const path = `v1/events/${request.eventId}/scores`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.boardId) {
+        queryParams.push(`boardId=${encodeURIComponent(request.boardId.toString())}`)
+      }
+      if (request.seasonId) {
+        queryParams.push(`seasonId=${encodeURIComponent(request.seasonId.toString())}`)
+      }
+      if (request.level) {
+        queryParams.push(`level=${encodeURIComponent(request.level.toString())}`)
+      }
+      if (request.danceType) {
+        queryParams.push(`danceType=${encodeURIComponent(request.danceType.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "ListResults",
+      }) as Promise<rankingv1_ResultSet>;
+    },
+    PublishEventScores(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      const path = `v1/events/${request.eventId}/scores`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RankingService",
+        method: "PublishEventScores",
+      }) as Promise<rankingv1_PublishEventScoresResponse>;
+    },
+    CorrectResult(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/results/${request.id}/correct`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "RankingService",
+        method: "CorrectResult",
+      }) as Promise<rankingv1_Result>;
+    },
+    ListBoardPoints(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.boardId) {
+        throw new Error("missing required field request.board_id");
+      }
+      const path = `v1/boards/${request.boardId}/points`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.includeHidden) {
+        queryParams.push(`includeHidden=${encodeURIComponent(request.includeHidden.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "ListBoardPoints",
+      }) as Promise<rankingv1_PlayerPointSet>;
+    },
+    UpdatePointVisibility(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/player-points/${request.id}/visibility`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "RankingService",
+        method: "UpdatePointVisibility",
+      }) as Promise<rankingv1_PlayerPoint>;
+    },
+    ListQualifications(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.seasonId) {
+        throw new Error("missing required field request.season_id");
+      }
+      const path = `v1/seasons/${request.seasonId}/qualifications`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.boardId) {
+        queryParams.push(`boardId=${encodeURIComponent(request.boardId.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "ListQualifications",
+      }) as Promise<rankingv1_QualificationSet>;
+    },
+    CreateQualification(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.seasonId) {
+        throw new Error("missing required field request.season_id");
+      }
+      const path = `v1/seasons/${request.seasonId}/qualifications`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RankingService",
+        method: "CreateQualification",
+      }) as Promise<rankingv1_FinalQualification>;
+    },
+    CancelQualification(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/qualifications/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "DELETE",
+        body,
+      }, {
+        service: "RankingService",
+        method: "CancelQualification",
+      }) as Promise<rankingv1_FinalQualification>;
+    },
+    ListInstitutionPoints(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.seasonId) {
+        throw new Error("missing required field request.season_id");
+      }
+      const path = `v1/seasons/${request.seasonId}/institution-ranking`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "ListInstitutionPoints",
+      }) as Promise<rankingv1_InstitutionPointSet>;
+    },
+    ListPrizes(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/prizes`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.seasonId) {
+        queryParams.push(`seasonId=${encodeURIComponent(request.seasonId.toString())}`)
+      }
+      if (request.eventId) {
+        queryParams.push(`eventId=${encodeURIComponent(request.eventId.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "ListPrizes",
+      }) as Promise<rankingv1_PrizeSet>;
+    },
+    UpdatePrize(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/prizes/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "RankingService",
+        method: "UpdatePrize",
+      }) as Promise<rankingv1_Prize>;
+    },
+    GrantPrize(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/prizes/${request.id}/grant`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RankingService",
+        method: "GrantPrize",
+      }) as Promise<rankingv1_Prize>;
+    },
+    PublicRanking(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/ranking`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.level) {
+        queryParams.push(`level=${encodeURIComponent(request.level.toString())}`)
+      }
+      if (request.danceType) {
+        queryParams.push(`danceType=${encodeURIComponent(request.danceType.toString())}`)
+      }
+      if (request.seasonId) {
+        queryParams.push(`seasonId=${encodeURIComponent(request.seasonId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "PublicRanking",
+      }) as Promise<rankingv1_PublicRankingResponse>;
+    },
+    PublicInstitutionRanking(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/ranking`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.seasonId) {
+        queryParams.push(`seasonId=${encodeURIComponent(request.seasonId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "PublicInstitutionRanking",
+      }) as Promise<rankingv1_PublicInstitutionRankingResponse>;
+    },
+    PublicDancer(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.entryId) {
+        throw new Error("missing required field request.entry_id");
+      }
+      const path = `v1/dancers/${request.entryId}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "PublicDancer",
+      }) as Promise<rankingv1_PublicDancerResponse>;
+    },
+  };
+}
+export type rankingv1_CreateBoardRequest = {
+  seasonId: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+};
+
+// Board 是赛季榜单（赛季 × 组别 × 舞种）。
+export type rankingv1_Board = {
+  id: string | undefined;
+  seasonId: string | undefined;
+  // level 取值：U11 / U13 / U15
+  level: string | undefined;
+  // dance_type 取值：classical / folk
+  danceType: string | undefined;
+  // status 取值：active
+  status: string | undefined;
+  publishedAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_ListBoardsRequest = {
+  seasonId: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  status: string | undefined;
+};
+
+export type rankingv1_BoardSet = {
+  boards: rankingv1_Board[] | undefined;
+};
+
+export type rankingv1_PublishBoardRequest = {
+  id: string | undefined;
+};
+
+export type rankingv1_ListResultsRequest = {
+  eventId: string | undefined;
+  boardId: string | undefined;
+  seasonId: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  status: string | undefined;
+};
+
+export type rankingv1_ResultSet = {
+  results: rankingv1_Result[] | undefined;
+};
+
+// Result 是成绩记录。
+export type rankingv1_Result = {
+  id: string | undefined;
+  eventId: string | undefined;
+  boardId: string | undefined;
+  playerId: string | undefined;
+  institutionId: string | undefined;
+  institutionNameSnapshot: string | undefined;
+  // award 取值：champion / runner_up / third / elite_dancer / special_gold / gold / silver
+  award: string | undefined;
+  regularTotal?: number;
+  finalTotal?: number;
+  points: number | undefined;
+  prizeAmount: number | undefined;
+  advancedToFinal: boolean | undefined;
+  remark: string | undefined;
+  // status 取值：published / corrected / voided
+  status: string | undefined;
+  importBatch: string | undefined;
+  createdByAdminId: string | undefined;
+  scores: rankingv1_ResultScore[] | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+// ResultScore 是评委打分（只追加）。
+export type rankingv1_ResultScore = {
+  id: string | undefined;
+  // round 取值：regular / final
+  round: string | undefined;
+  judgeNo: number | undefined;
+  score: number | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_PublishEventScoresRequest = {
+  eventId: string | undefined;
+  boardId: string | undefined;
+  importBatch: string | undefined;
+  rows: rankingv1_ScoreRow[] | undefined;
+};
+
+export type rankingv1_ScoreRow = {
+  playerId: string | undefined;
+  award: string | undefined;
+  advancedToFinal: boolean | undefined;
+  remark: string | undefined;
+  institutionName: string | undefined;
+  regularTotal?: number;
+  finalTotal?: number;
+  scores: rankingv1_ScoreInput[] | undefined;
+};
+
+export type rankingv1_ScoreInput = {
+  round: string | undefined;
+  judgeNo: number | undefined;
+  score: number | undefined;
+};
+
+export type rankingv1_PublishEventScoresResponse = {
+  results: rankingv1_Result[] | undefined;
+};
+
+export type rankingv1_CorrectResultRequest = {
+  id: string | undefined;
+  award: string | undefined;
+  advancedToFinal: boolean | undefined;
+  remark: string | undefined;
+  regularTotal?: number;
+  finalTotal?: number;
+  scores: rankingv1_ScoreInput[] | undefined;
+};
+
+export type rankingv1_ListBoardPointsRequest = {
+  boardId: string | undefined;
+  includeHidden: boolean | undefined;
+};
+
+export type rankingv1_PlayerPointSet = {
+  points: rankingv1_PlayerPointView[] | undefined;
+};
+
+// PlayerPointView 是后台榜单积分视图（含选手信息）。
+export type rankingv1_PlayerPointView = {
+  id: string | undefined;
+  seasonId: string | undefined;
+  boardId: string | undefined;
+  playerId: string | undefined;
+  playerName: string | undefined;
+  playerNo: string | undefined;
+  avatarPath: string | undefined;
+  totalPoints: number | undefined;
+  usedEventIds: string | undefined;
+  rank?: number;
+  displayName: string | undefined;
+  hidden: boolean | undefined;
+  computedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_UpdatePointVisibilityRequest = {
+  id: string | undefined;
+  displayName?: string;
+  hidden?: boolean;
+};
+
+// PlayerPoint 是选手积分快照。
+export type rankingv1_PlayerPoint = {
+  id: string | undefined;
+  seasonId: string | undefined;
+  boardId: string | undefined;
+  playerId: string | undefined;
+  totalPoints: number | undefined;
+  usedEventIds: string | undefined;
+  rank?: number;
+  displayName: string | undefined;
+  hidden: boolean | undefined;
+  computedAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_ListQualificationsRequest = {
+  seasonId: string | undefined;
+  boardId: string | undefined;
+  status: string | undefined;
+};
+
+export type rankingv1_QualificationSet = {
+  qualifications: rankingv1_FinalQualification[] | undefined;
+};
+
+// FinalQualification 是总决赛资格名单记录。
+export type rankingv1_FinalQualification = {
+  id: string | undefined;
+  seasonId: string | undefined;
+  boardId: string | undefined;
+  playerId: string | undefined;
+  // source 取值：auto_direct / manual_direct / points / manual
+  source: string | undefined;
+  reason: string | undefined;
+  // status 取值：valid / canceled
+  status: string | undefined;
+  createdByAdminId: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_CreateQualificationRequest = {
+  seasonId: string | undefined;
+  boardId: string | undefined;
+  playerId: string | undefined;
+  reason: string | undefined;
+};
+
+export type rankingv1_CancelQualificationRequest = {
+  id: string | undefined;
+};
+
+export type rankingv1_ListInstitutionPointsRequest = {
+  seasonId: string | undefined;
+};
+
+export type rankingv1_InstitutionPointSet = {
+  institutions: rankingv1_InstitutionPoint[] | undefined;
+};
+
+// InstitutionPoint 是机构年度榜快照。
+export type rankingv1_InstitutionPoint = {
+  id: string | undefined;
+  seasonId: string | undefined;
+  institutionName: string | undefined;
+  totalPoints: number | undefined;
+  playerCount: number | undefined;
+  rank?: number;
+  computedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_ListPrizesRequest = {
+  seasonId: string | undefined;
+  eventId: string | undefined;
+  status: string | undefined;
+};
+
+export type rankingv1_PrizeSet = {
+  prizes: rankingv1_Prize[] | undefined;
+};
+
+// Prize 是奖金明细单。
+export type rankingv1_Prize = {
+  id: string | undefined;
+  seasonId: string | undefined;
+  eventId: string | undefined;
+  boardId: string | undefined;
+  playerId: string | undefined;
+  institutionName: string | undefined;
+  award: string | undefined;
+  amount: number | undefined;
+  // status 取值：pending / granted / skipped
+  status: string | undefined;
+  grantedAt: wellKnownTimestamp | undefined;
+  granteeNote: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_UpdatePrizeRequest = {
+  id: string | undefined;
+  amount: number | undefined;
+  note?: string;
+};
+
+export type rankingv1_GrantPrizeRequest = {
+  id: string | undefined;
+  note: string | undefined;
+};
+
+export type rankingv1_PublicRankingRequest = {
+  level: string | undefined;
+  danceType: string | undefined;
+  // season_id 为空时取当前 active 赛季（无则取最新赛季）
+  seasonId: string | undefined;
+};
+
+export type rankingv1_PublicRankingResponse = {
+  boardId: string | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+  direct: rankingv1_PublicRankingEntry[] | undefined;
+  ranking: rankingv1_PublicRankingEntry[] | undefined;
+};
+
+export type rankingv1_PublicRankingEntry = {
+  pointId: string | undefined;
+  playerId: string | undefined;
+  rank?: number;
+  name: string | undefined;
+  avatarUrl: string | undefined;
+  totalPoints: number | undefined;
+  isDirect: boolean | undefined;
+};
+
+export type rankingv1_PublicInstitutionRankingRequest = {
+  seasonId: string | undefined;
+};
+
+export type rankingv1_PublicInstitutionRankingResponse = {
+  updatedAt: wellKnownTimestamp | undefined;
+  institutions: rankingv1_PublicInstitutionRow[] | undefined;
+};
+
+export type rankingv1_PublicInstitutionRow = {
+  rank: number | undefined;
+  name: string | undefined;
+  totalPoints: number | undefined;
+  playerCount: number | undefined;
+  // honor 取值：elite_3 / top_10 / 空
+  honor: string | undefined;
+};
+
+export type rankingv1_PublicDancerRequest = {
+  // entry_id 是 player_points.id
+  entryId: string | undefined;
+};
+
+export type rankingv1_PublicDancerResponse = {
+  id: string | undefined;
+  playerId: string | undefined;
+  name: string | undefined;
+  avatarUrl: string | undefined;
+  board: rankingv1_DancerBoardRef | undefined;
+  rank?: number;
+  totalPoints: number | undefined;
+  countedEvents: rankingv1_DancerEvent[] | undefined;
+  history: rankingv1_DancerEvent[] | undefined;
+  honors: string[] | undefined;
+  qualification: rankingv1_DancerQualification | undefined;
+};
+
+export type rankingv1_DancerBoardRef = {
+  level: string | undefined;
+  danceType: string | undefined;
+};
+
+export type rankingv1_DancerEvent = {
+  eventName: string | undefined;
+  eventDate: wellKnownTimestamp | undefined;
+  level: string | undefined;
+  award: string | undefined;
+  points: number | undefined;
+};
+
+export type rankingv1_DancerQualification = {
+  // type 取值：direct / points
+  type: string | undefined;
+  source: string | undefined;
+};
+
 // RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
 export interface RefundTicketService {
   ListRefundTickets(request: refundv1_ListRefundTicketsRequest): Promise<refundv1_RefundTicketSet>;

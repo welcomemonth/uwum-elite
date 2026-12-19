@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "ranking/v1/ranking.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// RankingService 是榜单中心管理端与公开榜单的 BFF，只声明 HTTP 绑定。
+service RankingService {
+  rpc CreateBoard (ranking.v1.CreateBoardRequest) returns (ranking.v1.Board) {
+    option (google.api.http) = {
+      post: "/v1/boards"
+      body: "*"
+    };
+  }
+
+  rpc ListBoards (ranking.v1.ListBoardsRequest) returns (ranking.v1.BoardSet) {
+    option (google.api.http) = {
+      get: "/v1/boards"
+    };
+  }
+
+  rpc PublishBoard (ranking.v1.PublishBoardRequest) returns (ranking.v1.Board) {
+    option (google.api.http) = {
+      post: "/v1/boards/{id}/publish"
+      body: "*"
+    };
+  }
+
+  rpc ListResults (ranking.v1.ListResultsRequest) returns (ranking.v1.ResultSet) {
+    option (google.api.http) = {
+      get: "/v1/events/{event_id}/scores"
+    };
+  }
+
+  rpc PublishEventScores (ranking.v1.PublishEventScoresRequest) returns (ranking.v1.PublishEventScoresResponse) {
+    option (google.api.http) = {
+      post: "/v1/events/{event_id}/scores"
+      body: "*"
+    };
+  }
+
+  rpc CorrectResult (ranking.v1.CorrectResultRequest) returns (ranking.v1.Result) {
+    option (google.api.http) = {
+      put: "/v1/results/{id}/correct"
+      body: "*"
+    };
+  }
+
+  rpc ListBoardPoints (ranking.v1.ListBoardPointsRequest) returns (ranking.v1.PlayerPointSet) {
+    option (google.api.http) = {
+      get: "/v1/boards/{board_id}/points"
+    };
+  }
+
+  rpc UpdatePointVisibility (ranking.v1.UpdatePointVisibilityRequest) returns (ranking.v1.PlayerPoint) {
+    option (google.api.http) = {
+      put: "/v1/player-points/{id}/visibility"
+      body: "*"
+    };
+  }
+
+  rpc ListQualifications (ranking.v1.ListQualificationsRequest) returns (ranking.v1.QualificationSet) {
+    option (google.api.http) = {
+      get: "/v1/seasons/{season_id}/qualifications"
+    };
+  }
+
+  rpc CreateQualification (ranking.v1.CreateQualificationRequest) returns (ranking.v1.FinalQualification) {
+    option (google.api.http) = {
+      post: "/v1/seasons/{season_id}/qualifications"
+      body: "*"
+    };
+  }
+
+  rpc CancelQualification (ranking.v1.CancelQualificationRequest) returns (ranking.v1.FinalQualification) {
+    option (google.api.http) = {
+      delete: "/v1/qualifications/{id}"
+    };
+  }
+
+  rpc ListInstitutionPoints (ranking.v1.ListInstitutionPointsRequest) returns (ranking.v1.InstitutionPointSet) {
+    option (google.api.http) = {
+      get: "/v1/seasons/{season_id}/institution-ranking"
+    };
+  }
+
+  rpc ListPrizes (ranking.v1.ListPrizesRequest) returns (ranking.v1.PrizeSet) {
+    option (google.api.http) = {
+      get: "/v1/prizes"
+    };
+  }
+
+  rpc UpdatePrize (ranking.v1.UpdatePrizeRequest) returns (ranking.v1.Prize) {
+    option (google.api.http) = {
+      put: "/v1/prizes/{id}"
+      body: "*"
+    };
+  }
+
+  rpc GrantPrize (ranking.v1.GrantPrizeRequest) returns (ranking.v1.Prize) {
+    option (google.api.http) = {
+      post: "/v1/prizes/{id}/grant"
+      body: "*"
+    };
+  }
+
+  // 公开榜单接口（免登录，认证中间件放行）。
+  rpc PublicRanking (ranking.v1.PublicRankingRequest) returns (ranking.v1.PublicRankingResponse) {
+    option (google.api.http) = {
+      get: "/v1/ranking"
+    };
+  }
+
+  rpc PublicInstitutionRanking (ranking.v1.PublicInstitutionRankingRequest) returns (ranking.v1.PublicInstitutionRankingResponse) {
+    option (google.api.http) = {
+      get: "/v1/institution/ranking"
+    };
+  }
+
+  rpc PublicDancer (ranking.v1.PublicDancerRequest) returns (ranking.v1.PublicDancerResponse) {
+    option (google.api.http) = {
+      get: "/v1/dancers/{entry_id}"
+    };
+  }
+}

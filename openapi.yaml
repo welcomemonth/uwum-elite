@@ -527,6 +527,117 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/user.v1.WechatLoginResponse'
+    /v1/boards:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_ListBoards
+            parameters:
+                - name: seasonId
+                  in: query
+                  schema:
+                    type: string
+                - name: level
+                  in: query
+                  schema:
+                    type: string
+                - name: danceType
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.BoardSet'
+        post:
+            tags:
+                - RankingService
+            operationId: RankingService_CreateBoard
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.CreateBoardRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.Board'
+    /v1/boards/{boardId}/points:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_ListBoardPoints
+            parameters:
+                - name: boardId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: includeHidden
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.PlayerPointSet'
+    /v1/boards/{id}/publish:
+        post:
+            tags:
+                - RankingService
+            operationId: RankingService_PublishBoard
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.PublishBoardRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.Board'
+    /v1/dancers/{entryId}:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_PublicDancer
+            parameters:
+                - name: entryId
+                  in: path
+                  description: entry_id 是 player_points.id
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.PublicDancerResponse'
     /v1/events:
         get:
             tags:
@@ -746,6 +857,67 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/event.v1.EventGroupEnabledResponse'
+    /v1/events/{eventId}/scores:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_ListResults
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: boardId
+                  in: query
+                  schema:
+                    type: string
+                - name: seasonId
+                  in: query
+                  schema:
+                    type: string
+                - name: level
+                  in: query
+                  schema:
+                    type: string
+                - name: danceType
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.ResultSet'
+        post:
+            tags:
+                - RankingService
+            operationId: RankingService_PublishEventScores
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.PublishEventScoresRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.PublishEventScoresResponse'
     /v1/events/{id}:
         get:
             tags:
@@ -849,6 +1021,23 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/event.v1.Event'
+    /v1/institution/ranking:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_PublicInstitutionRanking
+            parameters:
+                - name: seasonId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.PublicInstitutionRankingResponse'
     /v1/lottery-sessions:
         get:
             tags:
@@ -1236,6 +1425,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/payment.v1.Payment'
+    /v1/player-points/{id}/visibility:
+        put:
+            tags:
+                - RankingService
+            operationId: RankingService_UpdatePointVisibility
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.UpdatePointVisibilityRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.PlayerPoint'
     /v1/players:
         get:
             tags:
@@ -1350,6 +1563,79 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/player.v1.MergePlayerResponse'
+    /v1/prizes:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_ListPrizes
+            parameters:
+                - name: seasonId
+                  in: query
+                  schema:
+                    type: string
+                - name: eventId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.PrizeSet'
+    /v1/prizes/{id}:
+        put:
+            tags:
+                - RankingService
+            operationId: RankingService_UpdatePrize
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.UpdatePrizeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.Prize'
+    /v1/prizes/{id}/grant:
+        post:
+            tags:
+                - RankingService
+            operationId: RankingService_GrantPrize
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.GrantPrizeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.Prize'
     /v1/public-links:
         get:
             tags:
@@ -1530,6 +1816,51 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/publiclink.v1.PublicLink'
+    /v1/qualifications/{id}:
+        delete:
+            tags:
+                - RankingService
+            operationId: RankingService_CancelQualification
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.FinalQualification'
+    /v1/ranking:
+        get:
+            tags:
+                - RankingService
+            description: 公开榜单接口（免登录，认证中间件放行）。
+            operationId: RankingService_PublicRanking
+            parameters:
+                - name: level
+                  in: query
+                  schema:
+                    type: string
+                - name: danceType
+                  in: query
+                  schema:
+                    type: string
+                - name: seasonId
+                  in: query
+                  description: season_id 为空时取当前 active 赛季（无则取最新赛季）
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.PublicRankingResponse'
     /v1/refund-tickets:
         get:
             tags:
@@ -1914,6 +2245,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/material.v1.ContactRegistrationMaterialResponse'
+    /v1/results/{id}/correct:
+        put:
+            tags:
+                - RankingService
+            operationId: RankingService_CorrectResult
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.CorrectResultRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.Result'
     /v1/seasons:
         get:
             tags:
@@ -2066,6 +2421,73 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/season.v1.Season'
+    /v1/seasons/{seasonId}/institution-ranking:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_ListInstitutionPoints
+            parameters:
+                - name: seasonId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.InstitutionPointSet'
+    /v1/seasons/{seasonId}/qualifications:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_ListQualifications
+            parameters:
+                - name: seasonId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: boardId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.QualificationSet'
+        post:
+            tags:
+                - RankingService
+            operationId: RankingService_CreateQualification
+            parameters:
+                - name: seasonId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.CreateQualificationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.FinalQualification'
     /v1/users:
         get:
             tags:
@@ -3638,6 +4060,543 @@ components:
                     type: string
                 config:
                     type: string
+        ranking.v1.Board:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                level:
+                    type: string
+                    description: level 取值：U11 / U13 / U15
+                danceType:
+                    type: string
+                    description: dance_type 取值：classical / folk
+                status:
+                    type: string
+                    description: status 取值：active
+                publishedAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Board 是赛季榜单（赛季 × 组别 × 舞种）。
+        ranking.v1.BoardSet:
+            type: object
+            properties:
+                boards:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.Board'
+        ranking.v1.CorrectResultRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                award:
+                    type: string
+                advancedToFinal:
+                    type: boolean
+                remark:
+                    type: string
+                regularTotal:
+                    type: number
+                    format: double
+                finalTotal:
+                    type: number
+                    format: double
+                scores:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.ScoreInput'
+        ranking.v1.CreateBoardRequest:
+            type: object
+            properties:
+                seasonId:
+                    type: string
+                level:
+                    type: string
+                danceType:
+                    type: string
+        ranking.v1.CreateQualificationRequest:
+            type: object
+            properties:
+                seasonId:
+                    type: string
+                boardId:
+                    type: string
+                playerId:
+                    type: string
+                reason:
+                    type: string
+        ranking.v1.DancerBoardRef:
+            type: object
+            properties:
+                level:
+                    type: string
+                danceType:
+                    type: string
+        ranking.v1.DancerEvent:
+            type: object
+            properties:
+                eventName:
+                    type: string
+                eventDate:
+                    type: string
+                    format: date-time
+                level:
+                    type: string
+                award:
+                    type: string
+                points:
+                    type: integer
+                    format: int32
+        ranking.v1.DancerQualification:
+            type: object
+            properties:
+                type:
+                    type: string
+                    description: type 取值：direct / points
+                source:
+                    type: string
+        ranking.v1.FinalQualification:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                boardId:
+                    type: string
+                playerId:
+                    type: string
+                source:
+                    type: string
+                    description: source 取值：auto_direct / manual_direct / points / manual
+                reason:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：valid / canceled
+                createdByAdminId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: FinalQualification 是总决赛资格名单记录。
+        ranking.v1.GrantPrizeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                note:
+                    type: string
+        ranking.v1.InstitutionPoint:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                institutionName:
+                    type: string
+                totalPoints:
+                    type: integer
+                    format: int32
+                playerCount:
+                    type: integer
+                    format: int32
+                rank:
+                    type: integer
+                    format: int32
+                computedAt:
+                    type: string
+                    format: date-time
+            description: InstitutionPoint 是机构年度榜快照。
+        ranking.v1.InstitutionPointSet:
+            type: object
+            properties:
+                institutions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.InstitutionPoint'
+        ranking.v1.PlayerPoint:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                boardId:
+                    type: string
+                playerId:
+                    type: string
+                totalPoints:
+                    type: integer
+                    format: int32
+                usedEventIds:
+                    type: string
+                rank:
+                    type: integer
+                    format: int32
+                displayName:
+                    type: string
+                hidden:
+                    type: boolean
+                computedAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: PlayerPoint 是选手积分快照。
+        ranking.v1.PlayerPointSet:
+            type: object
+            properties:
+                points:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.PlayerPointView'
+        ranking.v1.PlayerPointView:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                boardId:
+                    type: string
+                playerId:
+                    type: string
+                playerName:
+                    type: string
+                playerNo:
+                    type: string
+                avatarPath:
+                    type: string
+                totalPoints:
+                    type: integer
+                    format: int32
+                usedEventIds:
+                    type: string
+                rank:
+                    type: integer
+                    format: int32
+                displayName:
+                    type: string
+                hidden:
+                    type: boolean
+                computedAt:
+                    type: string
+                    format: date-time
+            description: PlayerPointView 是后台榜单积分视图（含选手信息）。
+        ranking.v1.Prize:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                eventId:
+                    type: string
+                boardId:
+                    type: string
+                playerId:
+                    type: string
+                institutionName:
+                    type: string
+                award:
+                    type: string
+                amount:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：pending / granted / skipped
+                grantedAt:
+                    type: string
+                    format: date-time
+                granteeNote:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Prize 是奖金明细单。
+        ranking.v1.PrizeSet:
+            type: object
+            properties:
+                prizes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.Prize'
+        ranking.v1.PublicDancerResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                playerId:
+                    type: string
+                name:
+                    type: string
+                avatarUrl:
+                    type: string
+                board:
+                    $ref: '#/components/schemas/ranking.v1.DancerBoardRef'
+                rank:
+                    type: integer
+                    format: int32
+                totalPoints:
+                    type: integer
+                    format: int32
+                countedEvents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.DancerEvent'
+                history:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.DancerEvent'
+                honors:
+                    type: array
+                    items:
+                        type: string
+                qualification:
+                    $ref: '#/components/schemas/ranking.v1.DancerQualification'
+        ranking.v1.PublicInstitutionRankingResponse:
+            type: object
+            properties:
+                updatedAt:
+                    type: string
+                    format: date-time
+                institutions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.PublicInstitutionRow'
+        ranking.v1.PublicInstitutionRow:
+            type: object
+            properties:
+                rank:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                totalPoints:
+                    type: integer
+                    format: int32
+                playerCount:
+                    type: integer
+                    format: int32
+                honor:
+                    type: string
+                    description: honor 取值：elite_3 / top_10 / 空
+        ranking.v1.PublicRankingEntry:
+            type: object
+            properties:
+                pointId:
+                    type: string
+                playerId:
+                    type: string
+                rank:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                avatarUrl:
+                    type: string
+                totalPoints:
+                    type: integer
+                    format: int32
+                isDirect:
+                    type: boolean
+        ranking.v1.PublicRankingResponse:
+            type: object
+            properties:
+                boardId:
+                    type: string
+                updatedAt:
+                    type: string
+                    format: date-time
+                direct:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.PublicRankingEntry'
+                ranking:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.PublicRankingEntry'
+        ranking.v1.PublishBoardRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        ranking.v1.PublishEventScoresRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                boardId:
+                    type: string
+                importBatch:
+                    type: string
+                rows:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.ScoreRow'
+        ranking.v1.PublishEventScoresResponse:
+            type: object
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.Result'
+        ranking.v1.QualificationSet:
+            type: object
+            properties:
+                qualifications:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.FinalQualification'
+        ranking.v1.Result:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                boardId:
+                    type: string
+                playerId:
+                    type: string
+                institutionId:
+                    type: string
+                institutionNameSnapshot:
+                    type: string
+                award:
+                    type: string
+                    description: award 取值：champion / runner_up / third / elite_dancer / special_gold / gold / silver
+                regularTotal:
+                    type: number
+                    format: double
+                finalTotal:
+                    type: number
+                    format: double
+                points:
+                    type: integer
+                    format: int32
+                prizeAmount:
+                    type: string
+                advancedToFinal:
+                    type: boolean
+                remark:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：published / corrected / voided
+                importBatch:
+                    type: string
+                createdByAdminId:
+                    type: string
+                scores:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.ResultScore'
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Result 是成绩记录。
+        ranking.v1.ResultScore:
+            type: object
+            properties:
+                id:
+                    type: string
+                round:
+                    type: string
+                    description: round 取值：regular / final
+                judgeNo:
+                    type: integer
+                    format: int32
+                score:
+                    type: number
+                    format: double
+                createdAt:
+                    type: string
+                    format: date-time
+            description: ResultScore 是评委打分（只追加）。
+        ranking.v1.ResultSet:
+            type: object
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.Result'
+        ranking.v1.ScoreInput:
+            type: object
+            properties:
+                round:
+                    type: string
+                judgeNo:
+                    type: integer
+                    format: int32
+                score:
+                    type: number
+                    format: double
+        ranking.v1.ScoreRow:
+            type: object
+            properties:
+                playerId:
+                    type: string
+                award:
+                    type: string
+                advancedToFinal:
+                    type: boolean
+                remark:
+                    type: string
+                institutionName:
+                    type: string
+                regularTotal:
+                    type: number
+                    format: double
+                finalTotal:
+                    type: number
+                    format: double
+                scores:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ranking.v1.ScoreInput'
+        ranking.v1.UpdatePointVisibilityRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                displayName:
+                    type: string
+                hidden:
+                    type: boolean
+        ranking.v1.UpdatePrizeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                amount:
+                    type: string
+                note:
+                    type: string
         refund.v1.ApproveRefundRequest:
             type: object
             properties:
@@ -4150,6 +5109,8 @@ tags:
       description: PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
     - name: PublicLinkService
       description: PublicLinkService 是后台公共链接管理的 BFF，只声明 HTTP 绑定。
+    - name: RankingService
+      description: RankingService 是榜单中心管理端与公开榜单的 BFF，只声明 HTTP 绑定。
     - name: RefundTicketService
       description: RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
     - name: RegistrationService

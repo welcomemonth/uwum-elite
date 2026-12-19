@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package ranking.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/ranking/v1;rankingv1";
+option java_multiple_files = true;
+option java_package = "api.ranking.v1";
+
+// ErrorReason 是榜单、成绩、积分与奖金域错误的稳定标识。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 榜单不存在
+  RANKING_BOARD_NOT_FOUND = 1;
+  // 榜单字段校验失败（赛季/组别/舞种等）
+  INVALID_RANKING_PARAMETER = 2;
+  // 同一赛季同组别同舞种榜单已存在
+  RANKING_BOARD_ALREADY_EXISTS = 3;
+  // 榜单尚未发布，不对外展示
+  RANKING_BOARD_NOT_PUBLISHED = 4;
+  // 成绩记录不存在
+  RESULT_NOT_FOUND = 5;
+  // 当前成绩状态不允许执行该操作
+  INVALID_RESULT_STATUS = 6;
+  // 同一赛事同一榜单该选手已存在已发布成绩
+  RESULT_ALREADY_PUBLISHED = 7;
+  // 选手积分快照不存在或已隐藏
+  PLAYER_POINT_NOT_FOUND = 8;
+  // 总决赛资格记录不存在
+  QUALIFICATION_NOT_FOUND = 9;
+  // 该选手已有有效总决赛资格
+  QUALIFICATION_ALREADY_EXISTS = 10;
+  // 奖金记录不存在
+  PRIZE_NOT_FOUND = 11;
+  // 当前奖金状态不允许执行该操作
+  INVALID_PRIZE_STATUS = 12;
+}

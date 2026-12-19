@@ -1,0 +1,378 @@
+syntax = "proto3";
+
+package ranking.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/ranking/v1;rankingv1";
+option java_multiple_files = true;
+option java_package = "api.ranking.v1";
+
+// Board 是赛季榜单（赛季 × 组别 × 舞种）。
+message Board {
+  string id = 1;
+  string season_id = 2;
+  // level 取值：U11 / U13 / U15
+  string level = 3;
+  // dance_type 取值：classical / folk
+  string dance_type = 4;
+  // status 取值：active
+  string status = 5;
+  google.protobuf.Timestamp published_at = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message CreateBoardRequest {
+  string season_id = 1;
+  string level = 2;
+  string dance_type = 3;
+}
+
+message ListBoardsRequest {
+  string season_id = 1;
+  string level = 2;
+  string dance_type = 3;
+  string status = 4;
+}
+
+message BoardSet {
+  repeated Board boards = 1;
+}
+
+message PublishBoardRequest {
+  string id = 1;
+}
+
+// ResultScore 是评委打分（只追加）。
+message ResultScore {
+  string id = 1;
+  // round 取值：regular / final
+  string round = 2;
+  int32 judge_no = 3;
+  double score = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// Result 是成绩记录。
+message Result {
+  string id = 1;
+  string event_id = 2;
+  string board_id = 3;
+  string player_id = 4;
+  string institution_id = 5;
+  string institution_name_snapshot = 6;
+  // award 取值：champion / runner_up / third / elite_dancer / special_gold / gold / silver
+  string award = 7;
+  optional double regular_total = 8;
+  optional double final_total = 9;
+  int32 points = 10;
+  int64 prize_amount = 11;
+  bool advanced_to_final = 12;
+  string remark = 13;
+  // status 取值：published / corrected / voided
+  string status = 14;
+  string import_batch = 15;
+  string created_by_admin_id = 16;
+  repeated ResultScore scores = 17;
+  google.protobuf.Timestamp created_at = 18;
+  google.protobuf.Timestamp updated_at = 19;
+}
+
+message ScoreInput {
+  string round = 1;
+  int32 judge_no = 2;
+  double score = 3;
+}
+
+message ScoreRow {
+  string player_id = 1;
+  string award = 2;
+  bool advanced_to_final = 3;
+  string remark = 4;
+  string institution_name = 5;
+  optional double regular_total = 6;
+  optional double final_total = 7;
+  repeated ScoreInput scores = 8;
+}
+
+message ListResultsRequest {
+  string event_id = 1;
+  string board_id = 2;
+  string season_id = 3;
+  string level = 4;
+  string dance_type = 5;
+  string status = 6;
+}
+
+message ResultSet {
+  repeated Result results = 1;
+}
+
+message PublishEventScoresRequest {
+  string event_id = 1;
+  string board_id = 2;
+  string import_batch = 3;
+  repeated ScoreRow rows = 4;
+}
+
+message PublishEventScoresResponse {
+  repeated Result results = 1;
+}
+
+message CorrectResultRequest {
+  string id = 1;
+  string award = 2;
+  bool advanced_to_final = 3;
+  string remark = 4;
+  optional double regular_total = 5;
+  optional double final_total = 6;
+  repeated ScoreInput scores = 7;
+}
+
+// PlayerPoint 是选手积分快照。
+message PlayerPoint {
+  string id = 1;
+  string season_id = 2;
+  string board_id = 3;
+  string player_id = 4;
+  int32 total_points = 5;
+  string used_event_ids = 6;
+  optional int32 rank = 7;
+  string display_name = 8;
+  bool hidden = 9;
+  google.protobuf.Timestamp computed_at = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+// PlayerPointView 是后台榜单积分视图（含选手信息）。
+message PlayerPointView {
+  string id = 1;
+  string season_id = 2;
+  string board_id = 3;
+  string player_id = 4;
+  string player_name = 5;
+  string player_no = 6;
+  string avatar_path = 7;
+  int32 total_points = 8;
+  string used_event_ids = 9;
+  optional int32 rank = 10;
+  string display_name = 11;
+  bool hidden = 12;
+  google.protobuf.Timestamp computed_at = 13;
+}
+
+message ListBoardPointsRequest {
+  string board_id = 1;
+  bool include_hidden = 2;
+}
+
+message PlayerPointSet {
+  repeated PlayerPointView points = 1;
+}
+
+message UpdatePointVisibilityRequest {
+  string id = 1;
+  optional string display_name = 2;
+  optional bool hidden = 3;
+}
+
+// FinalQualification 是总决赛资格名单记录。
+message FinalQualification {
+  string id = 1;
+  string season_id = 2;
+  string board_id = 3;
+  string player_id = 4;
+  // source 取值：auto_direct / manual_direct / points / manual
+  string source = 5;
+  string reason = 6;
+  // status 取值：valid / canceled
+  string status = 7;
+  string created_by_admin_id = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message ListQualificationsRequest {
+  string season_id = 1;
+  string board_id = 2;
+  string status = 3;
+}
+
+message QualificationSet {
+  repeated FinalQualification qualifications = 1;
+}
+
+message CreateQualificationRequest {
+  string season_id = 1;
+  string board_id = 2;
+  string player_id = 3;
+  string reason = 4;
+}
+
+message CancelQualificationRequest {
+  string id = 1;
+}
+
+// InstitutionPoint 是机构年度榜快照。
+message InstitutionPoint {
+  string id = 1;
+  string season_id = 2;
+  string institution_name = 3;
+  int32 total_points = 4;
+  int32 player_count = 5;
+  optional int32 rank = 6;
+  google.protobuf.Timestamp computed_at = 7;
+}
+
+message ListInstitutionPointsRequest {
+  string season_id = 1;
+}
+
+message InstitutionPointSet {
+  repeated InstitutionPoint institutions = 1;
+}
+
+// Prize 是奖金明细单。
+message Prize {
+  string id = 1;
+  string season_id = 2;
+  string event_id = 3;
+  string board_id = 4;
+  string player_id = 5;
+  string institution_name = 6;
+  string award = 7;
+  int64 amount = 8;
+  // status 取值：pending / granted / skipped
+  string status = 9;
+  google.protobuf.Timestamp granted_at = 10;
+  string grantee_note = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message ListPrizesRequest {
+  string season_id = 1;
+  string event_id = 2;
+  string status = 3;
+}
+
+message PrizeSet {
+  repeated Prize prizes = 1;
+}
+
+message UpdatePrizeRequest {
+  string id = 1;
+  int64 amount = 2;
+  optional string note = 3;
+}
+
+message GrantPrizeRequest {
+  string id = 1;
+  string note = 2;
+}
+
+// ---- 公开榜单（免登录） ----
+
+message PublicRankingRequest {
+  string level = 1;
+  string dance_type = 2;
+  // season_id 为空时取当前 active 赛季（无则取最新赛季）
+  string season_id = 3;
+}
+
+message PublicRankingEntry {
+  string point_id = 1;
+  string player_id = 2;
+  optional int32 rank = 3;
+  string name = 4;
+  string avatar_url = 5;
+  int32 total_points = 6;
+  bool is_direct = 7;
+}
+
+message PublicRankingResponse {
+  string board_id = 1;
+  google.protobuf.Timestamp updated_at = 2;
+  repeated PublicRankingEntry direct = 3;
+  repeated PublicRankingEntry ranking = 4;
+}
+
+message PublicInstitutionRankingRequest {
+  string season_id = 1;
+}
+
+message PublicInstitutionRow {
+  int32 rank = 1;
+  string name = 2;
+  int32 total_points = 3;
+  int32 player_count = 4;
+  // honor 取值：elite_3 / top_10 / 空
+  string honor = 5;
+}
+
+message PublicInstitutionRankingResponse {
+  google.protobuf.Timestamp updated_at = 1;
+  repeated PublicInstitutionRow institutions = 2;
+}
+
+message PublicDancerRequest {
+  // entry_id 是 player_points.id
+  string entry_id = 1;
+}
+
+message DancerBoardRef {
+  string level = 1;
+  string dance_type = 2;
+}
+
+message DancerEvent {
+  string event_name = 1;
+  google.protobuf.Timestamp event_date = 2;
+  string level = 3;
+  string award = 4;
+  int32 points = 5;
+}
+
+message DancerQualification {
+  // type 取值：direct / points
+  string type = 1;
+  string source = 2;
+}
+
+message PublicDancerResponse {
+  string id = 1;
+  string player_id = 2;
+  string name = 3;
+  string avatar_url = 4;
+  DancerBoardRef board = 5;
+  optional int32 rank = 6;
+  int32 total_points = 7;
+  repeated DancerEvent counted_events = 8;
+  repeated DancerEvent history = 9;
+  repeated string honors = 10;
+  DancerQualification qualification = 11;
+}
+
+// RankingService 是榜单、成绩、积分与奖金领域契约，不带 HTTP 注解。
+service RankingService {
+  rpc CreateBoard(CreateBoardRequest) returns (Board) {}
+  rpc ListBoards(ListBoardsRequest) returns (BoardSet) {}
+  rpc PublishBoard(PublishBoardRequest) returns (Board) {}
+  rpc ListResults(ListResultsRequest) returns (ResultSet) {}
+  rpc PublishEventScores(PublishEventScoresRequest) returns (PublishEventScoresResponse) {}
+  rpc CorrectResult(CorrectResultRequest) returns (Result) {}
+  rpc ListBoardPoints(ListBoardPointsRequest) returns (PlayerPointSet) {}
+  rpc UpdatePointVisibility(UpdatePointVisibilityRequest) returns (PlayerPoint) {}
+  rpc ListQualifications(ListQualificationsRequest) returns (QualificationSet) {}
+  rpc CreateQualification(CreateQualificationRequest) returns (FinalQualification) {}
+  rpc CancelQualification(CancelQualificationRequest) returns (FinalQualification) {}
+  rpc ListInstitutionPoints(ListInstitutionPointsRequest) returns (InstitutionPointSet) {}
+  rpc ListPrizes(ListPrizesRequest) returns (PrizeSet) {}
+  rpc UpdatePrize(UpdatePrizeRequest) returns (Prize) {}
+  rpc GrantPrize(GrantPrizeRequest) returns (Prize) {}
+  rpc PublicRanking(PublicRankingRequest) returns (PublicRankingResponse) {}
+  rpc PublicInstitutionRanking(PublicInstitutionRankingRequest) returns (PublicInstitutionRankingResponse) {}
+  rpc PublicDancer(PublicDancerRequest) returns (PublicDancerResponse) {}
+}
