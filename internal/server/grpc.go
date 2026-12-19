@@ -11,7 +11,7 @@ import (
 )
 
 // NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService) *grpc.Server {
+func NewGRPCServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
@@ -39,5 +39,6 @@ func NewGRPCServer(c *conf.Server, admin *service.AdminService, season *service.
 	v1.RegisterOrderServiceServer(srv, order)
 	v1.RegisterPaymentServiceServer(srv, payment)
 	v1.RegisterRefundTicketServiceServer(srv, refund)
+	v1.RegisterPublicLinkServiceServer(srv, publicLink)
 	return srv
 }
