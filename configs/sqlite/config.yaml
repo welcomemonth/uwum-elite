@@ -24,3 +24,4 @@ scheduler:
   status_tick_seconds: 60
   task_timeout_seconds: 30
   refund_watchdog_minutes: 10
+  material_cleanup_delay_hours: 72

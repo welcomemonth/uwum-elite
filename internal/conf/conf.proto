@@ -18,6 +18,8 @@ message Scheduler {
   int32 task_timeout_seconds = 2;
   // refund_watchdog_minutes 是退款看门狗判定超时未回调的分钟数，<=0 时默认 10。
   int32 refund_watchdog_minutes = 3;
+  // material_cleanup_delay_hours 是赛事 finished 后媒体清理延迟小时数，<=0 时默认 72。
+  int32 material_cleanup_delay_hours = 4;
 }
 
 message Server {

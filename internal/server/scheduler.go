@@ -6,6 +6,7 @@ import (
 	"time"
 
 	lotterybiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
+	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
 	paymentbiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
@@ -13,13 +14,16 @@ import (
 )
 
 const (
-	orderExpiryJobName          = "order_expiry"
-	orderExpiryBatchSize        = 100
-	lotteryAutoDrawJobName      = "lottery_auto_draw"
-	lotteryAutoDrawBatchSize    = 100
-	refundWatchdogJobName       = "refund_watchdog"
-	refundWatchdogBatchSize     = 100
-	defaultRefundWatchdogMinute = 10
+	orderExpiryJobName            = "order_expiry"
+	orderExpiryBatchSize          = 100
+	lotteryAutoDrawJobName        = "lottery_auto_draw"
+	lotteryAutoDrawBatchSize      = 100
+	refundWatchdogJobName         = "refund_watchdog"
+	refundWatchdogBatchSize       = 100
+	defaultRefundWatchdogMinute   = 10
+	materialCleanupJobName        = "material_cleanup"
+	materialCleanupBatchSize      = 100
+	defaultMaterialCleanupDelayHr = 72
 )
 
 // SchedulerServer 封装进程内调度器并注册系统任务，实现 Kratos transport.Server 生命周期。
@@ -37,6 +41,7 @@ func NewSchedulerServer(
 	payment *paymentbiz.PaymentUsecase,
 	lottery *lotterybiz.LotterySessionUsecase,
 	refund *refundbiz.RefundTicketUsecase,
+	material *materialbiz.MaterialCleanupUsecase,
 ) (*SchedulerServer, error) {
 	tick := scheduler.DefaultTick
 	if c != nil && c.GetStatusTickSeconds() > 0 {
@@ -71,6 +76,17 @@ func NewSchedulerServer(
 	watchdogStaleAfter := time.Duration(watchdogMinutes) * time.Minute
 	if err := s.Register(refundWatchdogJobName, func(ctx context.Context) error {
 		_, err := refund.RunRefundWatchdog(ctx, time.Now().UTC(), watchdogStaleAfter, refundWatchdogBatchSize)
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	cleanupDelayHours := defaultMaterialCleanupDelayHr
+	if c != nil && c.GetMaterialCleanupDelayHours() > 0 {
+		cleanupDelayHours = int(c.GetMaterialCleanupDelayHours())
+	}
+	cleanupDelay := time.Duration(cleanupDelayHours) * time.Hour
+	if err := s.Register(materialCleanupJobName, func(ctx context.Context) error {
+		_, err := material.RunMaterialCleanup(ctx, time.Now().UTC(), cleanupDelay, materialCleanupBatchSize)
 		return err
 	}); err != nil {
 		return nil, err

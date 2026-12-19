@@ -30,8 +30,9 @@ const (
 	ActionEventGroupQuota  = "admin.event_group.update_quota"
 	ActionEventGroupClose  = "admin.event_group.close"
 	ActionEventGroupReopen = "admin.event_group.reopen"
-	// 赛事媒体归档导出
+	// 赛事媒体归档导出与赛后媒体清理
 	ActionEventMaterialsArchive = "admin.event.materials_archive"
+	ActionEventMaterialsCleaned = "admin.event.materials_cleaned"
 
 	// 选手档案。
 	ActionPlayerCreate = "admin.player.create"
