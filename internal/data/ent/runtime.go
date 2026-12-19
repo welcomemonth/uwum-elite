@@ -8,6 +8,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
@@ -120,6 +122,48 @@ func init() {
 	adminDescID := adminMixinFields0[0].Descriptor()
 	// admin.DefaultID holds the default value on creation for the id field.
 	admin.DefaultID = adminDescID.Default.(func() uuid.UUID)
+	audioreviewitemMixin := schema.AudioReviewItem{}.Mixin()
+	audioreviewitemMixinFields0 := audioreviewitemMixin[0].Fields()
+	_ = audioreviewitemMixinFields0
+	audioreviewitemFields := schema.AudioReviewItem{}.Fields()
+	_ = audioreviewitemFields
+	// audioreviewitemDescOriginalFilename is the schema descriptor for original_filename field.
+	audioreviewitemDescOriginalFilename := audioreviewitemFields[5].Descriptor()
+	// audioreviewitem.OriginalFilenameValidator is a validator for the "original_filename" field. It is called by the builders before save.
+	audioreviewitem.OriginalFilenameValidator = audioreviewitemDescOriginalFilename.Validators[0].(func(string) error)
+	// audioreviewitemDescAudioPath is the schema descriptor for audio_path field.
+	audioreviewitemDescAudioPath := audioreviewitemFields[6].Descriptor()
+	// audioreviewitem.AudioPathValidator is a validator for the "audio_path" field. It is called by the builders before save.
+	audioreviewitem.AudioPathValidator = audioreviewitemDescAudioPath.Validators[0].(func(string) error)
+	// audioreviewitemDescSortOrder is the schema descriptor for sort_order field.
+	audioreviewitemDescSortOrder := audioreviewitemFields[7].Descriptor()
+	// audioreviewitem.DefaultSortOrder holds the default value on creation for the sort_order field.
+	audioreviewitem.DefaultSortOrder = audioreviewitemDescSortOrder.Default.(int)
+	// audioreviewitemDescCreatedAt is the schema descriptor for created_at field.
+	audioreviewitemDescCreatedAt := audioreviewitemFields[8].Descriptor()
+	// audioreviewitem.DefaultCreatedAt holds the default value on creation for the created_at field.
+	audioreviewitem.DefaultCreatedAt = audioreviewitemDescCreatedAt.Default.(func() time.Time)
+	// audioreviewitemDescID is the schema descriptor for id field.
+	audioreviewitemDescID := audioreviewitemMixinFields0[0].Descriptor()
+	// audioreviewitem.DefaultID holds the default value on creation for the id field.
+	audioreviewitem.DefaultID = audioreviewitemDescID.Default.(func() uuid.UUID)
+	audioreviewsessionMixin := schema.AudioReviewSession{}.Mixin()
+	audioreviewsessionMixinFields0 := audioreviewsessionMixin[0].Fields()
+	_ = audioreviewsessionMixinFields0
+	audioreviewsessionFields := schema.AudioReviewSession{}.Fields()
+	_ = audioreviewsessionFields
+	// audioreviewsessionDescTitle is the schema descriptor for title field.
+	audioreviewsessionDescTitle := audioreviewsessionFields[2].Descriptor()
+	// audioreviewsession.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	audioreviewsession.TitleValidator = audioreviewsessionDescTitle.Validators[0].(func(string) error)
+	// audioreviewsessionDescSource is the schema descriptor for source field.
+	audioreviewsessionDescSource := audioreviewsessionFields[3].Descriptor()
+	// audioreviewsession.SourceValidator is a validator for the "source" field. It is called by the builders before save.
+	audioreviewsession.SourceValidator = audioreviewsessionDescSource.Validators[0].(func(string) error)
+	// audioreviewsessionDescID is the schema descriptor for id field.
+	audioreviewsessionDescID := audioreviewsessionMixinFields0[0].Descriptor()
+	// audioreviewsession.DefaultID holds the default value on creation for the id field.
+	audioreviewsession.DefaultID = audioreviewsessionDescID.Default.(func() uuid.UUID)
 	eventMixin := schema.Event{}.Mixin()
 	eventMixinFields0 := eventMixin[0].Fields()
 	_ = eventMixinFields0

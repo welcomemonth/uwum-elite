@@ -130,6 +130,13 @@ func fitAvatarDimensions(w, h, maxEdge int) (int, int) {
 	return max(1, w*maxEdge/h), maxEdge
 }
 
+// ValidateAudioFile 校验舞蹈音频文件（仅 mp3、≤100MB、可解析且时长 ≤4 分钟）。
+// 供报名资料与音频核对等模块复用同一套校验口径。
+func ValidateAudioFile(originalName string, data []byte) error {
+	_, _, err := validateAudio(originalName, data)
+	return err
+}
+
 // validateAudio 校验舞蹈音频：仅 mp3、≤100MB、可解析帧头、时长 ≤4 分钟。
 func validateAudio(originalName string, data []byte) (ext, mimeType string, err error) {
 	if strings.ToLower(filepath.Ext(originalName)) != ".mp3" {

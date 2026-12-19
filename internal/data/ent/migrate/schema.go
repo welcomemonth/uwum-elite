@@ -63,6 +63,60 @@ var (
 			},
 		},
 	}
+	// AudioReviewItemsColumns holds the columns for the "audio_review_items" table.
+	AudioReviewItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "session_id", Type: field.TypeUUID},
+		{Name: "group_name", Type: field.TypeString, Nullable: true},
+		{Name: "entry_no", Type: field.TypeString, Nullable: true},
+		{Name: "player_name", Type: field.TypeString, Nullable: true},
+		{Name: "program_name", Type: field.TypeString, Nullable: true},
+		{Name: "original_filename", Type: field.TypeString},
+		{Name: "audio_path", Type: field.TypeString},
+		{Name: "sort_order", Type: field.TypeInt, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// AudioReviewItemsTable holds the schema information for the "audio_review_items" table.
+	AudioReviewItemsTable = &schema.Table{
+		Name:       "audio_review_items",
+		Columns:    AudioReviewItemsColumns,
+		PrimaryKey: []*schema.Column{AudioReviewItemsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_audio_review_items_session",
+				Unique:  false,
+				Columns: []*schema.Column{AudioReviewItemsColumns[1], AudioReviewItemsColumns[8], AudioReviewItemsColumns[0]},
+			},
+		},
+	}
+	// AudioReviewSessionsColumns holds the columns for the "audio_review_sessions" table.
+	AudioReviewSessionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "link_id", Type: field.TypeUUID},
+		{Name: "event_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "title", Type: field.TypeString},
+		{Name: "source", Type: field.TypeString},
+		{Name: "cover_image_path", Type: field.TypeString, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// AudioReviewSessionsTable holds the schema information for the "audio_review_sessions" table.
+	AudioReviewSessionsTable = &schema.Table{
+		Name:       "audio_review_sessions",
+		Columns:    AudioReviewSessionsColumns,
+		PrimaryKey: []*schema.Column{AudioReviewSessionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uq_audio_review_sessions_link_id",
+				Unique:  true,
+				Columns: []*schema.Column{AudioReviewSessionsColumns[1]},
+			},
+			{
+				Name:    "idx_audio_review_sessions_event",
+				Unique:  false,
+				Columns: []*schema.Column{AudioReviewSessionsColumns[2]},
+			},
+		},
+	}
 	// EventsColumns holds the columns for the "events" table.
 	EventsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -802,6 +856,8 @@ var (
 	Tables = []*schema.Table{
 		AddOnServicesTable,
 		AdminsTable,
+		AudioReviewItemsTable,
+		AudioReviewSessionsTable,
 		EventsTable,
 		EventGroupsTable,
 		LotteryEntriesTable,
@@ -828,6 +884,12 @@ func init() {
 	}
 	AddOnServicesTable.Annotation.Checks = map[string]string{
 		"price_non_negative": "price >= 0",
+	}
+	AudioReviewItemsTable.Annotation = &entsql.Annotation{
+		Table: "audio_review_items",
+	}
+	AudioReviewSessionsTable.Annotation = &entsql.Annotation{
+		Table: "audio_review_sessions",
 	}
 	EventGroupsTable.Annotation = &entsql.Annotation{}
 	EventGroupsTable.Annotation.Checks = map[string]string{

@@ -12,6 +12,12 @@ type AddOnService func(*sql.Selector)
 // Admin is the predicate function for admin builders.
 type Admin func(*sql.Selector)
 
+// AudioReviewItem is the predicate function for audioreviewitem builders.
+type AudioReviewItem func(*sql.Selector)
+
+// AudioReviewSession is the predicate function for audioreviewsession builders.
+type AudioReviewSession func(*sql.Selector)
+
 // Event is the predicate function for event builders.
 type Event func(*sql.Selector)
 

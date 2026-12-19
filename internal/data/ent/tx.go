@@ -18,6 +18,10 @@ type Tx struct {
 	AddOnService *AddOnServiceClient
 	// Admin is the client for interacting with the Admin builders.
 	Admin *AdminClient
+	// AudioReviewItem is the client for interacting with the AudioReviewItem builders.
+	AudioReviewItem *AudioReviewItemClient
+	// AudioReviewSession is the client for interacting with the AudioReviewSession builders.
+	AudioReviewSession *AudioReviewSessionClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
@@ -185,6 +189,8 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.AddOnService = NewAddOnServiceClient(tx.config)
 	tx.Admin = NewAdminClient(tx.config)
+	tx.AudioReviewItem = NewAudioReviewItemClient(tx.config)
+	tx.AudioReviewSession = NewAudioReviewSessionClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.EventGroup = NewEventGroupClient(tx.config)
 	tx.LotteryEntry = NewLotteryEntryClient(tx.config)

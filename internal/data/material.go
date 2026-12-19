@@ -523,12 +523,17 @@ func (r *materialRepo) ListCandidates(ctx context.Context, filter *materialbiz.C
 
 // safeJoin 将相对路径安全拼接到上传根目录，防止路径穿越。
 func (r *materialRepo) safeJoin(rel string) (string, error) {
+	return joinUploadPath(r.uploadDir, rel)
+}
+
+// joinUploadPath 将相对路径安全拼接到上传根目录，防止路径穿越。
+func joinUploadPath(root, rel string) (string, error) {
 	clean := filepath.Clean(filepath.FromSlash(rel))
 	if clean == "." || clean == string(filepath.Separator) || filepath.IsAbs(clean) ||
 		clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
 		return "", fmt.Errorf("invalid upload relative path: %q", rel)
 	}
-	return filepath.Join(r.uploadDir, clean), nil
+	return filepath.Join(root, clean), nil
 }
 
 // writeUploadFile 创建目录并落盘文件。

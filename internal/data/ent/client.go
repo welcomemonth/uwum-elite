@@ -17,6 +17,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
@@ -47,6 +49,10 @@ type Client struct {
 	AddOnService *AddOnServiceClient
 	// Admin is the client for interacting with the Admin builders.
 	Admin *AdminClient
+	// AudioReviewItem is the client for interacting with the AudioReviewItem builders.
+	AudioReviewItem *AudioReviewItemClient
+	// AudioReviewSession is the client for interacting with the AudioReviewSession builders.
+	AudioReviewSession *AudioReviewSessionClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
@@ -94,6 +100,8 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AddOnService = NewAddOnServiceClient(c.config)
 	c.Admin = NewAdminClient(c.config)
+	c.AudioReviewItem = NewAudioReviewItemClient(c.config)
+	c.AudioReviewSession = NewAudioReviewSessionClient(c.config)
 	c.Event = NewEventClient(c.config)
 	c.EventGroup = NewEventGroupClient(c.config)
 	c.LotteryEntry = NewLotteryEntryClient(c.config)
@@ -205,6 +213,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:               cfg,
 		AddOnService:         NewAddOnServiceClient(cfg),
 		Admin:                NewAdminClient(cfg),
+		AudioReviewItem:      NewAudioReviewItemClient(cfg),
+		AudioReviewSession:   NewAudioReviewSessionClient(cfg),
 		Event:                NewEventClient(cfg),
 		EventGroup:           NewEventGroupClient(cfg),
 		LotteryEntry:         NewLotteryEntryClient(cfg),
@@ -243,6 +253,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:               cfg,
 		AddOnService:         NewAddOnServiceClient(cfg),
 		Admin:                NewAdminClient(cfg),
+		AudioReviewItem:      NewAudioReviewItemClient(cfg),
+		AudioReviewSession:   NewAudioReviewSessionClient(cfg),
 		Event:                NewEventClient(cfg),
 		EventGroup:           NewEventGroupClient(cfg),
 		LotteryEntry:         NewLotteryEntryClient(cfg),
@@ -289,10 +301,11 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.LotteryEntry, c.LotteryGroup,
-		c.LotterySession, c.MaterialContact, c.Order, c.OrderItem, c.Payment, c.Player,
-		c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
-		c.RegistrationMaterial, c.Season, c.Waitlist,
+		c.AddOnService, c.Admin, c.AudioReviewItem, c.AudioReviewSession, c.Event,
+		c.EventGroup, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
+		c.MaterialContact, c.Order, c.OrderItem, c.Payment, c.Player, c.PublicLink,
+		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
+		c.Season, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -302,10 +315,11 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.LotteryEntry, c.LotteryGroup,
-		c.LotterySession, c.MaterialContact, c.Order, c.OrderItem, c.Payment, c.Player,
-		c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
-		c.RegistrationMaterial, c.Season, c.Waitlist,
+		c.AddOnService, c.Admin, c.AudioReviewItem, c.AudioReviewSession, c.Event,
+		c.EventGroup, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
+		c.MaterialContact, c.Order, c.OrderItem, c.Payment, c.Player, c.PublicLink,
+		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
+		c.Season, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -318,6 +332,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AddOnService.mutate(ctx, m)
 	case *AdminMutation:
 		return c.Admin.mutate(ctx, m)
+	case *AudioReviewItemMutation:
+		return c.AudioReviewItem.mutate(ctx, m)
+	case *AudioReviewSessionMutation:
+		return c.AudioReviewSession.mutate(ctx, m)
 	case *EventMutation:
 		return c.Event.mutate(ctx, m)
 	case *EventGroupMutation:
@@ -620,6 +638,272 @@ func (c *AdminClient) mutate(ctx context.Context, m *AdminMutation) (Value, erro
 		return (&AdminDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Admin mutation op: %q", m.Op())
+	}
+}
+
+// AudioReviewItemClient is a client for the AudioReviewItem schema.
+type AudioReviewItemClient struct {
+	config
+}
+
+// NewAudioReviewItemClient returns a client for the AudioReviewItem from the given config.
+func NewAudioReviewItemClient(c config) *AudioReviewItemClient {
+	return &AudioReviewItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `audioreviewitem.Hooks(f(g(h())))`.
+func (c *AudioReviewItemClient) Use(hooks ...Hook) {
+	c.hooks.AudioReviewItem = append(c.hooks.AudioReviewItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `audioreviewitem.Intercept(f(g(h())))`.
+func (c *AudioReviewItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AudioReviewItem = append(c.inters.AudioReviewItem, interceptors...)
+}
+
+// Create returns a builder for creating a AudioReviewItem entity.
+func (c *AudioReviewItemClient) Create() *AudioReviewItemCreate {
+	mutation := newAudioReviewItemMutation(c.config, OpCreate)
+	return &AudioReviewItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AudioReviewItem entities.
+func (c *AudioReviewItemClient) CreateBulk(builders ...*AudioReviewItemCreate) *AudioReviewItemCreateBulk {
+	return &AudioReviewItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AudioReviewItemClient) MapCreateBulk(slice any, setFunc func(*AudioReviewItemCreate, int)) *AudioReviewItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AudioReviewItemCreateBulk{err: fmt.Errorf("calling to AudioReviewItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AudioReviewItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AudioReviewItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AudioReviewItem.
+func (c *AudioReviewItemClient) Update() *AudioReviewItemUpdate {
+	mutation := newAudioReviewItemMutation(c.config, OpUpdate)
+	return &AudioReviewItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AudioReviewItemClient) UpdateOne(_m *AudioReviewItem) *AudioReviewItemUpdateOne {
+	mutation := newAudioReviewItemMutation(c.config, OpUpdateOne, withAudioReviewItem(_m))
+	return &AudioReviewItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AudioReviewItemClient) UpdateOneID(id uuid.UUID) *AudioReviewItemUpdateOne {
+	mutation := newAudioReviewItemMutation(c.config, OpUpdateOne, withAudioReviewItemID(id))
+	return &AudioReviewItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AudioReviewItem.
+func (c *AudioReviewItemClient) Delete() *AudioReviewItemDelete {
+	mutation := newAudioReviewItemMutation(c.config, OpDelete)
+	return &AudioReviewItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AudioReviewItemClient) DeleteOne(_m *AudioReviewItem) *AudioReviewItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AudioReviewItemClient) DeleteOneID(id uuid.UUID) *AudioReviewItemDeleteOne {
+	builder := c.Delete().Where(audioreviewitem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AudioReviewItemDeleteOne{builder}
+}
+
+// Query returns a query builder for AudioReviewItem.
+func (c *AudioReviewItemClient) Query() *AudioReviewItemQuery {
+	return &AudioReviewItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAudioReviewItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AudioReviewItem entity by its id.
+func (c *AudioReviewItemClient) Get(ctx context.Context, id uuid.UUID) (*AudioReviewItem, error) {
+	return c.Query().Where(audioreviewitem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AudioReviewItemClient) GetX(ctx context.Context, id uuid.UUID) *AudioReviewItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AudioReviewItemClient) Hooks() []Hook {
+	return c.hooks.AudioReviewItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *AudioReviewItemClient) Interceptors() []Interceptor {
+	return c.inters.AudioReviewItem
+}
+
+func (c *AudioReviewItemClient) mutate(ctx context.Context, m *AudioReviewItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AudioReviewItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AudioReviewItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AudioReviewItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AudioReviewItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AudioReviewItem mutation op: %q", m.Op())
+	}
+}
+
+// AudioReviewSessionClient is a client for the AudioReviewSession schema.
+type AudioReviewSessionClient struct {
+	config
+}
+
+// NewAudioReviewSessionClient returns a client for the AudioReviewSession from the given config.
+func NewAudioReviewSessionClient(c config) *AudioReviewSessionClient {
+	return &AudioReviewSessionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `audioreviewsession.Hooks(f(g(h())))`.
+func (c *AudioReviewSessionClient) Use(hooks ...Hook) {
+	c.hooks.AudioReviewSession = append(c.hooks.AudioReviewSession, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `audioreviewsession.Intercept(f(g(h())))`.
+func (c *AudioReviewSessionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AudioReviewSession = append(c.inters.AudioReviewSession, interceptors...)
+}
+
+// Create returns a builder for creating a AudioReviewSession entity.
+func (c *AudioReviewSessionClient) Create() *AudioReviewSessionCreate {
+	mutation := newAudioReviewSessionMutation(c.config, OpCreate)
+	return &AudioReviewSessionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AudioReviewSession entities.
+func (c *AudioReviewSessionClient) CreateBulk(builders ...*AudioReviewSessionCreate) *AudioReviewSessionCreateBulk {
+	return &AudioReviewSessionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AudioReviewSessionClient) MapCreateBulk(slice any, setFunc func(*AudioReviewSessionCreate, int)) *AudioReviewSessionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AudioReviewSessionCreateBulk{err: fmt.Errorf("calling to AudioReviewSessionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AudioReviewSessionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AudioReviewSessionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AudioReviewSession.
+func (c *AudioReviewSessionClient) Update() *AudioReviewSessionUpdate {
+	mutation := newAudioReviewSessionMutation(c.config, OpUpdate)
+	return &AudioReviewSessionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AudioReviewSessionClient) UpdateOne(_m *AudioReviewSession) *AudioReviewSessionUpdateOne {
+	mutation := newAudioReviewSessionMutation(c.config, OpUpdateOne, withAudioReviewSession(_m))
+	return &AudioReviewSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AudioReviewSessionClient) UpdateOneID(id uuid.UUID) *AudioReviewSessionUpdateOne {
+	mutation := newAudioReviewSessionMutation(c.config, OpUpdateOne, withAudioReviewSessionID(id))
+	return &AudioReviewSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AudioReviewSession.
+func (c *AudioReviewSessionClient) Delete() *AudioReviewSessionDelete {
+	mutation := newAudioReviewSessionMutation(c.config, OpDelete)
+	return &AudioReviewSessionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AudioReviewSessionClient) DeleteOne(_m *AudioReviewSession) *AudioReviewSessionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AudioReviewSessionClient) DeleteOneID(id uuid.UUID) *AudioReviewSessionDeleteOne {
+	builder := c.Delete().Where(audioreviewsession.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AudioReviewSessionDeleteOne{builder}
+}
+
+// Query returns a query builder for AudioReviewSession.
+func (c *AudioReviewSessionClient) Query() *AudioReviewSessionQuery {
+	return &AudioReviewSessionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAudioReviewSession},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AudioReviewSession entity by its id.
+func (c *AudioReviewSessionClient) Get(ctx context.Context, id uuid.UUID) (*AudioReviewSession, error) {
+	return c.Query().Where(audioreviewsession.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AudioReviewSessionClient) GetX(ctx context.Context, id uuid.UUID) *AudioReviewSession {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AudioReviewSessionClient) Hooks() []Hook {
+	return c.hooks.AudioReviewSession
+}
+
+// Interceptors returns the client interceptors.
+func (c *AudioReviewSessionClient) Interceptors() []Interceptor {
+	return c.inters.AudioReviewSession
+}
+
+func (c *AudioReviewSessionClient) mutate(ctx context.Context, m *AudioReviewSessionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AudioReviewSessionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AudioReviewSessionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AudioReviewSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AudioReviewSessionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AudioReviewSession mutation op: %q", m.Op())
 	}
 }
 
@@ -2887,16 +3171,16 @@ func (c *WaitlistClient) mutate(ctx context.Context, m *WaitlistMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AddOnService, Admin, Event, EventGroup, LotteryEntry, LotteryGroup,
-		LotterySession, MaterialContact, Order, OrderItem, Payment, Player, PublicLink,
-		RefundTicket, Registration, RegistrationForm, RegistrationMaterial, Season,
-		Waitlist []ent.Hook
+		AddOnService, Admin, AudioReviewItem, AudioReviewSession, Event, EventGroup,
+		LotteryEntry, LotteryGroup, LotterySession, MaterialContact, Order, OrderItem,
+		Payment, Player, PublicLink, RefundTicket, Registration, RegistrationForm,
+		RegistrationMaterial, Season, Waitlist []ent.Hook
 	}
 	inters struct {
-		AddOnService, Admin, Event, EventGroup, LotteryEntry, LotteryGroup,
-		LotterySession, MaterialContact, Order, OrderItem, Payment, Player, PublicLink,
-		RefundTicket, Registration, RegistrationForm, RegistrationMaterial, Season,
-		Waitlist []ent.Interceptor
+		AddOnService, Admin, AudioReviewItem, AudioReviewSession, Event, EventGroup,
+		LotteryEntry, LotteryGroup, LotterySession, MaterialContact, Order, OrderItem,
+		Payment, Player, PublicLink, RefundTicket, Registration, RegistrationForm,
+		RegistrationMaterial, Season, Waitlist []ent.Interceptor
 	}
 )
 

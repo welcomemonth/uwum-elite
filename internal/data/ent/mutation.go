@@ -14,6 +14,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
@@ -45,6 +47,8 @@ const (
 	// Node types.
 	TypeAddOnService         = "AddOnService"
 	TypeAdmin                = "Admin"
+	TypeAudioReviewItem      = "AudioReviewItem"
+	TypeAudioReviewSession   = "AudioReviewSession"
 	TypeEvent                = "Event"
 	TypeEventGroup           = "EventGroup"
 	TypeLotteryEntry         = "LotteryEntry"
@@ -1500,6 +1504,1547 @@ func (m *AdminMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AdminMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Admin edge %s", name)
+}
+
+// AudioReviewItemMutation represents an operation that mutates the AudioReviewItem nodes in the graph.
+type AudioReviewItemMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *uuid.UUID
+	session_id        *uuid.UUID
+	group_name        *string
+	entry_no          *string
+	player_name       *string
+	program_name      *string
+	original_filename *string
+	audio_path        *string
+	sort_order        *int
+	addsort_order     *int
+	created_at        *time.Time
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*AudioReviewItem, error)
+	predicates        []predicate.AudioReviewItem
+}
+
+var _ ent.Mutation = (*AudioReviewItemMutation)(nil)
+
+// audioreviewitemOption allows management of the mutation configuration using functional options.
+type audioreviewitemOption func(*AudioReviewItemMutation)
+
+// newAudioReviewItemMutation creates new mutation for the AudioReviewItem entity.
+func newAudioReviewItemMutation(c config, op Op, opts ...audioreviewitemOption) *AudioReviewItemMutation {
+	m := &AudioReviewItemMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAudioReviewItem,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAudioReviewItemID sets the ID field of the mutation.
+func withAudioReviewItemID(id uuid.UUID) audioreviewitemOption {
+	return func(m *AudioReviewItemMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AudioReviewItem
+		)
+		m.oldValue = func(ctx context.Context) (*AudioReviewItem, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AudioReviewItem.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAudioReviewItem sets the old AudioReviewItem of the mutation.
+func withAudioReviewItem(node *AudioReviewItem) audioreviewitemOption {
+	return func(m *AudioReviewItemMutation) {
+		m.oldValue = func(context.Context) (*AudioReviewItem, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AudioReviewItemMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AudioReviewItemMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AudioReviewItem entities.
+func (m *AudioReviewItemMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AudioReviewItemMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AudioReviewItemMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AudioReviewItem.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSessionID sets the "session_id" field.
+func (m *AudioReviewItemMutation) SetSessionID(u uuid.UUID) {
+	m.session_id = &u
+}
+
+// SessionID returns the value of the "session_id" field in the mutation.
+func (m *AudioReviewItemMutation) SessionID() (r uuid.UUID, exists bool) {
+	v := m.session_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSessionID returns the old "session_id" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldSessionID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSessionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSessionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSessionID: %w", err)
+	}
+	return oldValue.SessionID, nil
+}
+
+// ResetSessionID resets all changes to the "session_id" field.
+func (m *AudioReviewItemMutation) ResetSessionID() {
+	m.session_id = nil
+}
+
+// SetGroupName sets the "group_name" field.
+func (m *AudioReviewItemMutation) SetGroupName(s string) {
+	m.group_name = &s
+}
+
+// GroupName returns the value of the "group_name" field in the mutation.
+func (m *AudioReviewItemMutation) GroupName() (r string, exists bool) {
+	v := m.group_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupName returns the old "group_name" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldGroupName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupName: %w", err)
+	}
+	return oldValue.GroupName, nil
+}
+
+// ClearGroupName clears the value of the "group_name" field.
+func (m *AudioReviewItemMutation) ClearGroupName() {
+	m.group_name = nil
+	m.clearedFields[audioreviewitem.FieldGroupName] = struct{}{}
+}
+
+// GroupNameCleared returns if the "group_name" field was cleared in this mutation.
+func (m *AudioReviewItemMutation) GroupNameCleared() bool {
+	_, ok := m.clearedFields[audioreviewitem.FieldGroupName]
+	return ok
+}
+
+// ResetGroupName resets all changes to the "group_name" field.
+func (m *AudioReviewItemMutation) ResetGroupName() {
+	m.group_name = nil
+	delete(m.clearedFields, audioreviewitem.FieldGroupName)
+}
+
+// SetEntryNo sets the "entry_no" field.
+func (m *AudioReviewItemMutation) SetEntryNo(s string) {
+	m.entry_no = &s
+}
+
+// EntryNo returns the value of the "entry_no" field in the mutation.
+func (m *AudioReviewItemMutation) EntryNo() (r string, exists bool) {
+	v := m.entry_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntryNo returns the old "entry_no" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldEntryNo(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntryNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntryNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntryNo: %w", err)
+	}
+	return oldValue.EntryNo, nil
+}
+
+// ClearEntryNo clears the value of the "entry_no" field.
+func (m *AudioReviewItemMutation) ClearEntryNo() {
+	m.entry_no = nil
+	m.clearedFields[audioreviewitem.FieldEntryNo] = struct{}{}
+}
+
+// EntryNoCleared returns if the "entry_no" field was cleared in this mutation.
+func (m *AudioReviewItemMutation) EntryNoCleared() bool {
+	_, ok := m.clearedFields[audioreviewitem.FieldEntryNo]
+	return ok
+}
+
+// ResetEntryNo resets all changes to the "entry_no" field.
+func (m *AudioReviewItemMutation) ResetEntryNo() {
+	m.entry_no = nil
+	delete(m.clearedFields, audioreviewitem.FieldEntryNo)
+}
+
+// SetPlayerName sets the "player_name" field.
+func (m *AudioReviewItemMutation) SetPlayerName(s string) {
+	m.player_name = &s
+}
+
+// PlayerName returns the value of the "player_name" field in the mutation.
+func (m *AudioReviewItemMutation) PlayerName() (r string, exists bool) {
+	v := m.player_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlayerName returns the old "player_name" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldPlayerName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlayerName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlayerName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlayerName: %w", err)
+	}
+	return oldValue.PlayerName, nil
+}
+
+// ClearPlayerName clears the value of the "player_name" field.
+func (m *AudioReviewItemMutation) ClearPlayerName() {
+	m.player_name = nil
+	m.clearedFields[audioreviewitem.FieldPlayerName] = struct{}{}
+}
+
+// PlayerNameCleared returns if the "player_name" field was cleared in this mutation.
+func (m *AudioReviewItemMutation) PlayerNameCleared() bool {
+	_, ok := m.clearedFields[audioreviewitem.FieldPlayerName]
+	return ok
+}
+
+// ResetPlayerName resets all changes to the "player_name" field.
+func (m *AudioReviewItemMutation) ResetPlayerName() {
+	m.player_name = nil
+	delete(m.clearedFields, audioreviewitem.FieldPlayerName)
+}
+
+// SetProgramName sets the "program_name" field.
+func (m *AudioReviewItemMutation) SetProgramName(s string) {
+	m.program_name = &s
+}
+
+// ProgramName returns the value of the "program_name" field in the mutation.
+func (m *AudioReviewItemMutation) ProgramName() (r string, exists bool) {
+	v := m.program_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProgramName returns the old "program_name" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldProgramName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProgramName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProgramName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProgramName: %w", err)
+	}
+	return oldValue.ProgramName, nil
+}
+
+// ClearProgramName clears the value of the "program_name" field.
+func (m *AudioReviewItemMutation) ClearProgramName() {
+	m.program_name = nil
+	m.clearedFields[audioreviewitem.FieldProgramName] = struct{}{}
+}
+
+// ProgramNameCleared returns if the "program_name" field was cleared in this mutation.
+func (m *AudioReviewItemMutation) ProgramNameCleared() bool {
+	_, ok := m.clearedFields[audioreviewitem.FieldProgramName]
+	return ok
+}
+
+// ResetProgramName resets all changes to the "program_name" field.
+func (m *AudioReviewItemMutation) ResetProgramName() {
+	m.program_name = nil
+	delete(m.clearedFields, audioreviewitem.FieldProgramName)
+}
+
+// SetOriginalFilename sets the "original_filename" field.
+func (m *AudioReviewItemMutation) SetOriginalFilename(s string) {
+	m.original_filename = &s
+}
+
+// OriginalFilename returns the value of the "original_filename" field in the mutation.
+func (m *AudioReviewItemMutation) OriginalFilename() (r string, exists bool) {
+	v := m.original_filename
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOriginalFilename returns the old "original_filename" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldOriginalFilename(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOriginalFilename is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOriginalFilename requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOriginalFilename: %w", err)
+	}
+	return oldValue.OriginalFilename, nil
+}
+
+// ResetOriginalFilename resets all changes to the "original_filename" field.
+func (m *AudioReviewItemMutation) ResetOriginalFilename() {
+	m.original_filename = nil
+}
+
+// SetAudioPath sets the "audio_path" field.
+func (m *AudioReviewItemMutation) SetAudioPath(s string) {
+	m.audio_path = &s
+}
+
+// AudioPath returns the value of the "audio_path" field in the mutation.
+func (m *AudioReviewItemMutation) AudioPath() (r string, exists bool) {
+	v := m.audio_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAudioPath returns the old "audio_path" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldAudioPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAudioPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAudioPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAudioPath: %w", err)
+	}
+	return oldValue.AudioPath, nil
+}
+
+// ResetAudioPath resets all changes to the "audio_path" field.
+func (m *AudioReviewItemMutation) ResetAudioPath() {
+	m.audio_path = nil
+}
+
+// SetSortOrder sets the "sort_order" field.
+func (m *AudioReviewItemMutation) SetSortOrder(i int) {
+	m.sort_order = &i
+	m.addsort_order = nil
+}
+
+// SortOrder returns the value of the "sort_order" field in the mutation.
+func (m *AudioReviewItemMutation) SortOrder() (r int, exists bool) {
+	v := m.sort_order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSortOrder returns the old "sort_order" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldSortOrder(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSortOrder is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSortOrder requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSortOrder: %w", err)
+	}
+	return oldValue.SortOrder, nil
+}
+
+// AddSortOrder adds i to the "sort_order" field.
+func (m *AudioReviewItemMutation) AddSortOrder(i int) {
+	if m.addsort_order != nil {
+		*m.addsort_order += i
+	} else {
+		m.addsort_order = &i
+	}
+}
+
+// AddedSortOrder returns the value that was added to the "sort_order" field in this mutation.
+func (m *AudioReviewItemMutation) AddedSortOrder() (r int, exists bool) {
+	v := m.addsort_order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSortOrder resets all changes to the "sort_order" field.
+func (m *AudioReviewItemMutation) ResetSortOrder() {
+	m.sort_order = nil
+	m.addsort_order = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AudioReviewItemMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AudioReviewItemMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AudioReviewItem entity.
+// If the AudioReviewItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewItemMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AudioReviewItemMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the AudioReviewItemMutation builder.
+func (m *AudioReviewItemMutation) Where(ps ...predicate.AudioReviewItem) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AudioReviewItemMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AudioReviewItemMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AudioReviewItem, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AudioReviewItemMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AudioReviewItemMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AudioReviewItem).
+func (m *AudioReviewItemMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AudioReviewItemMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.session_id != nil {
+		fields = append(fields, audioreviewitem.FieldSessionID)
+	}
+	if m.group_name != nil {
+		fields = append(fields, audioreviewitem.FieldGroupName)
+	}
+	if m.entry_no != nil {
+		fields = append(fields, audioreviewitem.FieldEntryNo)
+	}
+	if m.player_name != nil {
+		fields = append(fields, audioreviewitem.FieldPlayerName)
+	}
+	if m.program_name != nil {
+		fields = append(fields, audioreviewitem.FieldProgramName)
+	}
+	if m.original_filename != nil {
+		fields = append(fields, audioreviewitem.FieldOriginalFilename)
+	}
+	if m.audio_path != nil {
+		fields = append(fields, audioreviewitem.FieldAudioPath)
+	}
+	if m.sort_order != nil {
+		fields = append(fields, audioreviewitem.FieldSortOrder)
+	}
+	if m.created_at != nil {
+		fields = append(fields, audioreviewitem.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AudioReviewItemMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case audioreviewitem.FieldSessionID:
+		return m.SessionID()
+	case audioreviewitem.FieldGroupName:
+		return m.GroupName()
+	case audioreviewitem.FieldEntryNo:
+		return m.EntryNo()
+	case audioreviewitem.FieldPlayerName:
+		return m.PlayerName()
+	case audioreviewitem.FieldProgramName:
+		return m.ProgramName()
+	case audioreviewitem.FieldOriginalFilename:
+		return m.OriginalFilename()
+	case audioreviewitem.FieldAudioPath:
+		return m.AudioPath()
+	case audioreviewitem.FieldSortOrder:
+		return m.SortOrder()
+	case audioreviewitem.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AudioReviewItemMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case audioreviewitem.FieldSessionID:
+		return m.OldSessionID(ctx)
+	case audioreviewitem.FieldGroupName:
+		return m.OldGroupName(ctx)
+	case audioreviewitem.FieldEntryNo:
+		return m.OldEntryNo(ctx)
+	case audioreviewitem.FieldPlayerName:
+		return m.OldPlayerName(ctx)
+	case audioreviewitem.FieldProgramName:
+		return m.OldProgramName(ctx)
+	case audioreviewitem.FieldOriginalFilename:
+		return m.OldOriginalFilename(ctx)
+	case audioreviewitem.FieldAudioPath:
+		return m.OldAudioPath(ctx)
+	case audioreviewitem.FieldSortOrder:
+		return m.OldSortOrder(ctx)
+	case audioreviewitem.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown AudioReviewItem field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AudioReviewItemMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case audioreviewitem.FieldSessionID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSessionID(v)
+		return nil
+	case audioreviewitem.FieldGroupName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupName(v)
+		return nil
+	case audioreviewitem.FieldEntryNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntryNo(v)
+		return nil
+	case audioreviewitem.FieldPlayerName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlayerName(v)
+		return nil
+	case audioreviewitem.FieldProgramName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProgramName(v)
+		return nil
+	case audioreviewitem.FieldOriginalFilename:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOriginalFilename(v)
+		return nil
+	case audioreviewitem.FieldAudioPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAudioPath(v)
+		return nil
+	case audioreviewitem.FieldSortOrder:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSortOrder(v)
+		return nil
+	case audioreviewitem.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AudioReviewItem field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AudioReviewItemMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort_order != nil {
+		fields = append(fields, audioreviewitem.FieldSortOrder)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AudioReviewItemMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case audioreviewitem.FieldSortOrder:
+		return m.AddedSortOrder()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AudioReviewItemMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case audioreviewitem.FieldSortOrder:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSortOrder(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AudioReviewItem numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AudioReviewItemMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(audioreviewitem.FieldGroupName) {
+		fields = append(fields, audioreviewitem.FieldGroupName)
+	}
+	if m.FieldCleared(audioreviewitem.FieldEntryNo) {
+		fields = append(fields, audioreviewitem.FieldEntryNo)
+	}
+	if m.FieldCleared(audioreviewitem.FieldPlayerName) {
+		fields = append(fields, audioreviewitem.FieldPlayerName)
+	}
+	if m.FieldCleared(audioreviewitem.FieldProgramName) {
+		fields = append(fields, audioreviewitem.FieldProgramName)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AudioReviewItemMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AudioReviewItemMutation) ClearField(name string) error {
+	switch name {
+	case audioreviewitem.FieldGroupName:
+		m.ClearGroupName()
+		return nil
+	case audioreviewitem.FieldEntryNo:
+		m.ClearEntryNo()
+		return nil
+	case audioreviewitem.FieldPlayerName:
+		m.ClearPlayerName()
+		return nil
+	case audioreviewitem.FieldProgramName:
+		m.ClearProgramName()
+		return nil
+	}
+	return fmt.Errorf("unknown AudioReviewItem nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AudioReviewItemMutation) ResetField(name string) error {
+	switch name {
+	case audioreviewitem.FieldSessionID:
+		m.ResetSessionID()
+		return nil
+	case audioreviewitem.FieldGroupName:
+		m.ResetGroupName()
+		return nil
+	case audioreviewitem.FieldEntryNo:
+		m.ResetEntryNo()
+		return nil
+	case audioreviewitem.FieldPlayerName:
+		m.ResetPlayerName()
+		return nil
+	case audioreviewitem.FieldProgramName:
+		m.ResetProgramName()
+		return nil
+	case audioreviewitem.FieldOriginalFilename:
+		m.ResetOriginalFilename()
+		return nil
+	case audioreviewitem.FieldAudioPath:
+		m.ResetAudioPath()
+		return nil
+	case audioreviewitem.FieldSortOrder:
+		m.ResetSortOrder()
+		return nil
+	case audioreviewitem.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AudioReviewItem field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AudioReviewItemMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AudioReviewItemMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AudioReviewItemMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AudioReviewItemMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AudioReviewItemMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AudioReviewItemMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AudioReviewItemMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AudioReviewItem unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AudioReviewItemMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AudioReviewItem edge %s", name)
+}
+
+// AudioReviewSessionMutation represents an operation that mutates the AudioReviewSession nodes in the graph.
+type AudioReviewSessionMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uuid.UUID
+	link_id             *uuid.UUID
+	event_id            *uuid.UUID
+	title               *string
+	source              *string
+	cover_image_path    *string
+	created_by_admin_id *uuid.UUID
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*AudioReviewSession, error)
+	predicates          []predicate.AudioReviewSession
+}
+
+var _ ent.Mutation = (*AudioReviewSessionMutation)(nil)
+
+// audioreviewsessionOption allows management of the mutation configuration using functional options.
+type audioreviewsessionOption func(*AudioReviewSessionMutation)
+
+// newAudioReviewSessionMutation creates new mutation for the AudioReviewSession entity.
+func newAudioReviewSessionMutation(c config, op Op, opts ...audioreviewsessionOption) *AudioReviewSessionMutation {
+	m := &AudioReviewSessionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAudioReviewSession,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAudioReviewSessionID sets the ID field of the mutation.
+func withAudioReviewSessionID(id uuid.UUID) audioreviewsessionOption {
+	return func(m *AudioReviewSessionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AudioReviewSession
+		)
+		m.oldValue = func(ctx context.Context) (*AudioReviewSession, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AudioReviewSession.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAudioReviewSession sets the old AudioReviewSession of the mutation.
+func withAudioReviewSession(node *AudioReviewSession) audioreviewsessionOption {
+	return func(m *AudioReviewSessionMutation) {
+		m.oldValue = func(context.Context) (*AudioReviewSession, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AudioReviewSessionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AudioReviewSessionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AudioReviewSession entities.
+func (m *AudioReviewSessionMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AudioReviewSessionMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AudioReviewSessionMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AudioReviewSession.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetLinkID sets the "link_id" field.
+func (m *AudioReviewSessionMutation) SetLinkID(u uuid.UUID) {
+	m.link_id = &u
+}
+
+// LinkID returns the value of the "link_id" field in the mutation.
+func (m *AudioReviewSessionMutation) LinkID() (r uuid.UUID, exists bool) {
+	v := m.link_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLinkID returns the old "link_id" field's value of the AudioReviewSession entity.
+// If the AudioReviewSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewSessionMutation) OldLinkID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLinkID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLinkID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkID: %w", err)
+	}
+	return oldValue.LinkID, nil
+}
+
+// ResetLinkID resets all changes to the "link_id" field.
+func (m *AudioReviewSessionMutation) ResetLinkID() {
+	m.link_id = nil
+}
+
+// SetEventID sets the "event_id" field.
+func (m *AudioReviewSessionMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *AudioReviewSessionMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the AudioReviewSession entity.
+// If the AudioReviewSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewSessionMutation) OldEventID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ClearEventID clears the value of the "event_id" field.
+func (m *AudioReviewSessionMutation) ClearEventID() {
+	m.event_id = nil
+	m.clearedFields[audioreviewsession.FieldEventID] = struct{}{}
+}
+
+// EventIDCleared returns if the "event_id" field was cleared in this mutation.
+func (m *AudioReviewSessionMutation) EventIDCleared() bool {
+	_, ok := m.clearedFields[audioreviewsession.FieldEventID]
+	return ok
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *AudioReviewSessionMutation) ResetEventID() {
+	m.event_id = nil
+	delete(m.clearedFields, audioreviewsession.FieldEventID)
+}
+
+// SetTitle sets the "title" field.
+func (m *AudioReviewSessionMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *AudioReviewSessionMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the AudioReviewSession entity.
+// If the AudioReviewSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewSessionMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *AudioReviewSessionMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetSource sets the "source" field.
+func (m *AudioReviewSessionMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *AudioReviewSessionMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the AudioReviewSession entity.
+// If the AudioReviewSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewSessionMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *AudioReviewSessionMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetCoverImagePath sets the "cover_image_path" field.
+func (m *AudioReviewSessionMutation) SetCoverImagePath(s string) {
+	m.cover_image_path = &s
+}
+
+// CoverImagePath returns the value of the "cover_image_path" field in the mutation.
+func (m *AudioReviewSessionMutation) CoverImagePath() (r string, exists bool) {
+	v := m.cover_image_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCoverImagePath returns the old "cover_image_path" field's value of the AudioReviewSession entity.
+// If the AudioReviewSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewSessionMutation) OldCoverImagePath(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCoverImagePath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCoverImagePath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCoverImagePath: %w", err)
+	}
+	return oldValue.CoverImagePath, nil
+}
+
+// ClearCoverImagePath clears the value of the "cover_image_path" field.
+func (m *AudioReviewSessionMutation) ClearCoverImagePath() {
+	m.cover_image_path = nil
+	m.clearedFields[audioreviewsession.FieldCoverImagePath] = struct{}{}
+}
+
+// CoverImagePathCleared returns if the "cover_image_path" field was cleared in this mutation.
+func (m *AudioReviewSessionMutation) CoverImagePathCleared() bool {
+	_, ok := m.clearedFields[audioreviewsession.FieldCoverImagePath]
+	return ok
+}
+
+// ResetCoverImagePath resets all changes to the "cover_image_path" field.
+func (m *AudioReviewSessionMutation) ResetCoverImagePath() {
+	m.cover_image_path = nil
+	delete(m.clearedFields, audioreviewsession.FieldCoverImagePath)
+}
+
+// SetCreatedByAdminID sets the "created_by_admin_id" field.
+func (m *AudioReviewSessionMutation) SetCreatedByAdminID(u uuid.UUID) {
+	m.created_by_admin_id = &u
+}
+
+// CreatedByAdminID returns the value of the "created_by_admin_id" field in the mutation.
+func (m *AudioReviewSessionMutation) CreatedByAdminID() (r uuid.UUID, exists bool) {
+	v := m.created_by_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedByAdminID returns the old "created_by_admin_id" field's value of the AudioReviewSession entity.
+// If the AudioReviewSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioReviewSessionMutation) OldCreatedByAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedByAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedByAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedByAdminID: %w", err)
+	}
+	return oldValue.CreatedByAdminID, nil
+}
+
+// ClearCreatedByAdminID clears the value of the "created_by_admin_id" field.
+func (m *AudioReviewSessionMutation) ClearCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	m.clearedFields[audioreviewsession.FieldCreatedByAdminID] = struct{}{}
+}
+
+// CreatedByAdminIDCleared returns if the "created_by_admin_id" field was cleared in this mutation.
+func (m *AudioReviewSessionMutation) CreatedByAdminIDCleared() bool {
+	_, ok := m.clearedFields[audioreviewsession.FieldCreatedByAdminID]
+	return ok
+}
+
+// ResetCreatedByAdminID resets all changes to the "created_by_admin_id" field.
+func (m *AudioReviewSessionMutation) ResetCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	delete(m.clearedFields, audioreviewsession.FieldCreatedByAdminID)
+}
+
+// Where appends a list predicates to the AudioReviewSessionMutation builder.
+func (m *AudioReviewSessionMutation) Where(ps ...predicate.AudioReviewSession) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AudioReviewSessionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AudioReviewSessionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AudioReviewSession, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AudioReviewSessionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AudioReviewSessionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AudioReviewSession).
+func (m *AudioReviewSessionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AudioReviewSessionMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.link_id != nil {
+		fields = append(fields, audioreviewsession.FieldLinkID)
+	}
+	if m.event_id != nil {
+		fields = append(fields, audioreviewsession.FieldEventID)
+	}
+	if m.title != nil {
+		fields = append(fields, audioreviewsession.FieldTitle)
+	}
+	if m.source != nil {
+		fields = append(fields, audioreviewsession.FieldSource)
+	}
+	if m.cover_image_path != nil {
+		fields = append(fields, audioreviewsession.FieldCoverImagePath)
+	}
+	if m.created_by_admin_id != nil {
+		fields = append(fields, audioreviewsession.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AudioReviewSessionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case audioreviewsession.FieldLinkID:
+		return m.LinkID()
+	case audioreviewsession.FieldEventID:
+		return m.EventID()
+	case audioreviewsession.FieldTitle:
+		return m.Title()
+	case audioreviewsession.FieldSource:
+		return m.Source()
+	case audioreviewsession.FieldCoverImagePath:
+		return m.CoverImagePath()
+	case audioreviewsession.FieldCreatedByAdminID:
+		return m.CreatedByAdminID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AudioReviewSessionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case audioreviewsession.FieldLinkID:
+		return m.OldLinkID(ctx)
+	case audioreviewsession.FieldEventID:
+		return m.OldEventID(ctx)
+	case audioreviewsession.FieldTitle:
+		return m.OldTitle(ctx)
+	case audioreviewsession.FieldSource:
+		return m.OldSource(ctx)
+	case audioreviewsession.FieldCoverImagePath:
+		return m.OldCoverImagePath(ctx)
+	case audioreviewsession.FieldCreatedByAdminID:
+		return m.OldCreatedByAdminID(ctx)
+	}
+	return nil, fmt.Errorf("unknown AudioReviewSession field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AudioReviewSessionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case audioreviewsession.FieldLinkID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinkID(v)
+		return nil
+	case audioreviewsession.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case audioreviewsession.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case audioreviewsession.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case audioreviewsession.FieldCoverImagePath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCoverImagePath(v)
+		return nil
+	case audioreviewsession.FieldCreatedByAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedByAdminID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AudioReviewSession field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AudioReviewSessionMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AudioReviewSessionMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AudioReviewSessionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AudioReviewSession numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AudioReviewSessionMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(audioreviewsession.FieldEventID) {
+		fields = append(fields, audioreviewsession.FieldEventID)
+	}
+	if m.FieldCleared(audioreviewsession.FieldCoverImagePath) {
+		fields = append(fields, audioreviewsession.FieldCoverImagePath)
+	}
+	if m.FieldCleared(audioreviewsession.FieldCreatedByAdminID) {
+		fields = append(fields, audioreviewsession.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AudioReviewSessionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AudioReviewSessionMutation) ClearField(name string) error {
+	switch name {
+	case audioreviewsession.FieldEventID:
+		m.ClearEventID()
+		return nil
+	case audioreviewsession.FieldCoverImagePath:
+		m.ClearCoverImagePath()
+		return nil
+	case audioreviewsession.FieldCreatedByAdminID:
+		m.ClearCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown AudioReviewSession nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AudioReviewSessionMutation) ResetField(name string) error {
+	switch name {
+	case audioreviewsession.FieldLinkID:
+		m.ResetLinkID()
+		return nil
+	case audioreviewsession.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case audioreviewsession.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case audioreviewsession.FieldSource:
+		m.ResetSource()
+		return nil
+	case audioreviewsession.FieldCoverImagePath:
+		m.ResetCoverImagePath()
+		return nil
+	case audioreviewsession.FieldCreatedByAdminID:
+		m.ResetCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown AudioReviewSession field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AudioReviewSessionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AudioReviewSessionMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AudioReviewSessionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AudioReviewSessionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AudioReviewSessionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AudioReviewSessionMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AudioReviewSessionMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AudioReviewSession unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AudioReviewSessionMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AudioReviewSession edge %s", name)
 }
 
 // EventMutation represents an operation that mutates the Event nodes in the graph.

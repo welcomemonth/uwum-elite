@@ -14,6 +14,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
@@ -93,6 +95,8 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			addonservice.Table:         addonservice.ValidColumn,
 			admin.Table:                admin.ValidColumn,
+			audioreviewitem.Table:      audioreviewitem.ValidColumn,
+			audioreviewsession.Table:   audioreviewsession.ValidColumn,
 			event.Table:                event.ValidColumn,
 			eventgroup.Table:           eventgroup.ValidColumn,
 			lotteryentry.Table:         lotteryentry.ValidColumn,
