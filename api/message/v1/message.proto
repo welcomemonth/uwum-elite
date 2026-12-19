@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package message.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/message/v1;messagev1";
+option java_multiple_files = true;
+option java_package = "api.message.v1";
+
+// MessageLog 是统一通知发送记录（短信等）。
+message MessageLog {
+  string id = 1;
+  // scene 例如 lottery_remind / lottery_result / refund_result
+  string scene = 2;
+  // target_type 例如 lottery_entry / registration / refund_ticket
+  string target_type = 3;
+  string target_id = 4;
+  string user_id = 5;
+  // phone_masked 为脱敏手机号
+  string phone_masked = 6;
+  // template 是短信模板 CODE
+  string template = 7;
+  string dedupe_key = 8;
+  // status 取值：pending / sent / failed
+  string status = 9;
+  int32 attempts = 10;
+  string last_error = 11;
+  google.protobuf.Timestamp scheduled_at = 12;
+  google.protobuf.Timestamp sent_at = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+}
+
+message MessageLogSet {
+  repeated MessageLog messages = 1;
+  string next_page_token = 2;
+}
+
+message ListMessagesRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  string scene = 3;
+  string status = 4;
+  string target_type = 5;
+  string target_id = 6;
+}
+
+message GetMessageRequest {
+  string id = 1;
+}
+
+message CreateMessageRequest {
+  string scene = 1;
+  string target_type = 2;
+  string target_id = 3;
+  string user_id = 4;
+  string phone = 5;
+  string template = 6;
+  // dedupe_key 非空时相同幂等键返回已有记录
+  string dedupe_key = 7;
+  google.protobuf.Timestamp scheduled_at = 8;
+}
+
+message SendMessageRequest {
+  string id = 1;
+}
+
+message DispatchMessagesRequest {
+  // limit 单次最多处理条数，默认 20，最大 100
+  int32 limit = 1;
+}
+
+message DispatchMessagesResponse {
+  int32 sent = 1;
+  int32 failed = 2;
+  int32 total = 3;
+}
+
+// MessageService 是统一通知领域契约，不带 HTTP 注解。
+service MessageService {
+  rpc ListMessages(ListMessagesRequest) returns (MessageLogSet) {}
+  rpc GetMessage(GetMessageRequest) returns (MessageLog) {}
+  rpc CreateMessage(CreateMessageRequest) returns (MessageLog) {}
+  rpc SendMessage(SendMessageRequest) returns (MessageLog) {}
+  rpc DispatchMessages(DispatchMessagesRequest) returns (DispatchMessagesResponse) {}
+}

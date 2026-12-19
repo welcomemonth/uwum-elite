@@ -1242,6 +1242,121 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/material.v1.MissingMaterialItemSet'
+    /v1/messages:
+        get:
+            tags:
+                - MessageService
+            operationId: MessageService_ListMessages
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: scene
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: targetType
+                  in: query
+                  schema:
+                    type: string
+                - name: targetId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/message.v1.MessageLogSet'
+        post:
+            tags:
+                - MessageService
+            operationId: MessageService_CreateMessage
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/message.v1.CreateMessageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/message.v1.MessageLog'
+    /v1/messages/dispatch:
+        post:
+            tags:
+                - MessageService
+            operationId: MessageService_DispatchMessages
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/message.v1.DispatchMessagesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/message.v1.DispatchMessagesResponse'
+    /v1/messages/{id}:
+        get:
+            tags:
+                - MessageService
+            operationId: MessageService_GetMessage
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/message.v1.MessageLog'
+    /v1/messages/{id}/send:
+        post:
+            tags:
+                - MessageService
+            operationId: MessageService_SendMessage
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/message.v1.SendMessageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/message.v1.MessageLog'
     /v1/orders:
         get:
             tags:
@@ -3691,6 +3806,104 @@ components:
                     type: string
                 specialReq:
                     type: string
+        message.v1.CreateMessageRequest:
+            type: object
+            properties:
+                scene:
+                    type: string
+                targetType:
+                    type: string
+                targetId:
+                    type: string
+                userId:
+                    type: string
+                phone:
+                    type: string
+                template:
+                    type: string
+                dedupeKey:
+                    type: string
+                    description: dedupe_key 非空时相同幂等键返回已有记录
+                scheduledAt:
+                    type: string
+                    format: date-time
+        message.v1.DispatchMessagesRequest:
+            type: object
+            properties:
+                limit:
+                    type: integer
+                    description: limit 单次最多处理条数，默认 20，最大 100
+                    format: int32
+        message.v1.DispatchMessagesResponse:
+            type: object
+            properties:
+                sent:
+                    type: integer
+                    format: int32
+                failed:
+                    type: integer
+                    format: int32
+                total:
+                    type: integer
+                    format: int32
+        message.v1.MessageLog:
+            type: object
+            properties:
+                id:
+                    type: string
+                scene:
+                    type: string
+                    description: scene 例如 lottery_remind / lottery_result / refund_result
+                targetType:
+                    type: string
+                    description: target_type 例如 lottery_entry / registration / refund_ticket
+                targetId:
+                    type: string
+                userId:
+                    type: string
+                phoneMasked:
+                    type: string
+                    description: phone_masked 为脱敏手机号
+                template:
+                    type: string
+                    description: template 是短信模板 CODE
+                dedupeKey:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：pending / sent / failed
+                attempts:
+                    type: integer
+                    format: int32
+                lastError:
+                    type: string
+                scheduledAt:
+                    type: string
+                    format: date-time
+                sentAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: MessageLog 是统一通知发送记录（短信等）。
+        message.v1.MessageLogSet:
+            type: object
+            properties:
+                messages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/message.v1.MessageLog'
+                nextPageToken:
+                    type: string
+        message.v1.SendMessageRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         order.v1.CancelOrderRequest:
             type: object
             properties:
@@ -5101,6 +5314,8 @@ tags:
       description: |-
         MaterialService 是后台报名资料管理的 BFF，只声明 HTTP 绑定。
          证件照/音频上传接口使用 multipart/form-data，由服务端原始路由注册。
+    - name: MessageService
+      description: MessageService 是通知记录管理端的 BFF，只声明 HTTP 绑定。
     - name: OrderService
       description: OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
     - name: PaymentService

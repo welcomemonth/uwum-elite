@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package message.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/message/v1;messagev1";
+option java_multiple_files = true;
+option java_package = "api.message.v1";
+
+// ErrorReason 是通知域错误的稳定标识。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 通知记录不存在
+  MESSAGE_NOT_FOUND = 1;
+  // 通知 ID 不是合法 UUID
+  INVALID_MESSAGE_ID = 2;
+  // 字段校验失败（场景、目标、手机号等）
+  INVALID_MESSAGE_PARAMETER = 3;
+  // 已达到最大发送重试次数
+  MESSAGE_ATTEMPTS_EXCEEDED = 4;
+}

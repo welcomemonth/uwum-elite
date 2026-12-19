@@ -1934,6 +1934,199 @@ export type materialv1_MaterialContactSet = {
   contacts: materialv1_MaterialContact[] | undefined;
 };
 
+// MessageService 是通知记录管理端的 BFF，只声明 HTTP 绑定。
+export interface MessageService {
+  ListMessages(request: messagev1_ListMessagesRequest): Promise<messagev1_MessageLogSet>;
+  GetMessage(request: messagev1_GetMessageRequest): Promise<messagev1_MessageLog>;
+  CreateMessage(request: messagev1_CreateMessageRequest): Promise<messagev1_MessageLog>;
+  SendMessage(request: messagev1_SendMessageRequest): Promise<messagev1_MessageLog>;
+  DispatchMessages(request: messagev1_DispatchMessagesRequest): Promise<messagev1_DispatchMessagesResponse>;
+}
+
+export function createMessageServiceClient(
+  handler: RequestHandler
+): MessageService {
+  return {
+    ListMessages(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/messages`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.scene) {
+        queryParams.push(`scene=${encodeURIComponent(request.scene.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      if (request.targetType) {
+        queryParams.push(`targetType=${encodeURIComponent(request.targetType.toString())}`)
+      }
+      if (request.targetId) {
+        queryParams.push(`targetId=${encodeURIComponent(request.targetId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "MessageService",
+        method: "ListMessages",
+      }) as Promise<messagev1_MessageLogSet>;
+    },
+    GetMessage(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/messages/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "MessageService",
+        method: "GetMessage",
+      }) as Promise<messagev1_MessageLog>;
+    },
+    CreateMessage(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/messages`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "MessageService",
+        method: "CreateMessage",
+      }) as Promise<messagev1_MessageLog>;
+    },
+    SendMessage(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/messages/${request.id}/send`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "MessageService",
+        method: "SendMessage",
+      }) as Promise<messagev1_MessageLog>;
+    },
+    DispatchMessages(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/messages/dispatch`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "MessageService",
+        method: "DispatchMessages",
+      }) as Promise<messagev1_DispatchMessagesResponse>;
+    },
+  };
+}
+export type messagev1_ListMessagesRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  scene: string | undefined;
+  status: string | undefined;
+  targetType: string | undefined;
+  targetId: string | undefined;
+};
+
+export type messagev1_MessageLogSet = {
+  messages: messagev1_MessageLog[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// MessageLog 是统一通知发送记录（短信等）。
+export type messagev1_MessageLog = {
+  id: string | undefined;
+  // scene 例如 lottery_remind / lottery_result / refund_result
+  scene: string | undefined;
+  // target_type 例如 lottery_entry / registration / refund_ticket
+  targetType: string | undefined;
+  targetId: string | undefined;
+  userId: string | undefined;
+  // phone_masked 为脱敏手机号
+  phoneMasked: string | undefined;
+  // template 是短信模板 CODE
+  template: string | undefined;
+  dedupeKey: string | undefined;
+  // status 取值：pending / sent / failed
+  status: string | undefined;
+  attempts: number | undefined;
+  lastError: string | undefined;
+  scheduledAt: wellKnownTimestamp | undefined;
+  sentAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type messagev1_GetMessageRequest = {
+  id: string | undefined;
+};
+
+export type messagev1_CreateMessageRequest = {
+  scene: string | undefined;
+  targetType: string | undefined;
+  targetId: string | undefined;
+  userId: string | undefined;
+  phone: string | undefined;
+  template: string | undefined;
+  // dedupe_key 非空时相同幂等键返回已有记录
+  dedupeKey: string | undefined;
+  scheduledAt: wellKnownTimestamp | undefined;
+};
+
+export type messagev1_SendMessageRequest = {
+  id: string | undefined;
+};
+
+export type messagev1_DispatchMessagesRequest = {
+  // limit 单次最多处理条数，默认 20，最大 100
+  limit: number | undefined;
+};
+
+export type messagev1_DispatchMessagesResponse = {
+  sent: number | undefined;
+  failed: number | undefined;
+  total: number | undefined;
+};
+
 // OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
 export interface OrderService {
   ListOrders(request: orderv1_ListOrdersRequest): Promise<orderv1_OrderSet>;

@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "message/v1/message.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// MessageService 是通知记录管理端的 BFF，只声明 HTTP 绑定。
+service MessageService {
+  rpc ListMessages (message.v1.ListMessagesRequest) returns (message.v1.MessageLogSet) {
+    option (google.api.http) = {
+      get: "/v1/messages"
+    };
+  }
+
+  rpc GetMessage (message.v1.GetMessageRequest) returns (message.v1.MessageLog) {
+    option (google.api.http) = {
+      get: "/v1/messages/{id}"
+    };
+  }
+
+  rpc CreateMessage (message.v1.CreateMessageRequest) returns (message.v1.MessageLog) {
+    option (google.api.http) = {
+      post: "/v1/messages"
+      body: "*"
+    };
+  }
+
+  rpc SendMessage (message.v1.SendMessageRequest) returns (message.v1.MessageLog) {
+    option (google.api.http) = {
+      post: "/v1/messages/{id}/send"
+      body: "*"
+    };
+  }
+
+  rpc DispatchMessages (message.v1.DispatchMessagesRequest) returns (message.v1.DispatchMessagesResponse) {
+    option (google.api.http) = {
+      post: "/v1/messages/dispatch"
+      body: "*"
+    };
+  }
+}
