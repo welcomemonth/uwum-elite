@@ -33072,6 +33072,7 @@ type RefundTicketMutation struct {
 	handler_id          *uuid.UUID
 	reject_reason       *string
 	handled_at          *time.Time
+	refund_id           *string
 	created_by_admin_id *uuid.UUID
 	clearedFields       map[string]struct{}
 	done                bool
@@ -33651,6 +33652,55 @@ func (m *RefundTicketMutation) ResetHandledAt() {
 	delete(m.clearedFields, refundticket.FieldHandledAt)
 }
 
+// SetRefundID sets the "refund_id" field.
+func (m *RefundTicketMutation) SetRefundID(s string) {
+	m.refund_id = &s
+}
+
+// RefundID returns the value of the "refund_id" field in the mutation.
+func (m *RefundTicketMutation) RefundID() (r string, exists bool) {
+	v := m.refund_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRefundID returns the old "refund_id" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldRefundID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRefundID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRefundID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefundID: %w", err)
+	}
+	return oldValue.RefundID, nil
+}
+
+// ClearRefundID clears the value of the "refund_id" field.
+func (m *RefundTicketMutation) ClearRefundID() {
+	m.refund_id = nil
+	m.clearedFields[refundticket.FieldRefundID] = struct{}{}
+}
+
+// RefundIDCleared returns if the "refund_id" field was cleared in this mutation.
+func (m *RefundTicketMutation) RefundIDCleared() bool {
+	_, ok := m.clearedFields[refundticket.FieldRefundID]
+	return ok
+}
+
+// ResetRefundID resets all changes to the "refund_id" field.
+func (m *RefundTicketMutation) ResetRefundID() {
+	m.refund_id = nil
+	delete(m.clearedFields, refundticket.FieldRefundID)
+}
+
 // SetCreatedByAdminID sets the "created_by_admin_id" field.
 func (m *RefundTicketMutation) SetCreatedByAdminID(u uuid.UUID) {
 	m.created_by_admin_id = &u
@@ -33734,7 +33784,7 @@ func (m *RefundTicketMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RefundTicketMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, refundticket.FieldCreatedAt)
 	}
@@ -33767,6 +33817,9 @@ func (m *RefundTicketMutation) Fields() []string {
 	}
 	if m.handled_at != nil {
 		fields = append(fields, refundticket.FieldHandledAt)
+	}
+	if m.refund_id != nil {
+		fields = append(fields, refundticket.FieldRefundID)
 	}
 	if m.created_by_admin_id != nil {
 		fields = append(fields, refundticket.FieldCreatedByAdminID)
@@ -33801,6 +33854,8 @@ func (m *RefundTicketMutation) Field(name string) (ent.Value, bool) {
 		return m.RejectReason()
 	case refundticket.FieldHandledAt:
 		return m.HandledAt()
+	case refundticket.FieldRefundID:
+		return m.RefundID()
 	case refundticket.FieldCreatedByAdminID:
 		return m.CreatedByAdminID()
 	}
@@ -33834,6 +33889,8 @@ func (m *RefundTicketMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldRejectReason(ctx)
 	case refundticket.FieldHandledAt:
 		return m.OldHandledAt(ctx)
+	case refundticket.FieldRefundID:
+		return m.OldRefundID(ctx)
 	case refundticket.FieldCreatedByAdminID:
 		return m.OldCreatedByAdminID(ctx)
 	}
@@ -33922,6 +33979,13 @@ func (m *RefundTicketMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHandledAt(v)
 		return nil
+	case refundticket.FieldRefundID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRefundID(v)
+		return nil
 	case refundticket.FieldCreatedByAdminID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
@@ -33986,6 +34050,9 @@ func (m *RefundTicketMutation) ClearedFields() []string {
 	if m.FieldCleared(refundticket.FieldHandledAt) {
 		fields = append(fields, refundticket.FieldHandledAt)
 	}
+	if m.FieldCleared(refundticket.FieldRefundID) {
+		fields = append(fields, refundticket.FieldRefundID)
+	}
 	if m.FieldCleared(refundticket.FieldCreatedByAdminID) {
 		fields = append(fields, refundticket.FieldCreatedByAdminID)
 	}
@@ -34014,6 +34081,9 @@ func (m *RefundTicketMutation) ClearField(name string) error {
 		return nil
 	case refundticket.FieldHandledAt:
 		m.ClearHandledAt()
+		return nil
+	case refundticket.FieldRefundID:
+		m.ClearRefundID()
 		return nil
 	case refundticket.FieldCreatedByAdminID:
 		m.ClearCreatedByAdminID()
@@ -34058,6 +34128,9 @@ func (m *RefundTicketMutation) ResetField(name string) error {
 		return nil
 	case refundticket.FieldHandledAt:
 		m.ResetHandledAt()
+		return nil
+	case refundticket.FieldRefundID:
+		m.ResetRefundID()
 		return nil
 	case refundticket.FieldCreatedByAdminID:
 		m.ResetCreatedByAdminID()

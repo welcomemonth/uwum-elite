@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
+	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
 	userbiz "github.com/welcomemonth/uwum-elite/internal/biz/user"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
@@ -27,6 +28,19 @@ func NewWechatPayGateway() (wechatpay.Gateway, error) {
 // NewPaymentGateway 将完整 Gateway 适配为支付子接口注入 biz。
 func NewPaymentGateway(gw wechatpay.Gateway) wechatpay.PaymentGateway {
 	return gw
+}
+
+// NewRefundGateway 将完整 Gateway 适配为退款子接口注入 biz。
+func NewRefundGateway(gw wechatpay.Gateway) wechatpay.RefundGateway {
+	return gw
+}
+
+// NewRefundOptions 从环境变量读取退款配置。
+// 后台模拟退款完成接口仅在显式 WECHAT_PAY_MOCK=1 或 APP_ENV=dev 时开放。
+func NewRefundOptions() refundbiz.RefundOptions {
+	cfg := wechatpay.LoadConfigFromEnv()
+	allowMockComplete := cfg.Mock || os.Getenv("APP_ENV") == "dev"
+	return refundbiz.RefundOptions{NotifyURL: cfg.RefundNotifyURL, AllowMockComplete: allowMockComplete}
 }
 
 // NewPrepayOptions 从环境变量读取预下单配置。

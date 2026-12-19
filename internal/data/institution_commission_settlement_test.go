@@ -183,7 +183,7 @@ func TestRefundComplete_ReversesPendingAndSettledCommissionInSameTx(t *testing.T
 	if _, err := refundRepo.ApproveRefund(ctx, ticketA.ID, 49000, adminID, now); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := refundRepo.CompleteRefund(ctx, ticketA.ID, "RX89011", now); err != nil {
+	if _, _, err := refundRepo.CompleteRefund(ctx, ticketA.ID, "RX89011", nil, now); err != nil {
 		t.Fatalf("部分退款完成失败: %v", err)
 	}
 	gotA, _ := NewCommissionRepo(d).FindByID(ctx, cA.ID)
@@ -215,7 +215,7 @@ func TestRefundComplete_ReversesPendingAndSettledCommissionInSameTx(t *testing.T
 	if _, err := refundRepo.ApproveRefund(ctx, ticketB.ID, 50000, adminID, now); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := refundRepo.CompleteRefund(ctx, ticketB.ID, "RX89012", now); err != nil {
+	if _, _, err := refundRepo.CompleteRefund(ctx, ticketB.ID, "RX89012", nil, now); err != nil {
 		t.Fatalf("全额退款完成失败: %v", err)
 	}
 	gotB, _ := NewCommissionRepo(d).FindByID(ctx, cB.ID)
@@ -263,7 +263,7 @@ func TestRefundComplete_ReversesPendingAndSettledCommissionInSameTx(t *testing.T
 	if _, err := refundRepo.ApproveRefund(ctx, ticketC.ID, 49000, adminID, now); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := refundRepo.CompleteRefund(ctx, ticketC.ID, "RX89013", now); err != nil {
+	if _, _, err := refundRepo.CompleteRefund(ctx, ticketC.ID, "RX89013", nil, now); err != nil {
 		t.Fatalf("已结算部分退款完成失败: %v", err)
 	}
 	gotC, _ := NewCommissionRepo(d).FindByID(ctx, cC.ID)
@@ -316,7 +316,7 @@ func TestRefundComplete_ReversesPendingAndSettledCommissionInSameTx(t *testing.T
 	if _, err := refundRepo.ApproveRefund(ctx, ticketD.ID, 98000, adminID, now); err != nil {
 		t.Fatal(err)
 	}
-	_, err = refundRepo.CompleteRefund(ctx, ticketD.ID, "RX89015", now)
+	_, _, err = refundRepo.CompleteRefund(ctx, ticketD.ID, "RX89015", nil, now)
 	requireCommissionDataReason(t, err, institutionbiz.ErrInstitutionBalanceInsufficient)
 	if got, _ := refundRepo.FindByID(ctx, ticketD.ID); got.Status != refundbiz.StatusApproved {
 		t.Fatalf("回滚后工单应保持 approved: %+v", got)
@@ -338,7 +338,7 @@ func TestRefundComplete_ReversesPendingAndSettledCommissionInSameTx(t *testing.T
 		SetPendingAmount(9800).Save(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := refundRepo.CompleteRefund(ctx, ticketD.ID, "RX89015", now); err != nil {
+	if _, _, err := refundRepo.CompleteRefund(ctx, ticketD.ID, "RX89015", nil, now); err != nil {
 		t.Fatalf("恢复余额后重试退款完成失败: %v", err)
 	}
 	if got, _ := NewCommissionRepo(d).FindByID(ctx, cD.ID); got.Status != institutionbiz.CommissionStatusCanceled {

@@ -1339,6 +1339,7 @@ var (
 		{Name: "handler_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "reject_reason", Type: field.TypeString, Nullable: true},
 		{Name: "handled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "refund_id", Type: field.TypeString, Nullable: true},
 		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
 	}
 	// RefundTicketsTable holds the schema information for the "refund_tickets" table.
@@ -1356,6 +1357,14 @@ var (
 				Name:    "uq_refund_tickets_ticket_no",
 				Unique:  true,
 				Columns: []*schema.Column{RefundTicketsColumns[3]},
+			},
+			{
+				Name:    "uq_refund_tickets_refund_id",
+				Unique:  true,
+				Columns: []*schema.Column{RefundTicketsColumns[12]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "refund_id IS NOT NULL",
+				},
 			},
 			{
 				Name:    "idx_refund_tickets_order",

@@ -33,11 +33,15 @@
 | `WECHAT_PAY_SUB_MCH_ID` | 服务商模式子商户号（可选） |
 | `WECHAT_PAY_PROXY_HOST` | 覆盖 gopay 默认域名（可选） |
 
-真实模式要求：`MchID/AppID/APIv3Key(32字节)/MchCertSerialNo/MchPrivateKeyPath/NotifyURL` 必填，且三种回调验签材料任选其一。`APP_ENV=dev` 且材料缺失/不可读时 `NewGatewayFromEnv` 自动回退 mock；`APP_ENV=prod` 直接报错。
+真实模式要求：`MchID/AppID/APIv3Key(32字节)/MchCertSerialNo/MchPrivateKeyPath/NotifyURL/RefundNotifyURL` 必填，且三种回调验签材料任选其一。`APP_ENV=dev` 且材料缺失/不可读时 `NewGatewayFromEnv` 自动回退 mock；`APP_ENV=prod` 直接报错。
 
 ### 服务接入（T13）
 
 `internal/data/wechatpay.go` 的 `NewWechatPayGateway()` 直接委托 `NewGatewayFromEnv()` 并注册进 Wire：`WECHAT_PAY_MOCK=1` 显式启用 mock；仅 `APP_ENV=dev` 且支付材料缺失/不可读时自动回退 mock；其他环境（`APP_ENV` 未设置、staging、prod 等）缺配置直接启动失败，不静默降级。本地与端到端脚本需显式设置 `WECHAT_PAY_MOCK=1`（或 `APP_ENV=dev`）。后台模拟支付回调接口仅在 `WECHAT_PAY_MOCK=1` 或 `APP_ENV=dev` 时开放，真实模式返回 `PAYMENT_MOCK_NOTIFY_DISABLED`。预下单接口读取 `WECHAT_PAY_NOTIFY_URL` 作为 `notify_url` 默认值，`prepay_id` 持久化在 `orders.prepay_id`，重复预下单复用并调用 `PayParams` 重新生成调起参数。
+
+### 退款接入（T15）
+
+`internal/data/wechatpay.go` 注册 `NewRefundGateway` / `NewRefundOptions`：同意退款时调用 `RefundGateway.Refund`，以工单号 `ticket_no` 作为 `out_refund_no`（重试复用同一单号幂等），受理成功后把微信 `refund_id` 持久化到 `refund_tickets.refund_id`（部分唯一）。退款回调地址由 `WECHAT_PAY_REFUND_NOTIFY_URL` 配置，路由 `POST /v1/payments/wechat/refund-notify` 免登录并验签解密后处理：`SUCCESS` 同事务推进工单/订单/报名/名额、写/补齐退款流水、接入 T09 佣金冲正并入队 `message_logs(scene=refund_result)`；`CLOSED/ABNORMAL` 回退 `refund_failed`/订单 `paid`、流水 `failed` 并允许重试，迟到的成功回调仍以成功为准。后台 `complete` 模拟入口仅在 `WECHAT_PAY_MOCK=1` 或 `APP_ENV=dev` 时开放。
 
 ## 接口速览
 

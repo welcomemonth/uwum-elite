@@ -16,7 +16,17 @@ export type ErrorReason =
   // 工单或订单当前状态不允许该操作
   | "INVALID_REFUND_TICKET_STATUS"
   // 工单号生成冲突（服务端重试耗尽）
-  | "REFUND_TICKET_NO_CONFLICT";
+  | "REFUND_TICKET_NO_CONFLICT"
+  // 微信退款网关调用失败（工单置 refund_failed，可重试）
+  | "REFUND_GATEWAY_FAILED"
+  // 微信退款回调验签或解密失败
+  | "REFUND_NOTIFY_REJECTED"
+  // 微信退款回调金额或订单号与工单不一致
+  | "REFUND_AMOUNT_MISMATCH"
+  // 微信退款单号冲突
+  | "REFUND_ID_CONFLICT"
+  // 后台模拟退款完成接口仅在本地/测试环境开放
+  | "REFUND_MOCK_COMPLETE_DISABLED";
 // RefundTicket 是退款工单。
 export type RefundTicket = {
   id: string | undefined;
@@ -35,6 +45,8 @@ export type RefundTicket = {
   createdByAdminId: string | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
+  // refund_id 是微信退款单号（申请退款受理后持久化）
+  refundId: string | undefined;
 };
 
 // Encoded using RFC 3339, where generated output will always be Z-normalized

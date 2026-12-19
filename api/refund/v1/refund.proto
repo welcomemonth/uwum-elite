@@ -26,6 +26,8 @@ message RefundTicket {
   string created_by_admin_id = 11;
   google.protobuf.Timestamp created_at = 12;
   google.protobuf.Timestamp updated_at = 13;
+  // refund_id 是微信退款单号（申请退款受理后持久化）
+  string refund_id = 14;
 }
 
 message RefundTicketSet {

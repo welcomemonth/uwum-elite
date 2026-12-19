@@ -122,7 +122,7 @@ func IsPublicRoute(method, path string) bool {
 	if method == http.MethodPost {
 		switch path {
 		case "/v1/admins/login", "/v1/auth/wx-login", "/v1/institution/auth/login",
-			"/v1/payments/wechat/notify":
+			"/v1/payments/wechat/notify", "/v1/payments/wechat/refund-notify":
 			return true
 		}
 		return false

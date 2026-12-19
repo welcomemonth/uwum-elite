@@ -71,6 +71,10 @@ func (RefundTicket) Fields() []ent.Field {
 			Comment("处理时间").
 			Optional().
 			Nillable(),
+		field.String("refund_id").
+			Comment("微信退款单号（申请退款受理后持久化）").
+			Optional().
+			Nillable(),
 		field.UUID("created_by_admin_id", uuid.Nil).
 			Comment("登记管理员").
 			Optional().
@@ -82,6 +86,11 @@ func (RefundTicket) Fields() []ent.Field {
 func (RefundTicket) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("ticket_no").Unique().StorageKey("uq_refund_tickets_ticket_no"),
+		// 微信退款单号唯一（为空不约束）
+		index.Fields("refund_id").
+			Unique().
+			StorageKey("uq_refund_tickets_refund_id").
+			Annotations(entsql.IndexWhere("refund_id IS NOT NULL")),
 		index.Fields("order_id").StorageKey("idx_refund_tickets_order"),
 		index.Fields("status").StorageKey("idx_refund_tickets_status"),
 	}

@@ -2,8 +2,12 @@ package service
 
 import (
 	"context"
+	"io"
+	"net/http"
 	"strings"
 
+	kerrors "github.com/go-kratos/kratos/v3/errors"
+	httpk "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	refundv1 "github.com/welcomemonth/uwum-elite/api/refund/v1"
@@ -41,6 +45,9 @@ func convertRefundTicket(t *refundbiz.RefundTicket) *refundv1.RefundTicket {
 	}
 	if t.CreatedByAdminID != nil {
 		out.CreatedByAdminId = t.CreatedByAdminID.String()
+	}
+	if t.RefundID != nil {
+		out.RefundId = *t.RefundID
 	}
 	return out
 }
@@ -228,7 +235,7 @@ func (s *RefundTicketService) FailRefund(ctx context.Context, req *refundv1.Fail
 	return convertRefundTicket(updated), nil
 }
 
-// CompleteRefund 实现退款完成（模拟微信退款成功回调）。
+// CompleteRefund 实现退款完成（后台模拟微信退款成功回调，仅 mock/dev 环境开放）。
 func (s *RefundTicketService) CompleteRefund(ctx context.Context, req *refundv1.CompleteRefundRequest) (*refundv1.RefundTicket, error) {
 	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
@@ -242,4 +249,34 @@ func (s *RefundTicketService) CompleteRefund(ctx context.Context, req *refundv1.
 		return nil, err
 	}
 	return convertRefundTicket(updated), nil
+}
+
+// WechatRefundNotifyHTTP 处理微信退款结果回调（免登录）：验签解密后按 refund_status
+// 幂等推进工单/订单/报名/名额/佣金冲正；成功返回微信协议 {"code":"SUCCESS","message":"成功"}。
+func (s *RefundTicketService) WechatRefundNotifyHTTP(ctx httpk.Context) error {
+	r := ctx.Request()
+	w := ctx.Response()
+	r.Body = http.MaxBytesReader(w, r.Body, maxWechatNotifyBodyBytes)
+	rawBody, err := io.ReadAll(r.Body)
+	if err != nil || len(strings.TrimSpace(string(rawBody))) == 0 {
+		writeWechatNotifyResponse(w, http.StatusBadRequest, "FAIL", "回调报文为空或超出限制")
+		return nil
+	}
+	if _, err := s.uc.HandleWechatRefundNotify(r.Context(), r.Header.Clone(), rawBody); err != nil {
+		status := http.StatusInternalServerError
+		message := "退款回调处理失败"
+		switch {
+		case kerrors.Is(err, refundbiz.ErrRefundNotifyRejected):
+			status = http.StatusUnauthorized
+			message = "签名验证失败"
+		case kerrors.Is(err, refundbiz.ErrRefundAmountMismatch):
+			message = "退款金额或订单信息不一致"
+		case kerrors.Is(err, refundbiz.ErrRefundIDConflict):
+			message = "微信退款单号不一致"
+		}
+		writeWechatNotifyResponse(w, status, "FAIL", message)
+		return nil
+	}
+	writeWechatNotifyResponse(w, http.StatusOK, "SUCCESS", "成功")
+	return nil
 }

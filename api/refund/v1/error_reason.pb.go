@@ -38,18 +38,33 @@ const (
 	ErrorReason_INVALID_REFUND_TICKET_STATUS ErrorReason = 5
 	// 工单号生成冲突（服务端重试耗尽）
 	ErrorReason_REFUND_TICKET_NO_CONFLICT ErrorReason = 6
+	// 微信退款网关调用失败（工单置 refund_failed，可重试）
+	ErrorReason_REFUND_GATEWAY_FAILED ErrorReason = 7
+	// 微信退款回调验签或解密失败
+	ErrorReason_REFUND_NOTIFY_REJECTED ErrorReason = 8
+	// 微信退款回调金额或订单号与工单不一致
+	ErrorReason_REFUND_AMOUNT_MISMATCH ErrorReason = 9
+	// 微信退款单号冲突
+	ErrorReason_REFUND_ID_CONFLICT ErrorReason = 10
+	// 后台模拟退款完成接口仅在本地/测试环境开放
+	ErrorReason_REFUND_MOCK_COMPLETE_DISABLED ErrorReason = 11
 )
 
 // Enum value maps for ErrorReason.
 var (
 	ErrorReason_name = map[int32]string{
-		0: "ERROR_REASON_UNSPECIFIED",
-		1: "REFUND_TICKET_NOT_FOUND",
-		2: "INVALID_REFUND_TICKET_ID",
-		3: "INVALID_REFUND_TICKET_PARAMETER",
-		4: "REFUND_TICKET_ALREADY_EXISTS",
-		5: "INVALID_REFUND_TICKET_STATUS",
-		6: "REFUND_TICKET_NO_CONFLICT",
+		0:  "ERROR_REASON_UNSPECIFIED",
+		1:  "REFUND_TICKET_NOT_FOUND",
+		2:  "INVALID_REFUND_TICKET_ID",
+		3:  "INVALID_REFUND_TICKET_PARAMETER",
+		4:  "REFUND_TICKET_ALREADY_EXISTS",
+		5:  "INVALID_REFUND_TICKET_STATUS",
+		6:  "REFUND_TICKET_NO_CONFLICT",
+		7:  "REFUND_GATEWAY_FAILED",
+		8:  "REFUND_NOTIFY_REJECTED",
+		9:  "REFUND_AMOUNT_MISMATCH",
+		10: "REFUND_ID_CONFLICT",
+		11: "REFUND_MOCK_COMPLETE_DISABLED",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":        0,
@@ -59,6 +74,11 @@ var (
 		"REFUND_TICKET_ALREADY_EXISTS":    4,
 		"INVALID_REFUND_TICKET_STATUS":    5,
 		"REFUND_TICKET_NO_CONFLICT":       6,
+		"REFUND_GATEWAY_FAILED":           7,
+		"REFUND_NOTIFY_REJECTED":          8,
+		"REFUND_AMOUNT_MISMATCH":          9,
+		"REFUND_ID_CONFLICT":              10,
+		"REFUND_MOCK_COMPLETE_DISABLED":   11,
 	}
 )
 
@@ -93,7 +113,7 @@ var File_refund_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_refund_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"\x1crefund/v1/error_reason.proto\x12\trefund.v1*\xee\x01\n" +
+	"\x1crefund/v1/error_reason.proto\x12\trefund.v1*\xfc\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17REFUND_TICKET_NOT_FOUND\x10\x01\x12\x1c\n" +
@@ -101,7 +121,13 @@ const file_refund_v1_error_reason_proto_rawDesc = "" +
 	"\x1fINVALID_REFUND_TICKET_PARAMETER\x10\x03\x12 \n" +
 	"\x1cREFUND_TICKET_ALREADY_EXISTS\x10\x04\x12 \n" +
 	"\x1cINVALID_REFUND_TICKET_STATUS\x10\x05\x12\x1d\n" +
-	"\x19REFUND_TICKET_NO_CONFLICT\x10\x06BL\n" +
+	"\x19REFUND_TICKET_NO_CONFLICT\x10\x06\x12\x19\n" +
+	"\x15REFUND_GATEWAY_FAILED\x10\a\x12\x1a\n" +
+	"\x16REFUND_NOTIFY_REJECTED\x10\b\x12\x1a\n" +
+	"\x16REFUND_AMOUNT_MISMATCH\x10\t\x12\x16\n" +
+	"\x12REFUND_ID_CONFLICT\x10\n" +
+	"\x12!\n" +
+	"\x1dREFUND_MOCK_COMPLETE_DISABLED\x10\vBL\n" +
 	"\rapi.refund.v1P\x01Z9github.com/welcomemonth/uwum-elite/api/refund/v1;refundv1b\x06proto3"
 
 var (

@@ -110,6 +110,11 @@ func HandledAt(v time.Time) predicate.RefundTicket {
 	return predicate.RefundTicket(sql.FieldEQ(FieldHandledAt, v))
 }
 
+// RefundID applies equality check predicate on the "refund_id" field. It's identical to RefundIDEQ.
+func RefundID(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldEQ(FieldRefundID, v))
+}
+
 // CreatedByAdminID applies equality check predicate on the "created_by_admin_id" field. It's identical to CreatedByAdminIDEQ.
 func CreatedByAdminID(v uuid.UUID) predicate.RefundTicket {
 	return predicate.RefundTicket(sql.FieldEQ(FieldCreatedByAdminID, v))
@@ -718,6 +723,81 @@ func HandledAtIsNil() predicate.RefundTicket {
 // HandledAtNotNil applies the NotNil predicate on the "handled_at" field.
 func HandledAtNotNil() predicate.RefundTicket {
 	return predicate.RefundTicket(sql.FieldNotNull(FieldHandledAt))
+}
+
+// RefundIDEQ applies the EQ predicate on the "refund_id" field.
+func RefundIDEQ(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldEQ(FieldRefundID, v))
+}
+
+// RefundIDNEQ applies the NEQ predicate on the "refund_id" field.
+func RefundIDNEQ(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldNEQ(FieldRefundID, v))
+}
+
+// RefundIDIn applies the In predicate on the "refund_id" field.
+func RefundIDIn(vs ...string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldIn(FieldRefundID, vs...))
+}
+
+// RefundIDNotIn applies the NotIn predicate on the "refund_id" field.
+func RefundIDNotIn(vs ...string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldNotIn(FieldRefundID, vs...))
+}
+
+// RefundIDGT applies the GT predicate on the "refund_id" field.
+func RefundIDGT(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldGT(FieldRefundID, v))
+}
+
+// RefundIDGTE applies the GTE predicate on the "refund_id" field.
+func RefundIDGTE(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldGTE(FieldRefundID, v))
+}
+
+// RefundIDLT applies the LT predicate on the "refund_id" field.
+func RefundIDLT(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldLT(FieldRefundID, v))
+}
+
+// RefundIDLTE applies the LTE predicate on the "refund_id" field.
+func RefundIDLTE(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldLTE(FieldRefundID, v))
+}
+
+// RefundIDContains applies the Contains predicate on the "refund_id" field.
+func RefundIDContains(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldContains(FieldRefundID, v))
+}
+
+// RefundIDHasPrefix applies the HasPrefix predicate on the "refund_id" field.
+func RefundIDHasPrefix(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldHasPrefix(FieldRefundID, v))
+}
+
+// RefundIDHasSuffix applies the HasSuffix predicate on the "refund_id" field.
+func RefundIDHasSuffix(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldHasSuffix(FieldRefundID, v))
+}
+
+// RefundIDIsNil applies the IsNil predicate on the "refund_id" field.
+func RefundIDIsNil() predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldIsNull(FieldRefundID))
+}
+
+// RefundIDNotNil applies the NotNil predicate on the "refund_id" field.
+func RefundIDNotNil() predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldNotNull(FieldRefundID))
+}
+
+// RefundIDEqualFold applies the EqualFold predicate on the "refund_id" field.
+func RefundIDEqualFold(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldEqualFold(FieldRefundID, v))
+}
+
+// RefundIDContainsFold applies the ContainsFold predicate on the "refund_id" field.
+func RefundIDContainsFold(v string) predicate.RefundTicket {
+	return predicate.RefundTicket(sql.FieldContainsFold(FieldRefundID, v))
 }
 
 // CreatedByAdminIDEQ applies the EQ predicate on the "created_by_admin_id" field.

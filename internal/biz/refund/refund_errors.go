@@ -18,6 +18,16 @@ var (
 	ErrRefundTicketNoConflict = errors.Conflict(refundv1.ErrorReason_REFUND_TICKET_NO_CONFLICT.String(), "退款工单号生成冲突")
 	// ErrInvalidRefundTicketStatus 表示工单或订单当前状态不允许该操作。
 	ErrInvalidRefundTicketStatus = errors.BadRequest(refundv1.ErrorReason_INVALID_REFUND_TICKET_STATUS.String(), "退款工单当前状态不允许该操作")
+	// ErrRefundGatewayFailed 表示微信退款网关调用失败（工单已回退 refund_failed，可重试）。
+	ErrRefundGatewayFailed = errors.ServiceUnavailable(refundv1.ErrorReason_REFUND_GATEWAY_FAILED.String(), "微信退款网关调用失败")
+	// ErrRefundNotifyRejected 表示微信退款回调验签/解密或必要字段校验失败。
+	ErrRefundNotifyRejected = errors.Unauthorized(refundv1.ErrorReason_REFUND_NOTIFY_REJECTED.String(), "微信退款回调验签或解密失败")
+	// ErrRefundAmountMismatch 表示退款回调金额或订单号与工单不一致。
+	ErrRefundAmountMismatch = errors.BadRequest(refundv1.ErrorReason_REFUND_AMOUNT_MISMATCH.String(), "退款回调金额与工单不一致")
+	// ErrRefundIDConflict 表示微信退款单号与工单已持久化的单号或其他工单冲突。
+	ErrRefundIDConflict = errors.Conflict(refundv1.ErrorReason_REFUND_ID_CONFLICT.String(), "微信退款单号冲突")
+	// ErrRefundMockCompleteDisabled 表示非 mock/dev 环境不允许调用后台模拟退款完成接口。
+	ErrRefundMockCompleteDisabled = errors.Forbidden(refundv1.ErrorReason_REFUND_MOCK_COMPLETE_DISABLED.String(), "模拟退款完成仅在本地/测试环境开放")
 )
 
 // invalidRefundParam 构造参数校验错误。

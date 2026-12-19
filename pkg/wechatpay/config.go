@@ -123,6 +123,9 @@ func (c *Config) Validate() error {
 	if c.NotifyURL == "" {
 		missing = append(missing, EnvNotifyURL)
 	}
+	if c.RefundNotifyURL == "" {
+		missing = append(missing, EnvRefundNotifyURL)
+	}
 	if len(missing) > 0 {
 		return fmt.Errorf("%w: 缺少 %s", ErrNotConfigured, strings.Join(missing, ", "))
 	}

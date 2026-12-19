@@ -36,6 +36,8 @@ const (
 	FieldRejectReason = "reject_reason"
 	// FieldHandledAt holds the string denoting the handled_at field in the database.
 	FieldHandledAt = "handled_at"
+	// FieldRefundID holds the string denoting the refund_id field in the database.
+	FieldRefundID = "refund_id"
 	// FieldCreatedByAdminID holds the string denoting the created_by_admin_id field in the database.
 	FieldCreatedByAdminID = "created_by_admin_id"
 	// Table holds the table name of the refundticket in the database.
@@ -56,6 +58,7 @@ var Columns = []string{
 	FieldHandlerID,
 	FieldRejectReason,
 	FieldHandledAt,
+	FieldRefundID,
 	FieldCreatedByAdminID,
 }
 
@@ -151,6 +154,11 @@ func ByRejectReason(opts ...sql.OrderTermOption) OrderOption {
 // ByHandledAt orders the results by the handled_at field.
 func ByHandledAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHandledAt, opts...).ToFunc()
+}
+
+// ByRefundID orders the results by the refund_id field.
+func ByRefundID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRefundID, opts...).ToFunc()
 }
 
 // ByCreatedByAdminID orders the results by the created_by_admin_id field.

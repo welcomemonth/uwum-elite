@@ -40,6 +40,8 @@ type RefundTicket struct {
 	RejectReason *string `json:"reject_reason,omitempty"`
 	// 处理时间
 	HandledAt *time.Time `json:"handled_at,omitempty"`
+	// 微信退款单号（申请退款受理后持久化）
+	RefundID *string `json:"refund_id,omitempty"`
 	// 登记管理员
 	CreatedByAdminID *uuid.UUID `json:"created_by_admin_id,omitempty"`
 	selectValues     sql.SelectValues
@@ -54,7 +56,7 @@ func (*RefundTicket) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case refundticket.FieldAmount:
 			values[i] = new(sql.NullInt64)
-		case refundticket.FieldTicketNo, refundticket.FieldReason, refundticket.FieldApplicant, refundticket.FieldStatus, refundticket.FieldRejectReason:
+		case refundticket.FieldTicketNo, refundticket.FieldReason, refundticket.FieldApplicant, refundticket.FieldStatus, refundticket.FieldRejectReason, refundticket.FieldRefundID:
 			values[i] = new(sql.NullString)
 		case refundticket.FieldCreatedAt, refundticket.FieldUpdatedAt, refundticket.FieldHandledAt:
 			values[i] = new(sql.NullTime)
@@ -151,6 +153,13 @@ func (_m *RefundTicket) assignValues(columns []string, values []any) error {
 				_m.HandledAt = new(time.Time)
 				*_m.HandledAt = value.Time
 			}
+		case refundticket.FieldRefundID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field refund_id", values[i])
+			} else if value.Valid {
+				_m.RefundID = new(string)
+				*_m.RefundID = value.String
+			}
 		case refundticket.FieldCreatedByAdminID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field created_by_admin_id", values[i])
@@ -233,6 +242,11 @@ func (_m *RefundTicket) String() string {
 	if v := _m.HandledAt; v != nil {
 		builder.WriteString("handled_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.RefundID; v != nil {
+		builder.WriteString("refund_id=")
+		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
 	if v := _m.CreatedByAdminID; v != nil {

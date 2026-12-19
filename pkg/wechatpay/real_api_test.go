@@ -94,6 +94,7 @@ func TestRealGatewayProfitSharingRequestFormatting(t *testing.T) {
 		PublicKeyPath:     pubPath,
 		PublicKeyID:       serial,
 		NotifyURL:         "https://example.com/notify",
+		RefundNotifyURL:   "https://example.com/refund-notify",
 		ProxyHost:         server.URL,
 		SubMchID:          "SUB-MCH-1",
 	}

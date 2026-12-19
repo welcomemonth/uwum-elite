@@ -41,8 +41,10 @@ type RefundTicket struct {
 	CreatedByAdminId string                 `protobuf:"bytes,11,opt,name=created_by_admin_id,json=createdByAdminId,proto3" json:"created_by_admin_id,omitempty"`
 	CreatedAt        *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt        *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// refund_id 是微信退款单号（申请退款受理后持久化）
+	RefundId      string `protobuf:"bytes,14,opt,name=refund_id,json=refundId,proto3" json:"refund_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RefundTicket) Reset() {
@@ -164,6 +166,13 @@ func (x *RefundTicket) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *RefundTicket) GetRefundId() string {
+	if x != nil {
+		return x.RefundId
+	}
+	return ""
 }
 
 type RefundTicketSet struct {
@@ -623,7 +632,7 @@ var File_refund_v1_refund_proto protoreflect.FileDescriptor
 
 const file_refund_v1_refund_proto_rawDesc = "" +
 	"\n" +
-	"\x16refund/v1/refund.proto\x12\trefund.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe0\x03\n" +
+	"\x16refund/v1/refund.proto\x12\trefund.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfd\x03\n" +
 	"\fRefundTicket\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tticket_no\x18\x02 \x01(\tR\bticketNo\x12\x19\n" +
@@ -642,7 +651,8 @@ const file_refund_v1_refund_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"y\n" +
+	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1b\n" +
+	"\trefund_id\x18\x0e \x01(\tR\brefundId\"y\n" +
 	"\x0fRefundTicketSet\x12>\n" +
 	"\x0erefund_tickets\x18\x01 \x03(\v2\x17.refund.v1.RefundTicketR\rrefundTickets\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x89\x01\n" +

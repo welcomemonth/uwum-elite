@@ -3,7 +3,10 @@ package refund
 import (
 	"context"
 	"crypto/rand"
+	"fmt"
+	"log/slog"
 	"math/big"
+	"net/http"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -14,6 +17,7 @@ import (
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/wechatpay"
 )
 
 // 退款工单状态枚举，与数据库及接口层的 lowercase 字符串保持一致。
@@ -62,6 +66,7 @@ type RefundTicket struct {
 	HandlerID        *uuid.UUID
 	RejectReason     *string
 	HandledAt        *time.Time
+	RefundID         *string
 	CreatedByAdminID *uuid.UUID
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
@@ -70,27 +75,73 @@ type RefundTicket struct {
 // RefundTicketRepo 是退款工单的持久化接口，由 data 层实现。
 type RefundTicketRepo interface {
 	FindByID(context.Context, uuid.UUID) (*RefundTicket, error)
+	FindByTicketNo(context.Context, string) (*RefundTicket, error)
 	FindOpenByOrder(context.Context, uuid.UUID) (*RefundTicket, error)
 	ListRefundTickets(context.Context, ...biz.ListOption) ([]*RefundTicket, error)
 	CreateRefundTicket(context.Context, *RefundTicket) (*RefundTicket, error)
 	ApproveRefund(context.Context, uuid.UUID, int64, uuid.UUID, time.Time) (*RefundTicket, error)
 	RejectRefund(context.Context, uuid.UUID, string, uuid.UUID, time.Time) (*RefundTicket, error)
 	FailRefund(context.Context, uuid.UUID, *string, time.Time) (*RefundTicket, error)
+	// AttachRefundID 持久化微信退款单号（同一工单重复写入相同单号幂等，不同单号返回冲突）。
+	AttachRefundID(context.Context, uuid.UUID, string, time.Time) (*RefundTicket, error)
 	// CompleteRefund 在同一事务内完成：工单 refunded、订单 refunded、
-	// 关联报名单 withdrawn 并释放名额、写入 type=refund 支付流水。
-	CompleteRefund(context.Context, uuid.UUID, string, time.Time) (*RefundTicket, error)
+	// 关联报名单 withdrawn 并释放名额、写入/补齐 type=refund 支付流水与佣金冲正；
+	// 已退款且退款单号一致时幂等返回 created=false。
+	CompleteRefund(ctx context.Context, id uuid.UUID, refundID string, rawCallback *string, now time.Time) (*RefundTicket, bool, error)
+	// FailRefundFromNotify 处理退款回调 CLOSED/ABNORMAL：工单 refund_failed、订单回退 paid、
+	// 退款流水置 failed；若退款已成功则忽略失败通知，重复通知幂等返回 changed=false。
+	FailRefundFromNotify(ctx context.Context, id uuid.UUID, refundID string, rawCallback *string, now time.Time) (*RefundTicket, bool, error)
+}
+
+// RefundOptions 是退款相关的静态配置（由 data 层从环境变量装配）。
+type RefundOptions struct {
+	// NotifyURL 是微信退款结果回调地址；为空时由网关使用其配置默认值。
+	NotifyURL string
+	// AllowMockComplete 表示是否允许后台模拟退款完成入口（仅 WECHAT_PAY_MOCK=1 或 APP_ENV=dev 时开放）。
+	AllowMockComplete bool
+}
+
+// WechatRefundNotifyResult 是微信退款回调处理结果。
+type WechatRefundNotifyResult struct {
+	TicketID     uuid.UUID
+	TicketNo     string
+	RefundID     string
+	RefundStatus string
+	Duplicate    bool
+	Settled      bool
+	Failed       bool
 }
 
 // RefundTicketUsecase 负责退款工单的业务规则与状态流转。
 type RefundTicketUsecase struct {
 	repo     RefundTicketRepo
 	orders   orderbiz.OrderRepo
+	gateway  wechatpay.RefundGateway
+	options  RefundOptions
 	recorder audit.Recorder
+	logger   *slog.Logger
 }
 
 // NewRefundTicketUsecase 创建退款工单用例。
-func NewRefundTicketUsecase(repo RefundTicketRepo, orders orderbiz.OrderRepo, recorder audit.Recorder) *RefundTicketUsecase {
-	return &RefundTicketUsecase{repo: repo, orders: orders, recorder: recorder}
+func NewRefundTicketUsecase(
+	repo RefundTicketRepo,
+	orders orderbiz.OrderRepo,
+	gateway wechatpay.RefundGateway,
+	options RefundOptions,
+	recorder audit.Recorder,
+	logger *slog.Logger,
+) *RefundTicketUsecase {
+	return &RefundTicketUsecase{
+		repo: repo, orders: orders, gateway: gateway,
+		options: options, recorder: recorder, logger: logger,
+	}
+}
+
+func (uc *RefundTicketUsecase) log() *slog.Logger {
+	if uc.logger != nil {
+		return uc.logger
+	}
+	return slog.Default()
 }
 
 // refundAuditView 提取退款工单审计摘要。
@@ -106,6 +157,15 @@ func auditAdminID(adminID uuid.UUID) *uuid.UUID {
 		return nil
 	}
 	return &adminID
+}
+
+func truncateRunes(s string, max int) string {
+	s = strings.TrimSpace(s)
+	if max <= 0 || utf8.RuneCountInString(s) <= max {
+		return s
+	}
+	r := []rune(s)
+	return string(r[:max])
 }
 
 // ListRefundTickets 按给定的过滤、排序、分页条件查询工单列表。
@@ -167,6 +227,7 @@ func (uc *RefundTicketUsecase) CreateRefundTicket(ctx context.Context, t *Refund
 	t.HandlerID = nil
 	t.RejectReason = nil
 	t.HandledAt = nil
+	t.RefundID = nil
 
 	for i := 0; i < maxTicketNoAttempts; i++ {
 		no, err := generateTicketNo()
@@ -188,8 +249,9 @@ func (uc *RefundTicketUsecase) CreateRefundTicket(ctx context.Context, t *Refund
 	return nil, ErrRefundTicketNoConflict
 }
 
-// ApproveRefund 同意退款：工单置 approved、订单置 refunding；
-// 调整金额时必须填写调整原因。
+// ApproveRefund 同意退款：校验金额后工单置 approved、订单置 refunding，
+// 调用微信退款网关（out_refund_no=工单号，重试复用同一单号幂等）并持久化 refund_id；
+// 网关调用失败时工单置 refund_failed、订单回退 paid 以支持重试。
 func (uc *RefundTicketUsecase) ApproveRefund(ctx context.Context, id uuid.UUID, amount int64, adjustReason string, adminID uuid.UUID) (*RefundTicket, error) {
 	current, err := uc.repo.FindByID(ctx, id)
 	if err != nil {
@@ -224,7 +286,37 @@ func (uc *RefundTicketUsecase) ApproveRefund(ctx context.Context, id uuid.UUID, 
 	if err != nil {
 		return nil, err
 	}
-	after := map[string]any{"status": string(updated.Status), "amount": updated.Amount}
+	if uc.gateway == nil {
+		cause := fmt.Errorf("微信退款网关未配置")
+		uc.failAfterGatewayError(ctx, id, updated, cause)
+		return nil, ErrRefundGatewayFailed.WithCause(cause)
+	}
+	res, err := uc.gateway.Refund(ctx, &wechatpay.RefundRequest{
+		OutTradeNo:  order.OrderNo,
+		OutRefundNo: updated.TicketNo,
+		Amount:      order.Amount,
+		Refund:      updated.Amount,
+		Reason:      updated.Reason,
+		NotifyURL:   uc.options.NotifyURL,
+	})
+	if err != nil {
+		uc.failAfterGatewayError(ctx, id, updated, err)
+		return nil, ErrRefundGatewayFailed.WithCause(err)
+	}
+	if res == nil || strings.TrimSpace(res.RefundID) == "" ||
+		(strings.TrimSpace(res.OutRefundNo) != "" && strings.TrimSpace(res.OutRefundNo) != updated.TicketNo) {
+		cause := fmt.Errorf("微信退款返回缺少 refund_id 或 out_refund_no 不匹配")
+		uc.failAfterGatewayError(ctx, id, updated, cause)
+		return nil, ErrRefundGatewayFailed.WithCause(cause)
+	}
+	refundID := strings.TrimSpace(res.RefundID)
+	updated, err = uc.repo.AttachRefundID(ctx, id, refundID, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	after := map[string]any{
+		"status": string(updated.Status), "amount": updated.Amount, "refund_id": refundID,
+	}
 	if adjustReason != "" {
 		after["adjust_reason"] = adjustReason
 	}
@@ -236,7 +328,33 @@ func (uc *RefundTicketUsecase) ApproveRefund(ctx context.Context, id uuid.UUID, 
 			after,
 		),
 	})
+	uc.log().InfoContext(ctx, "退款已提交微信受理",
+		slog.String("event", "refund.initiated"),
+		slog.String("ticket_no", updated.TicketNo),
+		slog.String("order_no", order.OrderNo),
+		slog.String("refund_id", refundID),
+		slog.Int64("amount", updated.Amount),
+	)
 	return updated, nil
+}
+
+// failAfterGatewayError 在网关调用失败时回退工单与订单状态并记录日志。
+func (uc *RefundTicketUsecase) failAfterGatewayError(ctx context.Context, id uuid.UUID, ticket *RefundTicket, cause error) {
+	reason := truncateRunes(cause.Error(), maxFailReasonLength)
+	if _, err := uc.FailRefund(ctx, id, reason); err != nil {
+		uc.log().ErrorContext(ctx, "退款失败状态回退落库失败",
+			slog.String("event", "refund.rollback_failed"),
+			slog.String("ticket_id", id.String()),
+			slog.String("error", err.Error()),
+		)
+	}
+	uc.log().InfoContext(ctx, "微信退款申请失败",
+		slog.String("event", "refund.failed"),
+		slog.String("ticket_no", ticket.TicketNo),
+		slog.String("refund_id", ""),
+		slog.String("status", string(StatusRefundFailed)),
+		slog.String("error", cause.Error()),
+	)
 }
 
 // RejectRefund 驳回退款：工单置 rejected。
@@ -302,8 +420,11 @@ func (uc *RefundTicketUsecase) FailRefund(ctx context.Context, id uuid.UUID, fai
 	return updated, nil
 }
 
-// CompleteRefund 完成退款（模拟微信退款成功回调）。
+// CompleteRefund 完成退款（后台模拟微信退款成功回调，仅 mock/dev 环境开放）。
 func (uc *RefundTicketUsecase) CompleteRefund(ctx context.Context, id uuid.UUID, refundID string) (*RefundTicket, error) {
+	if !uc.options.AllowMockComplete {
+		return nil, ErrRefundMockCompleteDisabled
+	}
 	current, err := uc.repo.FindByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -315,7 +436,11 @@ func (uc *RefundTicketUsecase) CompleteRefund(ctx context.Context, id uuid.UUID,
 	if refundID == "" {
 		return nil, invalidRefundParam("refund_id 不能为空")
 	}
-	updated, err := uc.repo.CompleteRefund(ctx, id, refundID, time.Now().UTC())
+	if current.RefundID != nil && strings.TrimSpace(*current.RefundID) != "" &&
+		strings.TrimSpace(*current.RefundID) != refundID {
+		return nil, invalidRefundParam("refund_id 与已受理的微信退款单号不一致")
+	}
+	updated, _, err := uc.repo.CompleteRefund(ctx, id, refundID, nil, time.Now().UTC())
 	if err != nil {
 		return nil, err
 	}
@@ -325,6 +450,181 @@ func (uc *RefundTicketUsecase) CompleteRefund(ctx context.Context, id uuid.UUID,
 			map[string]any{"status": string(updated.Status), "refund_id": refundID},
 		)))
 	return updated, nil
+}
+
+// HandleWechatRefundNotify 处理微信退款结果回调：
+// 验签解密 → 匹配工单与金额 → 按 refund_status 幂等推进
+// SUCCESS 完成退款（联动佣金冲正）/ CLOSED·ABNORMAL 回退可重试 / PROCESSING 仅确认。
+func (uc *RefundTicketUsecase) HandleWechatRefundNotify(
+	ctx context.Context,
+	headers http.Header,
+	rawBody []byte,
+) (*WechatRefundNotifyResult, error) {
+	if uc.gateway == nil {
+		return nil, ErrRefundGatewayFailed.WithCause(fmt.Errorf("退款网关未配置"))
+	}
+	env, err := uc.gateway.VerifyAndDecryptNotify(headers, rawBody)
+	if err != nil {
+		uc.log().WarnContext(ctx, "退款回调验签被拒绝",
+			slog.String("event", "refund.notify_rejected"),
+			slog.String("error", err.Error()),
+		)
+		return nil, ErrRefundNotifyRejected.WithCause(err)
+	}
+	data, err := env.RefundResource()
+	if err != nil {
+		uc.log().WarnContext(ctx, "退款回调内容解析失败",
+			slog.String("event", "refund.notify_rejected"),
+			slog.String("error", err.Error()),
+		)
+		return nil, ErrRefundNotifyRejected.WithCause(err)
+	}
+	outRefundNo := strings.TrimSpace(data.OutRefundNo)
+	refundID := strings.TrimSpace(data.RefundID)
+	status := strings.ToUpper(strings.TrimSpace(data.RefundStatus))
+	if outRefundNo == "" || refundID == "" || status == "" {
+		payloadErr := fmt.Errorf("退款回调缺少 out_refund_no、refund_id 或 refund_status")
+		uc.log().WarnContext(ctx, "退款回调字段缺失",
+			slog.String("event", "refund.notify_rejected"),
+			slog.String("error", payloadErr.Error()),
+		)
+		return nil, ErrRefundNotifyRejected.WithCause(payloadErr)
+	}
+	result := &WechatRefundNotifyResult{RefundID: refundID, RefundStatus: status}
+	logFailed := func(ticketNo string, cause error) {
+		uc.log().ErrorContext(ctx, "退款回调处理失败",
+			slog.String("event", "refund.notify_failed"),
+			slog.String("ticket_no", ticketNo),
+			slog.String("refund_id", refundID),
+			slog.String("error", cause.Error()),
+		)
+	}
+
+	ticket, err := uc.repo.FindByTicketNo(ctx, outRefundNo)
+	if err != nil {
+		if errors.Is(err, ErrRefundTicketNotFound) {
+			uc.log().WarnContext(ctx, "退款回调对应工单不存在",
+				slog.String("event", "refund.ticket_missing"),
+				slog.String("out_refund_no", outRefundNo),
+				slog.String("refund_id", refundID),
+			)
+		} else {
+			logFailed(outRefundNo, err)
+		}
+		return nil, err
+	}
+	result.TicketID = ticket.ID
+	result.TicketNo = ticket.TicketNo
+	if ticket.RefundID != nil && strings.TrimSpace(*ticket.RefundID) != "" &&
+		strings.TrimSpace(*ticket.RefundID) != refundID {
+		cause := fmt.Errorf("工单已持久化退款单号 %s，回调单号 %s 不一致", *ticket.RefundID, refundID)
+		logFailed(ticket.TicketNo, cause)
+		return nil, ErrRefundIDConflict.WithCause(cause)
+	}
+	order, err := uc.orders.FindByID(ctx, ticket.OrderID)
+	if err != nil {
+		logFailed(ticket.TicketNo, err)
+		return nil, err
+	}
+	if outTradeNo := strings.TrimSpace(data.OutTradeNo); outTradeNo != "" && outTradeNo != order.OrderNo {
+		cause := fmt.Errorf("回调 out_trade_no=%s 与订单号 %s 不一致", outTradeNo, order.OrderNo)
+		logFailed(ticket.TicketNo, cause)
+		return nil, ErrRefundAmountMismatch.WithCause(cause)
+	}
+	if data.Amount == nil {
+		cause := fmt.Errorf("退款回调缺少金额信息")
+		logFailed(ticket.TicketNo, cause)
+		return nil, ErrRefundAmountMismatch.WithCause(cause)
+	}
+	if data.Amount.Refund != ticket.Amount ||
+		(data.Amount.Total != 0 && data.Amount.Total != order.Amount) {
+		cause := fmt.Errorf("退款金额不一致：工单退款 %d/订单 %d，回调退款 %d/总额 %d",
+			ticket.Amount, order.Amount, data.Amount.Refund, data.Amount.Total)
+		logFailed(ticket.TicketNo, cause)
+		return nil, ErrRefundAmountMismatch.WithCause(cause)
+	}
+	callbackRaw := env.RawBody
+	if len(callbackRaw) == 0 {
+		callbackRaw = rawBody
+	}
+	rawCallback := string(callbackRaw)
+	now := time.Now().UTC()
+
+	switch status {
+	case wechatpay.RefundStatusSuccess:
+		updated, created, err := uc.repo.CompleteRefund(ctx, ticket.ID, refundID, &rawCallback, now)
+		if err != nil {
+			// 并发重复回调可能因唯一约束冲突落败：回查工单若已按同一退款单号完成则按幂等处理
+			if fresh, ferr := uc.repo.FindByID(ctx, ticket.ID); ferr == nil &&
+				fresh.Status == StatusRefunded && fresh.RefundID != nil &&
+				strings.TrimSpace(*fresh.RefundID) == refundID {
+				result.Duplicate = true
+				return result, nil
+			}
+			logFailed(ticket.TicketNo, err)
+			return nil, err
+		}
+		if !created {
+			result.Duplicate = true
+			return result, nil
+		}
+		result.Settled = true
+		uc.log().InfoContext(ctx, "退款成功已结账",
+			slog.String("event", "refund.settled"),
+			slog.String("ticket_no", updated.TicketNo),
+			slog.String("order_no", order.OrderNo),
+			slog.String("refund_id", refundID),
+			slog.Int64("amount", updated.Amount),
+		)
+		audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRefundNotify, "refund", ticket.ID.String(),
+			audit.Change(
+				map[string]any{"status": string(ticket.Status), "refund_id": refundID},
+				map[string]any{"status": string(updated.Status), "refund_id": refundID, "source": "callback"},
+			)))
+
+	case wechatpay.RefundStatusClosed, wechatpay.RefundStatusAbnormal:
+		updated, changed, err := uc.repo.FailRefundFromNotify(ctx, ticket.ID, refundID, &rawCallback, now)
+		if err != nil {
+			logFailed(ticket.TicketNo, err)
+			return nil, err
+		}
+		if !changed {
+			result.Duplicate = true
+			return result, nil
+		}
+		result.Failed = true
+		uc.log().InfoContext(ctx, "退款关闭或异常",
+			slog.String("event", "refund.failed"),
+			slog.String("ticket_no", updated.TicketNo),
+			slog.String("order_no", order.OrderNo),
+			slog.String("refund_id", refundID),
+			slog.String("status", status),
+		)
+		audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRefundNotify, "refund", ticket.ID.String(),
+			audit.Change(
+				map[string]any{"status": string(ticket.Status), "refund_id": refundID},
+				map[string]any{"status": string(updated.Status), "refund_id": refundID, "wechat_status": status, "source": "callback"},
+			)))
+
+	case wechatpay.RefundStatusProcessing:
+		// 受理中：仅在申请时未落库 refund_id 的情况下做补偿持久化
+		if ticket.RefundID == nil || strings.TrimSpace(*ticket.RefundID) == "" {
+			if _, err := uc.repo.AttachRefundID(ctx, ticket.ID, refundID, now); err != nil {
+				logFailed(ticket.TicketNo, err)
+				return nil, err
+			}
+		}
+		return result, nil
+
+	default:
+		uc.log().WarnContext(ctx, "未知退款状态",
+			slog.String("event", "refund.status_unknown"),
+			slog.String("refund_id", refundID),
+			slog.String("status", status),
+		)
+		return result, nil
+	}
+	return result, nil
 }
 
 // generateTicketNo 生成 22 位工单号：TK + 14 位时间 + 6 位随机数字。

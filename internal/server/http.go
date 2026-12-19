@@ -99,8 +99,9 @@ func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminServ
 	uploadRouter.Handle("POST", "/v1/audio-review/sessions/{session_id}/items", audioReview.UploadAudioReviewItemHTTP)
 	// 内容图片上传（仅 official_account 支持）
 	uploadRouter.Handle("POST", "/v1/contents/{key}/image", system.UploadContentImageHTTP)
-	// 微信支付结果回调（免登录，验签解密后处理）
+	// 微信支付/退款结果回调（免登录，验签解密后处理）
 	uploadRouter.Handle("POST", "/v1/payments/wechat/notify", payment.WechatPayNotifyHTTP)
+	uploadRouter.Handle("POST", "/v1/payments/wechat/refund-notify", refund.WechatRefundNotifyHTTP)
 	// 上传文件静态访问（免登录，路径不可枚举，不提供目录列表）
 	srv.HandlePrefix("/static/", service.NewMaterialStaticHandler())
 	return srv

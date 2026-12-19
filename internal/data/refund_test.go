@@ -98,7 +98,7 @@ func TestRefundTicketRepo_FullRefundFlow(t *testing.T) {
 	}
 
 	// 退款成功：工单 refunded、订单 refunded、报名 withdrawn、名额释放、写入退款流水
-	done, err := refundRepo.CompleteRefund(ctx, created.ID, "5000000001", now)
+	done, _, err := refundRepo.CompleteRefund(ctx, created.ID, "5000000001", nil, now)
 	if err != nil {
 		t.Fatalf("完成退款失败: %v", err)
 	}
@@ -186,7 +186,7 @@ func TestRefundTicketRepo_RejectAndFailRetry(t *testing.T) {
 	if _, err := refundRepo.ApproveRefund(ctx, t3.ID, 98000, adminID, now); err != nil {
 		t.Fatalf("refund_failed 重试同意失败: %v", err)
 	}
-	if _, err := refundRepo.CompleteRefund(ctx, t3.ID, "5000000003", now); err != nil {
+	if _, _, err := refundRepo.CompleteRefund(ctx, t3.ID, "5000000003", nil, now); err != nil {
 		t.Fatalf("完成退款失败: %v", err)
 	}
 	if regPO, _ := d.db.Registration.Get(ctx, reg3); regPO.Status != "withdrawn" || regPO.WithdrawnAt == nil {
@@ -207,8 +207,8 @@ func TestRefundTicketRepo_RejectAndFailRetry(t *testing.T) {
 	if _, err := refundRepo.ApproveRefund(ctx, t4.ID, 98000, adminID, now); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := refundRepo.CompleteRefund(ctx, t4.ID, "5000000003", now); err != paybiz.ErrPaymentTransactionDuplicate {
-		t.Fatalf("重复 refund_id 应返回 ErrPaymentTransactionDuplicate，实际=%v", err)
+	if _, _, err := refundRepo.CompleteRefund(ctx, t4.ID, "5000000003", nil, now); err != refundbiz.ErrRefundIDConflict {
+		t.Fatalf("重复 refund_id 应返回 ErrRefundIDConflict，实际=%v", err)
 	}
 	gotT4, _ := refundRepo.FindByID(ctx, t4.ID)
 	if gotT4.Status != refundbiz.StatusApproved {
@@ -275,5 +275,218 @@ func TestRefundTicketRepo_ListFilterByCreatedByAdminID(t *testing.T) {
 	}
 	if len(list) != 1 || list[0].ID != createdA.ID {
 		t.Fatalf("按登记人过滤应只返回 1 条，实际=%+v", list)
+	}
+}
+
+// 设置报名单联系电话（退款结果通知入队使用）。
+func setRegistrationContactPhone(t *testing.T, d *Data, regID uuid.UUID, phone string) {
+	t.Helper()
+	if _, err := d.db.Registration.UpdateOneID(regID).SetContactPhone(phone).Save(context.Background()); err != nil {
+		t.Fatalf("设置报名单联系电话失败: %v", err)
+	}
+}
+
+func listRefundPaymentsByRefundID(t *testing.T, d *Data, refundID string) []*paybiz.Payment {
+	t.Helper()
+	list, err := NewPaymentRepo(d).ListPayments(context.Background(), biz.ListLimit(100))
+	if err != nil {
+		t.Fatalf("查询支付流水失败: %v", err)
+	}
+	out := make([]*paybiz.Payment, 0)
+	for _, p := range list {
+		if p.RefundID != nil && *p.RefundID == refundID {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func TestRefundTicketRepo_AttachRefundIDCompleteWithCallbackAndNotify(t *testing.T) {
+	d := newTestData(t)
+	ctx := context.Background()
+	orderRepo := NewOrderRepo(d)
+	refundRepo := NewRefundTicketRepo(d)
+	eventID := newTestEvent(t, d, string(eventbiz.EventStatusRegistering))
+	groupID := newTestRegistrationGroup(t, d, eventID, eventbiz.LevelU11, eventbiz.DanceTypeClassical, 5)
+	orderID, regID := setupPaidRegistrationOrder(t, d, eventID, groupID, "no70101", "202701010930000070101", "42000070101")
+	setRegistrationContactPhone(t, d, regID, "13800138000")
+
+	created, err := refundRepo.CreateRefundTicket(ctx, baseRefundTicket(orderID, "TK20270101093000000101", 49000))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := refundRepo.FindByTicketNo(ctx, "TK20270101093000000101"); err != nil {
+		t.Fatalf("FindByTicketNo 失败: %v", err)
+	}
+	if _, err := refundRepo.FindByTicketNo(ctx, "TK-NOT-EXIST"); err != refundbiz.ErrRefundTicketNotFound {
+		t.Fatalf("不存在工单应返回 ErrRefundTicketNotFound，实际=%v", err)
+	}
+
+	// 持久化 refund_id：重复相同单号幂等，不同单号冲突
+	attached, err := refundRepo.AttachRefundID(ctx, created.ID, "WX-REFUND-70101", time.Now().UTC())
+	if err != nil || attached.RefundID == nil || *attached.RefundID != "WX-REFUND-70101" {
+		t.Fatalf("AttachRefundID 失败: %+v err=%v", attached, err)
+	}
+	if again, err := refundRepo.AttachRefundID(ctx, created.ID, "WX-REFUND-70101", time.Now().UTC()); err != nil || again.RefundID == nil || *again.RefundID != "WX-REFUND-70101" {
+		t.Fatalf("相同 refund_id 应幂等: %+v err=%v", again, err)
+	}
+	if _, err := refundRepo.AttachRefundID(ctx, created.ID, "WX-REFUND-OTHER", time.Now().UTC()); err != refundbiz.ErrRefundIDConflict {
+		t.Fatalf("不同 refund_id 应返回 ErrRefundIDConflict，实际=%v", err)
+	}
+
+	now := time.Now().UTC()
+	if _, err := refundRepo.ApproveRefund(ctx, created.ID, 49000, uuid.New(), now); err != nil {
+		t.Fatal(err)
+	}
+	raw := `{"id":"EV-REFUND-70101","event_type":"REFUND.SUCCESS"}`
+	done, settled, err := refundRepo.CompleteRefund(ctx, created.ID, "WX-REFUND-70101", &raw, now)
+	if err != nil || !settled {
+		t.Fatalf("回调完成退款失败: settled=%v err=%v", settled, err)
+	}
+	if done.Status != refundbiz.StatusRefunded || done.RefundID == nil || *done.RefundID != "WX-REFUND-70101" {
+		t.Fatalf("退款完成后工单异常: %+v", done)
+	}
+	order, _ := orderRepo.FindByID(ctx, orderID)
+	if order.Status != orderbiz.StatusRefunded {
+		t.Fatalf("订单应为 refunded，实际=%s", order.Status)
+	}
+	regPO, _ := d.db.Registration.Get(ctx, regID)
+	if regPO.Status != "withdrawn" {
+		t.Fatalf("报名单应为 withdrawn，实际=%s", regPO.Status)
+	}
+	group, _ := d.db.EventGroup.Get(ctx, groupID)
+	if group.Taken != 0 {
+		t.Fatalf("名额应释放为 0，实际=%d", group.Taken)
+	}
+	pays := listRefundPaymentsByRefundID(t, d, "WX-REFUND-70101")
+	if len(pays) != 1 || pays[0].Status != paybiz.StatusSuccess || pays[0].Amount != 49000 ||
+		pays[0].RawCallback == nil || *pays[0].RawCallback != raw || pays[0].NotifiedAt == nil {
+		t.Fatalf("退款流水异常: %+v", pays)
+	}
+	// 退款结果通知入队
+	logs, err := d.db.MessageLog.Query().All(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(logs) != 1 {
+		t.Fatalf("应入队 1 条退款结果通知，实际=%d", len(logs))
+	}
+	msg := logs[0]
+	if msg.Scene != "refund_result" || msg.TargetType != "refund_ticket" || msg.TargetID != created.ID ||
+		msg.Phone != "13800138000" || msg.Status != "pending" || msg.DedupeKey == nil ||
+		*msg.DedupeKey != "refund_result:TK20270101093000000101:refunded" {
+		t.Fatalf("退款结果通知字段异常: %+v", msg)
+	}
+
+	// 重复完成幂等：不重复写流水与通知
+	dup, createdAgain, err := refundRepo.CompleteRefund(ctx, created.ID, "WX-REFUND-70101", &raw, now)
+	if err != nil || createdAgain || dup.Status != refundbiz.StatusRefunded {
+		t.Fatalf("重复完成应幂等: dup=%+v created=%v err=%v", dup, createdAgain, err)
+	}
+	if logs, _ := d.db.MessageLog.Query().All(ctx); len(logs) != 1 {
+		t.Fatalf("重复完成不应新增通知，实际=%d", len(logs))
+	}
+	if pays := listRefundPaymentsByRefundID(t, d, "WX-REFUND-70101"); len(pays) != 1 {
+		t.Fatalf("重复完成不应新增流水，实际=%d", len(pays))
+	}
+}
+
+func TestRefundTicketRepo_FailFromNotifyThenLateSuccess(t *testing.T) {
+	d := newTestData(t)
+	ctx := context.Background()
+	orderRepo := NewOrderRepo(d)
+	refundRepo := NewRefundTicketRepo(d)
+	eventID := newTestEvent(t, d, string(eventbiz.EventStatusRegistering))
+	groupID := newTestRegistrationGroup(t, d, eventID, eventbiz.LevelU13, eventbiz.DanceTypeClassical, 5)
+	orderID, regID := setupPaidRegistrationOrder(t, d, eventID, groupID, "no70111", "202701010930000070111", "42000070111")
+	setRegistrationContactPhone(t, d, regID, "13900139000")
+
+	created, err := refundRepo.CreateRefundTicket(ctx, baseRefundTicket(orderID, "TK20270101093000000111", 98000))
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	if _, err := refundRepo.ApproveRefund(ctx, created.ID, 98000, uuid.New(), now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := refundRepo.AttachRefundID(ctx, created.ID, "WX-REFUND-70111", now); err != nil {
+		t.Fatal(err)
+	}
+
+	// CLOSED/ABNORMAL 回调：工单 refund_failed、订单回退 paid、流水 failed、通知入队
+	rawClosed := `{"event_type":"REFUND.CLOSED"}`
+	failed, changed, err := refundRepo.FailRefundFromNotify(ctx, created.ID, "WX-REFUND-70111", &rawClosed, now)
+	if err != nil || !changed || failed.Status != refundbiz.StatusRefundFailed {
+		t.Fatalf("FailRefundFromNotify 异常: failed=%+v changed=%v err=%v", failed, changed, err)
+	}
+	order, _ := orderRepo.FindByID(ctx, orderID)
+	if order.Status != orderbiz.StatusPaid {
+		t.Fatalf("退款失败后订单应回退 paid，实际=%s", order.Status)
+	}
+	pays := listRefundPaymentsByRefundID(t, d, "WX-REFUND-70111")
+	if len(pays) != 1 || pays[0].Status != paybiz.StatusFailed || pays[0].RawCallback == nil || *pays[0].RawCallback != rawClosed {
+		t.Fatalf("失败退款流水异常: %+v", pays)
+	}
+	logs, _ := d.db.MessageLog.Query().All(ctx)
+	if len(logs) != 1 || logs[0].DedupeKey == nil || *logs[0].DedupeKey != "refund_result:TK20270101093000000111:refund_failed" {
+		t.Fatalf("失败退款通知异常: %+v", logs)
+	}
+	// 重复失败回调幂等
+	_, changedAgain, err := refundRepo.FailRefundFromNotify(ctx, created.ID, "WX-REFUND-70111", &rawClosed, now)
+	if err != nil || changedAgain {
+		t.Fatalf("重复失败回调应幂等: changed=%v err=%v", changedAgain, err)
+	}
+	if logs, _ := d.db.MessageLog.Query().All(ctx); len(logs) != 1 {
+		t.Fatalf("重复失败回调不应新增通知，实际=%d", len(logs))
+	}
+
+	// 迟到的成功回调：以微信成功为准，升级失败流水为 success 并完成退款
+	rawSuccess := `{"event_type":"REFUND.SUCCESS"}`
+	done, settled, err := refundRepo.CompleteRefund(ctx, created.ID, "WX-REFUND-70111", &rawSuccess, now)
+	if err != nil || !settled || done.Status != refundbiz.StatusRefunded {
+		t.Fatalf("迟到成功回调完成退款失败: done=%+v settled=%v err=%v", done, settled, err)
+	}
+	order, _ = orderRepo.FindByID(ctx, orderID)
+	if order.Status != orderbiz.StatusRefunded {
+		t.Fatalf("迟到成功回调后订单应 refunded，实际=%s", order.Status)
+	}
+	regPO, _ := d.db.Registration.Get(ctx, regID)
+	if regPO.Status != "withdrawn" {
+		t.Fatalf("迟到成功回调后报名单应 withdrawn，实际=%s", regPO.Status)
+	}
+	pays = listRefundPaymentsByRefundID(t, d, "WX-REFUND-70111")
+	if len(pays) != 1 || pays[0].Status != paybiz.StatusSuccess || pays[0].RawCallback == nil || *pays[0].RawCallback != rawSuccess {
+		t.Fatalf("失败流水应升级为 success: %+v", pays)
+	}
+	logs, _ = d.db.MessageLog.Query().All(ctx)
+	if len(logs) != 2 {
+		t.Fatalf("应新增成功退款通知（共 2 条），实际=%d", len(logs))
+	}
+	// 成功后再收到失败回调：忽略，不回退
+	_, changedAgain, err = refundRepo.FailRefundFromNotify(ctx, created.ID, "WX-REFUND-70111", &rawClosed, now)
+	if err != nil || changedAgain {
+		t.Fatalf("成功后退款失败通知应忽略: changed=%v err=%v", changedAgain, err)
+	}
+	order, _ = orderRepo.FindByID(ctx, orderID)
+	if order.Status != orderbiz.StatusRefunded {
+		t.Fatalf("成功后退款失败通知不应回退订单，实际=%s", order.Status)
+	}
+}
+
+func TestRefundTicketRepo_RefundIDUniqueAcrossTickets(t *testing.T) {
+	d := newTestData(t)
+	ctx := context.Background()
+	refundRepo := NewRefundTicketRepo(d)
+	eventID := newTestEvent(t, d, string(eventbiz.EventStatusRegistering))
+	groupID := newTestRegistrationGroup(t, d, eventID, eventbiz.LevelU15, eventbiz.DanceTypeClassical, 5)
+	orderA, _ := setupPaidRegistrationOrder(t, d, eventID, groupID, "no70121", "202701010930000070121", "42000070121")
+	orderB, _ := setupPaidRegistrationOrder(t, d, eventID, groupID, "no70122", "202701010930000070122", "42000070122")
+	tA, _ := refundRepo.CreateRefundTicket(ctx, baseRefundTicket(orderA, "TK20270101093000000121", 98000))
+	tB, _ := refundRepo.CreateRefundTicket(ctx, baseRefundTicket(orderB, "TK20270101093000000122", 98000))
+	if _, err := refundRepo.AttachRefundID(ctx, tA.ID, "WX-REFUND-DUP", time.Now().UTC()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := refundRepo.AttachRefundID(ctx, tB.ID, "WX-REFUND-DUP", time.Now().UTC()); err != refundbiz.ErrRefundIDConflict {
+		t.Fatalf("跨工单重复 refund_id 应返回 ErrRefundIDConflict，实际=%v", err)
 	}
 }

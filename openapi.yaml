@@ -8498,6 +8498,9 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+                refundId:
+                    type: string
+                    description: refund_id 是微信退款单号（申请退款受理后持久化）
             description: RefundTicket 是退款工单。
         refund.v1.RefundTicketSet:
             type: object

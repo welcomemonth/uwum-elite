@@ -67,6 +67,7 @@ const (
 	ActionRefundReject   = "admin.refund.reject"
 	ActionRefundFail     = "admin.refund.fail"
 	ActionRefundComplete = "admin.refund.complete"
+	ActionRefundNotify   = "admin.refund.notify"
 
 	// 报名资料与催收。
 	ActionMaterialUpdate  = "admin.material.update"

@@ -2,6 +2,8 @@ package data
 
 import (
 	"context"
+	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -14,12 +16,24 @@ import (
 	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/messagelog"
 	entorder "github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	entpayment "github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
+	entuser "github.com/welcomemonth/uwum-elite/internal/data/ent/user"
 )
+
+// 退款结果通知（供 T32 模板参数解析与发送复用）：scene=refund_result、target_type=refund_ticket。
+const (
+	refundResultScene       = "refund_result"
+	refundResultTargetType  = "refund_ticket"
+	refundResultDedupeFmt   = "refund_result:%s:%s"
+	refundNotifyPhoneRegexp = `^1[3-9]\d{9}$`
+)
+
+var refundPhonePattern = regexp.MustCompile(refundNotifyPhoneRegexp)
 
 // toBizRefundTicket 将 Ent 的 PO 转换为退款工单领域模型 DO。
 func toBizRefundTicket(po *ent.RefundTicket) *refundbiz.RefundTicket {
@@ -34,6 +48,7 @@ func toBizRefundTicket(po *ent.RefundTicket) *refundbiz.RefundTicket {
 		HandlerID:        po.HandlerID,
 		RejectReason:     po.RejectReason,
 		HandledAt:        po.HandledAt,
+		RefundID:         po.RefundID,
 		CreatedByAdminID: po.CreatedByAdminID,
 		CreatedAt:        po.CreatedAt,
 		UpdatedAt:        po.UpdatedAt,
@@ -45,7 +60,11 @@ func mapRefundConstraintError(err error) error {
 	if !ent.IsConstraintError(err) {
 		return err
 	}
-	if strings.Contains(err.Error(), "ticket_no") {
+	msg := err.Error()
+	if strings.Contains(msg, "refund_id") {
+		return refundbiz.ErrRefundIDConflict
+	}
+	if strings.Contains(msg, "ticket_no") {
 		return refundbiz.ErrRefundTicketNoConflict
 	}
 	return err
@@ -82,9 +101,124 @@ func NewRefundTicketRepoWithReverser(data *Data, reverser CommissionReverser) re
 	return NewRefundTicketRepo(data, reverser)
 }
 
+// normalizeRefundPhone 规范化并校验手机号；不合法时返回空串表示跳过通知入队。
+func normalizeRefundPhone(phone *string) string {
+	if phone == nil {
+		return ""
+	}
+	v := strings.TrimSpace(*phone)
+	if v == "" || !refundPhonePattern.MatchString(v) {
+		return ""
+	}
+	return v
+}
+
+// refundNotifyTargetTx 从订单关联报名单/用户解析退款结果通知目标手机号与用户 ID。
+func refundNotifyTargetTx(ctx context.Context, tx *ent.Tx, orderID uuid.UUID) (string, *uuid.UUID, error) {
+	items, err := tx.OrderItem.Query().
+		Where(
+			orderitem.OrderIDEQ(orderID),
+			orderitem.ItemTypeEQ(orderbiz.ItemTypeRegistrationFee),
+		).
+		All(ctx)
+	if err != nil {
+		return "", nil, err
+	}
+	for _, it := range items {
+		if it.RefID == nil {
+			continue
+		}
+		reg, err := tx.Registration.Query().Where(registration.IDEQ(*it.RefID)).Only(ctx)
+		if err != nil {
+			if ent.IsNotFound(err) {
+				continue
+			}
+			return "", nil, err
+		}
+		if phone := normalizeRefundPhone(reg.ContactPhone); phone != "" {
+			return phone, reg.UserID, nil
+		}
+		if reg.UserID == nil {
+			continue
+		}
+		u, err := tx.User.Query().Where(entuser.IDEQ(*reg.UserID)).Only(ctx)
+		if err != nil {
+			if ent.IsNotFound(err) {
+				continue
+			}
+			return "", nil, err
+		}
+		if phone := normalizeRefundPhone(u.Phone); phone != "" {
+			return phone, reg.UserID, nil
+		}
+	}
+	return "", nil, nil
+}
+
+// enqueueRefundResultTx 在事务内写入退款结果通知（dedupe_key 幂等）。
+// 无可用手机号时跳过，不阻断退款主流程。
+func (r *refundTicketRepo) enqueueRefundResultTx(
+	ctx context.Context,
+	tx *ent.Tx,
+	t *refundbiz.RefundTicket,
+	status string,
+	now time.Time,
+) error {
+	if t == nil || strings.TrimSpace(t.TicketNo) == "" {
+		return nil
+	}
+	dedupeKey := fmt.Sprintf(refundResultDedupeFmt, t.TicketNo, status)
+	exists, err := tx.MessageLog.Query().Where(messagelog.DedupeKeyEQ(dedupeKey)).Exist(ctx)
+	if err != nil {
+		return err
+	}
+	if exists {
+		return nil
+	}
+	phone, userID, err := refundNotifyTargetTx(ctx, tx, t.OrderID)
+	if err != nil {
+		return err
+	}
+	if phone == "" {
+		return nil
+	}
+	create := tx.MessageLog.Create().
+		SetScene(refundResultScene).
+		SetTargetType(refundResultTargetType).
+		SetTargetID(t.ID).
+		SetPhone(phone).
+		SetDedupeKey(dedupeKey).
+		SetStatus("pending").
+		SetCreatedAt(now).
+		SetUpdatedAt(now)
+	if userID != nil {
+		create = create.SetUserID(*userID)
+	}
+	if _, err := create.Save(ctx); err != nil {
+		// 并发回调可能同时写入同一 dedupe_key：忽略唯一冲突，保持幂等
+		if ent.IsConstraintError(err) {
+			return nil
+		}
+		return err
+	}
+	return nil
+}
+
 // FindByID 按主键查询退款工单。
 func (r *refundTicketRepo) FindByID(ctx context.Context, id uuid.UUID) (*refundbiz.RefundTicket, error) {
 	po, err := r.data.db.RefundTicket.Query().Where(refundticket.IDEQ(id)).Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, refundbiz.ErrRefundTicketNotFound
+		}
+		return nil, err
+	}
+	return toBizRefundTicket(po), nil
+}
+
+// FindByTicketNo 按工单号查询退款工单（微信 out_refund_no 与 ticket_no 一致）。
+func (r *refundTicketRepo) FindByTicketNo(ctx context.Context, ticketNo string) (*refundbiz.RefundTicket, error) {
+	po, err := r.data.db.RefundTicket.Query().Where(refundticket.TicketNoEQ(ticketNo)).Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, refundbiz.ErrRefundTicketNotFound
@@ -215,6 +349,50 @@ func (r *refundTicketRepo) ApproveRefund(ctx context.Context, id uuid.UUID, amou
 	return toBizRefundTicket(updated), nil
 }
 
+// AttachRefundID 持久化微信退款单号；同一工单重复写入相同单号幂等，不同单号返回冲突。
+func (r *refundTicketRepo) AttachRefundID(ctx context.Context, id uuid.UUID, refundID string, now time.Time) (*refundbiz.RefundTicket, error) {
+	refundID = strings.TrimSpace(refundID)
+	if refundID == "" {
+		return nil, fmt.Errorf("refund_id 不能为空")
+	}
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rollback := func() { _ = tx.Rollback() }
+	po, err := tx.RefundTicket.Query().Where(refundticket.IDEQ(id)).Only(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsNotFound(err) {
+			return nil, refundbiz.ErrRefundTicketNotFound
+		}
+		return nil, err
+	}
+	if po.RefundID != nil && strings.TrimSpace(*po.RefundID) != "" {
+		if strings.TrimSpace(*po.RefundID) == refundID {
+			rollback()
+			return toBizRefundTicket(po), nil
+		}
+		rollback()
+		return nil, refundbiz.ErrRefundIDConflict
+	}
+	updated, err := tx.RefundTicket.UpdateOneID(id).
+		SetRefundID(refundID).
+		SetUpdatedAt(now).
+		Save(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsConstraintError(err) {
+			return nil, mapRefundConstraintError(err)
+		}
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return toBizRefundTicket(updated), nil
+}
+
 // RejectRefund 驳回退款：工单置 rejected，若订单退款中则回退 paid。
 func (r *refundTicketRepo) RejectRefund(ctx context.Context, id uuid.UUID, reason string, adminID uuid.UUID, now time.Time) (*refundbiz.RefundTicket, error) {
 	tx, err := r.data.db.Tx(ctx)
@@ -263,7 +441,7 @@ func (r *refundTicketRepo) RejectRefund(ctx context.Context, id uuid.UUID, reaso
 	return toBizRefundTicket(updated), nil
 }
 
-// FailRefund 标记退款失败：工单 refund_failed，订单回退 paid 以支持重试。
+// FailRefund 标记退款失败：工单 refund_failed，订单回退 paid 以支持重试，并入队退款结果通知。
 func (r *refundTicketRepo) FailRefund(ctx context.Context, id uuid.UUID, _ *string, now time.Time) (*refundbiz.RefundTicket, error) {
 	tx, err := r.data.db.Tx(ctx)
 	if err != nil {
@@ -300,6 +478,10 @@ func (r *refundTicketRepo) FailRefund(ctx context.Context, id uuid.UUID, _ *stri
 		rollback()
 		return nil, err
 	}
+	if err := r.enqueueRefundResultTx(ctx, tx, toBizRefundTicket(updated), string(refundbiz.StatusRefundFailed), now); err != nil {
+		rollback()
+		return nil, err
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
@@ -307,11 +489,16 @@ func (r *refundTicketRepo) FailRefund(ctx context.Context, id uuid.UUID, _ *stri
 }
 
 // CompleteRefund 完成退款：工单 refunded、订单 refunded、关联报名单 withdrawn
-// 并释放名额、写入 type=refund 支付流水；任一步失败整体回滚。
-func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, refundID string, now time.Time) (*refundbiz.RefundTicket, error) {
+// 并释放名额、写入/补齐 type=refund 支付流水、同事务佣金冲正、入队退款结果通知；
+// 任一步失败整体回滚。允许 refund_failed 状态收到迟到的成功回调后完成退款。
+func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, refundID string, rawCallback *string, now time.Time) (*refundbiz.RefundTicket, bool, error) {
+	refundID = strings.TrimSpace(refundID)
+	if refundID == "" {
+		return nil, false, fmt.Errorf("refund_id 不能为空")
+	}
 	tx, err := r.data.db.Tx(ctx)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	rollback := func() { _ = tx.Rollback() }
 
@@ -319,38 +506,90 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 	if err != nil {
 		rollback()
 		if ent.IsNotFound(err) {
-			return nil, refundbiz.ErrRefundTicketNotFound
+			return nil, false, refundbiz.ErrRefundTicketNotFound
 		}
-		return nil, err
+		return nil, false, err
 	}
-	if po.Status != string(refundbiz.StatusApproved) {
+	if po.RefundID != nil && strings.TrimSpace(*po.RefundID) != "" &&
+		strings.TrimSpace(*po.RefundID) != refundID {
 		rollback()
-		return nil, refundbiz.ErrInvalidRefundTicketStatus
+		return nil, false, refundbiz.ErrRefundIDConflict
+	}
+	if po.Status == string(refundbiz.StatusRefunded) {
+		rollback()
+		if po.RefundID == nil || strings.TrimSpace(*po.RefundID) == refundID {
+			return toBizRefundTicket(po), false, nil
+		}
+		return nil, false, refundbiz.ErrRefundIDConflict
+	}
+	switch po.Status {
+	case string(refundbiz.StatusApproved), string(refundbiz.StatusProcessing), string(refundbiz.StatusRefundFailed):
+	default:
+		rollback()
+		return nil, false, refundbiz.ErrInvalidRefundTicketStatus
 	}
 	order, err := tx.Order.Query().Where(entorder.IDEQ(po.OrderID)).Only(ctx)
 	if err != nil {
 		rollback()
 		if ent.IsNotFound(err) {
-			return nil, orderbiz.ErrOrderNotFound
+			return nil, false, orderbiz.ErrOrderNotFound
 		}
-		return nil, err
+		return nil, false, err
 	}
-	if order.Status != string(orderbiz.StatusRefunding) {
+	switch order.Status {
+	case string(orderbiz.StatusRefunding), string(orderbiz.StatusPaid):
+	case string(orderbiz.StatusRefunded):
+		// 订单已退款但工单未终态（异常兜底）：不重复推进
 		rollback()
-		return nil, refundbiz.ErrInvalidRefundTicketStatus
+		return toBizRefundTicket(po), false, nil
+	default:
+		rollback()
+		return nil, false, refundbiz.ErrInvalidRefundTicketStatus
 	}
 
-	// 写入退款流水（refund_id 唯一，冲突回滚）
-	if _, err := tx.Payment.Create().
-		SetOrderID(order.ID).
-		SetType(paybiz.TypeRefund).
-		SetRefundID(refundID).
-		SetAmount(po.Amount).
-		SetStatus(paybiz.StatusSuccess).
-		SetNotifiedAt(now).
-		Save(ctx); err != nil {
+	// 写入或补齐退款流水：refund_id 唯一；此前失败回调写入的 failed 流水升级为 success
+	existingPay, payErr := tx.Payment.Query().Where(entpayment.RefundIDEQ(refundID)).Only(ctx)
+	switch {
+	case payErr == nil:
+		if existingPay.OrderID != order.ID {
+			rollback()
+			return nil, false, refundbiz.ErrRefundIDConflict
+		}
+		if existingPay.Status == paybiz.StatusSuccess {
+			rollback()
+			return toBizRefundTicket(po), false, nil
+		}
+		if _, err := tx.Payment.UpdateOneID(existingPay.ID).
+			SetStatus(paybiz.StatusSuccess).
+			SetAmount(po.Amount).
+			SetNillableRawCallback(rawCallback).
+			SetNotifiedAt(now).
+			Save(ctx); err != nil {
+			rollback()
+			if ent.IsConstraintError(err) {
+				return nil, false, paybiz.ErrPaymentTransactionDuplicate
+			}
+			return nil, false, err
+		}
+	case ent.IsNotFound(payErr):
+		if _, err := tx.Payment.Create().
+			SetOrderID(order.ID).
+			SetType(paybiz.TypeRefund).
+			SetRefundID(refundID).
+			SetAmount(po.Amount).
+			SetStatus(paybiz.StatusSuccess).
+			SetNillableRawCallback(rawCallback).
+			SetNotifiedAt(now).
+			Save(ctx); err != nil {
+			rollback()
+			if ent.IsConstraintError(err) {
+				return nil, false, mapPaymentConstraintError(err)
+			}
+			return nil, false, err
+		}
+	default:
 		rollback()
-		return nil, mapPaymentConstraintError(err)
+		return nil, false, payErr
 	}
 
 	// 订单置 refunded
@@ -358,7 +597,7 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 		SetStatus(string(orderbiz.StatusRefunded)).
 		Save(ctx); err != nil {
 		rollback()
-		return nil, err
+		return nil, false, err
 	}
 
 	// 关联报名单退赛并释放名额
@@ -370,7 +609,7 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 		All(ctx)
 	if err != nil {
 		rollback()
-		return nil, err
+		return nil, false, err
 	}
 	for _, it := range items {
 		if it.RefID == nil {
@@ -382,7 +621,7 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 				continue
 			}
 			rollback()
-			return nil, err
+			return nil, false, err
 		}
 		if reg.Status != "active" {
 			continue
@@ -392,7 +631,7 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 			SetWithdrawnAt(now).
 			Save(ctx); err != nil {
 			rollback()
-			return nil, err
+			return nil, false, err
 		}
 		if _, err := tx.EventGroup.Update().
 			Where(
@@ -403,16 +642,21 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 			SetUpdatedAt(now).
 			Save(ctx); err != nil {
 			rollback()
-			return nil, err
+			return nil, false, err
 		}
 	}
 
 	updated, err := tx.RefundTicket.UpdateOneID(id).
 		SetStatus(string(refundbiz.StatusRefunded)).
+		SetRefundID(refundID).
+		SetUpdatedAt(now).
 		Save(ctx)
 	if err != nil {
 		rollback()
-		return nil, err
+		if ent.IsConstraintError(err) {
+			return nil, false, mapRefundConstraintError(err)
+		}
+		return nil, false, err
 	}
 
 	// 同事务联动机构佣金冲正：传入本次退款金额与累计退款金额/比例（含本次退款流水）
@@ -426,7 +670,7 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 			All(ctx)
 		if err != nil {
 			rollback()
-			return nil, err
+			return nil, false, err
 		}
 		var cumulativeRefunded int64
 		for _, p := range refundPays {
@@ -440,12 +684,163 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 			CumulativeRefunded: cumulativeRefunded,
 		}); err != nil {
 			rollback()
-			return nil, err
+			return nil, false, err
 		}
 	}
 
-	if err := tx.Commit(); err != nil {
-		return nil, err
+	// 退款结果通知入队（scene=refund_result，dedupe_key 幂等，供 T32 发送）
+	bizTicket := toBizRefundTicket(updated)
+	if err := r.enqueueRefundResultTx(ctx, tx, bizTicket, string(refundbiz.StatusRefunded), now); err != nil {
+		rollback()
+		return nil, false, err
 	}
-	return toBizRefundTicket(updated), nil
+
+	if err := tx.Commit(); err != nil {
+		return nil, false, err
+	}
+	return bizTicket, true, nil
+}
+
+// FailRefundFromNotify 处理退款回调 CLOSED/ABNORMAL：
+// 工单 refund_failed、订单回退 paid（可重试）、退款流水置 failed 并入队结果通知；
+// 若退款已成功（流水 success 或工单 refunded）则忽略，重复通知幂等。
+func (r *refundTicketRepo) FailRefundFromNotify(ctx context.Context, id uuid.UUID, refundID string, rawCallback *string, now time.Time) (*refundbiz.RefundTicket, bool, error) {
+	refundID = strings.TrimSpace(refundID)
+	if refundID == "" {
+		return nil, false, fmt.Errorf("refund_id 不能为空")
+	}
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	rollback := func() { _ = tx.Rollback() }
+
+	po, err := tx.RefundTicket.Query().Where(refundticket.IDEQ(id)).Only(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsNotFound(err) {
+			return nil, false, refundbiz.ErrRefundTicketNotFound
+		}
+		return nil, false, err
+	}
+	if po.RefundID != nil && strings.TrimSpace(*po.RefundID) != "" &&
+		strings.TrimSpace(*po.RefundID) != refundID {
+		rollback()
+		return nil, false, refundbiz.ErrRefundIDConflict
+	}
+	if po.Status == string(refundbiz.StatusRefunded) {
+		rollback()
+		return toBizRefundTicket(po), false, nil
+	}
+	switch po.Status {
+	case string(refundbiz.StatusApproved), string(refundbiz.StatusProcessing), string(refundbiz.StatusRefundFailed):
+	default:
+		rollback()
+		return nil, false, refundbiz.ErrInvalidRefundTicketStatus
+	}
+	order, err := tx.Order.Query().Where(entorder.IDEQ(po.OrderID)).Only(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsNotFound(err) {
+			return nil, false, orderbiz.ErrOrderNotFound
+		}
+		return nil, false, err
+	}
+	if order.Status == string(orderbiz.StatusRefunded) {
+		rollback()
+		return toBizRefundTicket(po), false, nil
+	}
+
+	// 退款流水：成功流水优先级最高（迟到失败通知不覆盖成功结果）
+	paymentExists := false
+	existingPay, payErr := tx.Payment.Query().Where(entpayment.RefundIDEQ(refundID)).Only(ctx)
+	switch {
+	case payErr == nil:
+		if existingPay.Status == paybiz.StatusSuccess {
+			rollback()
+			return toBizRefundTicket(po), false, nil
+		}
+		paymentExists = true
+	case ent.IsNotFound(payErr):
+	default:
+		rollback()
+		return nil, false, payErr
+	}
+
+	changed := false
+	updatedPO := po
+	if po.Status != string(refundbiz.StatusRefundFailed) {
+		updated, err := tx.RefundTicket.UpdateOneID(id).
+			SetStatus(string(refundbiz.StatusRefundFailed)).
+			SetRefundID(refundID).
+			SetUpdatedAt(now).
+			Save(ctx)
+		if err != nil {
+			rollback()
+			if ent.IsConstraintError(err) {
+				return nil, false, mapRefundConstraintError(err)
+			}
+			return nil, false, err
+		}
+		updatedPO = updated
+		changed = true
+		if _, err := tx.Order.Update().
+			Where(
+				entorder.IDEQ(order.ID),
+				entorder.StatusEQ(string(orderbiz.StatusRefunding)),
+			).
+			SetStatus(string(orderbiz.StatusPaid)).
+			Save(ctx); err != nil {
+			rollback()
+			return nil, false, err
+		}
+	} else if po.RefundID == nil || strings.TrimSpace(*po.RefundID) == "" {
+		updated, err := tx.RefundTicket.UpdateOneID(id).
+			SetRefundID(refundID).
+			SetUpdatedAt(now).
+			Save(ctx)
+		if err != nil {
+			rollback()
+			if ent.IsConstraintError(err) {
+				return nil, false, mapRefundConstraintError(err)
+			}
+			return nil, false, err
+		}
+		updatedPO = updated
+		changed = true
+	}
+
+	if !paymentExists {
+		if _, err := tx.Payment.Create().
+			SetOrderID(order.ID).
+			SetType(paybiz.TypeRefund).
+			SetRefundID(refundID).
+			SetAmount(po.Amount).
+			SetStatus(paybiz.StatusFailed).
+			SetNillableRawCallback(rawCallback).
+			SetNotifiedAt(now).
+			Save(ctx); err != nil {
+			rollback()
+			if ent.IsConstraintError(err) {
+				return nil, false, mapPaymentConstraintError(err)
+			}
+			return nil, false, err
+		}
+		changed = true
+	}
+
+	if !changed {
+		rollback()
+		return toBizRefundTicket(po), false, nil
+	}
+
+	bizTicket := toBizRefundTicket(updatedPO)
+	if err := r.enqueueRefundResultTx(ctx, tx, bizTicket, string(refundbiz.StatusRefundFailed), now); err != nil {
+		rollback()
+		return nil, false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, false, err
+	}
+	return bizTicket, true, nil
 }

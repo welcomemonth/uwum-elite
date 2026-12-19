@@ -6412,6 +6412,8 @@ export type refundv1_RefundTicket = {
   createdByAdminId: string | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
+  // refund_id 是微信退款单号（申请退款受理后持久化）
+  refundId: string | undefined;
 };
 
 export type refundv1_GetRefundTicketRequest = {

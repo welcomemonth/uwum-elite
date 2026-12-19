@@ -17,7 +17,7 @@ func clearWechatPayEnv(t *testing.T) {
 		wechatpay.EnvMchPrivateKeyPath, wechatpay.EnvPlatformCertPath,
 		wechatpay.EnvPlatformCertSerialNo, wechatpay.EnvPublicKeyFile,
 		wechatpay.EnvPublicKeyID, wechatpay.EnvNotifyURL,
-		wechatpay.EnvAutoFetchPlatformCert,
+		wechatpay.EnvRefundNotifyURL, wechatpay.EnvAutoFetchPlatformCert,
 	} {
 		t.Setenv(key, "")
 	}
@@ -36,6 +36,9 @@ func TestNewWechatPayGateway_MockAndFallback(t *testing.T) {
 	}
 	if NewPaymentGateway(gw) == nil {
 		t.Fatal("PaymentGateway 适配器不应为空")
+	}
+	if NewRefundGateway(gw) == nil {
+		t.Fatal("RefundGateway 适配器不应为空")
 	}
 
 	// APP_ENV=dev 且未配置支付材料时回退 mock（与 pkg/wechatpay 约定一致）
@@ -89,6 +92,36 @@ func TestNewPrepayOptions_MockNotifyGate(t *testing.T) {
 				t.Fatalf("AllowMockNotify=%v，期望 %v", opts.AllowMockNotify, tc.allowMock)
 			}
 			if opts.NotifyURL != "https://example.com/notify" {
+				t.Fatalf("NotifyURL=%q", opts.NotifyURL)
+			}
+		})
+	}
+}
+
+func TestNewRefundOptions_MockCompleteGate(t *testing.T) {
+	cases := []struct {
+		name      string
+		env       map[string]string
+		allowMock bool
+	}{
+		{"显式 mock", map[string]string{"WECHAT_PAY_MOCK": "1"}, true},
+		{"dev 环境", map[string]string{"APP_ENV": "dev"}, true},
+		{"prod 环境", map[string]string{"APP_ENV": "prod"}, false},
+		{"未设置环境", map[string]string{}, false},
+		{"staging 环境", map[string]string{"APP_ENV": "staging"}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			clearWechatPayEnv(t)
+			t.Setenv(wechatpay.EnvRefundNotifyURL, "https://example.com/refund-notify")
+			for k, v := range tc.env {
+				t.Setenv(k, v)
+			}
+			opts := NewRefundOptions()
+			if opts.AllowMockComplete != tc.allowMock {
+				t.Fatalf("AllowMockComplete=%v，期望 %v", opts.AllowMockComplete, tc.allowMock)
+			}
+			if opts.NotifyURL != "https://example.com/refund-notify" {
 				t.Fatalf("NotifyURL=%q", opts.NotifyURL)
 			}
 		})

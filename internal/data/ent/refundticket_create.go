@@ -146,6 +146,20 @@ func (_c *RefundTicketCreate) SetNillableHandledAt(v *time.Time) *RefundTicketCr
 	return _c
 }
 
+// SetRefundID sets the "refund_id" field.
+func (_c *RefundTicketCreate) SetRefundID(v string) *RefundTicketCreate {
+	_c.mutation.SetRefundID(v)
+	return _c
+}
+
+// SetNillableRefundID sets the "refund_id" field if the given value is not nil.
+func (_c *RefundTicketCreate) SetNillableRefundID(v *string) *RefundTicketCreate {
+	if v != nil {
+		_c.SetRefundID(*v)
+	}
+	return _c
+}
+
 // SetCreatedByAdminID sets the "created_by_admin_id" field.
 func (_c *RefundTicketCreate) SetCreatedByAdminID(v uuid.UUID) *RefundTicketCreate {
 	_c.mutation.SetCreatedByAdminID(v)
@@ -350,6 +364,10 @@ func (_c *RefundTicketCreate) createSpec() (*RefundTicket, *sqlgraph.CreateSpec)
 		_spec.SetField(refundticket.FieldHandledAt, field.TypeTime, value)
 		_node.HandledAt = &value
 	}
+	if value, ok := _c.mutation.RefundID(); ok {
+		_spec.SetField(refundticket.FieldRefundID, field.TypeString, value)
+		_node.RefundID = &value
+	}
 	if value, ok := _c.mutation.CreatedByAdminID(); ok {
 		_spec.SetField(refundticket.FieldCreatedByAdminID, field.TypeUUID, value)
 		_node.CreatedByAdminID = &value
@@ -553,6 +571,24 @@ func (u *RefundTicketUpsert) UpdateHandledAt() *RefundTicketUpsert {
 // ClearHandledAt clears the value of the "handled_at" field.
 func (u *RefundTicketUpsert) ClearHandledAt() *RefundTicketUpsert {
 	u.SetNull(refundticket.FieldHandledAt)
+	return u
+}
+
+// SetRefundID sets the "refund_id" field.
+func (u *RefundTicketUpsert) SetRefundID(v string) *RefundTicketUpsert {
+	u.Set(refundticket.FieldRefundID, v)
+	return u
+}
+
+// UpdateRefundID sets the "refund_id" field to the value that was provided on create.
+func (u *RefundTicketUpsert) UpdateRefundID() *RefundTicketUpsert {
+	u.SetExcluded(refundticket.FieldRefundID)
+	return u
+}
+
+// ClearRefundID clears the value of the "refund_id" field.
+func (u *RefundTicketUpsert) ClearRefundID() *RefundTicketUpsert {
+	u.SetNull(refundticket.FieldRefundID)
 	return u
 }
 
@@ -797,6 +833,27 @@ func (u *RefundTicketUpsertOne) UpdateHandledAt() *RefundTicketUpsertOne {
 func (u *RefundTicketUpsertOne) ClearHandledAt() *RefundTicketUpsertOne {
 	return u.Update(func(s *RefundTicketUpsert) {
 		s.ClearHandledAt()
+	})
+}
+
+// SetRefundID sets the "refund_id" field.
+func (u *RefundTicketUpsertOne) SetRefundID(v string) *RefundTicketUpsertOne {
+	return u.Update(func(s *RefundTicketUpsert) {
+		s.SetRefundID(v)
+	})
+}
+
+// UpdateRefundID sets the "refund_id" field to the value that was provided on create.
+func (u *RefundTicketUpsertOne) UpdateRefundID() *RefundTicketUpsertOne {
+	return u.Update(func(s *RefundTicketUpsert) {
+		s.UpdateRefundID()
+	})
+}
+
+// ClearRefundID clears the value of the "refund_id" field.
+func (u *RefundTicketUpsertOne) ClearRefundID() *RefundTicketUpsertOne {
+	return u.Update(func(s *RefundTicketUpsert) {
+		s.ClearRefundID()
 	})
 }
 
@@ -1211,6 +1268,27 @@ func (u *RefundTicketUpsertBulk) UpdateHandledAt() *RefundTicketUpsertBulk {
 func (u *RefundTicketUpsertBulk) ClearHandledAt() *RefundTicketUpsertBulk {
 	return u.Update(func(s *RefundTicketUpsert) {
 		s.ClearHandledAt()
+	})
+}
+
+// SetRefundID sets the "refund_id" field.
+func (u *RefundTicketUpsertBulk) SetRefundID(v string) *RefundTicketUpsertBulk {
+	return u.Update(func(s *RefundTicketUpsert) {
+		s.SetRefundID(v)
+	})
+}
+
+// UpdateRefundID sets the "refund_id" field to the value that was provided on create.
+func (u *RefundTicketUpsertBulk) UpdateRefundID() *RefundTicketUpsertBulk {
+	return u.Update(func(s *RefundTicketUpsert) {
+		s.UpdateRefundID()
+	})
+}
+
+// ClearRefundID clears the value of the "refund_id" field.
+func (u *RefundTicketUpsertBulk) ClearRefundID() *RefundTicketUpsertBulk {
+	return u.Update(func(s *RefundTicketUpsert) {
+		s.ClearRefundID()
 	})
 }
 

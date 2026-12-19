@@ -21,4 +21,14 @@ enum ErrorReason {
   INVALID_REFUND_TICKET_STATUS = 5;
   // 工单号生成冲突（服务端重试耗尽）
   REFUND_TICKET_NO_CONFLICT = 6;
+  // 微信退款网关调用失败（工单置 refund_failed，可重试）
+  REFUND_GATEWAY_FAILED = 7;
+  // 微信退款回调验签或解密失败
+  REFUND_NOTIFY_REJECTED = 8;
+  // 微信退款回调金额或订单号与工单不一致
+  REFUND_AMOUNT_MISMATCH = 9;
+  // 微信退款单号冲突
+  REFUND_ID_CONFLICT = 10;
+  // 后台模拟退款完成接口仅在本地/测试环境开放
+  REFUND_MOCK_COMPLETE_DISABLED = 11;
 }

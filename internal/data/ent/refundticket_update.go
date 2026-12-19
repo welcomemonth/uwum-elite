@@ -192,6 +192,26 @@ func (_u *RefundTicketUpdate) ClearHandledAt() *RefundTicketUpdate {
 	return _u
 }
 
+// SetRefundID sets the "refund_id" field.
+func (_u *RefundTicketUpdate) SetRefundID(v string) *RefundTicketUpdate {
+	_u.mutation.SetRefundID(v)
+	return _u
+}
+
+// SetNillableRefundID sets the "refund_id" field if the given value is not nil.
+func (_u *RefundTicketUpdate) SetNillableRefundID(v *string) *RefundTicketUpdate {
+	if v != nil {
+		_u.SetRefundID(*v)
+	}
+	return _u
+}
+
+// ClearRefundID clears the value of the "refund_id" field.
+func (_u *RefundTicketUpdate) ClearRefundID() *RefundTicketUpdate {
+	_u.mutation.ClearRefundID()
+	return _u
+}
+
 // SetCreatedByAdminID sets the "created_by_admin_id" field.
 func (_u *RefundTicketUpdate) SetCreatedByAdminID(v uuid.UUID) *RefundTicketUpdate {
 	_u.mutation.SetCreatedByAdminID(v)
@@ -334,6 +354,12 @@ func (_u *RefundTicketUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.HandledAtCleared() {
 		_spec.ClearField(refundticket.FieldHandledAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.RefundID(); ok {
+		_spec.SetField(refundticket.FieldRefundID, field.TypeString, value)
+	}
+	if _u.mutation.RefundIDCleared() {
+		_spec.ClearField(refundticket.FieldRefundID, field.TypeString)
 	}
 	if value, ok := _u.mutation.CreatedByAdminID(); ok {
 		_spec.SetField(refundticket.FieldCreatedByAdminID, field.TypeUUID, value)
@@ -524,6 +550,26 @@ func (_u *RefundTicketUpdateOne) ClearHandledAt() *RefundTicketUpdateOne {
 	return _u
 }
 
+// SetRefundID sets the "refund_id" field.
+func (_u *RefundTicketUpdateOne) SetRefundID(v string) *RefundTicketUpdateOne {
+	_u.mutation.SetRefundID(v)
+	return _u
+}
+
+// SetNillableRefundID sets the "refund_id" field if the given value is not nil.
+func (_u *RefundTicketUpdateOne) SetNillableRefundID(v *string) *RefundTicketUpdateOne {
+	if v != nil {
+		_u.SetRefundID(*v)
+	}
+	return _u
+}
+
+// ClearRefundID clears the value of the "refund_id" field.
+func (_u *RefundTicketUpdateOne) ClearRefundID() *RefundTicketUpdateOne {
+	_u.mutation.ClearRefundID()
+	return _u
+}
+
 // SetCreatedByAdminID sets the "created_by_admin_id" field.
 func (_u *RefundTicketUpdateOne) SetCreatedByAdminID(v uuid.UUID) *RefundTicketUpdateOne {
 	_u.mutation.SetCreatedByAdminID(v)
@@ -696,6 +742,12 @@ func (_u *RefundTicketUpdateOne) sqlSave(ctx context.Context) (_node *RefundTick
 	}
 	if _u.mutation.HandledAtCleared() {
 		_spec.ClearField(refundticket.FieldHandledAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.RefundID(); ok {
+		_spec.SetField(refundticket.FieldRefundID, field.TypeString, value)
+	}
+	if _u.mutation.RefundIDCleared() {
+		_spec.ClearField(refundticket.FieldRefundID, field.TypeString)
 	}
 	if value, ok := _u.mutation.CreatedByAdminID(); ok {
 		_spec.SetField(refundticket.FieldCreatedByAdminID, field.TypeUUID, value)
