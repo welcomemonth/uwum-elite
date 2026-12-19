@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "audioreview/v1/audio_review.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// AudioReviewService 是音频核对管理端与 H5 的 BFF，只声明 HTTP 绑定。
+// 条目上传使用 multipart/form-data，由服务端原始路由注册。
+service AudioReviewService {
+  rpc ListAudioReviewSessions (audioreview.v1.ListAudioReviewSessionsRequest) returns (audioreview.v1.AudioReviewSessionSet) {
+    option (google.api.http) = {
+      get: "/v1/audio-review/sessions"
+    };
+  }
+
+  rpc GetAudioReviewSession (audioreview.v1.GetAudioReviewSessionRequest) returns (audioreview.v1.AudioReviewSessionDetail) {
+    option (google.api.http) = {
+      get: "/v1/audio-review/sessions/{id}"
+    };
+  }
+
+  rpc CreateAudioReviewSession (audioreview.v1.CreateAudioReviewSessionRequest) returns (audioreview.v1.AudioReviewSession) {
+    option (google.api.http) = {
+      post: "/v1/audio-review/sessions"
+      body: "*"
+    };
+  }
+
+  rpc UpdateAudioReviewItem (audioreview.v1.UpdateAudioReviewItemRequest) returns (audioreview.v1.AudioReviewItem) {
+    option (google.api.http) = {
+      patch: "/v1/audio-review/sessions/{session_id}/items/{item_id}"
+      body: "*"
+    };
+  }
+
+  rpc BatchDeleteAudioReviewItems (audioreview.v1.BatchDeleteAudioReviewItemsRequest) returns (audioreview.v1.BatchDeleteAudioReviewItemsResponse) {
+    option (google.api.http) = {
+      post: "/v1/audio-review/sessions/{session_id}/items/batch-delete"
+      body: "*"
+    };
+  }
+
+  rpc DeleteAudioReviewItem (audioreview.v1.DeleteAudioReviewItemRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/audio-review/sessions/{session_id}/items/{item_id}"
+    };
+  }
+
+  rpc RegenerateAudioReviewToken (audioreview.v1.RegenerateAudioReviewTokenRequest) returns (audioreview.v1.AudioReviewSession) {
+    option (google.api.http) = {
+      post: "/v1/audio-review/sessions/{id}/token"
+      body: "*"
+    };
+  }
+
+  rpc DeleteAudioReviewSession (audioreview.v1.DeleteAudioReviewSessionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/audio-review/sessions/{id}"
+    };
+  }
+
+  // GetH5AudioReview 是免登录 H5 列表接口（认证中间件放行 /h5/ 前缀）。
+  rpc GetH5AudioReview (audioreview.v1.GetH5AudioReviewRequest) returns (audioreview.v1.H5AudioReviewResponse) {
+    option (google.api.http) = {
+      get: "/h5/audio-review/{token}"
+    };
+  }
+}

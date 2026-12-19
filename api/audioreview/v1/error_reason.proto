@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package audioreview.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/audioreview/v1;audioreviewv1";
+option java_multiple_files = true;
+option java_package = "api.audioreview.v1";
+
+// ErrorReason 是音频核对域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 音频核对会话不存在或链接 token 无效
+  AUDIO_REVIEW_SESSION_NOT_FOUND = 1;
+  // 音频核对会话 ID 不是合法 UUID
+  INVALID_AUDIO_REVIEW_SESSION_ID = 2;
+  // 音频条目 ID 不是合法 UUID
+  INVALID_AUDIO_REVIEW_ITEM_ID = 3;
+  // 音频条目不存在
+  AUDIO_REVIEW_ITEM_NOT_FOUND = 4;
+  // 字段校验失败（标题为空、来源非法、批量删除数量越界等）
+  INVALID_AUDIO_REVIEW_PARAMETER = 5;
+  // 赛事报名来源的会话不支持条目读写操作
+  AUDIO_REVIEW_ITEMS_NOT_SUPPORTED = 6;
+  // 关联公共链接已停用
+  AUDIO_REVIEW_LINK_DISABLED = 7;
+  // 上传音频文件不合法（格式、大小、时长等）
+  INVALID_AUDIO_REVIEW_FILE = 8;
+}

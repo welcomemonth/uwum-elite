@@ -6,6 +6,30 @@ info:
     title: ""
     version: 0.0.1
 paths:
+    /h5/audio-review/{token}:
+        get:
+            tags:
+                - AudioReviewService
+            description: GetH5AudioReview 是免登录 H5 列表接口（认证中间件放行 /h5/ 前缀）。
+            operationId: AudioReviewService_GetH5AudioReview
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: keyword
+                  in: query
+                  description: keyword：上传来源匹配姓名/节目名/原文件名；赛事来源只匹配姓名
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/audioreview.v1.H5AudioReviewResponse'
     /v1/add-ons:
         get:
             tags:
@@ -289,6 +313,182 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/audio-review/sessions:
+        get:
+            tags:
+                - AudioReviewService
+            operationId: AudioReviewService_ListAudioReviewSessions
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：title、source（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/audioreview.v1.AudioReviewSessionSet'
+        post:
+            tags:
+                - AudioReviewService
+            operationId: AudioReviewService_CreateAudioReviewSession
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/audioreview.v1.CreateAudioReviewSessionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/audioreview.v1.AudioReviewSession'
+    /v1/audio-review/sessions/{id}:
+        get:
+            tags:
+                - AudioReviewService
+            operationId: AudioReviewService_GetAudioReviewSession
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/audioreview.v1.AudioReviewSessionDetail'
+        delete:
+            tags:
+                - AudioReviewService
+            operationId: AudioReviewService_DeleteAudioReviewSession
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/audio-review/sessions/{id}/token:
+        post:
+            tags:
+                - AudioReviewService
+            operationId: AudioReviewService_RegenerateAudioReviewToken
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/audioreview.v1.RegenerateAudioReviewTokenRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/audioreview.v1.AudioReviewSession'
+    /v1/audio-review/sessions/{sessionId}/items/batch-delete:
+        post:
+            tags:
+                - AudioReviewService
+            operationId: AudioReviewService_BatchDeleteAudioReviewItems
+            parameters:
+                - name: sessionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/audioreview.v1.BatchDeleteAudioReviewItemsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/audioreview.v1.BatchDeleteAudioReviewItemsResponse'
+    /v1/audio-review/sessions/{sessionId}/items/{itemId}:
+        delete:
+            tags:
+                - AudioReviewService
+            operationId: AudioReviewService_DeleteAudioReviewItem
+            parameters:
+                - name: sessionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: itemId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+        patch:
+            tags:
+                - AudioReviewService
+            operationId: AudioReviewService_UpdateAudioReviewItem
+            parameters:
+                - name: sessionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: itemId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/audioreview.v1.UpdateAudioReviewItemRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/audioreview.v1.AudioReviewItem'
     /v1/events:
         get:
             tags:
@@ -2116,6 +2316,166 @@ components:
                 email:
                     type: string
             description: LoginRequest is the request message for the Login method.
+        audioreview.v1.AudioReviewItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                sessionId:
+                    type: string
+                groupName:
+                    type: string
+                entryNo:
+                    type: string
+                playerName:
+                    type: string
+                programName:
+                    type: string
+                originalFilename:
+                    type: string
+                audioPath:
+                    type: string
+                audioUrl:
+                    type: string
+                sortOrder:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+                    format: date-time
+            description: AudioReviewItem 是上传来源的音频条目。
+        audioreview.v1.AudioReviewLink:
+            type: object
+            properties:
+                id:
+                    type: string
+                token:
+                    type: string
+                kind:
+                    type: string
+                authPolicy:
+                    type: string
+                status:
+                    type: string
+                h5Path:
+                    type: string
+                    description: h5_path 是 H5 访问相对路径：/h5/audio-review/{token}
+            description: AudioReviewLink 是音频核对会话关联的免登录公共链接。
+        audioreview.v1.AudioReviewSession:
+            type: object
+            properties:
+                id:
+                    type: string
+                linkId:
+                    type: string
+                eventId:
+                    type: string
+                title:
+                    type: string
+                source:
+                    type: string
+                    description: source 取值：registration / upload
+                coverImagePath:
+                    type: string
+                createdByAdminId:
+                    type: string
+                itemCount:
+                    type: integer
+                    format: int32
+                link:
+                    $ref: '#/components/schemas/audioreview.v1.AudioReviewLink'
+            description: AudioReviewSession 是音频核对会话。
+        audioreview.v1.AudioReviewSessionDetail:
+            type: object
+            properties:
+                session:
+                    $ref: '#/components/schemas/audioreview.v1.AudioReviewSession'
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/audioreview.v1.AudioReviewItem'
+        audioreview.v1.AudioReviewSessionSet:
+            type: object
+            properties:
+                sessions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/audioreview.v1.AudioReviewSession'
+                nextPageToken:
+                    type: string
+        audioreview.v1.BatchDeleteAudioReviewItemsRequest:
+            type: object
+            properties:
+                sessionId:
+                    type: string
+                ids:
+                    type: array
+                    items:
+                        type: string
+        audioreview.v1.BatchDeleteAudioReviewItemsResponse:
+            type: object
+            properties:
+                deleted:
+                    type: integer
+                    format: int32
+        audioreview.v1.CreateAudioReviewSessionRequest:
+            type: object
+            properties:
+                title:
+                    type: string
+                source:
+                    type: string
+                    description: source 为空时默认 upload；可选 registration / upload
+                eventId:
+                    type: string
+                    description: event_id 在 source=registration 时必填，upload 时可空
+                coverImagePath:
+                    type: string
+        audioreview.v1.H5AudioReviewEntry:
+            type: object
+            properties:
+                playerName:
+                    type: string
+                programName:
+                    type: string
+                audioUrl:
+                    type: string
+                updatedAt:
+                    type: string
+                    format: date-time
+                originalFilename:
+                    type: string
+                    description: original_filename 仅上传来源返回
+        audioreview.v1.H5AudioReviewResponse:
+            type: object
+            properties:
+                eventName:
+                    type: string
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/audioreview.v1.H5AudioReviewEntry'
+        audioreview.v1.RegenerateAudioReviewTokenRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        audioreview.v1.UpdateAudioReviewItemRequest:
+            type: object
+            properties:
+                sessionId:
+                    type: string
+                itemId:
+                    type: string
+                groupName:
+                    type: string
+                    description: 可选字段：nil 表示不修改，空串表示清空
+                entryNo:
+                    type: string
+                playerName:
+                    type: string
+                programName:
+                    type: string
         event.v1.CloseEventGroupRequest:
             type: object
             properties:
@@ -3470,6 +3830,10 @@ tags:
       description: AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
     - name: AdminService
       description: AdminService is the admin service definition.
+    - name: AudioReviewService
+      description: |-
+        AudioReviewService 是音频核对管理端与 H5 的 BFF，只声明 HTTP 绑定。
+         条目上传使用 multipart/form-data，由服务端原始路由注册。
     - name: EventGroupService
       description: EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
     - name: EventService

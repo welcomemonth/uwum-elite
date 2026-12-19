@@ -1,0 +1,146 @@
+syntax = "proto3";
+
+package audioreview.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/audioreview/v1;audioreviewv1";
+option java_multiple_files = true;
+option java_package = "api.audioreview.v1";
+
+// AudioReviewLink 是音频核对会话关联的免登录公共链接。
+message AudioReviewLink {
+  string id = 1;
+  string token = 2;
+  string kind = 3;
+  string auth_policy = 4;
+  string status = 5;
+  // h5_path 是 H5 访问相对路径：/h5/audio-review/{token}
+  string h5_path = 6;
+}
+
+// AudioReviewItem 是上传来源的音频条目。
+message AudioReviewItem {
+  string id = 1;
+  string session_id = 2;
+  string group_name = 3;
+  string entry_no = 4;
+  string player_name = 5;
+  string program_name = 6;
+  string original_filename = 7;
+  string audio_path = 8;
+  string audio_url = 9;
+  int32 sort_order = 10;
+  google.protobuf.Timestamp created_at = 11;
+}
+
+// AudioReviewSession 是音频核对会话。
+message AudioReviewSession {
+  string id = 1;
+  string link_id = 2;
+  string event_id = 3;
+  string title = 4;
+  // source 取值：registration / upload
+  string source = 5;
+  string cover_image_path = 6;
+  string created_by_admin_id = 7;
+  int32 item_count = 8;
+  AudioReviewLink link = 9;
+}
+
+message AudioReviewSessionSet {
+  repeated AudioReviewSession sessions = 1;
+  string next_page_token = 2;
+}
+
+message ListAudioReviewSessionsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：title、source（AIP-160）
+  string filter = 3;
+  string order_by = 4;
+}
+
+message GetAudioReviewSessionRequest {
+  string id = 1;
+}
+
+message AudioReviewSessionDetail {
+  AudioReviewSession session = 1;
+  repeated AudioReviewItem items = 2;
+}
+
+message CreateAudioReviewSessionRequest {
+  string title = 1;
+  // source 为空时默认 upload；可选 registration / upload
+  string source = 2;
+  // event_id 在 source=registration 时必填，upload 时可空
+  string event_id = 3;
+  string cover_image_path = 4;
+}
+
+message UpdateAudioReviewItemRequest {
+  string session_id = 1;
+  string item_id = 2;
+  // 可选字段：nil 表示不修改，空串表示清空
+  optional string group_name = 3;
+  optional string entry_no = 4;
+  optional string player_name = 5;
+  optional string program_name = 6;
+}
+
+message BatchDeleteAudioReviewItemsRequest {
+  string session_id = 1;
+  repeated string ids = 2;
+}
+
+message BatchDeleteAudioReviewItemsResponse {
+  int32 deleted = 1;
+}
+
+message DeleteAudioReviewItemRequest {
+  string session_id = 1;
+  string item_id = 2;
+}
+
+message RegenerateAudioReviewTokenRequest {
+  string id = 1;
+}
+
+message DeleteAudioReviewSessionRequest {
+  string id = 1;
+}
+
+message GetH5AudioReviewRequest {
+  string token = 1;
+  // keyword：上传来源匹配姓名/节目名/原文件名；赛事来源只匹配姓名
+  string keyword = 2;
+}
+
+message H5AudioReviewEntry {
+  string player_name = 1;
+  string program_name = 2;
+  string audio_url = 3;
+  google.protobuf.Timestamp updated_at = 4;
+  // original_filename 仅上传来源返回
+  string original_filename = 5;
+}
+
+message H5AudioReviewResponse {
+  string event_name = 1;
+  repeated H5AudioReviewEntry entries = 2;
+}
+
+// AudioReviewService 是音频核对领域契约，不带 HTTP 注解。
+service AudioReviewService {
+  rpc ListAudioReviewSessions(ListAudioReviewSessionsRequest) returns (AudioReviewSessionSet) {}
+  rpc GetAudioReviewSession(GetAudioReviewSessionRequest) returns (AudioReviewSessionDetail) {}
+  rpc CreateAudioReviewSession(CreateAudioReviewSessionRequest) returns (AudioReviewSession) {}
+  rpc UpdateAudioReviewItem(UpdateAudioReviewItemRequest) returns (AudioReviewItem) {}
+  rpc BatchDeleteAudioReviewItems(BatchDeleteAudioReviewItemsRequest) returns (BatchDeleteAudioReviewItemsResponse) {}
+  rpc DeleteAudioReviewItem(DeleteAudioReviewItemRequest) returns (google.protobuf.Empty) {}
+  rpc RegenerateAudioReviewToken(RegenerateAudioReviewTokenRequest) returns (AudioReviewSession) {}
+  rpc DeleteAudioReviewSession(DeleteAudioReviewSessionRequest) returns (google.protobuf.Empty) {}
+  rpc GetH5AudioReview(GetH5AudioReviewRequest) returns (H5AudioReviewResponse) {}
+}

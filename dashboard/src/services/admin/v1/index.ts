@@ -536,6 +536,345 @@ export type addonv1_DeleteAddOnServiceRequest = {
   id: string | undefined;
 };
 
+// AudioReviewService 是音频核对管理端与 H5 的 BFF，只声明 HTTP 绑定。
+// 条目上传使用 multipart/form-data，由服务端原始路由注册。
+export interface AudioReviewService {
+  ListAudioReviewSessions(request: audioreviewv1_ListAudioReviewSessionsRequest): Promise<audioreviewv1_AudioReviewSessionSet>;
+  GetAudioReviewSession(request: audioreviewv1_GetAudioReviewSessionRequest): Promise<audioreviewv1_AudioReviewSessionDetail>;
+  CreateAudioReviewSession(request: audioreviewv1_CreateAudioReviewSessionRequest): Promise<audioreviewv1_AudioReviewSession>;
+  UpdateAudioReviewItem(request: audioreviewv1_UpdateAudioReviewItemRequest): Promise<audioreviewv1_AudioReviewItem>;
+  BatchDeleteAudioReviewItems(request: audioreviewv1_BatchDeleteAudioReviewItemsRequest): Promise<audioreviewv1_BatchDeleteAudioReviewItemsResponse>;
+  DeleteAudioReviewItem(request: audioreviewv1_DeleteAudioReviewItemRequest): Promise<wellKnownEmpty>;
+  RegenerateAudioReviewToken(request: audioreviewv1_RegenerateAudioReviewTokenRequest): Promise<audioreviewv1_AudioReviewSession>;
+  DeleteAudioReviewSession(request: audioreviewv1_DeleteAudioReviewSessionRequest): Promise<wellKnownEmpty>;
+  // GetH5AudioReview 是免登录 H5 列表接口（认证中间件放行 /h5/ 前缀）。
+  GetH5AudioReview(request: audioreviewv1_GetH5AudioReviewRequest): Promise<audioreviewv1_H5AudioReviewResponse>;
+}
+
+export function createAudioReviewServiceClient(
+  handler: RequestHandler
+): AudioReviewService {
+  return {
+    ListAudioReviewSessions(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/audio-review/sessions`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "ListAudioReviewSessions",
+      }) as Promise<audioreviewv1_AudioReviewSessionSet>;
+    },
+    GetAudioReviewSession(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/audio-review/sessions/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "GetAudioReviewSession",
+      }) as Promise<audioreviewv1_AudioReviewSessionDetail>;
+    },
+    CreateAudioReviewSession(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/audio-review/sessions`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "CreateAudioReviewSession",
+      }) as Promise<audioreviewv1_AudioReviewSession>;
+    },
+    UpdateAudioReviewItem(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.sessionId) {
+        throw new Error("missing required field request.session_id");
+      }
+      if (!request.itemId) {
+        throw new Error("missing required field request.item_id");
+      }
+      const path = `v1/audio-review/sessions/${request.sessionId}/items/${request.itemId}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PATCH",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "UpdateAudioReviewItem",
+      }) as Promise<audioreviewv1_AudioReviewItem>;
+    },
+    BatchDeleteAudioReviewItems(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.sessionId) {
+        throw new Error("missing required field request.session_id");
+      }
+      const path = `v1/audio-review/sessions/${request.sessionId}/items/batch-delete`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "BatchDeleteAudioReviewItems",
+      }) as Promise<audioreviewv1_BatchDeleteAudioReviewItemsResponse>;
+    },
+    DeleteAudioReviewItem(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.sessionId) {
+        throw new Error("missing required field request.session_id");
+      }
+      if (!request.itemId) {
+        throw new Error("missing required field request.item_id");
+      }
+      const path = `v1/audio-review/sessions/${request.sessionId}/items/${request.itemId}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "DELETE",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "DeleteAudioReviewItem",
+      }) as Promise<wellKnownEmpty>;
+    },
+    RegenerateAudioReviewToken(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/audio-review/sessions/${request.id}/token`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "RegenerateAudioReviewToken",
+      }) as Promise<audioreviewv1_AudioReviewSession>;
+    },
+    DeleteAudioReviewSession(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/audio-review/sessions/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "DELETE",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "DeleteAudioReviewSession",
+      }) as Promise<wellKnownEmpty>;
+    },
+    GetH5AudioReview(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/audio-review/${request.token}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.keyword) {
+        queryParams.push(`keyword=${encodeURIComponent(request.keyword.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "AudioReviewService",
+        method: "GetH5AudioReview",
+      }) as Promise<audioreviewv1_H5AudioReviewResponse>;
+    },
+  };
+}
+export type audioreviewv1_ListAudioReviewSessionsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：title、source（AIP-160）
+  filter: string | undefined;
+  orderBy: string | undefined;
+};
+
+export type audioreviewv1_AudioReviewSessionSet = {
+  sessions: audioreviewv1_AudioReviewSession[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// AudioReviewSession 是音频核对会话。
+export type audioreviewv1_AudioReviewSession = {
+  id: string | undefined;
+  linkId: string | undefined;
+  eventId: string | undefined;
+  title: string | undefined;
+  // source 取值：registration / upload
+  source: string | undefined;
+  coverImagePath: string | undefined;
+  createdByAdminId: string | undefined;
+  itemCount: number | undefined;
+  link: audioreviewv1_AudioReviewLink | undefined;
+};
+
+// AudioReviewLink 是音频核对会话关联的免登录公共链接。
+export type audioreviewv1_AudioReviewLink = {
+  id: string | undefined;
+  token: string | undefined;
+  kind: string | undefined;
+  authPolicy: string | undefined;
+  status: string | undefined;
+  // h5_path 是 H5 访问相对路径：/h5/audio-review/{token}
+  h5Path: string | undefined;
+};
+
+export type audioreviewv1_GetAudioReviewSessionRequest = {
+  id: string | undefined;
+};
+
+export type audioreviewv1_AudioReviewSessionDetail = {
+  session: audioreviewv1_AudioReviewSession | undefined;
+  items: audioreviewv1_AudioReviewItem[] | undefined;
+};
+
+// AudioReviewItem 是上传来源的音频条目。
+export type audioreviewv1_AudioReviewItem = {
+  id: string | undefined;
+  sessionId: string | undefined;
+  groupName: string | undefined;
+  entryNo: string | undefined;
+  playerName: string | undefined;
+  programName: string | undefined;
+  originalFilename: string | undefined;
+  audioPath: string | undefined;
+  audioUrl: string | undefined;
+  sortOrder: number | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+export type audioreviewv1_CreateAudioReviewSessionRequest = {
+  title: string | undefined;
+  // source 为空时默认 upload；可选 registration / upload
+  source: string | undefined;
+  // event_id 在 source=registration 时必填，upload 时可空
+  eventId: string | undefined;
+  coverImagePath: string | undefined;
+};
+
+export type audioreviewv1_UpdateAudioReviewItemRequest = {
+  sessionId: string | undefined;
+  itemId: string | undefined;
+  // 可选字段：nil 表示不修改，空串表示清空
+  groupName?: string;
+  entryNo?: string;
+  playerName?: string;
+  programName?: string;
+};
+
+export type audioreviewv1_BatchDeleteAudioReviewItemsRequest = {
+  sessionId: string | undefined;
+  ids: string[] | undefined;
+};
+
+export type audioreviewv1_BatchDeleteAudioReviewItemsResponse = {
+  deleted: number | undefined;
+};
+
+export type audioreviewv1_DeleteAudioReviewItemRequest = {
+  sessionId: string | undefined;
+  itemId: string | undefined;
+};
+
+export type audioreviewv1_RegenerateAudioReviewTokenRequest = {
+  id: string | undefined;
+};
+
+export type audioreviewv1_DeleteAudioReviewSessionRequest = {
+  id: string | undefined;
+};
+
+export type audioreviewv1_GetH5AudioReviewRequest = {
+  token: string | undefined;
+  // keyword：上传来源匹配姓名/节目名/原文件名；赛事来源只匹配姓名
+  keyword: string | undefined;
+};
+
+export type audioreviewv1_H5AudioReviewResponse = {
+  eventName: string | undefined;
+  entries: audioreviewv1_H5AudioReviewEntry[] | undefined;
+};
+
+export type audioreviewv1_H5AudioReviewEntry = {
+  playerName: string | undefined;
+  programName: string | undefined;
+  audioUrl: string | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+  // original_filename 仅上传来源返回
+  originalFilename: string | undefined;
+};
+
 // EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
 export interface EventService {
   ListEvents(request: eventv1_ListEventsRequest): Promise<eventv1_EventSet>;
