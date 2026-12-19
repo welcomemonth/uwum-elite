@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package system.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/system/v1;systemv1";
+option java_multiple_files = true;
+option java_package = "api.system.v1";
+
+// Content 是键值内容配置（settings 表），value 为 JSON 字符串。
+message Content {
+  // key 取值：points_rules_desc / event_faq / official_account / announcement
+  string key = 1;
+  string value = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message GetContentRequest {
+  string key = 1;
+}
+
+message UpdateContentRequest {
+  string key = 1;
+  // value 必须是 JSON 对象
+  string value = 2;
+}
+
+// AdminLog 是操作日志（只追加）。
+message AdminLog {
+  string id = 1;
+  string admin_id = 2;
+  string admin_name = 3;
+  string action = 4;
+  string target_type = 5;
+  string target_id = 6;
+  string detail = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message AdminLogSet {
+  repeated AdminLog logs = 1;
+  string next_page_token = 2;
+}
+
+message ListAdminLogsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  string admin_id = 3;
+  string action = 4;
+  string target_type = 5;
+  string target_id = 6;
+}
+
+// CSTicket 是客服工单。
+message CSTicket {
+  string id = 1;
+  // type 取值：refund / no_id_card / waitlist / other
+  string type = 2;
+  string user_name = 3;
+  string phone_masked = 4;
+  string content = 5;
+  string related_order_id = 6;
+  string related_registration_id = 7;
+  // status 取值：pending / processing / done
+  string status = 8;
+  string remark = 9;
+  string created_by_admin_id = 10;
+  string created_by_name = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message CSTicketSet {
+  repeated CSTicket tickets = 1;
+  string next_page_token = 2;
+}
+
+message ListCSTicketsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  string status = 3;
+  string type = 4;
+}
+
+message GetCSTicketRequest {
+  string id = 1;
+}
+
+message CreateCSTicketRequest {
+  string type = 1;
+  string user_name = 2;
+  string phone = 3;
+  string content = 4;
+  string related_order_id = 5;
+  string related_registration_id = 6;
+}
+
+message UpdateCSTicketRequest {
+  string id = 1;
+  string status = 2;
+  string remark = 3;
+}
+
+// SystemService 是客服与系统域契约，不带 HTTP 注解。
+service SystemService {
+  rpc GetContent(GetContentRequest) returns (Content) {}
+  rpc UpdateContent(UpdateContentRequest) returns (Content) {}
+  rpc ListAdminLogs(ListAdminLogsRequest) returns (AdminLogSet) {}
+  rpc ListCSTickets(ListCSTicketsRequest) returns (CSTicketSet) {}
+  rpc GetCSTicket(GetCSTicketRequest) returns (CSTicket) {}
+  rpc CreateCSTicket(CreateCSTicketRequest) returns (CSTicket) {}
+  rpc UpdateCSTicket(UpdateCSTicketRequest) returns (CSTicket) {}
+}

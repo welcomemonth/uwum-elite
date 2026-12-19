@@ -33,24 +33,14 @@ const (
 // AdminServiceClient is the client API for AdminService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// AdminService is the admin service definition.
 type AdminServiceClient interface {
-	// Login a user and return the username.
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*Admin, error)
-	// Logout the currently logged-in user.
 	Logout(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// Current returns the currently logged-in user.
 	Current(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*Admin, error)
-	// ListAdmins returns a list of admins.
 	ListAdmins(ctx context.Context, in *ListAdminsRequest, opts ...grpc.CallOption) (*AdminSet, error)
-	// CreateAdmin creates a new admin.
 	CreateAdmin(ctx context.Context, in *CreateAdminRequest, opts ...grpc.CallOption) (*Admin, error)
-	// UpdateAdmin updates an existing admin.
 	UpdateAdmin(ctx context.Context, in *UpdateAdminRequest, opts ...grpc.CallOption) (*Admin, error)
-	// DeleteAdmin soft-deletes an admin by ID.
 	DeleteAdmin(ctx context.Context, in *DeleteAdminRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// GetAdmin retrieves an admin by ID.
 	GetAdmin(ctx context.Context, in *GetAdminRequest, opts ...grpc.CallOption) (*Admin, error)
 }
 
@@ -145,24 +135,14 @@ func (c *adminServiceClient) GetAdmin(ctx context.Context, in *GetAdminRequest, 
 // AdminServiceServer is the server API for AdminService service.
 // All implementations must embed UnimplementedAdminServiceServer
 // for forward compatibility.
-//
-// AdminService is the admin service definition.
 type AdminServiceServer interface {
-	// Login a user and return the username.
 	Login(context.Context, *LoginRequest) (*Admin, error)
-	// Logout the currently logged-in user.
 	Logout(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
-	// Current returns the currently logged-in user.
 	Current(context.Context, *emptypb.Empty) (*Admin, error)
-	// ListAdmins returns a list of admins.
 	ListAdmins(context.Context, *ListAdminsRequest) (*AdminSet, error)
-	// CreateAdmin creates a new admin.
 	CreateAdmin(context.Context, *CreateAdminRequest) (*Admin, error)
-	// UpdateAdmin updates an existing admin.
 	UpdateAdmin(context.Context, *UpdateAdminRequest) (*Admin, error)
-	// DeleteAdmin soft-deletes an admin by ID.
 	DeleteAdmin(context.Context, *DeleteAdminRequest) (*emptypb.Empty, error)
-	// GetAdmin retrieves an admin by ID.
 	GetAdmin(context.Context, *GetAdminRequest) (*Admin, error)
 	mustEmbedUnimplementedAdminServiceServer()
 }

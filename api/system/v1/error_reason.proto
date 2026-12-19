@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package system.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/system/v1;systemv1";
+option java_multiple_files = true;
+option java_package = "api.system.v1";
+
+// ErrorReason 是系统域错误的稳定标识。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 内容 key 未注册
+  CONTENT_NOT_FOUND = 1;
+  // 内容配置参数非法（不是合法 JSON 对象等）
+  INVALID_CONTENT_PARAMETER = 2;
+  // 操作日志查询参数非法
+  INVALID_ADMIN_LOG_PARAMETER = 3;
+  // 客服工单不存在
+  CS_TICKET_NOT_FOUND = 4;
+  // 客服工单 ID 不是合法 UUID
+  INVALID_CS_TICKET_ID = 5;
+  // 客服工单字段校验失败
+  INVALID_CS_TICKET_PARAMETER = 6;
+  // 客服工单流转状态不合法
+  INVALID_CS_TICKET_STATUS = 7;
+}

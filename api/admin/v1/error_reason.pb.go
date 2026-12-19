@@ -22,18 +22,14 @@ const (
 )
 
 // ErrorReason is the stable vocabulary for the `reason` field of the error
-// body. Values are wire-visible: protojson encodes them as their names, so
-// clients branch on the name (e.g. "ADMIN_NOT_FOUND") rather than on an HTTP
-// status. Surfaced in `biz` as `Err<Resource><Cause>`.
+// body.
 type ErrorReason int32
 
 const (
-	// Unset. Never returned; reserved by proto3 for the zero value.
 	ErrorReason_ERROR_REASON_UNSPECIFIED ErrorReason = 0
 	// The requested admin does not exist.
 	ErrorReason_ADMIN_NOT_FOUND ErrorReason = 1
-	// Login failed. Returned for both an unknown account and a wrong password
-	// so callers cannot probe which accounts are registered.
+	// Login failed. Returned for both an unknown account and a wrong password.
 	ErrorReason_INVALID_CREDENTIALS ErrorReason = 2
 	// The login request carried no identity, or one this server does not accept.
 	ErrorReason_INVALID_IDENTITY_TYPE ErrorReason = 3
@@ -43,6 +39,12 @@ const (
 	ErrorReason_PERMISSION_DENIED ErrorReason = 5
 	// The request carried an admin ID that is not a valid UUID.
 	ErrorReason_INVALID_ADMIN_ID ErrorReason = 6
+	// The username already exists.
+	ErrorReason_ADMIN_USERNAME_EXISTS ErrorReason = 7
+	// Admin fields failed validation (username, password, role, status...).
+	ErrorReason_INVALID_ADMIN_PARAMETER ErrorReason = 8
+	// The admin account is disabled.
+	ErrorReason_ADMIN_DISABLED ErrorReason = 9
 )
 
 // Enum value maps for ErrorReason.
@@ -55,6 +57,9 @@ var (
 		4: "UNAUTHENTICATED",
 		5: "PERMISSION_DENIED",
 		6: "INVALID_ADMIN_ID",
+		7: "ADMIN_USERNAME_EXISTS",
+		8: "INVALID_ADMIN_PARAMETER",
+		9: "ADMIN_DISABLED",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED": 0,
@@ -64,6 +69,9 @@ var (
 		"UNAUTHENTICATED":          4,
 		"PERMISSION_DENIED":        5,
 		"INVALID_ADMIN_ID":         6,
+		"ADMIN_USERNAME_EXISTS":    7,
+		"INVALID_ADMIN_PARAMETER":  8,
+		"ADMIN_DISABLED":           9,
 	}
 )
 
@@ -98,7 +106,7 @@ var File_admin_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_admin_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"\x1badmin/v1/error_reason.proto\x12\badmin.v1*\xb6\x01\n" +
+	"\x1badmin/v1/error_reason.proto\x12\badmin.v1*\x82\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fADMIN_NOT_FOUND\x10\x01\x12\x17\n" +
@@ -106,7 +114,10 @@ const file_admin_v1_error_reason_proto_rawDesc = "" +
 	"\x15INVALID_IDENTITY_TYPE\x10\x03\x12\x13\n" +
 	"\x0fUNAUTHENTICATED\x10\x04\x12\x15\n" +
 	"\x11PERMISSION_DENIED\x10\x05\x12\x14\n" +
-	"\x10INVALID_ADMIN_ID\x10\x06BD\n" +
+	"\x10INVALID_ADMIN_ID\x10\x06\x12\x19\n" +
+	"\x15ADMIN_USERNAME_EXISTS\x10\a\x12\x1b\n" +
+	"\x17INVALID_ADMIN_PARAMETER\x10\b\x12\x12\n" +
+	"\x0eADMIN_DISABLED\x10\tBD\n" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var (

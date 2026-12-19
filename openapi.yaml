@@ -134,17 +134,54 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/admin-logs:
+        get:
+            tags:
+                - SystemService
+            operationId: SystemService_ListAdminLogs
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: adminId
+                  in: query
+                  schema:
+                    type: string
+                - name: action
+                  in: query
+                  schema:
+                    type: string
+                - name: targetType
+                  in: query
+                  schema:
+                    type: string
+                - name: targetId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/system.v1.AdminLogSet'
     /v1/admins/create:
         post:
             tags:
                 - AdminService
-            description: CreateAdmin creates a new admin.
             operationId: AdminService_CreateAdmin
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/admin.v1.Admin'
+                            $ref: '#/components/schemas/admin.v1.CreateAdminRequest'
                 required: true
             responses:
                 "200":
@@ -157,7 +194,6 @@ paths:
         get:
             tags:
                 - AdminService
-            description: Current returns the currently logged-in user.
             operationId: AdminService_Current
             responses:
                 "200":
@@ -170,43 +206,24 @@ paths:
         get:
             tags:
                 - AdminService
-            description: ListAdmins returns a list of admins.
             operationId: AdminService_ListAdmins
             parameters:
                 - name: pageSize
                   in: query
-                  description: Optional. The number of admins per page.
                   schema:
                     type: integer
                     format: int32
                 - name: pageToken
                   in: query
-                  description: Optional. The page token.
                   schema:
                     type: string
                 - name: filter
                   in: query
-                  description: |-
-                    Optional. The standard list filter.
-                     Supported fields:
-                        * `name` (i.e. `name="John Doe"`)
-                        * `email` (i.e. `email="admin@go-kratos.dev"`)
-                        * `created_at` range (i.e. `timestamp>="2025-01-31T11:30:00-04:00"` where
-                        the timestamp is in RFC 3339 format)
-
-                     Soft-deleted admins are never returned, regardless of filter.
-
-                     More detail in [AIP-160](https://google.aip.dev/160).
+                  description: filter 支持字段：username、name、role、status、created_at（AIP-160）
                   schema:
                     type: string
                 - name: orderBy
                   in: query
-                  description: |-
-                    Optional. A comma-separated list of fields to order by, sorted in ascending
-                     order. Use "desc" after a field name for descending. Supported fields:
-                     - `created_at`
-
-                     Example: `created_at desc`.
                   schema:
                     type: string
             responses:
@@ -220,7 +237,6 @@ paths:
         post:
             tags:
                 - AdminService
-            description: Login a user and return the username.
             operationId: AdminService_Login
             requestBody:
                 content:
@@ -239,7 +255,6 @@ paths:
         post:
             tags:
                 - AdminService
-            description: Logout the currently logged-in user.
             operationId: AdminService_Logout
             requestBody:
                 content:
@@ -253,20 +268,12 @@ paths:
         put:
             tags:
                 - AdminService
-            description: UpdateAdmin updates an existing admin.
             operationId: AdminService_UpdateAdmin
-            parameters:
-                - name: updateMask
-                  in: query
-                  description: Required. Mask of fields to update.
-                  schema:
-                    type: string
-                    format: field-mask
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/admin.v1.Admin'
+                            $ref: '#/components/schemas/admin.v1.UpdateAdminRequest'
                 required: true
             responses:
                 "200":
@@ -279,12 +286,10 @@ paths:
         get:
             tags:
                 - AdminService
-            description: GetAdmin retrieves an admin by ID.
             operationId: AdminService_GetAdmin
             parameters:
                 - name: id
                   in: path
-                  description: The ID of the admin to retrieve.
                   required: true
                   schema:
                     type: string
@@ -298,14 +303,10 @@ paths:
         delete:
             tags:
                 - AdminService
-            description: DeleteAdmin soft-deletes an admin by ID.
             operationId: AdminService_DeleteAdmin
             parameters:
                 - name: id
                   in: path
-                  description: |-
-                    Required. The ID of the admin to delete. The record is soft-deleted: its
-                     status becomes `DELETED` and it no longer appears in reads.
                   required: true
                   schema:
                     type: string
@@ -619,6 +620,136 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ranking.v1.Board'
+    /v1/contents/{key}:
+        get:
+            tags:
+                - SystemService
+            description: GetContent 是公开内容读取（GET 免登录）。
+            operationId: SystemService_GetContent
+            parameters:
+                - name: key
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/system.v1.Content'
+        put:
+            tags:
+                - SystemService
+            operationId: SystemService_UpdateContent
+            parameters:
+                - name: key
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/system.v1.UpdateContentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/system.v1.Content'
+    /v1/cs-tickets:
+        get:
+            tags:
+                - SystemService
+            operationId: SystemService_ListCSTickets
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: type
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/system.v1.CSTicketSet'
+        post:
+            tags:
+                - SystemService
+            operationId: SystemService_CreateCSTicket
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/system.v1.CreateCSTicketRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/system.v1.CSTicket'
+    /v1/cs-tickets/{id}:
+        get:
+            tags:
+                - SystemService
+            operationId: SystemService_GetCSTicket
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/system.v1.CSTicket'
+        put:
+            tags:
+                - SystemService
+            operationId: SystemService_UpdateCSTicket
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/system.v1.UpdateCSTicketRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/system.v1.CSTicket'
     /v1/dancers/{entryId}:
         get:
             tags:
@@ -2957,37 +3088,30 @@ components:
             properties:
                 id:
                     type: string
-                    description: The unique ID of the user, a UUID assigned by the server.
+                username:
+                    type: string
+                    description: username 是登录账号（唯一）
                 name:
                     type: string
-                    description: The name of the user.
-                email:
+                role:
                     type: string
-                    description: The email of the user.
-                avatar:
-                    type: string
-                    description: The avatar URL of the user.
-                access:
-                    type: string
-                    description: |-
-                        The access level of the user.
-                         Possible values are: "admin", "user", etc.
+                    description: role 取值：super_admin / admin / cs
                 password:
                     type: string
-                    description: The password of the user.
+                    description: password 仅在创建/更新时明文传入，响应不返回
                 status:
-                    type: integer
-                    description: The lifecycle status of the user.
-                    format: enum
+                    type: string
+                    description: status 取值：active / disabled
+                lastLoginAt:
+                    type: string
+                    format: date-time
                 createdAt:
                     type: string
-                    description: The timestamp at which the user was created.
                     format: date-time
                 updatedAt:
                     type: string
-                    description: The latest timestamp at which the user was updated.
                     format: date-time
-            description: Admin is the admin message.
+            description: Admin 是后台管理员账号（对应数据库文档 v6 的 admins 表）。
         admin.v1.AdminSet:
             type: object
             properties:
@@ -2995,24 +3119,28 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/admin.v1.Admin'
-                    description: The set of admins.
                 nextPageToken:
                     type: string
-                    description: The next page token.
-            description: AdminSet is the set of admins.
-        admin.v1.LoginRequest:
-            required:
-                - password
+        admin.v1.CreateAdminRequest:
             type: object
             properties:
-                password:
-                    type: string
-                    description: Required. Password of the user.
+                admin:
+                    $ref: '#/components/schemas/admin.v1.Admin'
+        admin.v1.LoginRequest:
+            type: object
+            properties:
                 username:
                     type: string
-                email:
+                password:
                     type: string
-            description: LoginRequest is the request message for the Login method.
+        admin.v1.UpdateAdminRequest:
+            type: object
+            properties:
+                admin:
+                    $ref: '#/components/schemas/admin.v1.Admin'
+                updateMask:
+                    type: string
+                    format: field-mask
         audioreview.v1.AudioReviewItem:
             type: object
             properties:
@@ -5062,6 +5190,126 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        system.v1.AdminLog:
+            type: object
+            properties:
+                id:
+                    type: string
+                adminId:
+                    type: string
+                adminName:
+                    type: string
+                action:
+                    type: string
+                targetType:
+                    type: string
+                targetId:
+                    type: string
+                detail:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+            description: AdminLog 是操作日志（只追加）。
+        system.v1.AdminLogSet:
+            type: object
+            properties:
+                logs:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/system.v1.AdminLog'
+                nextPageToken:
+                    type: string
+        system.v1.CSTicket:
+            type: object
+            properties:
+                id:
+                    type: string
+                type:
+                    type: string
+                    description: type 取值：refund / no_id_card / waitlist / other
+                userName:
+                    type: string
+                phoneMasked:
+                    type: string
+                content:
+                    type: string
+                relatedOrderId:
+                    type: string
+                relatedRegistrationId:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：pending / processing / done
+                remark:
+                    type: string
+                createdByAdminId:
+                    type: string
+                createdByName:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: CSTicket 是客服工单。
+        system.v1.CSTicketSet:
+            type: object
+            properties:
+                tickets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/system.v1.CSTicket'
+                nextPageToken:
+                    type: string
+        system.v1.Content:
+            type: object
+            properties:
+                key:
+                    type: string
+                    description: key 取值：points_rules_desc / event_faq / official_account / announcement
+                value:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Content 是键值内容配置（settings 表），value 为 JSON 字符串。
+        system.v1.CreateCSTicketRequest:
+            type: object
+            properties:
+                type:
+                    type: string
+                userName:
+                    type: string
+                phone:
+                    type: string
+                content:
+                    type: string
+                relatedOrderId:
+                    type: string
+                relatedRegistrationId:
+                    type: string
+        system.v1.UpdateCSTicketRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                status:
+                    type: string
+                remark:
+                    type: string
+        system.v1.UpdateContentRequest:
+            type: object
+            properties:
+                key:
+                    type: string
+                value:
+                    type: string
+                    description: value 必须是 JSON 对象
         user.v1.BindPhoneRequest:
             type: object
             properties:
@@ -5299,7 +5547,6 @@ tags:
     - name: AddOnServiceService
       description: AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
     - name: AdminService
-      description: AdminService is the admin service definition.
     - name: AudioReviewService
       description: |-
         AudioReviewService 是音频核对管理端与 H5 的 BFF，只声明 HTTP 绑定。
@@ -5332,6 +5579,8 @@ tags:
       description: RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
     - name: SeasonService
       description: SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
+    - name: SystemService
+      description: SystemService 是内容配置、操作日志与客服工单的 BFF，只声明 HTTP 绑定。
     - name: UserService
       description: UserService 是用户管理与小程序用户认证的 BFF，只声明 HTTP 绑定。
     - name: WaitlistService

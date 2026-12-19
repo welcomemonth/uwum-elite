@@ -28,21 +28,13 @@ const OperationAdminServiceLogout = "/admin.v1.AdminService/Logout"
 const OperationAdminServiceUpdateAdmin = "/admin.v1.AdminService/UpdateAdmin"
 
 type AdminServiceHTTPServer interface {
-	// CreateAdmin CreateAdmin creates a new admin.
 	CreateAdmin(context.Context, *CreateAdminRequest) (*Admin, error)
-	// Current Current returns the currently logged-in user.
 	Current(context.Context, *emptypb.Empty) (*Admin, error)
-	// DeleteAdmin DeleteAdmin soft-deletes an admin by ID.
 	DeleteAdmin(context.Context, *DeleteAdminRequest) (*emptypb.Empty, error)
-	// GetAdmin GetAdmin retrieves an admin by ID.
 	GetAdmin(context.Context, *GetAdminRequest) (*Admin, error)
-	// ListAdmins ListAdmins returns a list of admins.
 	ListAdmins(context.Context, *ListAdminsRequest) (*AdminSet, error)
-	// Login Login a user and return the username.
 	Login(context.Context, *LoginRequest) (*Admin, error)
-	// Logout Logout the currently logged-in user.
 	Logout(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
-	// UpdateAdmin UpdateAdmin updates an existing admin.
 	UpdateAdmin(context.Context, *UpdateAdminRequest) (*Admin, error)
 }
 
@@ -137,10 +129,7 @@ func _AdminService_ListAdmins0_HTTP_Handler(srv AdminServiceHTTPServer) func(ctx
 func _AdminService_CreateAdmin0_HTTP_Handler(srv AdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in CreateAdminRequest
-		if err := ctx.Bind(&in.Admin); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
+		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
 		http.SetOperation(ctx, OperationAdminServiceCreateAdmin)
@@ -159,10 +148,7 @@ func _AdminService_CreateAdmin0_HTTP_Handler(srv AdminServiceHTTPServer) func(ct
 func _AdminService_UpdateAdmin0_HTTP_Handler(srv AdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in UpdateAdminRequest
-		if err := ctx.Bind(&in.Admin); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
+		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
 		http.SetOperation(ctx, OperationAdminServiceUpdateAdmin)
@@ -223,21 +209,13 @@ func _AdminService_GetAdmin0_HTTP_Handler(srv AdminServiceHTTPServer) func(ctx h
 }
 
 type AdminServiceHTTPClient interface {
-	// CreateAdmin CreateAdmin creates a new admin.
 	CreateAdmin(ctx context.Context, req *CreateAdminRequest, opts ...http.CallOption) (rsp *Admin, err error)
-	// Current Current returns the currently logged-in user.
 	Current(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *Admin, err error)
-	// DeleteAdmin DeleteAdmin soft-deletes an admin by ID.
 	DeleteAdmin(ctx context.Context, req *DeleteAdminRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
-	// GetAdmin GetAdmin retrieves an admin by ID.
 	GetAdmin(ctx context.Context, req *GetAdminRequest, opts ...http.CallOption) (rsp *Admin, err error)
-	// ListAdmins ListAdmins returns a list of admins.
 	ListAdmins(ctx context.Context, req *ListAdminsRequest, opts ...http.CallOption) (rsp *AdminSet, err error)
-	// Login Login a user and return the username.
 	Login(ctx context.Context, req *LoginRequest, opts ...http.CallOption) (rsp *Admin, err error)
-	// Logout Logout the currently logged-in user.
 	Logout(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
-	// UpdateAdmin UpdateAdmin updates an existing admin.
 	UpdateAdmin(ctx context.Context, req *UpdateAdminRequest, opts ...http.CallOption) (rsp *Admin, err error)
 }
 
@@ -249,25 +227,23 @@ func NewAdminServiceHTTPClient(client *http.Client) AdminServiceHTTPClient {
 	return &AdminServiceHTTPClientImpl{client}
 }
 
-// CreateAdmin CreateAdmin creates a new admin.
 func (c *AdminServiceHTTPClientImpl) CreateAdmin(ctx context.Context, in *CreateAdminRequest, opts ...http.CallOption) (*Admin, error) {
 	var out Admin
 	pattern := "/v1/admins/create"
-	path := http.BuildPath(pattern, in, http.WithQueryParams(), http.WithOmitFields("admin"))
+	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationAdminServiceCreateAdmin),
 		http.PathTemplate(pattern),
 	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in.Admin, &out, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// Current Current returns the currently logged-in user.
 func (c *AdminServiceHTTPClientImpl) Current(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*Admin, error) {
 	var out Admin
 	pattern := "/v1/admins/current"
@@ -284,7 +260,6 @@ func (c *AdminServiceHTTPClientImpl) Current(ctx context.Context, in *emptypb.Em
 	return &out, nil
 }
 
-// DeleteAdmin DeleteAdmin soft-deletes an admin by ID.
 func (c *AdminServiceHTTPClientImpl) DeleteAdmin(ctx context.Context, in *DeleteAdminRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/v1/admins/{id}"
@@ -301,7 +276,6 @@ func (c *AdminServiceHTTPClientImpl) DeleteAdmin(ctx context.Context, in *Delete
 	return &out, nil
 }
 
-// GetAdmin GetAdmin retrieves an admin by ID.
 func (c *AdminServiceHTTPClientImpl) GetAdmin(ctx context.Context, in *GetAdminRequest, opts ...http.CallOption) (*Admin, error) {
 	var out Admin
 	pattern := "/v1/admins/{id}"
@@ -318,7 +292,6 @@ func (c *AdminServiceHTTPClientImpl) GetAdmin(ctx context.Context, in *GetAdminR
 	return &out, nil
 }
 
-// ListAdmins ListAdmins returns a list of admins.
 func (c *AdminServiceHTTPClientImpl) ListAdmins(ctx context.Context, in *ListAdminsRequest, opts ...http.CallOption) (*AdminSet, error) {
 	var out AdminSet
 	pattern := "/v1/admins/list"
@@ -335,7 +308,6 @@ func (c *AdminServiceHTTPClientImpl) ListAdmins(ctx context.Context, in *ListAdm
 	return &out, nil
 }
 
-// Login Login a user and return the username.
 func (c *AdminServiceHTTPClientImpl) Login(ctx context.Context, in *LoginRequest, opts ...http.CallOption) (*Admin, error) {
 	var out Admin
 	pattern := "/v1/admins/login"
@@ -353,7 +325,6 @@ func (c *AdminServiceHTTPClientImpl) Login(ctx context.Context, in *LoginRequest
 	return &out, nil
 }
 
-// Logout Logout the currently logged-in user.
 func (c *AdminServiceHTTPClientImpl) Logout(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/v1/admins/logout"
@@ -371,18 +342,17 @@ func (c *AdminServiceHTTPClientImpl) Logout(ctx context.Context, in *emptypb.Emp
 	return &out, nil
 }
 
-// UpdateAdmin UpdateAdmin updates an existing admin.
 func (c *AdminServiceHTTPClientImpl) UpdateAdmin(ctx context.Context, in *UpdateAdminRequest, opts ...http.CallOption) (*Admin, error) {
 	var out Admin
 	pattern := "/v1/admins/update"
-	path := http.BuildPath(pattern, in, http.WithQueryParams(), http.WithOmitFields("admin"))
+	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationAdminServiceUpdateAdmin),
 		http.PathTemplate(pattern),
 	}, opts...)
-	err := c.cc.Invoke(ctx, "PUT", path, in.Admin, &out, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

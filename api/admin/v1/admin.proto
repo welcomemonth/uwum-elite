@@ -6,105 +6,73 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/field_mask.proto";
 import "google/api/annotations.proto";
-import "google/api/field_behavior.proto";
 
 option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
 option java_multiple_files = true;
 option java_package = "api.admin.v1";
 
-// Admin is the admin message.
+// Admin 是后台管理员账号（对应数据库文档 v6 的 admins 表）。
 message Admin {
-  // Status is the lifecycle status of an admin. `DELETED` marks a soft-deleted
-  // record: it stays in storage but is excluded from reads.
-  enum Status {
-    // Unset. On create the server stores `ACTIVE`; on update it leaves the
-    // stored status unchanged.
-    STATUS_UNSPECIFIED = 0;
-    // The admin is in normal use.
-    ACTIVE = 1;
-    // The admin is disabled.
-    INACTIVE = 2;
-    // The admin is soft-deleted.
-    DELETED = 3;
-  }
-  // The unique ID of the user, a UUID assigned by the server.
   string id = 1;
-  // The name of the user.
-  string name = 2;
-  // The email of the user.
-  string email = 3;
-  // The avatar URL of the user.
-  string avatar = 4;
-  // The access level of the user.
-  // Possible values are: "admin", "user", etc.
-  string access = 5;
-  // The password of the user.
-  string password = 6;
-  // The lifecycle status of the user.
-  Status status = 7;
-  // The timestamp at which the user was created.
+  // username 是登录账号（唯一）
+  string username = 2;
+  string name = 3;
+  // role 取值：super_admin / admin / cs
+  string role = 4;
+  // password 仅在创建/更新时明文传入，响应不返回
+  string password = 5;
+  // status 取值：active / disabled
+  string status = 6;
+  google.protobuf.Timestamp last_login_at = 7;
   google.protobuf.Timestamp created_at = 8;
-  // The latest timestamp at which the user was updated.
   google.protobuf.Timestamp updated_at = 9;
 }
 
-// AdminSet is the set of admins.
 message AdminSet {
-  // The set of admins.
   repeated Admin admins = 1;
-  // The next page token.
   string next_page_token = 2;
 }
 
-// AdminService is the admin service definition.
 service AdminService {
-  // Login a user and return the username.
   rpc Login (LoginRequest) returns (Admin) {
     option (google.api.http) = {
       post: "/v1/admins/login"
       body: "*"
     };
   }
-  // Logout the currently logged-in user.
   rpc Logout (google.protobuf.Empty) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       post: "/v1/admins/logout"
       body: "*"
     };
   }
-  // Current returns the currently logged-in user.
   rpc Current (google.protobuf.Empty) returns (Admin) {
     option (google.api.http) = {
       get: "/v1/admins/current"
     };
   }
-  // ListAdmins returns a list of admins.
   rpc ListAdmins(ListAdminsRequest) returns (AdminSet) {
     option (google.api.http) = {
       get: "/v1/admins/list"
     };
   }
-  // CreateAdmin creates a new admin.
   rpc CreateAdmin(CreateAdminRequest) returns (Admin) {
     option (google.api.http) = {
       post: "/v1/admins/create"
-      body: "admin"
+      body: "*"
     };
   }
-  // UpdateAdmin updates an existing admin.
   rpc UpdateAdmin(UpdateAdminRequest) returns (Admin) {
     option (google.api.http) = {
       put: "/v1/admins/update"
-      body: "admin"
+      body: "*"
     };
   }
-  // DeleteAdmin soft-deletes an admin by ID.
   rpc DeleteAdmin(DeleteAdminRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       delete: "/v1/admins/{id}"
     };
   }
-  // GetAdmin retrieves an admin by ID.
   rpc GetAdmin(GetAdminRequest) returns (Admin) {
     option (google.api.http) = {
       get: "/v1/admins/{id}"
@@ -112,65 +80,32 @@ service AdminService {
   }
 }
 
-// LoginRequest is the request message for the Login method.
 message LoginRequest {
-  // Required. Password of the user.
-  string password = 1 [(google.api.field_behavior) = REQUIRED];
-  // Required. Exactly one identity must be set.
-  oneof identity {
-    string username = 2;
-    string email = 3;
-  }
+  string username = 1;
+  string password = 2;
 }
 
-// GetAdminRequest is the request message for the GetAdmin method.
 message GetAdminRequest {
-  // The ID of the admin to retrieve.
-  string id = 1 [(google.api.field_behavior) = REQUIRED];
+  string id = 1;
 }
 
-// ListAdminsResponse is the response message for the ListAdmins method.
 message ListAdminsRequest {
-  // Optional. The number of admins per page.
   int32 page_size = 1;
-  // Optional. The page token.
   string page_token = 2;
-  // Optional. The standard list filter.
-  // Supported fields:
-  //    * `name` (i.e. `name="John Doe"`)
-  //    * `email` (i.e. `email="admin@go-kratos.dev"`)
-  //    * `created_at` range (i.e. `timestamp>="2025-01-31T11:30:00-04:00"` where
-  //    the timestamp is in RFC 3339 format)
-  //
-  // Soft-deleted admins are never returned, regardless of filter.
-  //
-  // More detail in [AIP-160](https://google.aip.dev/160).
+  // filter 支持字段：username、name、role、status、created_at（AIP-160）
   string filter = 3;
-  // Optional. A comma-separated list of fields to order by, sorted in ascending
-  // order. Use "desc" after a field name for descending. Supported fields:
-  // - `created_at`
-  //
-  // Example: `created_at desc`.
   string order_by = 4;
 }
 
-// CreateAdminRequest is the request message for the CreateAdmin method.
 message CreateAdminRequest {
-  // Required. The admin to create.
-  Admin admin = 1 [(google.api.field_behavior) = REQUIRED];
+  Admin admin = 1;
 }
 
-// UpdateAdminRequest is the request message for the UpdateAdmin method.
 message UpdateAdminRequest {
-  // Required. The admin to update.
-  Admin admin = 1 [(google.api.field_behavior) = REQUIRED];
-  // Required. Mask of fields to update.
-  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = REQUIRED];
+  Admin admin = 1;
+  google.protobuf.FieldMask update_mask = 2;
 }
 
-// DeleteAdminRequest is the request message for the DeleteAdmin method.
 message DeleteAdminRequest {
-  // Required. The ID of the admin to delete. The record is soft-deleted: its
-  // status becomes `DELETED` and it no longer appears in reads.
-  string id = 1 [(google.api.field_behavior) = REQUIRED];
+  string id = 1;
 }

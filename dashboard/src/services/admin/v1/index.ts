@@ -2,111 +2,56 @@
 /* eslint-disable camelcase */
 // @ts-nocheck
 
-// Admin is the admin message.
+// Admin 是后台管理员账号（对应数据库文档 v6 的 admins 表）。
 export type Admin = {
-  // The unique ID of the user, a UUID assigned by the server.
   id: string | undefined;
-  // The name of the user.
+  // username 是登录账号（唯一）
+  username: string | undefined;
   name: string | undefined;
-  // The email of the user.
-  email: string | undefined;
-  // The avatar URL of the user.
-  avatar: string | undefined;
-  // The access level of the user.
-  // Possible values are: "admin", "user", etc.
-  access: string | undefined;
-  // The password of the user.
+  // role 取值：super_admin / admin / cs
+  role: string | undefined;
+  // password 仅在创建/更新时明文传入，响应不返回
   password: string | undefined;
-  // The lifecycle status of the user.
-  status: Admin_Status | undefined;
-  // The timestamp at which the user was created.
+  // status 取值：active / disabled
+  status: string | undefined;
+  lastLoginAt: wellKnownTimestamp | undefined;
   createdAt: wellKnownTimestamp | undefined;
-  // The latest timestamp at which the user was updated.
   updatedAt: wellKnownTimestamp | undefined;
 };
 
-// Status is the lifecycle status of an admin. `DELETED` marks a soft-deleted
-// record: it stays in storage but is excluded from reads.
-export type Admin_Status =
-  // Unset. On create the server stores `ACTIVE`; on update it leaves the
-  // stored status unchanged.
-  | "STATUS_UNSPECIFIED"
-  // The admin is in normal use.
-  | "ACTIVE"
-  // The admin is disabled.
-  | "INACTIVE"
-  // The admin is soft-deleted.
-  | "DELETED";
 // Encoded using RFC 3339, where generated output will always be Z-normalized
 // and uses 0, 3, 6 or 9 fractional digits.
 // Offsets other than "Z" are also accepted.
 type wellKnownTimestamp = string;
 
-// AdminSet is the set of admins.
 export type AdminSet = {
-  // The set of admins.
   admins: Admin[] | undefined;
-  // The next page token.
   nextPageToken: string | undefined;
 };
 
-// LoginRequest is the request message for the Login method.
 export type LoginRequest = {
-  // Required. Password of the user.
-  //
-  // Behaviors: REQUIRED
+  username: string | undefined;
   password: string | undefined;
-  username?: string;
-  email?: string;
 };
 
-// GetAdminRequest is the request message for the GetAdmin method.
 export type GetAdminRequest = {
-  // The ID of the admin to retrieve.
-  //
-  // Behaviors: REQUIRED
   id: string | undefined;
 };
 
-// ListAdminsResponse is the response message for the ListAdmins method.
 export type ListAdminsRequest = {
-  // Optional. The number of admins per page.
   pageSize: number | undefined;
-  // Optional. The page token.
   pageToken: string | undefined;
-  // Optional. The standard list filter.
-  // Supported fields:
-  // * `name` (i.e. `name="John Doe"`)
-  // * `email` (i.e. `email="admin@go-kratos.dev"`)
-  // * `created_at` range (i.e. `timestamp>="2025-01-31T11:30:00-04:00"` where
-  // the timestamp is in RFC 3339 format)
-  // Soft-deleted admins are never returned, regardless of filter.
-  // More detail in [AIP-160](https://google.aip.dev/160).
+  // filter 支持字段：username、name、role、status、created_at（AIP-160）
   filter: string | undefined;
-  // Optional. A comma-separated list of fields to order by, sorted in ascending
-  // order. Use "desc" after a field name for descending. Supported fields:
-  // - `created_at`
-  // Example: `created_at desc`.
   orderBy: string | undefined;
 };
 
-// CreateAdminRequest is the request message for the CreateAdmin method.
 export type CreateAdminRequest = {
-  // Required. The admin to create.
-  //
-  // Behaviors: REQUIRED
   admin: Admin | undefined;
 };
 
-// UpdateAdminRequest is the request message for the UpdateAdmin method.
 export type UpdateAdminRequest = {
-  // Required. The admin to update.
-  //
-  // Behaviors: REQUIRED
   admin: Admin | undefined;
-  // Required. Mask of fields to update.
-  //
-  // Behaviors: REQUIRED
   updateMask: wellKnownFieldMask | undefined;
 };
 
@@ -138,32 +83,18 @@ export type UpdateAdminRequest = {
 //     }
 type wellKnownFieldMask = string;
 
-// DeleteAdminRequest is the request message for the DeleteAdmin method.
 export type DeleteAdminRequest = {
-  // Required. The ID of the admin to delete. The record is soft-deleted: its
-  // status becomes `DELETED` and it no longer appears in reads.
-  //
-  // Behaviors: REQUIRED
   id: string | undefined;
 };
 
-// AdminService is the admin service definition.
 export interface AdminService {
-  // Login a user and return the username.
   Login(request: LoginRequest): Promise<Admin>;
-  // Logout the currently logged-in user.
   Logout(request: wellKnownEmpty): Promise<wellKnownEmpty>;
-  // Current returns the currently logged-in user.
   Current(request: wellKnownEmpty): Promise<Admin>;
-  // ListAdmins returns a list of admins.
   ListAdmins(request: ListAdminsRequest): Promise<AdminSet>;
-  // CreateAdmin creates a new admin.
   CreateAdmin(request: CreateAdminRequest): Promise<Admin>;
-  // UpdateAdmin updates an existing admin.
   UpdateAdmin(request: UpdateAdminRequest): Promise<Admin>;
-  // DeleteAdmin soft-deletes an admin by ID.
   DeleteAdmin(request: DeleteAdminRequest): Promise<wellKnownEmpty>;
-  // GetAdmin retrieves an admin by ID.
   GetAdmin(request: GetAdminRequest): Promise<Admin>;
 }
 
@@ -261,7 +192,7 @@ export function createAdminServiceClient(
     },
     CreateAdmin(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
       const path = `v1/admins/create`; // eslint-disable-line quotes
-      const body = JSON.stringify(request?.admin ?? {});
+      const body = JSON.stringify(request);
       const queryParams: string[] = [];
       let uri = path;
       if (queryParams.length > 0) {
@@ -278,11 +209,8 @@ export function createAdminServiceClient(
     },
     UpdateAdmin(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
       const path = `v1/admins/update`; // eslint-disable-line quotes
-      const body = JSON.stringify(request?.admin ?? {});
+      const body = JSON.stringify(request);
       const queryParams: string[] = [];
-      if (request.updateMask) {
-        queryParams.push(`updateMask=${encodeURIComponent(request.updateMask.toString())}`)
-      }
       let uri = path;
       if (queryParams.length > 0) {
         uri += `?${queryParams.join("&")}`
@@ -342,16 +270,12 @@ export function createAdminServiceClient(
 type wellKnownEmpty = Record<never, never>;
 
 // ErrorReason is the stable vocabulary for the `reason` field of the error
-// body. Values are wire-visible: protojson encodes them as their names, so
-// clients branch on the name (e.g. "ADMIN_NOT_FOUND") rather than on an HTTP
-// status. Surfaced in `biz` as `Err<Resource><Cause>`.
+// body.
 export type ErrorReason =
-  // Unset. Never returned; reserved by proto3 for the zero value.
   | "ERROR_REASON_UNSPECIFIED"
   // The requested admin does not exist.
   | "ADMIN_NOT_FOUND"
-  // Login failed. Returned for both an unknown account and a wrong password
-  // so callers cannot probe which accounts are registered.
+  // Login failed. Returned for both an unknown account and a wrong password.
   | "INVALID_CREDENTIALS"
   // The login request carried no identity, or one this server does not accept.
   | "INVALID_IDENTITY_TYPE"
@@ -360,7 +284,13 @@ export type ErrorReason =
   // The caller is authenticated but lacks the required access level.
   | "PERMISSION_DENIED"
   // The request carried an admin ID that is not a valid UUID.
-  | "INVALID_ADMIN_ID";
+  | "INVALID_ADMIN_ID"
+  // The username already exists.
+  | "ADMIN_USERNAME_EXISTS"
+  // Admin fields failed validation (username, password, role, status...).
+  | "INVALID_ADMIN_PARAMETER"
+  // The admin account is disabled.
+  | "ADMIN_DISABLED";
 // AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
 export interface AddOnServiceService {
   ListAddOnServices(request: addonv1_ListAddOnServicesRequest): Promise<addonv1_AddOnServiceSet>;
@@ -4346,6 +4276,280 @@ export type seasonv1_ActivateSeasonRequest = {
 // ArchiveSeason 将赛季置为 archived。
 export type seasonv1_ArchiveSeasonRequest = {
   id: string | undefined;
+};
+
+// SystemService 是内容配置、操作日志与客服工单的 BFF，只声明 HTTP 绑定。
+export interface SystemService {
+  // GetContent 是公开内容读取（GET 免登录）。
+  GetContent(request: systemv1_GetContentRequest): Promise<systemv1_Content>;
+  UpdateContent(request: systemv1_UpdateContentRequest): Promise<systemv1_Content>;
+  ListAdminLogs(request: systemv1_ListAdminLogsRequest): Promise<systemv1_AdminLogSet>;
+  ListCSTickets(request: systemv1_ListCSTicketsRequest): Promise<systemv1_CSTicketSet>;
+  GetCSTicket(request: systemv1_GetCSTicketRequest): Promise<systemv1_CSTicket>;
+  CreateCSTicket(request: systemv1_CreateCSTicketRequest): Promise<systemv1_CSTicket>;
+  UpdateCSTicket(request: systemv1_UpdateCSTicketRequest): Promise<systemv1_CSTicket>;
+}
+
+export function createSystemServiceClient(
+  handler: RequestHandler
+): SystemService {
+  return {
+    GetContent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.key) {
+        throw new Error("missing required field request.key");
+      }
+      const path = `v1/contents/${request.key}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "SystemService",
+        method: "GetContent",
+      }) as Promise<systemv1_Content>;
+    },
+    UpdateContent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.key) {
+        throw new Error("missing required field request.key");
+      }
+      const path = `v1/contents/${request.key}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "SystemService",
+        method: "UpdateContent",
+      }) as Promise<systemv1_Content>;
+    },
+    ListAdminLogs(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/admin-logs`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.adminId) {
+        queryParams.push(`adminId=${encodeURIComponent(request.adminId.toString())}`)
+      }
+      if (request.action) {
+        queryParams.push(`action=${encodeURIComponent(request.action.toString())}`)
+      }
+      if (request.targetType) {
+        queryParams.push(`targetType=${encodeURIComponent(request.targetType.toString())}`)
+      }
+      if (request.targetId) {
+        queryParams.push(`targetId=${encodeURIComponent(request.targetId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "SystemService",
+        method: "ListAdminLogs",
+      }) as Promise<systemv1_AdminLogSet>;
+    },
+    ListCSTickets(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/cs-tickets`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      if (request.type) {
+        queryParams.push(`type=${encodeURIComponent(request.type.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "SystemService",
+        method: "ListCSTickets",
+      }) as Promise<systemv1_CSTicketSet>;
+    },
+    GetCSTicket(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/cs-tickets/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "SystemService",
+        method: "GetCSTicket",
+      }) as Promise<systemv1_CSTicket>;
+    },
+    CreateCSTicket(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/cs-tickets`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "SystemService",
+        method: "CreateCSTicket",
+      }) as Promise<systemv1_CSTicket>;
+    },
+    UpdateCSTicket(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/cs-tickets/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "SystemService",
+        method: "UpdateCSTicket",
+      }) as Promise<systemv1_CSTicket>;
+    },
+  };
+}
+export type systemv1_GetContentRequest = {
+  key: string | undefined;
+};
+
+// Content 是键值内容配置（settings 表），value 为 JSON 字符串。
+export type systemv1_Content = {
+  // key 取值：points_rules_desc / event_faq / official_account / announcement
+  key: string | undefined;
+  value: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type systemv1_UpdateContentRequest = {
+  key: string | undefined;
+  // value 必须是 JSON 对象
+  value: string | undefined;
+};
+
+export type systemv1_ListAdminLogsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  adminId: string | undefined;
+  action: string | undefined;
+  targetType: string | undefined;
+  targetId: string | undefined;
+};
+
+export type systemv1_AdminLogSet = {
+  logs: systemv1_AdminLog[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// AdminLog 是操作日志（只追加）。
+export type systemv1_AdminLog = {
+  id: string | undefined;
+  adminId: string | undefined;
+  adminName: string | undefined;
+  action: string | undefined;
+  targetType: string | undefined;
+  targetId: string | undefined;
+  detail: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+export type systemv1_ListCSTicketsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  status: string | undefined;
+  type: string | undefined;
+};
+
+export type systemv1_CSTicketSet = {
+  tickets: systemv1_CSTicket[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// CSTicket 是客服工单。
+export type systemv1_CSTicket = {
+  id: string | undefined;
+  // type 取值：refund / no_id_card / waitlist / other
+  type: string | undefined;
+  userName: string | undefined;
+  phoneMasked: string | undefined;
+  content: string | undefined;
+  relatedOrderId: string | undefined;
+  relatedRegistrationId: string | undefined;
+  // status 取值：pending / processing / done
+  status: string | undefined;
+  remark: string | undefined;
+  createdByAdminId: string | undefined;
+  createdByName: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type systemv1_GetCSTicketRequest = {
+  id: string | undefined;
+};
+
+export type systemv1_CreateCSTicketRequest = {
+  type: string | undefined;
+  userName: string | undefined;
+  phone: string | undefined;
+  content: string | undefined;
+  relatedOrderId: string | undefined;
+  relatedRegistrationId: string | undefined;
+};
+
+export type systemv1_UpdateCSTicketRequest = {
+  id: string | undefined;
+  status: string | undefined;
+  remark: string | undefined;
 };
 
 // UserService 是用户管理与小程序用户认证的 BFF，只声明 HTTP 绑定。

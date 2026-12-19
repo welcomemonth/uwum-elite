@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "system/v1/system.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// SystemService 是内容配置、操作日志与客服工单的 BFF，只声明 HTTP 绑定。
+service SystemService {
+  // GetContent 是公开内容读取（GET 免登录）。
+  rpc GetContent (system.v1.GetContentRequest) returns (system.v1.Content) {
+    option (google.api.http) = {
+      get: "/v1/contents/{key}"
+    };
+  }
+
+  rpc UpdateContent (system.v1.UpdateContentRequest) returns (system.v1.Content) {
+    option (google.api.http) = {
+      put: "/v1/contents/{key}"
+      body: "*"
+    };
+  }
+
+  rpc ListAdminLogs (system.v1.ListAdminLogsRequest) returns (system.v1.AdminLogSet) {
+    option (google.api.http) = {
+      get: "/v1/admin-logs"
+    };
+  }
+
+  rpc ListCSTickets (system.v1.ListCSTicketsRequest) returns (system.v1.CSTicketSet) {
+    option (google.api.http) = {
+      get: "/v1/cs-tickets"
+    };
+  }
+
+  rpc GetCSTicket (system.v1.GetCSTicketRequest) returns (system.v1.CSTicket) {
+    option (google.api.http) = {
+      get: "/v1/cs-tickets/{id}"
+    };
+  }
+
+  rpc CreateCSTicket (system.v1.CreateCSTicketRequest) returns (system.v1.CSTicket) {
+    option (google.api.http) = {
+      post: "/v1/cs-tickets"
+      body: "*"
+    };
+  }
+
+  rpc UpdateCSTicket (system.v1.UpdateCSTicketRequest) returns (system.v1.CSTicket) {
+    option (google.api.http) = {
+      put: "/v1/cs-tickets/{id}"
+      body: "*"
+    };
+  }
+}

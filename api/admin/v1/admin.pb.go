@@ -25,86 +25,21 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Status is the lifecycle status of an admin. `DELETED` marks a soft-deleted
-// record: it stays in storage but is excluded from reads.
-type Admin_Status int32
-
-const (
-	// Unset. On create the server stores `ACTIVE`; on update it leaves the
-	// stored status unchanged.
-	Admin_STATUS_UNSPECIFIED Admin_Status = 0
-	// The admin is in normal use.
-	Admin_ACTIVE Admin_Status = 1
-	// The admin is disabled.
-	Admin_INACTIVE Admin_Status = 2
-	// The admin is soft-deleted.
-	Admin_DELETED Admin_Status = 3
-)
-
-// Enum value maps for Admin_Status.
-var (
-	Admin_Status_name = map[int32]string{
-		0: "STATUS_UNSPECIFIED",
-		1: "ACTIVE",
-		2: "INACTIVE",
-		3: "DELETED",
-	}
-	Admin_Status_value = map[string]int32{
-		"STATUS_UNSPECIFIED": 0,
-		"ACTIVE":             1,
-		"INACTIVE":           2,
-		"DELETED":            3,
-	}
-)
-
-func (x Admin_Status) Enum() *Admin_Status {
-	p := new(Admin_Status)
-	*p = x
-	return p
-}
-
-func (x Admin_Status) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (Admin_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_admin_v1_admin_proto_enumTypes[0].Descriptor()
-}
-
-func (Admin_Status) Type() protoreflect.EnumType {
-	return &file_admin_v1_admin_proto_enumTypes[0]
-}
-
-func (x Admin_Status) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use Admin_Status.Descriptor instead.
-func (Admin_Status) EnumDescriptor() ([]byte, []int) {
-	return file_admin_v1_admin_proto_rawDescGZIP(), []int{0, 0}
-}
-
-// Admin is the admin message.
+// Admin 是后台管理员账号（对应数据库文档 v6 的 admins 表）。
 type Admin struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The unique ID of the user, a UUID assigned by the server.
-	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// The name of the user.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// The email of the user.
-	Email string `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	// The avatar URL of the user.
-	Avatar string `protobuf:"bytes,4,opt,name=avatar,proto3" json:"avatar,omitempty"`
-	// The access level of the user.
-	// Possible values are: "admin", "user", etc.
-	Access string `protobuf:"bytes,5,opt,name=access,proto3" json:"access,omitempty"`
-	// The password of the user.
-	Password string `protobuf:"bytes,6,opt,name=password,proto3" json:"password,omitempty"`
-	// The lifecycle status of the user.
-	Status Admin_Status `protobuf:"varint,7,opt,name=status,proto3,enum=admin.v1.Admin_Status" json:"status,omitempty"`
-	// The timestamp at which the user was created.
-	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	// The latest timestamp at which the user was updated.
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// username 是登录账号（唯一）
+	Username string `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	Name     string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// role 取值：super_admin / admin / cs
+	Role string `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
+	// password 仅在创建/更新时明文传入，响应不返回
+	Password string `protobuf:"bytes,5,opt,name=password,proto3" json:"password,omitempty"`
+	// status 取值：active / disabled
+	Status        string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
+	LastLoginAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=last_login_at,json=lastLoginAt,proto3" json:"last_login_at,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -147,6 +82,13 @@ func (x *Admin) GetId() string {
 	return ""
 }
 
+func (x *Admin) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
 func (x *Admin) GetName() string {
 	if x != nil {
 		return x.Name
@@ -154,23 +96,9 @@ func (x *Admin) GetName() string {
 	return ""
 }
 
-func (x *Admin) GetEmail() string {
+func (x *Admin) GetRole() string {
 	if x != nil {
-		return x.Email
-	}
-	return ""
-}
-
-func (x *Admin) GetAvatar() string {
-	if x != nil {
-		return x.Avatar
-	}
-	return ""
-}
-
-func (x *Admin) GetAccess() string {
-	if x != nil {
-		return x.Access
+		return x.Role
 	}
 	return ""
 }
@@ -182,11 +110,18 @@ func (x *Admin) GetPassword() string {
 	return ""
 }
 
-func (x *Admin) GetStatus() Admin_Status {
+func (x *Admin) GetStatus() string {
 	if x != nil {
 		return x.Status
 	}
-	return Admin_STATUS_UNSPECIFIED
+	return ""
+}
+
+func (x *Admin) GetLastLoginAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastLoginAt
+	}
+	return nil
 }
 
 func (x *Admin) GetCreatedAt() *timestamppb.Timestamp {
@@ -203,13 +138,10 @@ func (x *Admin) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-// AdminSet is the set of admins.
 type AdminSet struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The set of admins.
-	Admins []*Admin `protobuf:"bytes,1,rep,name=admins,proto3" json:"admins,omitempty"`
-	// The next page token.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Admins        []*Admin               `protobuf:"bytes,1,rep,name=admins,proto3" json:"admins,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -258,18 +190,10 @@ func (x *AdminSet) GetNextPageToken() string {
 	return ""
 }
 
-// LoginRequest is the request message for the Login method.
 type LoginRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. Password of the user.
-	Password string `protobuf:"bytes,1,opt,name=password,proto3" json:"password,omitempty"`
-	// Required. Exactly one identity must be set.
-	//
-	// Types that are valid to be assigned to Identity:
-	//
-	//	*LoginRequest_Username
-	//	*LoginRequest_Email
-	Identity      isLoginRequest_Identity `protobuf_oneof:"identity"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Username      string                 `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -304,6 +228,13 @@ func (*LoginRequest) Descriptor() ([]byte, []int) {
 	return file_admin_v1_admin_proto_rawDescGZIP(), []int{2}
 }
 
+func (x *LoginRequest) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
 func (x *LoginRequest) GetPassword() string {
 	if x != nil {
 		return x.Password
@@ -311,52 +242,9 @@ func (x *LoginRequest) GetPassword() string {
 	return ""
 }
 
-func (x *LoginRequest) GetIdentity() isLoginRequest_Identity {
-	if x != nil {
-		return x.Identity
-	}
-	return nil
-}
-
-func (x *LoginRequest) GetUsername() string {
-	if x != nil {
-		if x, ok := x.Identity.(*LoginRequest_Username); ok {
-			return x.Username
-		}
-	}
-	return ""
-}
-
-func (x *LoginRequest) GetEmail() string {
-	if x != nil {
-		if x, ok := x.Identity.(*LoginRequest_Email); ok {
-			return x.Email
-		}
-	}
-	return ""
-}
-
-type isLoginRequest_Identity interface {
-	isLoginRequest_Identity()
-}
-
-type LoginRequest_Username struct {
-	Username string `protobuf:"bytes,2,opt,name=username,proto3,oneof"`
-}
-
-type LoginRequest_Email struct {
-	Email string `protobuf:"bytes,3,opt,name=email,proto3,oneof"`
-}
-
-func (*LoginRequest_Username) isLoginRequest_Identity() {}
-
-func (*LoginRequest_Email) isLoginRequest_Identity() {}
-
-// GetAdminRequest is the request message for the GetAdmin method.
 type GetAdminRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The ID of the admin to retrieve.
-	Id            string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -398,29 +286,12 @@ func (x *GetAdminRequest) GetId() string {
 	return ""
 }
 
-// ListAdminsResponse is the response message for the ListAdmins method.
 type ListAdminsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Optional. The number of admins per page.
-	PageSize int32 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Optional. The page token.
-	PageToken string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// Optional. The standard list filter.
-	// Supported fields:
-	//   - `name` (i.e. `name="John Doe"`)
-	//   - `email` (i.e. `email="admin@go-kratos.dev"`)
-	//   - `created_at` range (i.e. `timestamp>="2025-01-31T11:30:00-04:00"` where
-	//     the timestamp is in RFC 3339 format)
-	//
-	// Soft-deleted admins are never returned, regardless of filter.
-	//
-	// More detail in [AIP-160](https://google.aip.dev/160).
-	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
-	// Optional. A comma-separated list of fields to order by, sorted in ascending
-	// order. Use "desc" after a field name for descending. Supported fields:
-	// - `created_at`
-	//
-	// Example: `created_at desc`.
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PageSize  int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// filter 支持字段：username、name、role、status、created_at（AIP-160）
+	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	OrderBy       string `protobuf:"bytes,4,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -484,11 +355,9 @@ func (x *ListAdminsRequest) GetOrderBy() string {
 	return ""
 }
 
-// CreateAdminRequest is the request message for the CreateAdmin method.
 type CreateAdminRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The admin to create.
-	Admin         *Admin `protobuf:"bytes,1,opt,name=admin,proto3" json:"admin,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Admin         *Admin                 `protobuf:"bytes,1,opt,name=admin,proto3" json:"admin,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -530,12 +399,9 @@ func (x *CreateAdminRequest) GetAdmin() *Admin {
 	return nil
 }
 
-// UpdateAdminRequest is the request message for the UpdateAdmin method.
 type UpdateAdminRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The admin to update.
-	Admin *Admin `protobuf:"bytes,1,opt,name=admin,proto3" json:"admin,omitempty"`
-	// Required. Mask of fields to update.
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Admin         *Admin                 `protobuf:"bytes,1,opt,name=admin,proto3" json:"admin,omitempty"`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -585,12 +451,9 @@ func (x *UpdateAdminRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
-// DeleteAdminRequest is the request message for the DeleteAdmin method.
 type DeleteAdminRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The ID of the admin to delete. The record is soft-deleted: its
-	// status becomes `DELETED` and it no longer appears in reads.
-	Id            string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -636,58 +499,49 @@ var File_admin_v1_admin_proto protoreflect.FileDescriptor
 
 const file_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x14admin/v1/admin.proto\x12\badmin.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\"\xfc\x02\n" +
+	"\x14admin/v1/admin.proto\x12\badmin.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/api/annotations.proto\"\xc5\x02\n" +
 	"\x05Admin\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
-	"\x05email\x18\x03 \x01(\tR\x05email\x12\x16\n" +
-	"\x06avatar\x18\x04 \x01(\tR\x06avatar\x12\x16\n" +
-	"\x06access\x18\x05 \x01(\tR\x06access\x12\x1a\n" +
-	"\bpassword\x18\x06 \x01(\tR\bpassword\x12.\n" +
-	"\x06status\x18\a \x01(\x0e2\x16.admin.v1.Admin.StatusR\x06status\x129\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
+	"\busername\x18\x02 \x01(\tR\busername\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x12\n" +
+	"\x04role\x18\x04 \x01(\tR\x04role\x12\x1a\n" +
+	"\bpassword\x18\x05 \x01(\tR\bpassword\x12\x16\n" +
+	"\x06status\x18\x06 \x01(\tR\x06status\x12>\n" +
+	"\rlast_login_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vlastLoginAt\x129\n" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"G\n" +
-	"\x06Status\x12\x16\n" +
-	"\x12STATUS_UNSPECIFIED\x10\x00\x12\n" +
-	"\n" +
-	"\x06ACTIVE\x10\x01\x12\f\n" +
-	"\bINACTIVE\x10\x02\x12\v\n" +
-	"\aDELETED\x10\x03\"[\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"[\n" +
 	"\bAdminSet\x12'\n" +
 	"\x06admins\x18\x01 \x03(\v2\x0f.admin.v1.AdminR\x06admins\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"q\n" +
-	"\fLoginRequest\x12\x1f\n" +
-	"\bpassword\x18\x01 \x01(\tB\x03\xe0A\x02R\bpassword\x12\x1c\n" +
-	"\busername\x18\x02 \x01(\tH\x00R\busername\x12\x16\n" +
-	"\x05email\x18\x03 \x01(\tH\x00R\x05emailB\n" +
-	"\n" +
-	"\bidentity\"&\n" +
-	"\x0fGetAdminRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\"\x82\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"F\n" +
+	"\fLoginRequest\x12\x1a\n" +
+	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"!\n" +
+	"\x0fGetAdminRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x82\x01\n" +
 	"\x11ListAdminsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n" +
 	"\x06filter\x18\x03 \x01(\tR\x06filter\x12\x19\n" +
-	"\border_by\x18\x04 \x01(\tR\aorderBy\"@\n" +
-	"\x12CreateAdminRequest\x12*\n" +
-	"\x05admin\x18\x01 \x01(\v2\x0f.admin.v1.AdminB\x03\xe0A\x02R\x05admin\"\x82\x01\n" +
-	"\x12UpdateAdminRequest\x12*\n" +
-	"\x05admin\x18\x01 \x01(\v2\x0f.admin.v1.AdminB\x03\xe0A\x02R\x05admin\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\")\n" +
-	"\x12DeleteAdminRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id2\xcc\x05\n" +
+	"\border_by\x18\x04 \x01(\tR\aorderBy\";\n" +
+	"\x12CreateAdminRequest\x12%\n" +
+	"\x05admin\x18\x01 \x01(\v2\x0f.admin.v1.AdminR\x05admin\"x\n" +
+	"\x12UpdateAdminRequest\x12%\n" +
+	"\x05admin\x18\x01 \x01(\v2\x0f.admin.v1.AdminR\x05admin\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\"$\n" +
+	"\x12DeleteAdminRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id2\xc4\x05\n" +
 	"\fAdminService\x12M\n" +
 	"\x05Login\x12\x16.admin.v1.LoginRequest\x1a\x0f.admin.v1.Admin\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/admins/login\x12V\n" +
 	"\x06Logout\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/admins/logout\x12N\n" +
 	"\aCurrent\x12\x16.google.protobuf.Empty\x1a\x0f.admin.v1.Admin\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/admins/current\x12V\n" +
 	"\n" +
-	"ListAdmins\x12\x1b.admin.v1.ListAdminsRequest\x1a\x12.admin.v1.AdminSet\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/admins/list\x12^\n" +
-	"\vCreateAdmin\x12\x1c.admin.v1.CreateAdminRequest\x1a\x0f.admin.v1.Admin\" \x82\xd3\xe4\x93\x02\x1a:\x05admin\"\x11/v1/admins/create\x12^\n" +
-	"\vUpdateAdmin\x12\x1c.admin.v1.UpdateAdminRequest\x1a\x0f.admin.v1.Admin\" \x82\xd3\xe4\x93\x02\x1a:\x05admin\x1a\x11/v1/admins/update\x12\\\n" +
+	"ListAdmins\x12\x1b.admin.v1.ListAdminsRequest\x1a\x12.admin.v1.AdminSet\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/admins/list\x12Z\n" +
+	"\vCreateAdmin\x12\x1c.admin.v1.CreateAdminRequest\x1a\x0f.admin.v1.Admin\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/admins/create\x12Z\n" +
+	"\vUpdateAdmin\x12\x1c.admin.v1.UpdateAdminRequest\x1a\x0f.admin.v1.Admin\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\x1a\x11/v1/admins/update\x12\\\n" +
 	"\vDeleteAdmin\x12\x1c.admin.v1.DeleteAdminRequest\x1a\x16.google.protobuf.Empty\"\x17\x82\xd3\xe4\x93\x02\x11*\x0f/v1/admins/{id}\x12O\n" +
 	"\bGetAdmin\x12\x19.admin.v1.GetAdminRequest\x1a\x0f.admin.v1.Admin\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/admins/{id}BD\n" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
@@ -704,46 +558,44 @@ func file_admin_v1_admin_proto_rawDescGZIP() []byte {
 	return file_admin_v1_admin_proto_rawDescData
 }
 
-var file_admin_v1_admin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_admin_v1_admin_proto_goTypes = []any{
-	(Admin_Status)(0),             // 0: admin.v1.Admin.Status
-	(*Admin)(nil),                 // 1: admin.v1.Admin
-	(*AdminSet)(nil),              // 2: admin.v1.AdminSet
-	(*LoginRequest)(nil),          // 3: admin.v1.LoginRequest
-	(*GetAdminRequest)(nil),       // 4: admin.v1.GetAdminRequest
-	(*ListAdminsRequest)(nil),     // 5: admin.v1.ListAdminsRequest
-	(*CreateAdminRequest)(nil),    // 6: admin.v1.CreateAdminRequest
-	(*UpdateAdminRequest)(nil),    // 7: admin.v1.UpdateAdminRequest
-	(*DeleteAdminRequest)(nil),    // 8: admin.v1.DeleteAdminRequest
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil), // 10: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),         // 11: google.protobuf.Empty
+	(*Admin)(nil),                 // 0: admin.v1.Admin
+	(*AdminSet)(nil),              // 1: admin.v1.AdminSet
+	(*LoginRequest)(nil),          // 2: admin.v1.LoginRequest
+	(*GetAdminRequest)(nil),       // 3: admin.v1.GetAdminRequest
+	(*ListAdminsRequest)(nil),     // 4: admin.v1.ListAdminsRequest
+	(*CreateAdminRequest)(nil),    // 5: admin.v1.CreateAdminRequest
+	(*UpdateAdminRequest)(nil),    // 6: admin.v1.UpdateAdminRequest
+	(*DeleteAdminRequest)(nil),    // 7: admin.v1.DeleteAdminRequest
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil), // 9: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),         // 10: google.protobuf.Empty
 }
 var file_admin_v1_admin_proto_depIdxs = []int32{
-	0,  // 0: admin.v1.Admin.status:type_name -> admin.v1.Admin.Status
-	9,  // 1: admin.v1.Admin.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 2: admin.v1.Admin.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 3: admin.v1.AdminSet.admins:type_name -> admin.v1.Admin
-	1,  // 4: admin.v1.CreateAdminRequest.admin:type_name -> admin.v1.Admin
-	1,  // 5: admin.v1.UpdateAdminRequest.admin:type_name -> admin.v1.Admin
-	10, // 6: admin.v1.UpdateAdminRequest.update_mask:type_name -> google.protobuf.FieldMask
-	3,  // 7: admin.v1.AdminService.Login:input_type -> admin.v1.LoginRequest
-	11, // 8: admin.v1.AdminService.Logout:input_type -> google.protobuf.Empty
-	11, // 9: admin.v1.AdminService.Current:input_type -> google.protobuf.Empty
-	5,  // 10: admin.v1.AdminService.ListAdmins:input_type -> admin.v1.ListAdminsRequest
-	6,  // 11: admin.v1.AdminService.CreateAdmin:input_type -> admin.v1.CreateAdminRequest
-	7,  // 12: admin.v1.AdminService.UpdateAdmin:input_type -> admin.v1.UpdateAdminRequest
-	8,  // 13: admin.v1.AdminService.DeleteAdmin:input_type -> admin.v1.DeleteAdminRequest
-	4,  // 14: admin.v1.AdminService.GetAdmin:input_type -> admin.v1.GetAdminRequest
-	1,  // 15: admin.v1.AdminService.Login:output_type -> admin.v1.Admin
-	11, // 16: admin.v1.AdminService.Logout:output_type -> google.protobuf.Empty
-	1,  // 17: admin.v1.AdminService.Current:output_type -> admin.v1.Admin
-	2,  // 18: admin.v1.AdminService.ListAdmins:output_type -> admin.v1.AdminSet
-	1,  // 19: admin.v1.AdminService.CreateAdmin:output_type -> admin.v1.Admin
-	1,  // 20: admin.v1.AdminService.UpdateAdmin:output_type -> admin.v1.Admin
-	11, // 21: admin.v1.AdminService.DeleteAdmin:output_type -> google.protobuf.Empty
-	1,  // 22: admin.v1.AdminService.GetAdmin:output_type -> admin.v1.Admin
+	8,  // 0: admin.v1.Admin.last_login_at:type_name -> google.protobuf.Timestamp
+	8,  // 1: admin.v1.Admin.created_at:type_name -> google.protobuf.Timestamp
+	8,  // 2: admin.v1.Admin.updated_at:type_name -> google.protobuf.Timestamp
+	0,  // 3: admin.v1.AdminSet.admins:type_name -> admin.v1.Admin
+	0,  // 4: admin.v1.CreateAdminRequest.admin:type_name -> admin.v1.Admin
+	0,  // 5: admin.v1.UpdateAdminRequest.admin:type_name -> admin.v1.Admin
+	9,  // 6: admin.v1.UpdateAdminRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 7: admin.v1.AdminService.Login:input_type -> admin.v1.LoginRequest
+	10, // 8: admin.v1.AdminService.Logout:input_type -> google.protobuf.Empty
+	10, // 9: admin.v1.AdminService.Current:input_type -> google.protobuf.Empty
+	4,  // 10: admin.v1.AdminService.ListAdmins:input_type -> admin.v1.ListAdminsRequest
+	5,  // 11: admin.v1.AdminService.CreateAdmin:input_type -> admin.v1.CreateAdminRequest
+	6,  // 12: admin.v1.AdminService.UpdateAdmin:input_type -> admin.v1.UpdateAdminRequest
+	7,  // 13: admin.v1.AdminService.DeleteAdmin:input_type -> admin.v1.DeleteAdminRequest
+	3,  // 14: admin.v1.AdminService.GetAdmin:input_type -> admin.v1.GetAdminRequest
+	0,  // 15: admin.v1.AdminService.Login:output_type -> admin.v1.Admin
+	10, // 16: admin.v1.AdminService.Logout:output_type -> google.protobuf.Empty
+	0,  // 17: admin.v1.AdminService.Current:output_type -> admin.v1.Admin
+	1,  // 18: admin.v1.AdminService.ListAdmins:output_type -> admin.v1.AdminSet
+	0,  // 19: admin.v1.AdminService.CreateAdmin:output_type -> admin.v1.Admin
+	0,  // 20: admin.v1.AdminService.UpdateAdmin:output_type -> admin.v1.Admin
+	10, // 21: admin.v1.AdminService.DeleteAdmin:output_type -> google.protobuf.Empty
+	0,  // 22: admin.v1.AdminService.GetAdmin:output_type -> admin.v1.Admin
 	15, // [15:23] is the sub-list for method output_type
 	7,  // [7:15] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
@@ -756,23 +608,18 @@ func file_admin_v1_admin_proto_init() {
 	if File_admin_v1_admin_proto != nil {
 		return
 	}
-	file_admin_v1_admin_proto_msgTypes[2].OneofWrappers = []any{
-		(*LoginRequest_Username)(nil),
-		(*LoginRequest_Email)(nil),
-	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admin_v1_admin_proto_rawDesc), len(file_admin_v1_admin_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      0,
 			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_admin_v1_admin_proto_goTypes,
 		DependencyIndexes: file_admin_v1_admin_proto_depIdxs,
-		EnumInfos:         file_admin_v1_admin_proto_enumTypes,
 		MessageInfos:      file_admin_v1_admin_proto_msgTypes,
 	}.Build()
 	File_admin_v1_admin_proto = out.File
