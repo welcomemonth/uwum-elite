@@ -1,4 +1,4 @@
-package biz
+package admin
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
+	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -44,7 +45,7 @@ func (r *fakeAdminRepo) FindByEmail(_ context.Context, email string) (*Admin, er
 	return a, nil
 }
 
-func (r *fakeAdminRepo) ListAdmins(context.Context, ...ListOption) ([]*Admin, error) {
+func (r *fakeAdminRepo) ListAdmins(context.Context, ...biz.ListOption) ([]*Admin, error) {
 	return nil, nil
 }
 

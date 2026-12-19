@@ -1,4 +1,4 @@
-package biz
+package admin
 
 import (
 	"github.com/go-kratos/kratos/v3/errors"

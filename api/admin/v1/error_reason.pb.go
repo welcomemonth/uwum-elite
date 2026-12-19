@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        (unknown)
-// source: kratos/admin/v1/error_reason.proto
+// source: admin/v1/error_reason.proto
 
 package v1
 
@@ -78,11 +78,11 @@ func (x ErrorReason) String() string {
 }
 
 func (ErrorReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_kratos_admin_v1_error_reason_proto_enumTypes[0].Descriptor()
+	return file_admin_v1_error_reason_proto_enumTypes[0].Descriptor()
 }
 
 func (ErrorReason) Type() protoreflect.EnumType {
-	return &file_kratos_admin_v1_error_reason_proto_enumTypes[0]
+	return &file_admin_v1_error_reason_proto_enumTypes[0]
 }
 
 func (x ErrorReason) Number() protoreflect.EnumNumber {
@@ -91,14 +91,14 @@ func (x ErrorReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ErrorReason.Descriptor instead.
 func (ErrorReason) EnumDescriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_error_reason_proto_rawDescGZIP(), []int{0}
+	return file_admin_v1_error_reason_proto_rawDescGZIP(), []int{0}
 }
 
-var File_kratos_admin_v1_error_reason_proto protoreflect.FileDescriptor
+var File_admin_v1_error_reason_proto protoreflect.FileDescriptor
 
-const file_kratos_admin_v1_error_reason_proto_rawDesc = "" +
+const file_admin_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"\"kratos/admin/v1/error_reason.proto\x12\x0fkratos.admin.v1*\xb6\x01\n" +
+	"\x1badmin/v1/error_reason.proto\x12\badmin.v1*\xb6\x01\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fADMIN_NOT_FOUND\x10\x01\x12\x17\n" +
@@ -106,26 +106,26 @@ const file_kratos_admin_v1_error_reason_proto_rawDesc = "" +
 	"\x15INVALID_IDENTITY_TYPE\x10\x03\x12\x13\n" +
 	"\x0fUNAUTHENTICATED\x10\x04\x12\x15\n" +
 	"\x11PERMISSION_DENIED\x10\x05\x12\x14\n" +
-	"\x10INVALID_ADMIN_ID\x10\x06BR\n" +
-	"\x13api.kratos.admin.v1P\x01Z9github.com/welcomemonth/uwum-elite/api/kratos/admin/v1;v1b\x06proto3"
+	"\x10INVALID_ADMIN_ID\x10\x06BD\n" +
+	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var (
-	file_kratos_admin_v1_error_reason_proto_rawDescOnce sync.Once
-	file_kratos_admin_v1_error_reason_proto_rawDescData []byte
+	file_admin_v1_error_reason_proto_rawDescOnce sync.Once
+	file_admin_v1_error_reason_proto_rawDescData []byte
 )
 
-func file_kratos_admin_v1_error_reason_proto_rawDescGZIP() []byte {
-	file_kratos_admin_v1_error_reason_proto_rawDescOnce.Do(func() {
-		file_kratos_admin_v1_error_reason_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_kratos_admin_v1_error_reason_proto_rawDesc), len(file_kratos_admin_v1_error_reason_proto_rawDesc)))
+func file_admin_v1_error_reason_proto_rawDescGZIP() []byte {
+	file_admin_v1_error_reason_proto_rawDescOnce.Do(func() {
+		file_admin_v1_error_reason_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_admin_v1_error_reason_proto_rawDesc), len(file_admin_v1_error_reason_proto_rawDesc)))
 	})
-	return file_kratos_admin_v1_error_reason_proto_rawDescData
+	return file_admin_v1_error_reason_proto_rawDescData
 }
 
-var file_kratos_admin_v1_error_reason_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_kratos_admin_v1_error_reason_proto_goTypes = []any{
-	(ErrorReason)(0), // 0: kratos.admin.v1.ErrorReason
+var file_admin_v1_error_reason_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_admin_v1_error_reason_proto_goTypes = []any{
+	(ErrorReason)(0), // 0: admin.v1.ErrorReason
 }
-var file_kratos_admin_v1_error_reason_proto_depIdxs = []int32{
+var file_admin_v1_error_reason_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
 	0, // [0:0] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
@@ -133,26 +133,26 @@ var file_kratos_admin_v1_error_reason_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for field type_name
 }
 
-func init() { file_kratos_admin_v1_error_reason_proto_init() }
-func file_kratos_admin_v1_error_reason_proto_init() {
-	if File_kratos_admin_v1_error_reason_proto != nil {
+func init() { file_admin_v1_error_reason_proto_init() }
+func file_admin_v1_error_reason_proto_init() {
+	if File_admin_v1_error_reason_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_kratos_admin_v1_error_reason_proto_rawDesc), len(file_kratos_admin_v1_error_reason_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admin_v1_error_reason_proto_rawDesc), len(file_admin_v1_error_reason_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   0,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_kratos_admin_v1_error_reason_proto_goTypes,
-		DependencyIndexes: file_kratos_admin_v1_error_reason_proto_depIdxs,
-		EnumInfos:         file_kratos_admin_v1_error_reason_proto_enumTypes,
+		GoTypes:           file_admin_v1_error_reason_proto_goTypes,
+		DependencyIndexes: file_admin_v1_error_reason_proto_depIdxs,
+		EnumInfos:         file_admin_v1_error_reason_proto_enumTypes,
 	}.Build()
-	File_kratos_admin_v1_error_reason_proto = out.File
-	file_kratos_admin_v1_error_reason_proto_goTypes = nil
-	file_kratos_admin_v1_error_reason_proto_depIdxs = nil
+	File_admin_v1_error_reason_proto = out.File
+	file_admin_v1_error_reason_proto_goTypes = nil
+	file_admin_v1_error_reason_proto_depIdxs = nil
 }

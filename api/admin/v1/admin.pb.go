@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        (unknown)
-// source: kratos/admin/v1/admin.proto
+// source: admin/v1/admin.proto
 
 package v1
 
@@ -68,11 +68,11 @@ func (x Admin_Status) String() string {
 }
 
 func (Admin_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_kratos_admin_v1_admin_proto_enumTypes[0].Descriptor()
+	return file_admin_v1_admin_proto_enumTypes[0].Descriptor()
 }
 
 func (Admin_Status) Type() protoreflect.EnumType {
-	return &file_kratos_admin_v1_admin_proto_enumTypes[0]
+	return &file_admin_v1_admin_proto_enumTypes[0]
 }
 
 func (x Admin_Status) Number() protoreflect.EnumNumber {
@@ -81,7 +81,7 @@ func (x Admin_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Admin_Status.Descriptor instead.
 func (Admin_Status) EnumDescriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{0, 0}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{0, 0}
 }
 
 // Admin is the admin message.
@@ -101,7 +101,7 @@ type Admin struct {
 	// The password of the user.
 	Password string `protobuf:"bytes,6,opt,name=password,proto3" json:"password,omitempty"`
 	// The lifecycle status of the user.
-	Status Admin_Status `protobuf:"varint,7,opt,name=status,proto3,enum=kratos.admin.v1.Admin_Status" json:"status,omitempty"`
+	Status Admin_Status `protobuf:"varint,7,opt,name=status,proto3,enum=admin.v1.Admin_Status" json:"status,omitempty"`
 	// The timestamp at which the user was created.
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// The latest timestamp at which the user was updated.
@@ -112,7 +112,7 @@ type Admin struct {
 
 func (x *Admin) Reset() {
 	*x = Admin{}
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[0]
+	mi := &file_admin_v1_admin_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -124,7 +124,7 @@ func (x *Admin) String() string {
 func (*Admin) ProtoMessage() {}
 
 func (x *Admin) ProtoReflect() protoreflect.Message {
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[0]
+	mi := &file_admin_v1_admin_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -137,7 +137,7 @@ func (x *Admin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Admin.ProtoReflect.Descriptor instead.
 func (*Admin) Descriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{0}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *Admin) GetId() string {
@@ -216,7 +216,7 @@ type AdminSet struct {
 
 func (x *AdminSet) Reset() {
 	*x = AdminSet{}
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[1]
+	mi := &file_admin_v1_admin_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -228,7 +228,7 @@ func (x *AdminSet) String() string {
 func (*AdminSet) ProtoMessage() {}
 
 func (x *AdminSet) ProtoReflect() protoreflect.Message {
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[1]
+	mi := &file_admin_v1_admin_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -241,7 +241,7 @@ func (x *AdminSet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminSet.ProtoReflect.Descriptor instead.
 func (*AdminSet) Descriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{1}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *AdminSet) GetAdmins() []*Admin {
@@ -276,7 +276,7 @@ type LoginRequest struct {
 
 func (x *LoginRequest) Reset() {
 	*x = LoginRequest{}
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[2]
+	mi := &file_admin_v1_admin_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -288,7 +288,7 @@ func (x *LoginRequest) String() string {
 func (*LoginRequest) ProtoMessage() {}
 
 func (x *LoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[2]
+	mi := &file_admin_v1_admin_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -301,7 +301,7 @@ func (x *LoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
 func (*LoginRequest) Descriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{2}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *LoginRequest) GetPassword() string {
@@ -363,7 +363,7 @@ type GetAdminRequest struct {
 
 func (x *GetAdminRequest) Reset() {
 	*x = GetAdminRequest{}
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[3]
+	mi := &file_admin_v1_admin_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -375,7 +375,7 @@ func (x *GetAdminRequest) String() string {
 func (*GetAdminRequest) ProtoMessage() {}
 
 func (x *GetAdminRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[3]
+	mi := &file_admin_v1_admin_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -388,7 +388,7 @@ func (x *GetAdminRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAdminRequest.ProtoReflect.Descriptor instead.
 func (*GetAdminRequest) Descriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{3}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetAdminRequest) GetId() string {
@@ -428,7 +428,7 @@ type ListAdminsRequest struct {
 
 func (x *ListAdminsRequest) Reset() {
 	*x = ListAdminsRequest{}
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[4]
+	mi := &file_admin_v1_admin_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -440,7 +440,7 @@ func (x *ListAdminsRequest) String() string {
 func (*ListAdminsRequest) ProtoMessage() {}
 
 func (x *ListAdminsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[4]
+	mi := &file_admin_v1_admin_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -453,7 +453,7 @@ func (x *ListAdminsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAdminsRequest.ProtoReflect.Descriptor instead.
 func (*ListAdminsRequest) Descriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{4}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListAdminsRequest) GetPageSize() int32 {
@@ -495,7 +495,7 @@ type CreateAdminRequest struct {
 
 func (x *CreateAdminRequest) Reset() {
 	*x = CreateAdminRequest{}
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[5]
+	mi := &file_admin_v1_admin_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -507,7 +507,7 @@ func (x *CreateAdminRequest) String() string {
 func (*CreateAdminRequest) ProtoMessage() {}
 
 func (x *CreateAdminRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[5]
+	mi := &file_admin_v1_admin_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -520,7 +520,7 @@ func (x *CreateAdminRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAdminRequest.ProtoReflect.Descriptor instead.
 func (*CreateAdminRequest) Descriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{5}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreateAdminRequest) GetAdmin() *Admin {
@@ -543,7 +543,7 @@ type UpdateAdminRequest struct {
 
 func (x *UpdateAdminRequest) Reset() {
 	*x = UpdateAdminRequest{}
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[6]
+	mi := &file_admin_v1_admin_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -555,7 +555,7 @@ func (x *UpdateAdminRequest) String() string {
 func (*UpdateAdminRequest) ProtoMessage() {}
 
 func (x *UpdateAdminRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[6]
+	mi := &file_admin_v1_admin_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -568,7 +568,7 @@ func (x *UpdateAdminRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAdminRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAdminRequest) Descriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{6}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *UpdateAdminRequest) GetAdmin() *Admin {
@@ -597,7 +597,7 @@ type DeleteAdminRequest struct {
 
 func (x *DeleteAdminRequest) Reset() {
 	*x = DeleteAdminRequest{}
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[7]
+	mi := &file_admin_v1_admin_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -609,7 +609,7 @@ func (x *DeleteAdminRequest) String() string {
 func (*DeleteAdminRequest) ProtoMessage() {}
 
 func (x *DeleteAdminRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kratos_admin_v1_admin_proto_msgTypes[7]
+	mi := &file_admin_v1_admin_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -622,7 +622,7 @@ func (x *DeleteAdminRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAdminRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAdminRequest) Descriptor() ([]byte, []int) {
-	return file_kratos_admin_v1_admin_proto_rawDescGZIP(), []int{7}
+	return file_admin_v1_admin_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteAdminRequest) GetId() string {
@@ -632,19 +632,19 @@ func (x *DeleteAdminRequest) GetId() string {
 	return ""
 }
 
-var File_kratos_admin_v1_admin_proto protoreflect.FileDescriptor
+var File_admin_v1_admin_proto protoreflect.FileDescriptor
 
-const file_kratos_admin_v1_admin_proto_rawDesc = "" +
+const file_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x1bkratos/admin/v1/admin.proto\x12\x0fkratos.admin.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\"\x83\x03\n" +
+	"\x14admin/v1/admin.proto\x12\badmin.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\"\xfc\x02\n" +
 	"\x05Admin\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05email\x18\x03 \x01(\tR\x05email\x12\x16\n" +
 	"\x06avatar\x18\x04 \x01(\tR\x06avatar\x12\x16\n" +
 	"\x06access\x18\x05 \x01(\tR\x06access\x12\x1a\n" +
-	"\bpassword\x18\x06 \x01(\tR\bpassword\x125\n" +
-	"\x06status\x18\a \x01(\x0e2\x1d.kratos.admin.v1.Admin.StatusR\x06status\x129\n" +
+	"\bpassword\x18\x06 \x01(\tR\bpassword\x12.\n" +
+	"\x06status\x18\a \x01(\x0e2\x16.admin.v1.Admin.StatusR\x06status\x129\n" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
@@ -654,9 +654,9 @@ const file_kratos_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\f\n" +
 	"\bINACTIVE\x10\x02\x12\v\n" +
-	"\aDELETED\x10\x03\"b\n" +
-	"\bAdminSet\x12.\n" +
-	"\x06admins\x18\x01 \x03(\v2\x16.kratos.admin.v1.AdminR\x06admins\x12&\n" +
+	"\aDELETED\x10\x03\"[\n" +
+	"\bAdminSet\x12'\n" +
+	"\x06admins\x18\x01 \x03(\v2\x0f.admin.v1.AdminR\x06admins\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"q\n" +
 	"\fLoginRequest\x12\x1f\n" +
 	"\bpassword\x18\x01 \x01(\tB\x03\xe0A\x02R\bpassword\x12\x1c\n" +
@@ -671,79 +671,79 @@ const file_kratos_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
 	"page_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n" +
 	"\x06filter\x18\x03 \x01(\tR\x06filter\x12\x19\n" +
-	"\border_by\x18\x04 \x01(\tR\aorderBy\"G\n" +
-	"\x12CreateAdminRequest\x121\n" +
-	"\x05admin\x18\x01 \x01(\v2\x16.kratos.admin.v1.AdminB\x03\xe0A\x02R\x05admin\"\x89\x01\n" +
-	"\x12UpdateAdminRequest\x121\n" +
-	"\x05admin\x18\x01 \x01(\v2\x16.kratos.admin.v1.AdminB\x03\xe0A\x02R\x05admin\x12@\n" +
+	"\border_by\x18\x04 \x01(\tR\aorderBy\"@\n" +
+	"\x12CreateAdminRequest\x12*\n" +
+	"\x05admin\x18\x01 \x01(\v2\x0f.admin.v1.AdminB\x03\xe0A\x02R\x05admin\"\x82\x01\n" +
+	"\x12UpdateAdminRequest\x12*\n" +
+	"\x05admin\x18\x01 \x01(\v2\x0f.admin.v1.AdminB\x03\xe0A\x02R\x05admin\x12@\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
 	"updateMask\")\n" +
 	"\x12DeleteAdminRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id2\xa0\x06\n" +
-	"\fAdminService\x12[\n" +
-	"\x05Login\x12\x1d.kratos.admin.v1.LoginRequest\x1a\x16.kratos.admin.v1.Admin\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/admins/login\x12V\n" +
-	"\x06Logout\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/admins/logout\x12U\n" +
-	"\aCurrent\x12\x16.google.protobuf.Empty\x1a\x16.kratos.admin.v1.Admin\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/admins/current\x12d\n" +
+	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id2\xcc\x05\n" +
+	"\fAdminService\x12M\n" +
+	"\x05Login\x12\x16.admin.v1.LoginRequest\x1a\x0f.admin.v1.Admin\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/admins/login\x12V\n" +
+	"\x06Logout\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/admins/logout\x12N\n" +
+	"\aCurrent\x12\x16.google.protobuf.Empty\x1a\x0f.admin.v1.Admin\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/admins/current\x12V\n" +
 	"\n" +
-	"ListAdmins\x12\".kratos.admin.v1.ListAdminsRequest\x1a\x19.kratos.admin.v1.AdminSet\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/admins/list\x12l\n" +
-	"\vCreateAdmin\x12#.kratos.admin.v1.CreateAdminRequest\x1a\x16.kratos.admin.v1.Admin\" \x82\xd3\xe4\x93\x02\x1a:\x05admin\"\x11/v1/admins/create\x12l\n" +
-	"\vUpdateAdmin\x12#.kratos.admin.v1.UpdateAdminRequest\x1a\x16.kratos.admin.v1.Admin\" \x82\xd3\xe4\x93\x02\x1a:\x05admin\x1a\x11/v1/admins/update\x12c\n" +
-	"\vDeleteAdmin\x12#.kratos.admin.v1.DeleteAdminRequest\x1a\x16.google.protobuf.Empty\"\x17\x82\xd3\xe4\x93\x02\x11*\x0f/v1/admins/{id}\x12]\n" +
-	"\bGetAdmin\x12 .kratos.admin.v1.GetAdminRequest\x1a\x16.kratos.admin.v1.Admin\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/admins/{id}BR\n" +
-	"\x13api.kratos.admin.v1P\x01Z9github.com/welcomemonth/uwum-elite/api/kratos/admin/v1;v1b\x06proto3"
+	"ListAdmins\x12\x1b.admin.v1.ListAdminsRequest\x1a\x12.admin.v1.AdminSet\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/admins/list\x12^\n" +
+	"\vCreateAdmin\x12\x1c.admin.v1.CreateAdminRequest\x1a\x0f.admin.v1.Admin\" \x82\xd3\xe4\x93\x02\x1a:\x05admin\"\x11/v1/admins/create\x12^\n" +
+	"\vUpdateAdmin\x12\x1c.admin.v1.UpdateAdminRequest\x1a\x0f.admin.v1.Admin\" \x82\xd3\xe4\x93\x02\x1a:\x05admin\x1a\x11/v1/admins/update\x12\\\n" +
+	"\vDeleteAdmin\x12\x1c.admin.v1.DeleteAdminRequest\x1a\x16.google.protobuf.Empty\"\x17\x82\xd3\xe4\x93\x02\x11*\x0f/v1/admins/{id}\x12O\n" +
+	"\bGetAdmin\x12\x19.admin.v1.GetAdminRequest\x1a\x0f.admin.v1.Admin\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/admins/{id}BD\n" +
+	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var (
-	file_kratos_admin_v1_admin_proto_rawDescOnce sync.Once
-	file_kratos_admin_v1_admin_proto_rawDescData []byte
+	file_admin_v1_admin_proto_rawDescOnce sync.Once
+	file_admin_v1_admin_proto_rawDescData []byte
 )
 
-func file_kratos_admin_v1_admin_proto_rawDescGZIP() []byte {
-	file_kratos_admin_v1_admin_proto_rawDescOnce.Do(func() {
-		file_kratos_admin_v1_admin_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_kratos_admin_v1_admin_proto_rawDesc), len(file_kratos_admin_v1_admin_proto_rawDesc)))
+func file_admin_v1_admin_proto_rawDescGZIP() []byte {
+	file_admin_v1_admin_proto_rawDescOnce.Do(func() {
+		file_admin_v1_admin_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_admin_v1_admin_proto_rawDesc), len(file_admin_v1_admin_proto_rawDesc)))
 	})
-	return file_kratos_admin_v1_admin_proto_rawDescData
+	return file_admin_v1_admin_proto_rawDescData
 }
 
-var file_kratos_admin_v1_admin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_kratos_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
-var file_kratos_admin_v1_admin_proto_goTypes = []any{
-	(Admin_Status)(0),             // 0: kratos.admin.v1.Admin.Status
-	(*Admin)(nil),                 // 1: kratos.admin.v1.Admin
-	(*AdminSet)(nil),              // 2: kratos.admin.v1.AdminSet
-	(*LoginRequest)(nil),          // 3: kratos.admin.v1.LoginRequest
-	(*GetAdminRequest)(nil),       // 4: kratos.admin.v1.GetAdminRequest
-	(*ListAdminsRequest)(nil),     // 5: kratos.admin.v1.ListAdminsRequest
-	(*CreateAdminRequest)(nil),    // 6: kratos.admin.v1.CreateAdminRequest
-	(*UpdateAdminRequest)(nil),    // 7: kratos.admin.v1.UpdateAdminRequest
-	(*DeleteAdminRequest)(nil),    // 8: kratos.admin.v1.DeleteAdminRequest
+var file_admin_v1_admin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_admin_v1_admin_proto_goTypes = []any{
+	(Admin_Status)(0),             // 0: admin.v1.Admin.Status
+	(*Admin)(nil),                 // 1: admin.v1.Admin
+	(*AdminSet)(nil),              // 2: admin.v1.AdminSet
+	(*LoginRequest)(nil),          // 3: admin.v1.LoginRequest
+	(*GetAdminRequest)(nil),       // 4: admin.v1.GetAdminRequest
+	(*ListAdminsRequest)(nil),     // 5: admin.v1.ListAdminsRequest
+	(*CreateAdminRequest)(nil),    // 6: admin.v1.CreateAdminRequest
+	(*UpdateAdminRequest)(nil),    // 7: admin.v1.UpdateAdminRequest
+	(*DeleteAdminRequest)(nil),    // 8: admin.v1.DeleteAdminRequest
 	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
 	(*fieldmaskpb.FieldMask)(nil), // 10: google.protobuf.FieldMask
 	(*emptypb.Empty)(nil),         // 11: google.protobuf.Empty
 }
-var file_kratos_admin_v1_admin_proto_depIdxs = []int32{
-	0,  // 0: kratos.admin.v1.Admin.status:type_name -> kratos.admin.v1.Admin.Status
-	9,  // 1: kratos.admin.v1.Admin.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 2: kratos.admin.v1.Admin.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 3: kratos.admin.v1.AdminSet.admins:type_name -> kratos.admin.v1.Admin
-	1,  // 4: kratos.admin.v1.CreateAdminRequest.admin:type_name -> kratos.admin.v1.Admin
-	1,  // 5: kratos.admin.v1.UpdateAdminRequest.admin:type_name -> kratos.admin.v1.Admin
-	10, // 6: kratos.admin.v1.UpdateAdminRequest.update_mask:type_name -> google.protobuf.FieldMask
-	3,  // 7: kratos.admin.v1.AdminService.Login:input_type -> kratos.admin.v1.LoginRequest
-	11, // 8: kratos.admin.v1.AdminService.Logout:input_type -> google.protobuf.Empty
-	11, // 9: kratos.admin.v1.AdminService.Current:input_type -> google.protobuf.Empty
-	5,  // 10: kratos.admin.v1.AdminService.ListAdmins:input_type -> kratos.admin.v1.ListAdminsRequest
-	6,  // 11: kratos.admin.v1.AdminService.CreateAdmin:input_type -> kratos.admin.v1.CreateAdminRequest
-	7,  // 12: kratos.admin.v1.AdminService.UpdateAdmin:input_type -> kratos.admin.v1.UpdateAdminRequest
-	8,  // 13: kratos.admin.v1.AdminService.DeleteAdmin:input_type -> kratos.admin.v1.DeleteAdminRequest
-	4,  // 14: kratos.admin.v1.AdminService.GetAdmin:input_type -> kratos.admin.v1.GetAdminRequest
-	1,  // 15: kratos.admin.v1.AdminService.Login:output_type -> kratos.admin.v1.Admin
-	11, // 16: kratos.admin.v1.AdminService.Logout:output_type -> google.protobuf.Empty
-	1,  // 17: kratos.admin.v1.AdminService.Current:output_type -> kratos.admin.v1.Admin
-	2,  // 18: kratos.admin.v1.AdminService.ListAdmins:output_type -> kratos.admin.v1.AdminSet
-	1,  // 19: kratos.admin.v1.AdminService.CreateAdmin:output_type -> kratos.admin.v1.Admin
-	1,  // 20: kratos.admin.v1.AdminService.UpdateAdmin:output_type -> kratos.admin.v1.Admin
-	11, // 21: kratos.admin.v1.AdminService.DeleteAdmin:output_type -> google.protobuf.Empty
-	1,  // 22: kratos.admin.v1.AdminService.GetAdmin:output_type -> kratos.admin.v1.Admin
+var file_admin_v1_admin_proto_depIdxs = []int32{
+	0,  // 0: admin.v1.Admin.status:type_name -> admin.v1.Admin.Status
+	9,  // 1: admin.v1.Admin.created_at:type_name -> google.protobuf.Timestamp
+	9,  // 2: admin.v1.Admin.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 3: admin.v1.AdminSet.admins:type_name -> admin.v1.Admin
+	1,  // 4: admin.v1.CreateAdminRequest.admin:type_name -> admin.v1.Admin
+	1,  // 5: admin.v1.UpdateAdminRequest.admin:type_name -> admin.v1.Admin
+	10, // 6: admin.v1.UpdateAdminRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 7: admin.v1.AdminService.Login:input_type -> admin.v1.LoginRequest
+	11, // 8: admin.v1.AdminService.Logout:input_type -> google.protobuf.Empty
+	11, // 9: admin.v1.AdminService.Current:input_type -> google.protobuf.Empty
+	5,  // 10: admin.v1.AdminService.ListAdmins:input_type -> admin.v1.ListAdminsRequest
+	6,  // 11: admin.v1.AdminService.CreateAdmin:input_type -> admin.v1.CreateAdminRequest
+	7,  // 12: admin.v1.AdminService.UpdateAdmin:input_type -> admin.v1.UpdateAdminRequest
+	8,  // 13: admin.v1.AdminService.DeleteAdmin:input_type -> admin.v1.DeleteAdminRequest
+	4,  // 14: admin.v1.AdminService.GetAdmin:input_type -> admin.v1.GetAdminRequest
+	1,  // 15: admin.v1.AdminService.Login:output_type -> admin.v1.Admin
+	11, // 16: admin.v1.AdminService.Logout:output_type -> google.protobuf.Empty
+	1,  // 17: admin.v1.AdminService.Current:output_type -> admin.v1.Admin
+	2,  // 18: admin.v1.AdminService.ListAdmins:output_type -> admin.v1.AdminSet
+	1,  // 19: admin.v1.AdminService.CreateAdmin:output_type -> admin.v1.Admin
+	1,  // 20: admin.v1.AdminService.UpdateAdmin:output_type -> admin.v1.Admin
+	11, // 21: admin.v1.AdminService.DeleteAdmin:output_type -> google.protobuf.Empty
+	1,  // 22: admin.v1.AdminService.GetAdmin:output_type -> admin.v1.Admin
 	15, // [15:23] is the sub-list for method output_type
 	7,  // [7:15] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
@@ -751,12 +751,12 @@ var file_kratos_admin_v1_admin_proto_depIdxs = []int32{
 	0,  // [0:7] is the sub-list for field type_name
 }
 
-func init() { file_kratos_admin_v1_admin_proto_init() }
-func file_kratos_admin_v1_admin_proto_init() {
-	if File_kratos_admin_v1_admin_proto != nil {
+func init() { file_admin_v1_admin_proto_init() }
+func file_admin_v1_admin_proto_init() {
+	if File_admin_v1_admin_proto != nil {
 		return
 	}
-	file_kratos_admin_v1_admin_proto_msgTypes[2].OneofWrappers = []any{
+	file_admin_v1_admin_proto_msgTypes[2].OneofWrappers = []any{
 		(*LoginRequest_Username)(nil),
 		(*LoginRequest_Email)(nil),
 	}
@@ -764,18 +764,18 @@ func file_kratos_admin_v1_admin_proto_init() {
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_kratos_admin_v1_admin_proto_rawDesc), len(file_kratos_admin_v1_admin_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admin_v1_admin_proto_rawDesc), len(file_admin_v1_admin_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_kratos_admin_v1_admin_proto_goTypes,
-		DependencyIndexes: file_kratos_admin_v1_admin_proto_depIdxs,
-		EnumInfos:         file_kratos_admin_v1_admin_proto_enumTypes,
-		MessageInfos:      file_kratos_admin_v1_admin_proto_msgTypes,
+		GoTypes:           file_admin_v1_admin_proto_goTypes,
+		DependencyIndexes: file_admin_v1_admin_proto_depIdxs,
+		EnumInfos:         file_admin_v1_admin_proto_enumTypes,
+		MessageInfos:      file_admin_v1_admin_proto_msgTypes,
 	}.Build()
-	File_kratos_admin_v1_admin_proto = out.File
-	file_kratos_admin_v1_admin_proto_goTypes = nil
-	file_kratos_admin_v1_admin_proto_depIdxs = nil
+	File_admin_v1_admin_proto = out.File
+	file_admin_v1_admin_proto_goTypes = nil
+	file_admin_v1_admin_proto_depIdxs = nil
 }

@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package kratos.admin.v1;
+package admin.v1;
 
 option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
 option java_multiple_files = true;
-option java_package = "api.kratos.admin.v1";
+option java_package = "api.admin.v1";
 
 // ErrorReason is the stable vocabulary for the `reason` field of the error
 // body. Values are wire-visible: protojson encodes them as their names, so

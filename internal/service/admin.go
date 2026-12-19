@@ -6,7 +6,8 @@ import (
 
 	"github.com/go-kratos/kratos/v3/errors"
 	v1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
-	"github.com/welcomemonth/uwum-elite/internal/biz"
+	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	adminbiz "github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
 
 	"github.com/google/uuid"
@@ -18,7 +19,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-func convertAdmin(m *biz.Admin) *v1.Admin {
+func convertAdmin(m *adminbiz.Admin) *v1.Admin {
 	return &v1.Admin{
 		Id:        m.ID.String(),
 		Name:      m.Name,
@@ -36,7 +37,7 @@ func convertAdmin(m *biz.Admin) *v1.Admin {
 func parseAdminID(id string) (uuid.UUID, error) {
 	parsed, err := uuid.Parse(id)
 	if err != nil {
-		return uuid.Nil, biz.ErrInvalidAdminID
+		return uuid.Nil, adminbiz.ErrInvalidAdminID
 	}
 	return parsed, nil
 }
@@ -45,11 +46,11 @@ func parseAdminID(id string) (uuid.UUID, error) {
 type AdminService struct {
 	v1.UnimplementedAdminServiceServer
 
-	uc *biz.AdminUsecase
+	uc *adminbiz.AdminUsecase
 }
 
 // NewAdminService new a greeter service.
-func NewAdminService(uc *biz.AdminUsecase) *AdminService {
+func NewAdminService(uc *adminbiz.AdminUsecase) *AdminService {
 	return &AdminService{uc: uc}
 }
 
@@ -70,7 +71,7 @@ func (s *AdminService) Current(ctx context.Context, req *emptypb.Empty) (*v1.Adm
 func (s *AdminService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.Admin, error) {
 	var (
 		err   error
-		admin *biz.Admin
+		admin *adminbiz.Admin
 	)
 	switch v := req.Identity.(type) {
 	case *v1.LoginRequest_Username:
@@ -116,13 +117,13 @@ func (s *AdminService) CreateAdmin(ctx context.Context, req *v1.CreateAdminReque
 	if !a.HasAdminAccess() {
 		return nil, auth.ErrPermissionDenied
 	}
-	admin, err := s.uc.CreateAdmin(ctx, &biz.Admin{
+	admin, err := s.uc.CreateAdmin(ctx, &adminbiz.Admin{
 		Name:     req.Admin.Name,
 		Email:    req.Admin.Email,
 		Password: req.Admin.Password,
 		Avatar:   req.Admin.Avatar,
 		Access:   req.Admin.Access,
-		Status:   biz.AdminStatus(req.Admin.Status),
+		Status:   adminbiz.AdminStatus(req.Admin.Status),
 	})
 	if err != nil {
 		return nil, err
@@ -148,14 +149,14 @@ func (s *AdminService) UpdateAdmin(ctx context.Context, req *v1.UpdateAdminReque
 	if err != nil {
 		return nil, err
 	}
-	updated, err := s.uc.UpdateAdmin(ctx, &biz.Admin{
+	updated, err := s.uc.UpdateAdmin(ctx, &adminbiz.Admin{
 		ID:       id,
 		Name:     admin.Name,
 		Email:    admin.Email,
 		Password: admin.Password,
 		Avatar:   admin.Avatar,
 		Access:   admin.Access,
-		Status:   biz.AdminStatus(admin.Status),
+		Status:   adminbiz.AdminStatus(admin.Status),
 	})
 	if err != nil {
 		return nil, err

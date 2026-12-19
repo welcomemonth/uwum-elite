@@ -1,4 +1,4 @@
-package biz
+package admin
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/google/uuid"
+	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -45,7 +46,7 @@ type AdminRepo interface {
 	FindByID(context.Context, uuid.UUID) (*Admin, error)
 	FindByName(context.Context, string) (*Admin, error)
 	FindByEmail(context.Context, string) (*Admin, error)
-	ListAdmins(context.Context, ...ListOption) ([]*Admin, error)
+	ListAdmins(context.Context, ...biz.ListOption) ([]*Admin, error)
 	CreateAdmin(context.Context, *Admin) (*Admin, error)
 	UpdateAdmin(context.Context, *Admin) (*Admin, error)
 	// DeleteAdmin soft-deletes an admin by setting its status to
@@ -109,7 +110,7 @@ func (uc *AdminUsecase) GetAdmin(ctx context.Context, id uuid.UUID) (*Admin, err
 }
 
 // ListAdmins lists admin users with pagination.
-func (uc *AdminUsecase) ListAdmins(ctx context.Context, opts ...ListOption) ([]*Admin, error) {
+func (uc *AdminUsecase) ListAdmins(ctx context.Context, opts ...biz.ListOption) ([]*Admin, error) {
 	admins, err := uc.admin.ListAdmins(ctx, opts...)
 	if err != nil {
 		return nil, err

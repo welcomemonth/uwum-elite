@@ -8,7 +8,7 @@ package main
 
 import (
 	"github.com/go-kratos/kratos/v3"
-	"github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/data"
 	"github.com/welcomemonth/uwum-elite/internal/server"
@@ -29,7 +29,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 		return nil, nil, err
 	}
 	adminRepo := data.NewAdminRepo(dataData)
-	adminUsecase := biz.NewAdminUsecase(adminRepo)
+	adminUsecase := admin.NewAdminUsecase(adminRepo)
 	adminService := service.NewAdminService(adminUsecase)
 	grpcServer := server.NewGRPCServer(confServer, adminService)
 	httpServer := server.NewHTTPServer(confServer, adminService)

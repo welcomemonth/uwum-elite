@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.2
 // - protoc             (unknown)
-// source: kratos/admin/v1/admin.proto
+// source: admin/v1/admin.proto
 
 package v1
 
@@ -20,14 +20,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AdminService_Login_FullMethodName       = "/kratos.admin.v1.AdminService/Login"
-	AdminService_Logout_FullMethodName      = "/kratos.admin.v1.AdminService/Logout"
-	AdminService_Current_FullMethodName     = "/kratos.admin.v1.AdminService/Current"
-	AdminService_ListAdmins_FullMethodName  = "/kratos.admin.v1.AdminService/ListAdmins"
-	AdminService_CreateAdmin_FullMethodName = "/kratos.admin.v1.AdminService/CreateAdmin"
-	AdminService_UpdateAdmin_FullMethodName = "/kratos.admin.v1.AdminService/UpdateAdmin"
-	AdminService_DeleteAdmin_FullMethodName = "/kratos.admin.v1.AdminService/DeleteAdmin"
-	AdminService_GetAdmin_FullMethodName    = "/kratos.admin.v1.AdminService/GetAdmin"
+	AdminService_Login_FullMethodName       = "/admin.v1.AdminService/Login"
+	AdminService_Logout_FullMethodName      = "/admin.v1.AdminService/Logout"
+	AdminService_Current_FullMethodName     = "/admin.v1.AdminService/Current"
+	AdminService_ListAdmins_FullMethodName  = "/admin.v1.AdminService/ListAdmins"
+	AdminService_CreateAdmin_FullMethodName = "/admin.v1.AdminService/CreateAdmin"
+	AdminService_UpdateAdmin_FullMethodName = "/admin.v1.AdminService/UpdateAdmin"
+	AdminService_DeleteAdmin_FullMethodName = "/admin.v1.AdminService/DeleteAdmin"
+	AdminService_GetAdmin_FullMethodName    = "/admin.v1.AdminService/GetAdmin"
 )
 
 // AdminServiceClient is the client API for AdminService service.
@@ -367,7 +367,7 @@ func _AdminService_GetAdmin_Handler(srv interface{}, ctx context.Context, dec fu
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var AdminService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "kratos.admin.v1.AdminService",
+	ServiceName: "admin.v1.AdminService",
 	HandlerType: (*AdminServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -404,5 +404,5 @@ var AdminService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "kratos/admin/v1/admin.proto",
+	Metadata: "admin/v1/admin.proto",
 }

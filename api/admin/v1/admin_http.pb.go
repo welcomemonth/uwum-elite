@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-http v2.9.2
 // - protoc             (unknown)
-// source: kratos/admin/v1/admin.proto
+// source: admin/v1/admin.proto
 
 package v1
 
@@ -18,14 +18,14 @@ var _ = new(context.Context)
 
 const _ = http.SupportPackageIsVersion3
 
-const OperationAdminServiceCreateAdmin = "/kratos.admin.v1.AdminService/CreateAdmin"
-const OperationAdminServiceCurrent = "/kratos.admin.v1.AdminService/Current"
-const OperationAdminServiceDeleteAdmin = "/kratos.admin.v1.AdminService/DeleteAdmin"
-const OperationAdminServiceGetAdmin = "/kratos.admin.v1.AdminService/GetAdmin"
-const OperationAdminServiceListAdmins = "/kratos.admin.v1.AdminService/ListAdmins"
-const OperationAdminServiceLogin = "/kratos.admin.v1.AdminService/Login"
-const OperationAdminServiceLogout = "/kratos.admin.v1.AdminService/Logout"
-const OperationAdminServiceUpdateAdmin = "/kratos.admin.v1.AdminService/UpdateAdmin"
+const OperationAdminServiceCreateAdmin = "/admin.v1.AdminService/CreateAdmin"
+const OperationAdminServiceCurrent = "/admin.v1.AdminService/Current"
+const OperationAdminServiceDeleteAdmin = "/admin.v1.AdminService/DeleteAdmin"
+const OperationAdminServiceGetAdmin = "/admin.v1.AdminService/GetAdmin"
+const OperationAdminServiceListAdmins = "/admin.v1.AdminService/ListAdmins"
+const OperationAdminServiceLogin = "/admin.v1.AdminService/Login"
+const OperationAdminServiceLogout = "/admin.v1.AdminService/Logout"
+const OperationAdminServiceUpdateAdmin = "/admin.v1.AdminService/UpdateAdmin"
 
 type AdminServiceHTTPServer interface {
 	// CreateAdmin CreateAdmin creates a new admin.
