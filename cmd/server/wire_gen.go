@@ -11,6 +11,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/addon"
 	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
+	"github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	"github.com/welcomemonth/uwum-elite/internal/biz/order"
 	"github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	"github.com/welcomemonth/uwum-elite/internal/biz/player"
@@ -74,8 +75,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	publicLinkRepo := data.NewPublicLinkRepo(dataData)
 	publicLinkUsecase := publiclink.NewPublicLinkUsecase(publicLinkRepo)
 	publicLinkService := service.NewPublicLinkService(publicLinkUsecase)
-	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService)
-	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService)
+	lotterySessionRepo := data.NewLotterySessionRepo(dataData)
+	lotterySessionUsecase := lottery.NewLotterySessionUsecase(lotterySessionRepo, eventRepo, registrationRepo, playerRepo)
+	lotterySessionService := service.NewLotterySessionService(lotterySessionUsecase)
+	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService)
+	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
