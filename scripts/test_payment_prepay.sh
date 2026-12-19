@@ -311,6 +311,54 @@ assert_status 400 "已取消的过期订单再次预下单"
 assert_reason INVALID_PAYMENT_STATUS "已取消的过期订单再次预下单"
 pass "订单过期校验与系统取消正常"
 
+# 9.1 报名订单过期：系统取消订单时同步取消待支付报名单并释放名额
+taken_value() {
+  python3 - "$DB_FILE" "$1" <<'PY_DATA'
+import sqlite3, sys
+con = sqlite3.connect(sys.argv[1])
+row = con.execute("select taken from event_groups where id = ?", (sys.argv[2],)).fetchone()
+print(row[0] if row else "")
+PY_DATA
+}
+TAKEN_BEFORE="$(taken_value "$GROUP_ID")"
+http_call POST /v1/players '{"player":{"name":"过期报名选手"},"id_card":"110101201501013132"}'
+assert_status 200 "创建过期报名选手"
+PLAYER_EXP="$(json_field id)"
+http_call POST /v1/registrations "{\"event_id\":\"${EVENT_ID}\",\"group_id\":\"${GROUP_ID}\",\"player_id\":\"${PLAYER_EXP}\",\"user_id\":\"${USER_ID}\"}"
+assert_status 200 "创建过期报名单"
+REG_EXP="$(json_field id)"
+TAKEN_AFTER_REG="$(taken_value "$GROUP_ID")"
+[[ "$TAKEN_AFTER_REG" == "$((TAKEN_BEFORE + 1))" ]] || fail "创建报名后名额应 +1: before=${TAKEN_BEFORE} after=${TAKEN_AFTER_REG}"
+http_call POST /v1/orders "{\"user_id\":\"${USER_ID}\",\"items\":[{\"item_type\":\"registration_fee\",\"ref_id\":\"${REG_EXP}\",\"name_snapshot\":\"报名费\",\"unit_price\":98000,\"quantity\":1}]}"
+assert_status 200 "创建过期报名订单"
+ORDER_EXP="$(json_field id)"
+set_order_expire "$ORDER_EXP" -5
+http_call POST /v1/payments/prepay "{\"order_id\":\"${ORDER_EXP}\"}"
+assert_status 409 "过期报名订单预下单"
+assert_reason PAYMENT_ORDER_EXPIRED "过期报名订单预下单"
+http_call GET "/v1/orders/${ORDER_EXP}"
+assert_status 200 "查询过期报名订单"
+assert_field status canceled "过期报名订单状态"
+http_call GET "/v1/registrations/${REG_EXP}"
+assert_status 200 "查询过期报名单"
+assert_field status canceled "过期报名单状态"
+TAKEN_FINAL="$(taken_value "$GROUP_ID")"
+[[ "$TAKEN_FINAL" == "$TAKEN_BEFORE" ]] || fail "过期取消报名后名额应释放回原值: before=${TAKEN_BEFORE} final=${TAKEN_FINAL}"
+http_call GET "/v1/admin-logs?action=admin.order.cancel&target_id=${ORDER_EXP}"
+assert_status 200 "查询过期订单取消审计"
+python3 - "$BODY_FILE" "$ORDER_EXP" "$REG_EXP" <<'PY_DATA' || fail "过期订单取消审计异常"
+import json, sys
+logs = json.load(open(sys.argv[1], encoding="utf-8")).get("logs") or []
+assert len(logs) == 1, logs
+log = logs[0]
+assert log["action"] == "admin.order.cancel" and log["targetId"] == sys.argv[2], log
+detail = json.loads(log.get("detail") or "{}")
+after = detail.get("after") or {}
+assert after.get("cancel_reason") == "system", detail
+assert after.get("canceled_registration_ids") == [sys.argv[3]], detail
+PY_DATA
+pass "过期报名订单取消同步取消报名单、释放名额并写审计正常"
+
 # 10. 金额 / openid / 订单号校验
 http_call POST /v1/orders "{\"user_id\":\"${USER_ID}\",\"items\":[{\"item_type\":\"add_on\",\"name_snapshot\":\"金额校验\",\"unit_price\":422,\"quantity\":1}]}"
 assert_status 200 "创建订单 E（金额 422 触发 mock 网关失败）"
