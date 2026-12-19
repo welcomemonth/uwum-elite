@@ -14,8 +14,8 @@ import (
 	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
-	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	entorder "github.com/welcomemonth/uwum-elite/internal/data/ent/order"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
 )
@@ -66,12 +66,14 @@ func newNamedTestPlayer(t *testing.T, d *Data, no, name string) uuid.UUID {
 func newTestCommissionUsecase(d *Data) *institutionbiz.CommissionUsecase {
 	instRepo := NewInstitutionRepo(d)
 	rateUC := institutionbiz.NewInstitutionRateUsecase(NewInstitutionRateRepo(d), instRepo, nil, nil)
+	balances := institutionbiz.NewBalanceUsecase(NewBalanceRepo(d), nil)
 	return institutionbiz.NewCommissionUsecase(
 		NewCommissionRepo(d),
 		NewAttributionRepo(d),
 		instRepo,
 		rateUC,
 		NewSettingRepo(d),
+		balances,
 		nil,
 	)
 }

@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "institution/v1/institution_balance.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// InstitutionBalanceService 是机构余额与流水后台管理的 BFF，只声明 HTTP 绑定。
+service InstitutionBalanceService {
+  rpc ListInstitutionBalances (institution.v1.ListInstitutionBalancesRequest) returns (institution.v1.InstitutionBalanceSet) {
+    option (google.api.http) = {
+      get: "/v1/institution-balances"
+    };
+  }
+
+  rpc GetInstitutionBalance (institution.v1.GetInstitutionBalanceRequest) returns (institution.v1.InstitutionBalance) {
+    option (google.api.http) = {
+      get: "/v1/institution-balances/{institution_id}"
+    };
+  }
+
+  rpc ListInstitutionBalanceLogs (institution.v1.ListInstitutionBalanceLogsRequest) returns (institution.v1.InstitutionBalanceLogSet) {
+    option (google.api.http) = {
+      get: "/v1/institution-balance-logs"
+    };
+  }
+
+  rpc AdjustInstitutionBalance (institution.v1.AdjustInstitutionBalanceRequest) returns (institution.v1.AdjustInstitutionBalanceResponse) {
+    option (google.api.http) = {
+      post: "/v1/institution-balances/{institution_id}/adjust"
+      body: "*"
+    };
+  }
+}

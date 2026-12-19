@@ -1566,6 +1566,127 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
+    /v1/institution-balance-logs:
+        get:
+            tags:
+                - InstitutionBalanceService
+            operationId: InstitutionBalanceService_ListInstitutionBalanceLogs
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：institution_id、type、amount、ref_type、ref_id、idempotency_key、operator_admin_id、created_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: query
+                  description: 便捷筛选参数（与 filter 取交集）
+                  schema:
+                    type: string
+                - name: type
+                  in: query
+                  schema:
+                    type: string
+                - name: refType
+                  in: query
+                  schema:
+                    type: string
+                - name: refId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionBalanceLogSet'
+    /v1/institution-balances:
+        get:
+            tags:
+                - InstitutionBalanceService
+            operationId: InstitutionBalanceService_ListInstitutionBalances
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：institution_id、pending_amount、available_amount、withdrawing_amount、total_earned、total_withdrawn、created_at、updated_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionBalanceSet'
+    /v1/institution-balances/{institutionId}:
+        get:
+            tags:
+                - InstitutionBalanceService
+            operationId: InstitutionBalanceService_GetInstitutionBalance
+            parameters:
+                - name: institutionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionBalance'
+    /v1/institution-balances/{institutionId}/adjust:
+        post:
+            tags:
+                - InstitutionBalanceService
+            operationId: InstitutionBalanceService_AdjustInstitutionBalance
+            parameters:
+                - name: institutionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.AdjustInstitutionBalanceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.AdjustInstitutionBalanceResponse'
     /v1/institution-claims:
         get:
             tags:
@@ -4901,6 +5022,34 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        institution.v1.AdjustInstitutionBalanceRequest:
+            type: object
+            properties:
+                institutionId:
+                    type: string
+                pendingDelta:
+                    type: string
+                    description: 三桶增量（分），至少一个非 0；允许正负
+                availableDelta:
+                    type: string
+                withdrawingDelta:
+                    type: string
+                remark:
+                    type: string
+                    description: remark 调账原因（必填）
+                idempotencyKey:
+                    type: string
+                    description: idempotency_key 可选的幂等键；缺省由服务端生成
+        institution.v1.AdjustInstitutionBalanceResponse:
+            type: object
+            properties:
+                balance:
+                    $ref: '#/components/schemas/institution.v1.InstitutionBalance'
+                log:
+                    $ref: '#/components/schemas/institution.v1.InstitutionBalanceLog'
+                idempotentReplay:
+                    type: boolean
+                    description: idempotent_replay 为 true 表示命中幂等键，未产生新的资金变动
         institution.v1.ApplyInstitutionStudentClaimRequest:
             type: object
             properties:
@@ -5111,6 +5260,93 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+                nextPageToken:
+                    type: string
+        institution.v1.InstitutionBalance:
+            type: object
+            properties:
+                institutionId:
+                    type: string
+                pendingAmount:
+                    type: string
+                    description: pending_amount 未结算佣金（冻结，不可提现）
+                availableAmount:
+                    type: string
+                    description: available_amount 可提现余额（结算后冲正可为负）
+                withdrawingAmount:
+                    type: string
+                    description: withdrawing_amount 提现审核/转账中冻结
+                totalEarned:
+                    type: string
+                    description: total_earned 累计已结算生效佣金净额（含冲正）
+                totalWithdrawn:
+                    type: string
+                    description: total_withdrawn 累计已到账提现金额（实际到账）
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: InstitutionBalance 是机构三桶余额（pending / available / withdrawing）与累计字段。
+        institution.v1.InstitutionBalanceLog:
+            type: object
+            properties:
+                id:
+                    type: string
+                institutionId:
+                    type: string
+                type:
+                    type: string
+                    description: |-
+                        type 取值：commission / settle / commission_cancel / commission_reverse /
+                         withdraw_freeze / withdraw_success / withdraw_unfreeze / adjust
+                amount:
+                    type: string
+                    description: amount 本次业务变动金额（分，正数）
+                pendingBefore:
+                    type: string
+                pendingAfter:
+                    type: string
+                availableBefore:
+                    type: string
+                availableAfter:
+                    type: string
+                withdrawingBefore:
+                    type: string
+                withdrawingAfter:
+                    type: string
+                refType:
+                    type: string
+                    description: ref_type 取值：commission / withdrawal / admin
+                refId:
+                    type: string
+                idempotencyKey:
+                    type: string
+                operatorAdminId:
+                    type: string
+                remark:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+            description: InstitutionBalanceLog 是机构余额只追加流水。
+        institution.v1.InstitutionBalanceLogSet:
+            type: object
+            properties:
+                logs:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionBalanceLog'
+                nextPageToken:
+                    type: string
+        institution.v1.InstitutionBalanceSet:
+            type: object
+            properties:
+                balances:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionBalance'
                 nextPageToken:
                     type: string
         institution.v1.InstitutionCommission:
@@ -8187,6 +8423,8 @@ tags:
          后台账号管理使用 /v1/institution-accounts*（仅 admin / super_admin）。
     - name: InstitutionAttributionService
       description: InstitutionAttributionService 是机构归属后台管理的 BFF，只声明 HTTP 绑定。
+    - name: InstitutionBalanceService
+      description: InstitutionBalanceService 是机构余额与流水后台管理的 BFF，只声明 HTTP 绑定。
     - name: InstitutionClaimService
       description: |-
         InstitutionClaimService 是机构申请学生与审核的 BFF，只声明 HTTP 绑定。

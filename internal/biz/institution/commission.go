@@ -91,15 +91,20 @@ type CommissionRepo interface {
 	LoadOrderForAccrual(context.Context, uuid.UUID) (*CommissionOrder, error)
 	// FindBackfillableItems 查询某赛事×选手已支付订单中可解析的明细（供认领通过补建）。
 	FindBackfillableItems(context.Context, uuid.UUID, uuid.UUID) ([]*CommissionOrderItem, error)
+	// CancelCommission 将 pending 佣金条件更新为 canceled；已取消时幂等返回 created=false。
+	CancelCommission(ctx context.Context, id uuid.UUID, reason *string, now time.Time) (*InstitutionCommission, bool, error)
+	// RunInTx 在数据库事务中执行 fn；ctx 已处于事务时直接复用当前事务。
+	RunInTx(ctx context.Context, fn func(ctx context.Context) error) error
 }
 
-// CommissionUsecase 负责返点佣金计提、补建与后台查询。
+// CommissionUsecase 负责返点佣金计提、补建、取消与后台查询。
 type CommissionUsecase struct {
 	repo         CommissionRepo
 	attributions AttributionRepo
 	institutions InstitutionRepo
 	rates        *InstitutionRateUsecase
 	settings     systembiz.SettingRepo
+	balances     *BalanceUsecase
 	recorder     audit.Recorder
 }
 
@@ -110,6 +115,7 @@ func NewCommissionUsecase(
 	institutions InstitutionRepo,
 	rates *InstitutionRateUsecase,
 	settings systembiz.SettingRepo,
+	balances *BalanceUsecase,
 	recorder audit.Recorder,
 ) *CommissionUsecase {
 	return &CommissionUsecase{
@@ -118,6 +124,7 @@ func NewCommissionUsecase(
 		institutions: institutions,
 		rates:        rates,
 		settings:     settings,
+		balances:     balances,
 		recorder:     recorder,
 	}
 }
@@ -219,6 +226,9 @@ func (uc *CommissionUsecase) AccrueForOrder(ctx context.Context, orderID uuid.UU
 			return err
 		}
 		if created {
+			if err := uc.applyCommissionBalance(ctx, commission); err != nil {
+				return err
+			}
 			slog.Info("commission.accrued",
 				"commission_id", commission.ID.String(),
 				"institution_id", commission.InstitutionID.String(),
@@ -287,6 +297,9 @@ func (uc *CommissionUsecase) BackfillPaidOrderCommissions(
 			return err
 		}
 		if created {
+			if err := uc.applyCommissionBalance(ctx, commission); err != nil {
+				return err
+			}
 			slog.Info("commission.accrued",
 				"commission_id", commission.ID.String(),
 				"institution_id", commission.InstitutionID.String(),
@@ -325,6 +338,69 @@ func (uc *CommissionUsecase) GetCommission(ctx context.Context, id uuid.UUID) (*
 // ListCommissions 按 ListOption 查询佣金列表。
 func (uc *CommissionUsecase) ListCommissions(ctx context.Context, opts ...biz.ListOption) ([]*InstitutionCommission, error) {
 	return uc.repo.ListCommissions(ctx, opts...)
+}
+
+// applyCommissionBalance 在计提佣金同一事务内增加 pending 余额并写 commission 流水。
+func (uc *CommissionUsecase) applyCommissionBalance(ctx context.Context, commission *InstitutionCommission) error {
+	if uc.balances == nil || commission == nil || commission.CommissionAmount <= 0 {
+		return nil
+	}
+	commissionID := commission.ID
+	_, _, _, err := uc.balances.ApplyBalanceChange(ctx, &BalanceRequest{
+		InstitutionID:  commission.InstitutionID,
+		Type:           BalanceLogTypeCommission,
+		Amount:         commission.CommissionAmount,
+		RefID:          &commissionID,
+		IdempotencyKey: "commission:" + commission.ID.String(),
+	})
+	return err
+}
+
+// CancelCommission 取消 pending 佣金并在同一事务内扣减 pending 余额、写 commission_cancel 流水。
+// 已取消时幂等返回已有记录；非 pending 状态返回 ErrInstitutionCommissionNotCancelable。
+func (uc *CommissionUsecase) CancelCommission(
+	ctx context.Context,
+	commissionID uuid.UUID,
+	reason string,
+) (*InstitutionCommission, error) {
+	if commissionID == uuid.Nil {
+		return nil, ErrInvalidInstitutionCommissionID
+	}
+	trimmed := strings.TrimSpace(reason)
+	var reasonPtr *string
+	if trimmed != "" {
+		reasonPtr = &trimmed
+	}
+	var result *InstitutionCommission
+	err := uc.repo.RunInTx(ctx, func(txCtx context.Context) error {
+		updated, transitioned, err := uc.repo.CancelCommission(txCtx, commissionID, reasonPtr, time.Now().UTC())
+		if err != nil {
+			return err
+		}
+		if transitioned && updated.CommissionAmount > 0 && uc.balances != nil {
+			cid := updated.ID
+			if _, _, _, err := uc.balances.ApplyBalanceChange(txCtx, &BalanceRequest{
+				InstitutionID:  updated.InstitutionID,
+				Type:           BalanceLogTypeCommissionCancel,
+				Amount:         updated.CommissionAmount,
+				RefID:          &cid,
+				IdempotencyKey: "commission_cancel:" + updated.ID.String(),
+			}); err != nil {
+				return err
+			}
+		}
+		result = updated
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	slog.Info("commission.canceled",
+		"commission_id", result.ID.String(),
+		"institution_id", result.InstitutionID.String(),
+		"commission_amount", result.CommissionAmount,
+	)
+	return result, nil
 }
 
 // 编译期断言：CommissionUsecase 实现认领补建接口。

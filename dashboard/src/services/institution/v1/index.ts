@@ -88,7 +88,17 @@ export type ErrorReason =
   // 返点佣金 ID 不是合法 UUID
   | "INVALID_INSTITUTION_COMMISSION_ID"
   // 返点佣金参数校验失败
-  | "INVALID_INSTITUTION_COMMISSION_PARAMETER";
+  | "INVALID_INSTITUTION_COMMISSION_PARAMETER"
+  // 机构余额记录不存在
+  | "INSTITUTION_BALANCE_NOT_FOUND"
+  // 机构余额参数校验失败（金额、幂等键、调整增量等）
+  | "INVALID_INSTITUTION_BALANCE_PARAMETER"
+  // 机构余额不足（透支保护）
+  | "INSTITUTION_BALANCE_INSUFFICIENT"
+  // 机构余额变动类型不合法
+  | "INVALID_INSTITUTION_BALANCE_CHANGE_TYPE"
+  // 返点佣金当前状态不允许取消
+  | "INSTITUTION_COMMISSION_NOT_CANCELABLE";
 // Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
 export type Institution = {
   id: string | undefined;
@@ -370,6 +380,111 @@ export interface InstitutionAttributionService {
 export function createInstitutionAttributionServiceClient(
   handler: RequestHandler
 ): InstitutionAttributionService {
+  return {
+  };
+}
+// InstitutionBalance 是机构三桶余额（pending / available / withdrawing）与累计字段。
+export type InstitutionBalance = {
+  institutionId: string | undefined;
+  // pending_amount 未结算佣金（冻结，不可提现）
+  pendingAmount: number | undefined;
+  // available_amount 可提现余额（结算后冲正可为负）
+  availableAmount: number | undefined;
+  // withdrawing_amount 提现审核/转账中冻结
+  withdrawingAmount: number | undefined;
+  // total_earned 累计已结算生效佣金净额（含冲正）
+  totalEarned: number | undefined;
+  // total_withdrawn 累计已到账提现金额（实际到账）
+  totalWithdrawn: number | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionBalanceSet = {
+  balances: InstitutionBalance[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// InstitutionBalanceLog 是机构余额只追加流水。
+export type InstitutionBalanceLog = {
+  id: string | undefined;
+  institutionId: string | undefined;
+  // type 取值：commission / settle / commission_cancel / commission_reverse /
+  // withdraw_freeze / withdraw_success / withdraw_unfreeze / adjust
+  type: string | undefined;
+  // amount 本次业务变动金额（分，正数）
+  amount: number | undefined;
+  pendingBefore: number | undefined;
+  pendingAfter: number | undefined;
+  availableBefore: number | undefined;
+  availableAfter: number | undefined;
+  withdrawingBefore: number | undefined;
+  withdrawingAfter: number | undefined;
+  // ref_type 取值：commission / withdrawal / admin
+  refType: string | undefined;
+  refId: string | undefined;
+  idempotencyKey: string | undefined;
+  operatorAdminId: string | undefined;
+  remark: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionBalanceLogSet = {
+  logs: InstitutionBalanceLog[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type GetInstitutionBalanceRequest = {
+  institutionId: string | undefined;
+};
+
+export type ListInstitutionBalancesRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、pending_amount、available_amount、withdrawing_amount、total_earned、total_withdrawn、created_at、updated_at
+  filter: string | undefined;
+  orderBy: string | undefined;
+};
+
+export type ListInstitutionBalanceLogsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、type、amount、ref_type、ref_id、idempotency_key、operator_admin_id、created_at
+  filter: string | undefined;
+  orderBy: string | undefined;
+  // 便捷筛选参数（与 filter 取交集）
+  institutionId: string | undefined;
+  type: string | undefined;
+  refType: string | undefined;
+  refId: string | undefined;
+};
+
+export type AdjustInstitutionBalanceRequest = {
+  institutionId: string | undefined;
+  // 三桶增量（分），至少一个非 0；允许正负
+  pendingDelta: number | undefined;
+  availableDelta: number | undefined;
+  withdrawingDelta: number | undefined;
+  // remark 调账原因（必填）
+  remark: string | undefined;
+  // idempotency_key 可选的幂等键；缺省由服务端生成
+  idempotencyKey: string | undefined;
+};
+
+export type AdjustInstitutionBalanceResponse = {
+  balance: InstitutionBalance | undefined;
+  log: InstitutionBalanceLog | undefined;
+  // idempotent_replay 为 true 表示命中幂等键，未产生新的资金变动
+  idempotentReplay: boolean | undefined;
+};
+
+// InstitutionBalanceService 是机构余额与流水领域契约，不带 HTTP 注解。
+export interface InstitutionBalanceService {
+}
+
+export function createInstitutionBalanceServiceClient(
+  handler: RequestHandler
+): InstitutionBalanceService {
   return {
   };
 }

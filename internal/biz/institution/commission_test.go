@@ -8,10 +8,10 @@ import (
 
 	kerrors "github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
+	institutionv1 "github.com/welcomemonth/uwum-elite/api/institution/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	systembiz "github.com/welcomemonth/uwum-elite/internal/biz/system"
-	institutionv1 "github.com/welcomemonth/uwum-elite/api/institution/v1"
 )
 
 // fakeCommissionRepo 是佣金仓储的内存替身，模拟 order_item_id 唯一约束。
@@ -144,6 +144,34 @@ func (r *fakeCommissionRepo) FindBackfillableItems(_ context.Context, eventID, p
 	return out, nil
 }
 
+func (r *fakeCommissionRepo) CancelCommission(_ context.Context, id uuid.UUID, reason *string, now time.Time) (*InstitutionCommission, bool, error) {
+	it, ok := r.items[id]
+	if !ok {
+		return nil, false, ErrInstitutionCommissionNotFound
+	}
+	if it.Status == CommissionStatusCanceled {
+		return cloneCommission(it), false, nil
+	}
+	if it.Status != CommissionStatusPending {
+		return nil, false, ErrInstitutionCommissionNotCancelable
+	}
+	updated := cloneCommission(it)
+	updated.Status = CommissionStatusCanceled
+	canceledAt := now
+	updated.CanceledAt = &canceledAt
+	updated.UpdatedAt = now
+	if reason != nil {
+		v := *reason
+		updated.CancelReason = &v
+	}
+	r.items[id] = updated
+	return cloneCommission(updated), true, nil
+}
+
+func (r *fakeCommissionRepo) RunInTx(ctx context.Context, fn func(context.Context) error) error {
+	return fn(ctx)
+}
+
 // fakeCommissionSettingRepo 是 settings 仓储的测试替身。
 type fakeCommissionSettingRepo struct {
 	items map[string]*systembiz.Content
@@ -178,6 +206,7 @@ type commissionFixture struct {
 	attrRepo     *fakeAttributionRepo
 	rateRepo     *fakeInstitutionRateRepo
 	settings     *fakeCommissionSettingRepo
+	balanceRepo  *fakeBalanceRepo
 	institution  *Institution
 	eventID      uuid.UUID
 	otherEventID uuid.UUID
@@ -215,10 +244,12 @@ func newCommissionFixture(t *testing.T) *commissionFixture {
 	}
 
 	rates := NewInstitutionRateUsecase(rateRepo, instRepo, nil, nil)
-	uc := NewCommissionUsecase(repo, attrRepo, instRepo, rates, settings, nil)
+	balanceRepo := newFakeBalanceRepo()
+	balances := NewBalanceUsecase(balanceRepo, nil)
+	uc := NewCommissionUsecase(repo, attrRepo, instRepo, rates, settings, balances, nil)
 	return &commissionFixture{
 		uc: uc, repo: repo, instRepo: instRepo, attrRepo: attrRepo,
-		rateRepo: rateRepo, settings: settings, institution: inst,
+		rateRepo: rateRepo, settings: settings, balanceRepo: balanceRepo, institution: inst,
 		eventID: eventID, otherEventID: otherEventID, playerID: playerID,
 		regID: regID, attribution: attr,
 	}

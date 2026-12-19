@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/aip-go/ents"
@@ -284,4 +285,63 @@ func (r *commissionRepo) FindBackfillableItems(ctx context.Context, eventID, pla
 		}
 	}
 	return out, nil
+}
+
+// CancelCommission 将 pending 佣金条件更新为 canceled 并记录取消原因/时间。
+// 已取消时幂等返回已有记录且 transitioned=false；其他非 pending 状态返回不可取消错误。
+func (r *commissionRepo) CancelCommission(
+	ctx context.Context,
+	id uuid.UUID,
+	reason *string,
+	now time.Time,
+) (*institutionbiz.InstitutionCommission, bool, error) {
+	upd := r.data.client(ctx).InstitutionCommission.Update().
+		Where(
+			entcommission.IDEQ(id),
+			entcommission.StatusEQ(institutionbiz.CommissionStatusPending),
+		).
+		SetStatus(institutionbiz.CommissionStatusCanceled).
+		SetCanceledAt(now).
+		SetUpdatedAt(now)
+	if reason != nil {
+		upd.SetCancelReason(*reason)
+	}
+	n, err := upd.Save(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	if n == 0 {
+		existing, findErr := r.FindByID(ctx, id)
+		if findErr != nil {
+			return nil, false, findErr
+		}
+		if existing.Status == institutionbiz.CommissionStatusCanceled {
+			return existing, false, nil
+		}
+		return nil, false, institutionbiz.ErrInstitutionCommissionNotCancelable
+	}
+	updated, err := r.FindByID(ctx, id)
+	if err != nil {
+		return nil, false, err
+	}
+	return updated, true, nil
+}
+
+// RunInTx 在数据库事务中执行 fn；ctx 已处于事务时直接复用当前事务。
+func (r *commissionRepo) RunInTx(ctx context.Context, fn func(ctx context.Context) error) error {
+	if _, ok := txFromContext(ctx); ok {
+		return fn(ctx)
+	}
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return err
+	}
+	if err := fn(withTx(ctx, tx)); err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return nil
 }

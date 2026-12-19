@@ -2023,6 +2023,225 @@ export type institutionv1_ChangeEventStudentInstitutionRequest = {
   reason: string | undefined;
 };
 
+// InstitutionBalanceService 是机构余额与流水后台管理的 BFF，只声明 HTTP 绑定。
+export interface InstitutionBalanceService {
+  ListInstitutionBalances(request: institutionv1_ListInstitutionBalancesRequest): Promise<institutionv1_InstitutionBalanceSet>;
+  GetInstitutionBalance(request: institutionv1_GetInstitutionBalanceRequest): Promise<institutionv1_InstitutionBalance>;
+  ListInstitutionBalanceLogs(request: institutionv1_ListInstitutionBalanceLogsRequest): Promise<institutionv1_InstitutionBalanceLogSet>;
+  AdjustInstitutionBalance(request: institutionv1_AdjustInstitutionBalanceRequest): Promise<institutionv1_AdjustInstitutionBalanceResponse>;
+}
+
+export function createInstitutionBalanceServiceClient(
+  handler: RequestHandler
+): InstitutionBalanceService {
+  return {
+    ListInstitutionBalances(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-balances`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionBalanceService",
+        method: "ListInstitutionBalances",
+      }) as Promise<institutionv1_InstitutionBalanceSet>;
+    },
+    GetInstitutionBalance(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.institutionId) {
+        throw new Error("missing required field request.institution_id");
+      }
+      const path = `v1/institution-balances/${request.institutionId}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionBalanceService",
+        method: "GetInstitutionBalance",
+      }) as Promise<institutionv1_InstitutionBalance>;
+    },
+    ListInstitutionBalanceLogs(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-balance-logs`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      if (request.institutionId) {
+        queryParams.push(`institutionId=${encodeURIComponent(request.institutionId.toString())}`)
+      }
+      if (request.type) {
+        queryParams.push(`type=${encodeURIComponent(request.type.toString())}`)
+      }
+      if (request.refType) {
+        queryParams.push(`refType=${encodeURIComponent(request.refType.toString())}`)
+      }
+      if (request.refId) {
+        queryParams.push(`refId=${encodeURIComponent(request.refId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionBalanceService",
+        method: "ListInstitutionBalanceLogs",
+      }) as Promise<institutionv1_InstitutionBalanceLogSet>;
+    },
+    AdjustInstitutionBalance(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.institutionId) {
+        throw new Error("missing required field request.institution_id");
+      }
+      const path = `v1/institution-balances/${request.institutionId}/adjust`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionBalanceService",
+        method: "AdjustInstitutionBalance",
+      }) as Promise<institutionv1_AdjustInstitutionBalanceResponse>;
+    },
+  };
+}
+export type institutionv1_ListInstitutionBalancesRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、pending_amount、available_amount、withdrawing_amount、total_earned、total_withdrawn、created_at、updated_at
+  filter: string | undefined;
+  orderBy: string | undefined;
+};
+
+export type institutionv1_InstitutionBalanceSet = {
+  balances: institutionv1_InstitutionBalance[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// InstitutionBalance 是机构三桶余额（pending / available / withdrawing）与累计字段。
+export type institutionv1_InstitutionBalance = {
+  institutionId: string | undefined;
+  // pending_amount 未结算佣金（冻结，不可提现）
+  pendingAmount: number | undefined;
+  // available_amount 可提现余额（结算后冲正可为负）
+  availableAmount: number | undefined;
+  // withdrawing_amount 提现审核/转账中冻结
+  withdrawingAmount: number | undefined;
+  // total_earned 累计已结算生效佣金净额（含冲正）
+  totalEarned: number | undefined;
+  // total_withdrawn 累计已到账提现金额（实际到账）
+  totalWithdrawn: number | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_GetInstitutionBalanceRequest = {
+  institutionId: string | undefined;
+};
+
+export type institutionv1_ListInstitutionBalanceLogsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、type、amount、ref_type、ref_id、idempotency_key、operator_admin_id、created_at
+  filter: string | undefined;
+  orderBy: string | undefined;
+  // 便捷筛选参数（与 filter 取交集）
+  institutionId: string | undefined;
+  type: string | undefined;
+  refType: string | undefined;
+  refId: string | undefined;
+};
+
+export type institutionv1_InstitutionBalanceLogSet = {
+  logs: institutionv1_InstitutionBalanceLog[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// InstitutionBalanceLog 是机构余额只追加流水。
+export type institutionv1_InstitutionBalanceLog = {
+  id: string | undefined;
+  institutionId: string | undefined;
+  // type 取值：commission / settle / commission_cancel / commission_reverse /
+  // withdraw_freeze / withdraw_success / withdraw_unfreeze / adjust
+  type: string | undefined;
+  // amount 本次业务变动金额（分，正数）
+  amount: number | undefined;
+  pendingBefore: number | undefined;
+  pendingAfter: number | undefined;
+  availableBefore: number | undefined;
+  availableAfter: number | undefined;
+  withdrawingBefore: number | undefined;
+  withdrawingAfter: number | undefined;
+  // ref_type 取值：commission / withdrawal / admin
+  refType: string | undefined;
+  refId: string | undefined;
+  idempotencyKey: string | undefined;
+  operatorAdminId: string | undefined;
+  remark: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_AdjustInstitutionBalanceRequest = {
+  institutionId: string | undefined;
+  // 三桶增量（分），至少一个非 0；允许正负
+  pendingDelta: number | undefined;
+  availableDelta: number | undefined;
+  withdrawingDelta: number | undefined;
+  // remark 调账原因（必填）
+  remark: string | undefined;
+  // idempotency_key 可选的幂等键；缺省由服务端生成
+  idempotencyKey: string | undefined;
+};
+
+export type institutionv1_AdjustInstitutionBalanceResponse = {
+  balance: institutionv1_InstitutionBalance | undefined;
+  log: institutionv1_InstitutionBalanceLog | undefined;
+  // idempotent_replay 为 true 表示命中幂等键，未产生新的资金变动
+  idempotentReplay: boolean | undefined;
+};
+
 // InstitutionClaimService 是机构申请学生与审核的 BFF，只声明 HTTP 绑定。
 // 机构端使用 /v1/institution/claims*（仅机构 Bearer token，且账号与机构均须 active）；
 // 后台管理使用 /v1/institution-claims*（仅 admin / super_admin，cs 403）。
