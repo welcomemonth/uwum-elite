@@ -120,6 +120,9 @@ func (c *Config) Validate() error {
 	if c.MchPrivateKeyPath == "" {
 		missing = append(missing, EnvMchPrivateKeyPath)
 	}
+	if c.NotifyURL == "" {
+		missing = append(missing, EnvNotifyURL)
+	}
 	if len(missing) > 0 {
 		return fmt.Errorf("%w: 缺少 %s", ErrNotConfigured, strings.Join(missing, ", "))
 	}

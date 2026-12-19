@@ -170,7 +170,7 @@ func newPrepayFixture(status orderbiz.OrderStatus) *prepayFixture {
 	gw := &fakeGateway{}
 	payer := &fakePayerResolver{openID: "openid-1"}
 	rec := &fakeAuditRecorder{}
-	uc := NewPaymentUsecase(newFakePaymentRepo(), orders, gw, payer, PrepayOptions{NotifyURL: "https://api.test/pay/notify"}, rec)
+	uc := NewPaymentUsecase(newFakePaymentRepo(), orders, gw, payer, PrepayOptions{NotifyURL: "https://api.test/pay/notify", AllowMockNotify: true}, rec)
 	return &prepayFixture{uc: uc, orders: orders, gateway: gw, payer: payer, recorder: rec, orderID: orderID, orderNo: orderNo}
 }
 
@@ -284,6 +284,10 @@ func TestPrepayOrder_RequestIDIdempotent(t *testing.T) {
 
 func TestPrepayOrder_ExpiredCancelsWhenWechatNotPaid(t *testing.T) {
 	f := newPrepayFixture(orderbiz.StatusPendingPayment)
+	regID := uuid.New()
+	f.orders.items[f.orderID].Items = []*orderbiz.OrderItem{
+		{ItemType: orderbiz.ItemTypeRegistrationFee, RefID: &regID, NameSnapshot: "报名费", UnitPrice: 98000, Quantity: 1, Amount: 98000},
+	}
 	past := time.Now().UTC().Add(-time.Minute)
 	f.orders.items[f.orderID].ExpireAt = &past
 	f.gateway.queryResult = &wechatpay.OrderQueryResult{OutTradeNo: f.orderNo, TradeState: wechatpay.TradeStateNotPay}
@@ -306,6 +310,28 @@ func TestPrepayOrder_ExpiredCancelsWhenWechatNotPaid(t *testing.T) {
 	if stored.CanceledAt == nil {
 		t.Fatal("过期取消应记录 canceled_at")
 	}
+	if regs := f.orders.canceledRegs[f.orderID]; len(regs) != 1 || regs[0] != regID {
+		t.Fatalf("过期取消应同步取消关联报名单: %v", regs)
+	}
+	entries := f.recorder.entries
+	if len(entries) != 1 || entries[0].Action != audit.ActionOrderCancel || entries[0].TargetID != f.orderID.String() {
+		t.Fatalf("过期取消应写订单取消审计: %+v", entries)
+	}
+	detail, ok := entries[0].Detail.(map[string]any)
+	if !ok {
+		t.Fatalf("审计详情结构异常: %+v", entries[0].Detail)
+	}
+	after, ok := detail["after"].(map[string]any)
+	if !ok || after["cancel_reason"] != orderbiz.CancelReasonSystem {
+		t.Fatalf("审计详情应包含取消原因: %+v", detail)
+	}
+	if ids, ok := after["canceled_registration_ids"].([]string); !ok || len(ids) != 1 || ids[0] != regID.String() {
+		t.Fatalf("审计详情应包含被取消报名单 ID: %+v", after)
+	}
+
+	// 重复调用（订单已取消）由 PrepayOrder 状态校验直接拒绝，不重复取消/释放
+	_, err = f.uc.PrepayOrder(context.Background(), f.orderID, "req-expired-again")
+	requirePaymentReason(t, err, paymentv1.ErrorReason_INVALID_PAYMENT_STATUS.String())
 }
 
 func TestPrepayOrder_ExpiredButWechatPaidDoesNotCancel(t *testing.T) {
@@ -421,6 +447,52 @@ func TestPrepayOrder_ConcurrentCallsPrepayOnce(t *testing.T) {
 	}
 	if f.gateway.prepayCalls != 1 {
 		t.Fatalf("并发预下单网关只应调用一次，实际=%d", f.gateway.prepayCalls)
+	}
+}
+
+func TestPrepayOrder_RefreshesStalePrepayID(t *testing.T) {
+	f := newPrepayFixture(orderbiz.StatusPendingPayment)
+	oldID := "wx-prepay-old"
+	oldTime := time.Now().UTC().Add(-3 * time.Hour)
+	f.orders.items[f.orderID].PrepayID = &oldID
+	f.orders.items[f.orderID].UpdatedAt = oldTime
+
+	got, err := f.uc.PrepayOrder(context.Background(), f.orderID, "req-refresh")
+	if err != nil {
+		t.Fatalf("过期 prepay_id 刷新失败: %v", err)
+	}
+	if f.gateway.prepayCalls != 1 {
+		t.Fatalf("过期 prepay_id 应重新向微信下单，实际=%d", f.gateway.prepayCalls)
+	}
+	if got.Reused {
+		t.Fatal("刷新后应返回 reused=false")
+	}
+	if got.PrepayID == oldID || !strings.HasPrefix(got.PrepayID, "wx-prepay-") {
+		t.Fatalf("应返回新的 prepay_id，实际=%s", got.PrepayID)
+	}
+	if f.orders.refreshCalls != 1 {
+		t.Fatalf("应调用 RefreshPrepayID 替换旧值，实际=%d", f.orders.refreshCalls)
+	}
+	stored := f.orders.items[f.orderID]
+	if stored.PrepayID == nil || *stored.PrepayID != got.PrepayID {
+		t.Fatalf("新 prepay_id 未替换旧值: %v", stored.PrepayID)
+	}
+	for _, id := range f.gateway.payParamsIDs {
+		if id == oldID {
+			t.Fatalf("不应按旧 prepay_id 生成支付参数: %v", f.gateway.payParamsIDs)
+		}
+	}
+	if got.PayParams == nil || got.PayParams.Package != "prepay_id="+got.PrepayID {
+		t.Fatalf("应返回新 prepay_id 对应的支付参数: %+v", got.PayParams)
+	}
+	entries := f.recorder.entries
+	if len(entries) != 1 || entries[0].Action != audit.ActionPaymentPrepay {
+		t.Fatalf("刷新应写预下单审计: %+v", entries)
+	}
+	if detail, ok := entries[0].Detail.(map[string]any); !ok {
+		t.Fatalf("刷新审计详情结构异常: %+v", entries[0].Detail)
+	} else if after, ok := detail["after"].(map[string]any); !ok || after["refreshed"] != true {
+		t.Fatalf("刷新审计应标记 refreshed=true: %+v", detail)
 	}
 }
 

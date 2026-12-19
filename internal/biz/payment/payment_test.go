@@ -19,6 +19,8 @@ type fakeOrderRepo struct {
 	items         map[uuid.UUID]*orderbiz.Order
 	findCalls     int
 	setPrepayHook func(string) (string, bool, error)
+	canceledRegs  map[uuid.UUID][]uuid.UUID
+	refreshCalls  int
 }
 
 func (r *fakeOrderRepo) FindByID(_ context.Context, id uuid.UUID) (*orderbiz.Order, error) {
@@ -63,6 +65,67 @@ func (r *fakeOrderRepo) SetPrepayID(_ context.Context, id uuid.UUID, prepayID st
 }
 func (r *fakeOrderRepo) PayOrder(context.Context, uuid.UUID, time.Time) (*orderbiz.Order, error) {
 	return nil, nil
+}
+
+func (r *fakeOrderRepo) CancelOrderWithRegistrations(_ context.Context, id uuid.UUID, reason *string, now time.Time) (*orderbiz.Order, []uuid.UUID, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	o, ok := r.items[id]
+	if !ok {
+		return nil, nil, orderbiz.ErrOrderNotFound
+	}
+	if o.Status == orderbiz.StatusCanceled {
+		cp := *o
+		return &cp, []uuid.UUID{}, nil
+	}
+	if o.Status != orderbiz.StatusPendingPayment {
+		return nil, nil, orderbiz.ErrInvalidOrderStatus
+	}
+	o.Status = orderbiz.StatusCanceled
+	o.CanceledAt = &now
+	if reason != nil {
+		v := *reason
+		o.CancelReason = &v
+	}
+	regs := make([]uuid.UUID, 0)
+	for _, it := range o.Items {
+		if it != nil && it.ItemType == orderbiz.ItemTypeRegistrationFee && it.RefID != nil {
+			regs = append(regs, *it.RefID)
+		}
+	}
+	if r.canceledRegs == nil {
+		r.canceledRegs = make(map[uuid.UUID][]uuid.UUID)
+	}
+	r.canceledRegs[id] = regs
+	cp := *o
+	return &cp, regs, nil
+}
+
+func (r *fakeOrderRepo) RefreshPrepayID(_ context.Context, id uuid.UUID, expectedOld, prepayID string) (string, bool, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.refreshCalls++
+	o, ok := r.items[id]
+	if !ok {
+		return "", false, orderbiz.ErrOrderNotFound
+	}
+	if o.Status != orderbiz.StatusPendingPayment {
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	cur := ""
+	if o.PrepayID != nil {
+		cur = strings.TrimSpace(*o.PrepayID)
+	}
+	if cur != expectedOld {
+		if cur != "" {
+			return cur, false, nil
+		}
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	v := prepayID
+	o.PrepayID = &v
+	o.UpdatedAt = time.Now().UTC()
+	return prepayID, true, nil
 }
 func (r *fakeOrderRepo) CancelOrder(_ context.Context, id uuid.UUID, reason *string, now time.Time) (*orderbiz.Order, error) {
 	r.mu.Lock()
@@ -160,7 +223,7 @@ func newFixture(orderStatus orderbiz.OrderStatus) (*PaymentUsecase, *fakePayment
 	orderID := uuid.New()
 	orders.items[orderID] = &orderbiz.Order{ID: orderID, OrderNo: "20270101093000000001", Status: orderStatus, Amount: 98000}
 	repo := newFakePaymentRepo()
-	return NewPaymentUsecase(repo, orders, nil, nil, PrepayOptions{}, nil), repo, orders, orderID
+	return NewPaymentUsecase(repo, orders, nil, nil, PrepayOptions{AllowMockNotify: true}, nil), repo, orders, orderID
 }
 
 func TestNotifyPayment_Success(t *testing.T) {
@@ -301,3 +364,21 @@ func TestGetListPayment(t *testing.T) {
 }
 
 var _ PaymentRepo = (*fakePaymentRepo)(nil)
+
+func TestNotifyPayment_DisabledWhenMockNotifyNotAllowed(t *testing.T) {
+	orders := &fakeOrderRepo{items: make(map[uuid.UUID]*orderbiz.Order)}
+	orderID := uuid.New()
+	orders.items[orderID] = &orderbiz.Order{
+		ID: orderID, OrderNo: "20270101093000000099", Status: orderbiz.StatusPendingPayment, Amount: 100,
+	}
+	repo := newFakePaymentRepo()
+	uc := NewPaymentUsecase(repo, orders, nil, nil, PrepayOptions{AllowMockNotify: false}, nil)
+	txID := "4200009999"
+	_, err := uc.NotifyPayment(context.Background(), &Payment{
+		OrderID: orderID, TransactionID: &txID, Amount: 100, Status: StatusSuccess,
+	})
+	requirePaymentReason(t, err, paymentv1.ErrorReason_PAYMENT_MOCK_NOTIFY_DISABLED.String())
+	if repo.recordCalls != 0 {
+		t.Fatalf("禁用模拟回调时不应入账，实际调用 %d 次", repo.recordCalls)
+	}
+}

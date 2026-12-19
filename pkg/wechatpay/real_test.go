@@ -242,6 +242,7 @@ func TestRealGatewayPlatformCertVerify(t *testing.T) {
 		MchCertSerialNo:   "MCH-SERIAL-01",
 		MchPrivateKeyPath: privPath,
 		PlatformCertPath:  certPath,
+		NotifyURL:         "https://example.com/notify",
 	}
 	gw, err := NewRealGateway(cfg)
 	if err != nil {
@@ -352,9 +353,15 @@ func TestConfigLoadValidateAndEnvFactory(t *testing.T) {
 			MchPrivateKeyPath: "/tmp/key.pem",
 			PublicKeyPath:     "/tmp/pub.pem",
 			PublicKeyID:       "PUB_KEY_ID_X",
+			NotifyURL:         "https://example.com/notify",
 		}
 		if err := base.Validate(); err != nil {
 			t.Fatalf("公钥模式应校验通过: %v", err)
+		}
+		noNotify := *base
+		noNotify.NotifyURL = ""
+		if err := noNotify.Validate(); !errors.Is(err, ErrNotConfigured) {
+			t.Fatalf("缺少 WECHAT_PAY_NOTIFY_URL 应返回 ErrNotConfigured，实际: %v", err)
 		}
 		shortKey := *base
 		shortKey.APIv3Key = "too-short"
@@ -458,6 +465,7 @@ func TestPlatformCertSerialFromEnvExplicit(t *testing.T) {
 		MchPrivateKeyPath:    privPath,
 		PlatformCertPath:     certPath,
 		PlatformCertSerialNo: serial,
+		NotifyURL:            "https://example.com/notify",
 	}
 	gw, err := NewRealGateway(cfg)
 	if err != nil {
@@ -541,6 +549,7 @@ func TestNewRealGatewayFileErrors(t *testing.T) {
 		MchPrivateKeyPath: dir + "/missing-key.pem",
 		PublicKeyPath:     dir + "/missing-pub.pem",
 		PublicKeyID:       "PUB_KEY_ID_X",
+		NotifyURL:         "https://example.com/notify",
 	}
 	if _, err := NewRealGateway(cfg); !errors.Is(err, ErrNotConfigured) {
 		t.Fatalf("私钥缺失应返回 ErrNotConfigured，实际: %v", err)

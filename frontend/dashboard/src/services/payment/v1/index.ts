@@ -20,7 +20,9 @@ export type ErrorReason =
   // 订单用户未绑定微信小程序 openid
   | "PAYMENT_OPENID_MISSING"
   // 微信支付网关调用失败
-  | "PAYMENT_GATEWAY_FAILED";
+  | "PAYMENT_GATEWAY_FAILED"
+  // 后台模拟支付回调仅在 mock/dev 环境开放
+  | "PAYMENT_MOCK_NOTIFY_DISABLED";
 // Payment 是支付流水（含支付与退款流水）。
 export type Payment = {
   id: string | undefined;

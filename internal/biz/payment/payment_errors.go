@@ -22,6 +22,8 @@ var (
 	ErrPaymentOpenIDMissing = errors.BadRequest(paymentv1.ErrorReason_PAYMENT_OPENID_MISSING.String(), "订单用户未绑定微信小程序 openid")
 	// ErrPaymentGatewayFailed 表示微信支付网关调用失败。
 	ErrPaymentGatewayFailed = errors.ServiceUnavailable(paymentv1.ErrorReason_PAYMENT_GATEWAY_FAILED.String(), "微信支付网关调用失败")
+	// ErrPaymentMockNotifyDisabled 表示非 mock/dev 环境不允许调用后台模拟支付回调。
+	ErrPaymentMockNotifyDisabled = errors.Forbidden(paymentv1.ErrorReason_PAYMENT_MOCK_NOTIFY_DISABLED.String(), "模拟支付回调仅在本地/测试环境开放")
 )
 
 // invalidPaymentParam 构造参数校验错误。

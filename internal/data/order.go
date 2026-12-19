@@ -12,9 +12,11 @@ import (
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	entorder "github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	entpayment "github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 )
 
 // toBizOrder 将 Ent 的订单 PO 与明细转换为领域模型 DO。
@@ -236,6 +238,7 @@ func (r *orderRepo) SetPrepayID(ctx context.Context, id uuid.UUID, prepayID stri
 			entorder.Or(entorder.PrepayIDIsNil(), entorder.PrepayIDEQ("")),
 		).
 		SetPrepayID(prepayID).
+		SetUpdatedAt(time.Now().UTC()).
 		Save(ctx)
 	if err != nil {
 		rollback()
@@ -361,6 +364,166 @@ func (r *orderRepo) CancelOrder(ctx context.Context, id uuid.UUID, reason *strin
 		return nil, err
 	}
 	return toBizOrder(updated, items), nil
+}
+
+// CancelOrderWithRegistrations 在同一事务内取消 pending_payment 订单，并取消关联的待支付报名单、释放名额。
+// 已取消订单幂等返回，且不会重复释放名额。
+func (r *orderRepo) CancelOrderWithRegistrations(ctx context.Context, id uuid.UUID, reason *string, now time.Time) (*orderbiz.Order, []uuid.UUID, error) {
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	rollback := func() { _ = tx.Rollback() }
+
+	po, err := tx.Order.Query().Where(entorder.IDEQ(id)).Only(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsNotFound(err) {
+			return nil, nil, orderbiz.ErrOrderNotFound
+		}
+		return nil, nil, err
+	}
+	itemPOs, err := tx.OrderItem.Query().
+		Where(orderitem.OrderIDEQ(id)).
+		Order(orderitem.ByCreatedAt(sql.OrderAsc()), orderitem.ByID(sql.OrderAsc())).
+		All(ctx)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	if po.Status == string(orderbiz.StatusCanceled) {
+		rollback()
+		return toBizOrder(po, itemPOs), []uuid.UUID{}, nil
+	}
+	if po.Status != string(orderbiz.StatusPendingPayment) {
+		rollback()
+		return nil, nil, orderbiz.ErrInvalidOrderStatus
+	}
+	update := tx.Order.UpdateOneID(id).
+		SetStatus(string(orderbiz.StatusCanceled)).
+		SetCanceledAt(now).
+		SetUpdatedAt(now)
+	if reason != nil {
+		update.SetCancelReason(*reason)
+	} else {
+		update.ClearCancelReason()
+	}
+	updated, err := update.Save(ctx)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+
+	// 关联的待支付报名单同步取消并释放名额（active 报名单不应出现在待支付订单中，忽略之）
+	canceledRegistrationIDs := make([]uuid.UUID, 0)
+	for _, it := range itemPOs {
+		if it.ItemType != orderbiz.ItemTypeRegistrationFee || it.RefID == nil {
+			continue
+		}
+		reg, err := tx.Registration.Query().
+			Where(
+				registration.IDEQ(*it.RefID),
+				registration.StatusEQ("pending_payment"),
+			).
+			Only(ctx)
+		if err != nil {
+			if ent.IsNotFound(err) {
+				continue
+			}
+			rollback()
+			return nil, nil, err
+		}
+		if _, err := tx.EventGroup.Update().
+			Where(eventgroup.IDEQ(reg.GroupID), takenGreaterThanZero()).
+			AddTaken(-1).
+			SetUpdatedAt(now).
+			Save(ctx); err != nil {
+			rollback()
+			return nil, nil, err
+		}
+		if _, err := tx.Registration.UpdateOneID(reg.ID).
+			SetStatus("canceled").
+			SetCanceledAt(now).
+			Save(ctx); err != nil {
+			rollback()
+			return nil, nil, err
+		}
+		canceledRegistrationIDs = append(canceledRegistrationIDs, reg.ID)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, nil, err
+	}
+	return toBizOrder(updated, itemPOs), canceledRegistrationIDs, nil
+}
+
+// RefreshPrepayID 仅当订单为 pending_payment 且 prepay_id 仍等于 expectedOld 时替换为新值。
+func (r *orderRepo) RefreshPrepayID(ctx context.Context, id uuid.UUID, expectedOld, prepayID string) (string, bool, error) {
+	prepayID = strings.TrimSpace(prepayID)
+	expectedOld = strings.TrimSpace(expectedOld)
+	if prepayID == "" || expectedOld == "" {
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return "", false, err
+	}
+	rollback := func() { _ = tx.Rollback() }
+
+	po, err := tx.Order.Query().Where(entorder.IDEQ(id)).Only(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsNotFound(err) {
+			return "", false, orderbiz.ErrOrderNotFound
+		}
+		return "", false, err
+	}
+	if po.Status != string(orderbiz.StatusPendingPayment) {
+		rollback()
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	current := ""
+	if po.PrepayID != nil {
+		current = strings.TrimSpace(*po.PrepayID)
+	}
+	if current != expectedOld {
+		rollback()
+		if current != "" {
+			return current, false, nil
+		}
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	now := time.Now().UTC()
+	affected, err := tx.Order.Update().
+		Where(
+			entorder.IDEQ(id),
+			entorder.StatusEQ(string(orderbiz.StatusPendingPayment)),
+			entorder.PrepayIDEQ(expectedOld),
+		).
+		SetPrepayID(prepayID).
+		SetUpdatedAt(now).
+		Save(ctx)
+	if err != nil {
+		rollback()
+		return "", false, err
+	}
+	if affected == 0 {
+		currentPO, err := tx.Order.Query().Where(entorder.IDEQ(id)).Only(ctx)
+		rollback()
+		if err != nil {
+			if ent.IsNotFound(err) {
+				return "", false, orderbiz.ErrOrderNotFound
+			}
+			return "", false, err
+		}
+		if currentPO.PrepayID != nil && strings.TrimSpace(*currentPO.PrepayID) != "" {
+			return strings.TrimSpace(*currentPO.PrepayID), false, nil
+		}
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	if err := tx.Commit(); err != nil {
+		return "", false, err
+	}
+	return prepayID, true, nil
 }
 
 // NewOrderExportRepo 创建订单导出只读仓储。

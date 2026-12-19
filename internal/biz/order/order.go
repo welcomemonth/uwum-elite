@@ -45,6 +45,9 @@ const (
 // maxOrderNoAttempts 是订单号冲突时的最大重试次数。
 const maxOrderNoAttempts = 5
 
+// DefaultOrderExpireMinutes 是待支付订单默认有效期（分钟）；与小程序报名下单保持一致。
+const DefaultOrderExpireMinutes = 15
+
 // OrderStatus 是订单状态。
 type OrderStatus string
 
@@ -95,6 +98,12 @@ type OrderRepo interface {
 	PayOrder(context.Context, uuid.UUID, time.Time) (*Order, error)
 	// CancelOrder 将 pending_payment 订单置为 canceled（已取消时幂等返回）。
 	CancelOrder(context.Context, uuid.UUID, *string, time.Time) (*Order, error)
+	// CancelOrderWithRegistrations 在同一事务内取消 pending_payment 订单，
+	// 同时取消关联的待支付报名单并释放名额；返回被取消的报名单 ID 列表（已取消时幂等返回空列表）。
+	CancelOrderWithRegistrations(context.Context, uuid.UUID, *string, time.Time) (*Order, []uuid.UUID, error)
+	// RefreshPrepayID 仅当订单仍为 pending_payment 且当前 prepay_id 等于 expectedOld 时替换为新 prepay_id；
+	// 若已被其他请求写入新值则返回已有 prepay_id 且 saved=false，用于过期 prepay_id 刷新。
+	RefreshPrepayID(ctx context.Context, id uuid.UUID, expectedOld, prepayID string) (string, bool, error)
 }
 
 // OrderUsecase 负责订单的业务规则与状态流转。
@@ -198,6 +207,10 @@ func (uc *OrderUsecase) CreateOrder(ctx context.Context, o *Order) (*Order, erro
 	o.PaidAt = nil
 	o.CanceledAt = nil
 	o.CancelReason = nil
+	if o.ExpireAt == nil {
+		expire := time.Now().UTC().Add(DefaultOrderExpireMinutes * time.Minute)
+		o.ExpireAt = &expire
+	}
 
 	for i := 0; i < maxOrderNoAttempts; i++ {
 		no, err := generateOrderNo()

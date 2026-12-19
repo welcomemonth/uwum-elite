@@ -64,3 +64,33 @@ func TestNewWechatPayGateway_MockAndFallback(t *testing.T) {
 		}
 	}
 }
+
+func TestNewPrepayOptions_MockNotifyGate(t *testing.T) {
+	cases := []struct {
+		name      string
+		env       map[string]string
+		allowMock bool
+	}{
+		{"显式 mock", map[string]string{"WECHAT_PAY_MOCK": "1"}, true},
+		{"dev 环境", map[string]string{"APP_ENV": "dev"}, true},
+		{"prod 环境", map[string]string{"APP_ENV": "prod"}, false},
+		{"未设置环境", map[string]string{}, false},
+		{"staging 环境", map[string]string{"APP_ENV": "staging"}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			clearWechatPayEnv(t)
+			t.Setenv(wechatpay.EnvNotifyURL, "https://example.com/notify")
+			for k, v := range tc.env {
+				t.Setenv(k, v)
+			}
+			opts := NewPrepayOptions()
+			if opts.AllowMockNotify != tc.allowMock {
+				t.Fatalf("AllowMockNotify=%v，期望 %v", opts.AllowMockNotify, tc.allowMock)
+			}
+			if opts.NotifyURL != "https://example.com/notify" {
+				t.Fatalf("NotifyURL=%q", opts.NotifyURL)
+			}
+		})
+	}
+}

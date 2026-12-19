@@ -192,3 +192,108 @@ func TestOrderRepo_ListPagination(t *testing.T) {
 		t.Fatalf("列表异常: len=%d err=%v", len(all), err)
 	}
 }
+
+func TestOrderRepo_CancelOrderWithRegistrationsReleasesQuota(t *testing.T) {
+	d := newTestData(t)
+	repo := NewOrderRepo(d)
+	ctx := context.Background()
+	eventID := newTestEvent(t, d, "registering")
+	groupID := newTestRegistrationGroup(t, d, eventID, "U11", "classical", 5)
+	playerID := newTestPlayer(t, d, "no70001")
+	regID := newTestRegistrationRow(t, d, eventID, groupID, playerID)
+	if _, err := d.db.EventGroup.UpdateOneID(groupID).SetTaken(1).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+	order, err := repo.CreateOrder(ctx, baseOrder("20270101093000000091",
+		&orderbiz.OrderItem{ItemType: orderbiz.ItemTypeRegistrationFee, RefID: &regID, NameSnapshot: "报名费", UnitPrice: 98000, Quantity: 1, Amount: 98000},
+		&orderbiz.OrderItem{ItemType: orderbiz.ItemTypeAddOn, NameSnapshot: "摄影", UnitPrice: 1000, Quantity: 1, Amount: 1000},
+	))
+	if err != nil {
+		t.Fatal(err)
+	}
+	reason := orderbiz.CancelReasonSystem
+	now := time.Now().UTC()
+	canceled, regs, err := repo.CancelOrderWithRegistrations(ctx, order.ID, &reason, now)
+	if err != nil {
+		t.Fatalf("取消订单失败: %v", err)
+	}
+	if canceled.Status != orderbiz.StatusCanceled || canceled.CanceledAt == nil ||
+		canceled.CancelReason == nil || *canceled.CancelReason != orderbiz.CancelReasonSystem {
+		t.Fatalf("订单取消结果异常: %+v", canceled)
+	}
+	if len(regs) != 1 || regs[0] != regID {
+		t.Fatalf("应返回被取消的报名单 ID: %v", regs)
+	}
+	regPO, err := d.db.Registration.Get(ctx, regID)
+	if err != nil || regPO.Status != "canceled" || regPO.CanceledAt == nil {
+		t.Fatalf("报名单应同步取消: %+v err=%v", regPO, err)
+	}
+	group, err := d.db.EventGroup.Get(ctx, groupID)
+	if err != nil || group.Taken != 0 {
+		t.Fatalf("名额应释放为 0: %+v err=%v", group, err)
+	}
+	// 幂等重放：不重复释放名额，返回空报名列表
+	again, regs2, err := repo.CancelOrderWithRegistrations(ctx, order.ID, nil, time.Now().UTC())
+	if err != nil || again.Status != orderbiz.StatusCanceled || len(regs2) != 0 {
+		t.Fatalf("重复取消应幂等: order=%+v regs=%v err=%v", again, regs2, err)
+	}
+	group, _ = d.db.EventGroup.Get(ctx, groupID)
+	if group.Taken != 0 {
+		t.Fatalf("重复取消不得重复释放名额: taken=%d", group.Taken)
+	}
+	// 已支付订单不可取消
+	paidOrder, err := repo.CreateOrder(ctx, baseOrder("20270101093000000092"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repo.PayOrder(ctx, paidOrder.ID, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := repo.CancelOrderWithRegistrations(ctx, paidOrder.ID, &reason, now); err != orderbiz.ErrInvalidOrderStatus {
+		t.Fatalf("已支付订单取消应返回 ErrInvalidOrderStatus，实际=%v", err)
+	}
+	if _, _, err := repo.CancelOrderWithRegistrations(ctx, uuid.New(), &reason, now); err != orderbiz.ErrOrderNotFound {
+		t.Fatalf("不存在订单应返回 ErrOrderNotFound，实际=%v", err)
+	}
+}
+
+func TestOrderRepo_RefreshPrepayID(t *testing.T) {
+	d := newTestData(t)
+	repo := NewOrderRepo(d)
+	ctx := context.Background()
+	order, err := repo.CreateOrder(ctx, baseOrder("20270101093000000093"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, saved, err := repo.SetPrepayID(ctx, order.ID, "wx-old"); err != nil || !saved {
+		t.Fatalf("写入旧 prepay_id 失败: saved=%v err=%v", saved, err)
+	}
+	stored, saved, err := repo.RefreshPrepayID(ctx, order.ID, "wx-old", "wx-new")
+	if err != nil || !saved || stored != "wx-new" {
+		t.Fatalf("刷新 prepay_id 失败: stored=%s saved=%v err=%v", stored, saved, err)
+	}
+	loaded, _ := repo.FindByID(ctx, order.ID)
+	if loaded.PrepayID == nil || *loaded.PrepayID != "wx-new" {
+		t.Fatalf("新 prepay_id 未落库: %+v", loaded.PrepayID)
+	}
+	// expectedOld 不匹配：返回当前值且 saved=false
+	stored, saved, err = repo.RefreshPrepayID(ctx, order.ID, "wx-old", "wx-newer")
+	if err != nil || saved || stored != "wx-new" {
+		t.Fatalf("并发替换应以已有值为准: stored=%s saved=%v err=%v", stored, saved, err)
+	}
+	if _, _, err := repo.RefreshPrepayID(ctx, order.ID, "", "x"); err != orderbiz.ErrInvalidOrderStatus {
+		t.Fatalf("空 expectedOld 应返回 ErrInvalidOrderStatus，实际=%v", err)
+	}
+	if _, _, err := repo.RefreshPrepayID(ctx, order.ID, "wx-new", ""); err != orderbiz.ErrInvalidOrderStatus {
+		t.Fatalf("空 prepayID 应返回 ErrInvalidOrderStatus，实际=%v", err)
+	}
+	if _, _, err := repo.RefreshPrepayID(ctx, uuid.New(), "wx-new", "x"); err != orderbiz.ErrOrderNotFound {
+		t.Fatalf("不存在订单应返回 ErrOrderNotFound，实际=%v", err)
+	}
+	if _, err := repo.PayOrder(ctx, order.ID, time.Now().UTC()); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := repo.RefreshPrepayID(ctx, order.ID, "wx-new", "wx-x"); err != orderbiz.ErrInvalidOrderStatus {
+		t.Fatalf("已支付订单不可刷新 prepay_id，实际=%v", err)
+	}
+}

@@ -74,9 +74,9 @@ func buildAccountFixture(t *testing.T) (*MyRegistrationUsecase, *fakeAccRegRepo,
 				ContactPhone: strPtrAcc("13800138000"), Status: status,
 				Source: regbiz.SourceMiniapp, SubmittedAt: now, CreatedAt: now,
 			},
-			Event:   event,
-			Group:   group,
-			Player:  &playerbiz.Player{ID: playerID, Name: player.Name, PlayerNo: player.PlayerNo},
+			Event:  event,
+			Group:  group,
+			Player: &playerbiz.Player{ID: playerID, Name: player.Name, PlayerNo: player.PlayerNo},
 			Order: &orderbiz.Order{
 				ID: orderID, OrderNo: "20270103090000000001", UserID: &uidCopy, Status: ostatus,
 				Amount: 98000, PaidAt: &now, CreatedAt: now,
@@ -218,6 +218,12 @@ func (r *fakeAccOrderRepo) PayOrder(context.Context, uuid.UUID, time.Time) (*ord
 }
 func (r *fakeAccOrderRepo) CancelOrder(context.Context, uuid.UUID, *string, time.Time) (*orderbiz.Order, error) {
 	return nil, nil
+}
+func (r *fakeAccOrderRepo) CancelOrderWithRegistrations(context.Context, uuid.UUID, *string, time.Time) (*orderbiz.Order, []uuid.UUID, error) {
+	return nil, nil, nil
+}
+func (r *fakeAccOrderRepo) RefreshPrepayID(context.Context, uuid.UUID, string, string) (string, bool, error) {
+	return "", false, nil
 }
 
 func TestOrderQueryUsecase_OwnerOnly(t *testing.T) {

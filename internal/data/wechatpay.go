@@ -30,9 +30,11 @@ func NewPaymentGateway(gw wechatpay.Gateway) wechatpay.PaymentGateway {
 }
 
 // NewPrepayOptions 从环境变量读取预下单配置。
+// 后台模拟支付回调仅在显式 WECHAT_PAY_MOCK=1 或 APP_ENV=dev 时开放。
 func NewPrepayOptions() paybiz.PrepayOptions {
 	cfg := wechatpay.LoadConfigFromEnv()
-	return paybiz.PrepayOptions{NotifyURL: cfg.NotifyURL}
+	allowMockNotify := cfg.Mock || os.Getenv("APP_ENV") == "dev"
+	return paybiz.PrepayOptions{NotifyURL: cfg.NotifyURL, AllowMockNotify: allowMockNotify}
 }
 
 // payerResolver 实现 paybiz.PayerResolver，从订单用户或关联报名单用户解析小程序 openid。

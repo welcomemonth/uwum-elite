@@ -25,4 +25,6 @@ enum ErrorReason {
   PAYMENT_OPENID_MISSING = 7;
   // 微信支付网关调用失败
   PAYMENT_GATEWAY_FAILED = 8;
+  // 后台模拟支付回调仅在 mock/dev 环境开放
+  PAYMENT_MOCK_NOTIFY_DISABLED = 9;
 }

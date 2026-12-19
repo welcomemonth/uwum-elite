@@ -82,6 +82,57 @@ func (r *fakeOrderRepo) SetPrepayID(_ context.Context, id uuid.UUID, prepayID st
 	return prepayID, true, nil
 }
 
+func (r *fakeOrderRepo) CancelOrderWithRegistrations(_ context.Context, id uuid.UUID, reason *string, now time.Time) (*Order, []uuid.UUID, error) {
+	r.cancelCalls++
+	o, ok := r.items[id]
+	if !ok {
+		return nil, nil, ErrOrderNotFound
+	}
+	if o.Status == StatusCanceled {
+		return cloneOrder(o), []uuid.UUID{}, nil
+	}
+	if o.Status != StatusPendingPayment {
+		return nil, nil, ErrInvalidOrderStatus
+	}
+	o.Status = StatusCanceled
+	o.CanceledAt = &now
+	if reason != nil {
+		v := *reason
+		o.CancelReason = &v
+	}
+	regs := make([]uuid.UUID, 0)
+	for _, it := range o.Items {
+		if it != nil && it.ItemType == ItemTypeRegistrationFee && it.RefID != nil {
+			regs = append(regs, *it.RefID)
+		}
+	}
+	return cloneOrder(o), regs, nil
+}
+
+func (r *fakeOrderRepo) RefreshPrepayID(_ context.Context, id uuid.UUID, expectedOld, prepayID string) (string, bool, error) {
+	o, ok := r.items[id]
+	if !ok {
+		return "", false, ErrOrderNotFound
+	}
+	if o.Status != StatusPendingPayment {
+		return "", false, ErrInvalidOrderStatus
+	}
+	cur := ""
+	if o.PrepayID != nil {
+		cur = *o.PrepayID
+	}
+	if cur != expectedOld {
+		if cur != "" {
+			return cur, false, nil
+		}
+		return "", false, ErrInvalidOrderStatus
+	}
+	v := prepayID
+	o.PrepayID = &v
+	o.UpdatedAt = time.Now()
+	return prepayID, true, nil
+}
+
 func (r *fakeOrderRepo) PayOrder(_ context.Context, id uuid.UUID, now time.Time) (*Order, error) {
 	r.payCalls++
 	o, ok := r.items[id]
@@ -159,6 +210,12 @@ func TestCreateOrder_ComputesAmountsAndSnapshots(t *testing.T) {
 	}
 	if got.Status != StatusPendingPayment || got.Source != SourceMiniapp {
 		t.Fatalf("初始状态/来源异常: status=%s source=%s", got.Status, got.Source)
+	}
+	if got.ExpireAt == nil {
+		t.Fatal("未显式传 expire_at 时应写入默认有效期")
+	}
+	if remaining := time.Until(*got.ExpireAt); remaining < 14*time.Minute || remaining > 16*time.Minute {
+		t.Fatalf("默认有效期应约为 %d 分钟，实际剩余 %v", DefaultOrderExpireMinutes, remaining)
 	}
 	if len(got.OrderNo) != 22 || strings.Trim(got.OrderNo, "0123456789") != "" {
 		t.Fatalf("order_no 应为 22 位数字，实际=%q", got.OrderNo)
@@ -333,3 +390,19 @@ func TestOrder_NotFound(t *testing.T) {
 func strPtr(s string) *string { return &s }
 
 var _ OrderRepo = (*fakeOrderRepo)(nil)
+
+func TestCreateOrder_PreservesExplicitExpireAt(t *testing.T) {
+	repo := newFakeOrderRepo()
+	uc := NewOrderUsecase(repo, nil)
+	expire := time.Now().UTC().Add(45 * time.Minute)
+	got, err := uc.CreateOrder(context.Background(), &Order{
+		ExpireAt: &expire,
+		Items:    []*OrderItem{{ItemType: ItemTypeAddOn, NameSnapshot: "x", UnitPrice: 100, Quantity: 1}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ExpireAt == nil || !got.ExpireAt.Equal(expire) {
+		t.Fatalf("显式 expire_at 不应被覆盖: got=%v want=%v", got.ExpireAt, expire)
+	}
+}

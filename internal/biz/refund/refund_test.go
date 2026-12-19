@@ -43,6 +43,12 @@ func (r *fakeOrderRepo) PayOrder(context.Context, uuid.UUID, time.Time) (*orderb
 func (r *fakeOrderRepo) CancelOrder(context.Context, uuid.UUID, *string, time.Time) (*orderbiz.Order, error) {
 	return nil, nil
 }
+func (r *fakeOrderRepo) CancelOrderWithRegistrations(context.Context, uuid.UUID, *string, time.Time) (*orderbiz.Order, []uuid.UUID, error) {
+	return nil, nil, nil
+}
+func (r *fakeOrderRepo) RefreshPrepayID(context.Context, uuid.UUID, string, string) (string, bool, error) {
+	return "", false, nil
+}
 
 type fakeRefundRepo struct {
 	items         map[uuid.UUID]*RefundTicket

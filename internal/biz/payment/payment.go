@@ -102,6 +102,9 @@ func (uc *PaymentUsecase) GetPayment(ctx context.Context, id uuid.UUID) (*Paymen
 // 3. 成功回调要求金额与订单金额一致；
 // 4. 入账由 data 层事务完成（成功时同步订单 paid、关联报名单 active）。
 func (uc *PaymentUsecase) NotifyPayment(ctx context.Context, p *Payment) (*Payment, error) {
+	if !uc.options.AllowMockNotify {
+		return nil, ErrPaymentMockNotifyDisabled
+	}
 	if p == nil {
 		return nil, invalidPaymentParam("支付回调信息不能为空")
 	}

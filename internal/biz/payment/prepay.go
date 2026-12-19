@@ -16,6 +16,8 @@ import (
 type PrepayOptions struct {
 	// NotifyURL 是微信支付结果回调地址；为空时由网关使用其配置默认值。
 	NotifyURL string
+	// AllowMockNotify 表示是否允许后台模拟支付回调入口（仅 WECHAT_PAY_MOCK=1 或 APP_ENV=dev 时开放）。
+	AllowMockNotify bool
 }
 
 // PayerResolver 解析订单付款人的微信小程序 openid，由 data 层实现。
@@ -82,21 +84,27 @@ func (uc *PaymentUsecase) PrepayOrder(ctx context.Context, orderID uuid.UUID, re
 		return nil, uc.handleExpiredOrder(ctx, order, now)
 	}
 
-	// 复用未过期的 prepay_id：重新生成调起支付参数
+	// 复用未过期的 prepay_id：重新生成调起支付参数；
+	// prepay_id 超过 TTL 时重新向微信预下单并替换旧值。
+	stalePrepayID := ""
 	if order.PrepayID != nil {
 		if prepayID := strings.TrimSpace(*order.PrepayID); prepayID != "" {
-			params, err := uc.gateway.PayParams(ctx, prepayID)
-			if err != nil {
-				return nil, gatewayFailure("生成调起支付参数", err)
+			if prepayIDExpired(order, now) {
+				stalePrepayID = prepayID
+			} else {
+				params, err := uc.gateway.PayParams(ctx, prepayID)
+				if err != nil {
+					return nil, gatewayFailure("生成调起支付参数", err)
+				}
+				return &PrepayResult{
+					OrderID:    order.ID,
+					OrderNo:    order.OrderNo,
+					PrepayID:   prepayID,
+					PayParams:  params,
+					Reused:     true,
+					TimeExpire: order.ExpireAt,
+				}, nil
 			}
-			return &PrepayResult{
-				OrderID:    order.ID,
-				OrderNo:    order.OrderNo,
-				PrepayID:   prepayID,
-				PayParams:  params,
-				Reused:     true,
-				TimeExpire: order.ExpireAt,
-			}, nil
 		}
 	}
 
@@ -135,7 +143,13 @@ func (uc *PaymentUsecase) PrepayOrder(ctx context.Context, orderID uuid.UUID, re
 	}
 	prepayID := strings.TrimSpace(resp.PrepayID)
 
-	stored, saved, err := uc.orders.SetPrepayID(ctx, order.ID, prepayID)
+	var stored string
+	var saved bool
+	if stalePrepayID != "" {
+		stored, saved, err = uc.orders.RefreshPrepayID(ctx, order.ID, stalePrepayID, prepayID)
+	} else {
+		stored, saved, err = uc.orders.SetPrepayID(ctx, order.ID, prepayID)
+	}
 	if err != nil {
 		if errors.Is(err, orderbiz.ErrOrderNotFound) {
 			return nil, err
@@ -158,6 +172,9 @@ func (uc *PaymentUsecase) PrepayOrder(ctx context.Context, orderID uuid.UUID, re
 		detail := map[string]any{
 			"order_id": order.ID.String(), "order_no": order.OrderNo,
 			"prepay_id": stored, "amount": order.Amount,
+		}
+		if stalePrepayID != "" {
+			detail["refreshed"] = true
 		}
 		if requestID != "" {
 			detail["request_id"] = requestID
@@ -186,11 +203,40 @@ func (uc *PaymentUsecase) handleExpiredOrder(ctx context.Context, order *orderbi
 		return ErrInvalidPaymentStatus.WithCause(errors.New("订单已过期但微信侧已支付，请查询订单状态"))
 	}
 	reason := orderbiz.CancelReasonSystem
-	if _, cerr := uc.orders.CancelOrder(ctx, order.ID, &reason, now); cerr != nil &&
-		!errors.Is(cerr, orderbiz.ErrInvalidOrderStatus) {
+	canceled, canceledRegs, cerr := uc.orders.CancelOrderWithRegistrations(ctx, order.ID, &reason, now)
+	if cerr != nil && !errors.Is(cerr, orderbiz.ErrInvalidOrderStatus) {
 		return cerr
 	}
+	if cerr == nil {
+		after := map[string]any{
+			"status":        string(canceled.Status),
+			"cancel_reason": reason,
+		}
+		if len(canceledRegs) > 0 {
+			ids := make([]string, 0, len(canceledRegs))
+			for _, id := range canceledRegs {
+				ids = append(ids, id.String())
+			}
+			after["canceled_registration_ids"] = ids
+		}
+		audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionOrderCancel, "order", order.ID.String(),
+			audit.Change(
+				map[string]any{"status": string(order.Status)},
+				after,
+			)))
+	}
 	return ErrPaymentOrderExpired
+}
+
+// prepayIDTTL 是微信 prepay_id 的复用有效期（微信侧通常为 2 小时）。
+const prepayIDTTL = 2 * time.Hour
+
+// prepayIDExpired 判断持久化的 prepay_id 是否已超过可复用有效期（以订单 prepay_id 写入时间 updated_at 近似）。
+func prepayIDExpired(order *orderbiz.Order, now time.Time) bool {
+	if order == nil || order.PrepayID == nil || strings.TrimSpace(*order.PrepayID) == "" || order.UpdatedAt.IsZero() {
+		return false
+	}
+	return !now.Before(order.UpdatedAt.Add(prepayIDTTL))
 }
 
 // QueryPaymentOrder 按订单向微信查单（供后台与 T14 结账复用）：
