@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "publiclink/v1/publiclink.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// PublicLinkService 是后台公共链接管理的 BFF，只声明 HTTP 绑定。
+service PublicLinkService {
+  rpc ListPublicLinks (publiclink.v1.ListPublicLinksRequest) returns (publiclink.v1.PublicLinkSet) {
+    option (google.api.http) = {
+      get: "/v1/public-links"
+    };
+  }
+
+  rpc GetPublicLink (publiclink.v1.GetPublicLinkRequest) returns (publiclink.v1.PublicLink) {
+    option (google.api.http) = {
+      get: "/v1/public-links/{id}"
+    };
+  }
+
+  rpc ResolvePublicLink (publiclink.v1.ResolvePublicLinkRequest) returns (publiclink.v1.PublicLink) {
+    option (google.api.http) = {
+      get: "/v1/public-links/by-token/{token}"
+    };
+  }
+
+  rpc CreatePublicLink (publiclink.v1.CreatePublicLinkRequest) returns (publiclink.v1.PublicLink) {
+    option (google.api.http) = {
+      post: "/v1/public-links"
+      body: "*"
+    };
+  }
+
+  rpc UpdatePublicLink (publiclink.v1.UpdatePublicLinkRequest) returns (publiclink.v1.PublicLink) {
+    option (google.api.http) = {
+      put: "/v1/public-links/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DisablePublicLink (publiclink.v1.DisablePublicLinkRequest) returns (publiclink.v1.PublicLink) {
+    option (google.api.http) = {
+      post: "/v1/public-links/{id}/disable"
+      body: "*"
+    };
+  }
+
+  rpc EnablePublicLink (publiclink.v1.EnablePublicLinkRequest) returns (publiclink.v1.PublicLink) {
+    option (google.api.http) = {
+      post: "/v1/public-links/{id}/enable"
+      body: "*"
+    };
+  }
+
+  rpc RegeneratePublicLinkToken (publiclink.v1.RegeneratePublicLinkTokenRequest) returns (publiclink.v1.PublicLink) {
+    option (google.api.http) = {
+      post: "/v1/public-links/{id}/regenerate-token"
+      body: "*"
+    };
+  }
+}

@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package publiclink.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/publiclink/v1;publiclinkv1";
+option java_multiple_files = true;
+option java_package = "api.publiclink.v1";
+
+// ErrorReason 是公共链接域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 公共链接不存在
+  PUBLIC_LINK_NOT_FOUND = 1;
+  // 公共链接 ID 不是合法 UUID
+  INVALID_PUBLIC_LINK_ID = 2;
+  // 公共链接字段校验失败（kind、授权策略、时间窗、config JSON 等）
+  INVALID_PUBLIC_LINK_PARAMETER = 3;
+  // 链接已停用
+  PUBLIC_LINK_DISABLED = 4;
+  // 链接不在有效期内
+  PUBLIC_LINK_EXPIRED = 5;
+  // token 生成冲突（服务端重试耗尽）
+  PUBLIC_LINK_TOKEN_CONFLICT = 6;
+}

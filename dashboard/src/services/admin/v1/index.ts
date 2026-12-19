@@ -1541,6 +1541,269 @@ export type playerv1_MergePlayerResponse = {
   mergedInto: string | undefined;
 };
 
+// PublicLinkService 是后台公共链接管理的 BFF，只声明 HTTP 绑定。
+export interface PublicLinkService {
+  ListPublicLinks(request: publiclinkv1_ListPublicLinksRequest): Promise<publiclinkv1_PublicLinkSet>;
+  GetPublicLink(request: publiclinkv1_GetPublicLinkRequest): Promise<publiclinkv1_PublicLink>;
+  ResolvePublicLink(request: publiclinkv1_ResolvePublicLinkRequest): Promise<publiclinkv1_PublicLink>;
+  CreatePublicLink(request: publiclinkv1_CreatePublicLinkRequest): Promise<publiclinkv1_PublicLink>;
+  UpdatePublicLink(request: publiclinkv1_UpdatePublicLinkRequest): Promise<publiclinkv1_PublicLink>;
+  DisablePublicLink(request: publiclinkv1_DisablePublicLinkRequest): Promise<publiclinkv1_PublicLink>;
+  EnablePublicLink(request: publiclinkv1_EnablePublicLinkRequest): Promise<publiclinkv1_PublicLink>;
+  RegeneratePublicLinkToken(request: publiclinkv1_RegeneratePublicLinkTokenRequest): Promise<publiclinkv1_PublicLink>;
+}
+
+export function createPublicLinkServiceClient(
+  handler: RequestHandler
+): PublicLinkService {
+  return {
+    ListPublicLinks(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/public-links`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "ListPublicLinks",
+      }) as Promise<publiclinkv1_PublicLinkSet>;
+    },
+    GetPublicLink(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/public-links/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "GetPublicLink",
+      }) as Promise<publiclinkv1_PublicLink>;
+    },
+    ResolvePublicLink(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `v1/public-links/by-token/${request.token}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "ResolvePublicLink",
+      }) as Promise<publiclinkv1_PublicLink>;
+    },
+    CreatePublicLink(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/public-links`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "CreatePublicLink",
+      }) as Promise<publiclinkv1_PublicLink>;
+    },
+    UpdatePublicLink(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/public-links/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "UpdatePublicLink",
+      }) as Promise<publiclinkv1_PublicLink>;
+    },
+    DisablePublicLink(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/public-links/${request.id}/disable`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "DisablePublicLink",
+      }) as Promise<publiclinkv1_PublicLink>;
+    },
+    EnablePublicLink(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/public-links/${request.id}/enable`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "EnablePublicLink",
+      }) as Promise<publiclinkv1_PublicLink>;
+    },
+    RegeneratePublicLinkToken(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/public-links/${request.id}/regenerate-token`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "RegeneratePublicLinkToken",
+      }) as Promise<publiclinkv1_PublicLink>;
+    },
+  };
+}
+export type publiclinkv1_ListPublicLinksRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：token、kind、status、created_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type publiclinkv1_PublicLinkSet = {
+  publicLinks: publiclinkv1_PublicLink[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// PublicLink 是免登录 H5 统一入口链接。
+export type publiclinkv1_PublicLink = {
+  id: string | undefined;
+  // token 是全局唯一的随机访问标识（16 位以上字母数字）
+  token: string | undefined;
+  // kind 取值：lottery / audio_review
+  kind: string | undefined;
+  title: string | undefined;
+  // auth_policy 取值：none / wechat_oauth（lottery 用 wechat_oauth，audio_review 用 none）
+  authPolicy: string | undefined;
+  // status 取值：active / disabled
+  status: string | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  endAt: wellKnownTimestamp | undefined;
+  shareDesc: string | undefined;
+  shareImage: string | undefined;
+  // config 是 kind 专属公共配置（JSON）
+  config: string | undefined;
+  createdByAdminId: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type publiclinkv1_GetPublicLinkRequest = {
+  id: string | undefined;
+};
+
+export type publiclinkv1_ResolvePublicLinkRequest = {
+  token: string | undefined;
+};
+
+export type publiclinkv1_CreatePublicLinkRequest = {
+  kind: string | undefined;
+  title: string | undefined;
+  // auth_policy 为空时按 kind 取默认值
+  authPolicy: string | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  endAt: wellKnownTimestamp | undefined;
+  shareDesc: string | undefined;
+  shareImage: string | undefined;
+  config: string | undefined;
+};
+
+export type publiclinkv1_UpdatePublicLinkRequest = {
+  id: string | undefined;
+  title: string | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  endAt: wellKnownTimestamp | undefined;
+  shareDesc: string | undefined;
+  shareImage: string | undefined;
+  config: string | undefined;
+};
+
+export type publiclinkv1_DisablePublicLinkRequest = {
+  id: string | undefined;
+};
+
+export type publiclinkv1_EnablePublicLinkRequest = {
+  id: string | undefined;
+};
+
+export type publiclinkv1_RegeneratePublicLinkTokenRequest = {
+  id: string | undefined;
+};
+
 // RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
 export interface RefundTicketService {
   ListRefundTickets(request: refundv1_ListRefundTicketsRequest): Promise<refundv1_RefundTicketSet>;

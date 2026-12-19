@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package publiclink.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/publiclink/v1;publiclinkv1";
+option java_multiple_files = true;
+option java_package = "api.publiclink.v1";
+
+// PublicLink 是免登录 H5 统一入口链接。
+message PublicLink {
+  string id = 1;
+  // token 是全局唯一的随机访问标识（16 位以上字母数字）
+  string token = 2;
+  // kind 取值：lottery / audio_review
+  string kind = 3;
+  string title = 4;
+  // auth_policy 取值：none / wechat_oauth（lottery 用 wechat_oauth，audio_review 用 none）
+  string auth_policy = 5;
+  // status 取值：active / disabled
+  string status = 6;
+  google.protobuf.Timestamp start_at = 7;
+  google.protobuf.Timestamp end_at = 8;
+  string share_desc = 9;
+  string share_image = 10;
+  // config 是 kind 专属公共配置（JSON）
+  string config = 11;
+  string created_by_admin_id = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+}
+
+message PublicLinkSet {
+  repeated PublicLink public_links = 1;
+  string next_page_token = 2;
+}
+
+message ListPublicLinksRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：token、kind、status、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：created_at、updated_at
+  string order_by = 4;
+}
+
+message GetPublicLinkRequest {
+  string id = 1;
+}
+
+message ResolvePublicLinkRequest {
+  string token = 1;
+}
+
+message CreatePublicLinkRequest {
+  string kind = 1;
+  string title = 2;
+  // auth_policy 为空时按 kind 取默认值
+  string auth_policy = 3;
+  google.protobuf.Timestamp start_at = 4;
+  google.protobuf.Timestamp end_at = 5;
+  string share_desc = 6;
+  string share_image = 7;
+  string config = 8;
+}
+
+message UpdatePublicLinkRequest {
+  string id = 1;
+  string title = 2;
+  google.protobuf.Timestamp start_at = 3;
+  google.protobuf.Timestamp end_at = 4;
+  string share_desc = 5;
+  string share_image = 6;
+  string config = 7;
+}
+
+message DisablePublicLinkRequest {
+  string id = 1;
+}
+
+message EnablePublicLinkRequest {
+  string id = 1;
+}
+
+message RegeneratePublicLinkTokenRequest {
+  string id = 1;
+}
+
+// PublicLinkService 是公共链接领域契约，不带 HTTP 注解。
+service PublicLinkService {
+  rpc ListPublicLinks(ListPublicLinksRequest) returns (PublicLinkSet) {}
+  rpc GetPublicLink(GetPublicLinkRequest) returns (PublicLink) {}
+  rpc ResolvePublicLink(ResolvePublicLinkRequest) returns (PublicLink) {}
+  rpc CreatePublicLink(CreatePublicLinkRequest) returns (PublicLink) {}
+  rpc UpdatePublicLink(UpdatePublicLinkRequest) returns (PublicLink) {}
+  rpc DisablePublicLink(DisablePublicLinkRequest) returns (PublicLink) {}
+  rpc EnablePublicLink(EnablePublicLinkRequest) returns (PublicLink) {}
+  rpc RegeneratePublicLinkToken(RegeneratePublicLinkTokenRequest) returns (PublicLink) {}
+}

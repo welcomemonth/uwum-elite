@@ -908,6 +908,186 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/player.v1.MergePlayerResponse'
+    /v1/public-links:
+        get:
+            tags:
+                - PublicLinkService
+            operationId: PublicLinkService_ListPublicLinks
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：token、kind、status、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.PublicLinkSet'
+        post:
+            tags:
+                - PublicLinkService
+            operationId: PublicLinkService_CreatePublicLink
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/publiclink.v1.CreatePublicLinkRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.PublicLink'
+    /v1/public-links/by-token/{token}:
+        get:
+            tags:
+                - PublicLinkService
+            operationId: PublicLinkService_ResolvePublicLink
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.PublicLink'
+    /v1/public-links/{id}:
+        get:
+            tags:
+                - PublicLinkService
+            operationId: PublicLinkService_GetPublicLink
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.PublicLink'
+        put:
+            tags:
+                - PublicLinkService
+            operationId: PublicLinkService_UpdatePublicLink
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/publiclink.v1.UpdatePublicLinkRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.PublicLink'
+    /v1/public-links/{id}/disable:
+        post:
+            tags:
+                - PublicLinkService
+            operationId: PublicLinkService_DisablePublicLink
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/publiclink.v1.DisablePublicLinkRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.PublicLink'
+    /v1/public-links/{id}/enable:
+        post:
+            tags:
+                - PublicLinkService
+            operationId: PublicLinkService_EnablePublicLink
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/publiclink.v1.EnablePublicLinkRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.PublicLink'
+    /v1/public-links/{id}/regenerate-token:
+        post:
+            tags:
+                - PublicLinkService
+            operationId: PublicLinkService_RegeneratePublicLinkToken
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/publiclink.v1.RegeneratePublicLinkTokenRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.PublicLink'
     /v1/refund-tickets:
         get:
             tags:
@@ -2117,6 +2297,112 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        publiclink.v1.CreatePublicLinkRequest:
+            type: object
+            properties:
+                kind:
+                    type: string
+                title:
+                    type: string
+                authPolicy:
+                    type: string
+                    description: auth_policy 为空时按 kind 取默认值
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                shareDesc:
+                    type: string
+                shareImage:
+                    type: string
+                config:
+                    type: string
+        publiclink.v1.DisablePublicLinkRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        publiclink.v1.EnablePublicLinkRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        publiclink.v1.PublicLink:
+            type: object
+            properties:
+                id:
+                    type: string
+                token:
+                    type: string
+                    description: token 是全局唯一的随机访问标识（16 位以上字母数字）
+                kind:
+                    type: string
+                    description: kind 取值：lottery / audio_review
+                title:
+                    type: string
+                authPolicy:
+                    type: string
+                    description: auth_policy 取值：none / wechat_oauth（lottery 用 wechat_oauth，audio_review 用 none）
+                status:
+                    type: string
+                    description: status 取值：active / disabled
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                shareDesc:
+                    type: string
+                shareImage:
+                    type: string
+                config:
+                    type: string
+                    description: config 是 kind 专属公共配置（JSON）
+                createdByAdminId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: PublicLink 是免登录 H5 统一入口链接。
+        publiclink.v1.PublicLinkSet:
+            type: object
+            properties:
+                publicLinks:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/publiclink.v1.PublicLink'
+                nextPageToken:
+                    type: string
+        publiclink.v1.RegeneratePublicLinkTokenRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        publiclink.v1.UpdatePublicLinkRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                shareDesc:
+                    type: string
+                shareImage:
+                    type: string
+                config:
+                    type: string
         refund.v1.ApproveRefundRequest:
             type: object
             properties:
@@ -2479,6 +2765,8 @@ tags:
       description: PaymentService 是后台支付流水管理的 BFF，只声明 HTTP 绑定。
     - name: PlayerService
       description: PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
+    - name: PublicLinkService
+      description: PublicLinkService 是后台公共链接管理的 BFF，只声明 HTTP 绑定。
     - name: RefundTicketService
       description: RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
     - name: RegistrationService
