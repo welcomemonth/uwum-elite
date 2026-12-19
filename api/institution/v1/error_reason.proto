@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package institution.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// ErrorReason 是机构域错误的稳定标识。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 机构不存在
+  INSTITUTION_NOT_FOUND = 1;
+  // 机构 ID 不是合法 UUID
+  INVALID_INSTITUTION_ID = 2;
+  // 机构字段校验失败（名称、推荐码、返点比例等）
+  INVALID_INSTITUTION_PARAMETER = 3;
+  // 机构名称已存在
+  INSTITUTION_NAME_EXISTS = 4;
+  // 机构推荐码已被占用
+  INSTITUTION_REFERRAL_CODE_EXISTS = 5;
+  // 机构状态值非法或状态流转不允许
+  INVALID_INSTITUTION_STATUS = 6;
+  // 机构未处于 active 状态，不能参与归属或提现
+  INSTITUTION_NOT_ACTIVE = 7;
+}
