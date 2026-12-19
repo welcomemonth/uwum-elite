@@ -9,7 +9,15 @@ import (
 	"github.com/google/uuid"
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	userbiz "github.com/welcomemonth/uwum-elite/internal/biz/user"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
 )
+
+func derefUserString(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
+}
 
 func requireUserDataReason(t *testing.T, err error, want string) {
 	t.Helper()
@@ -335,5 +343,120 @@ func TestWechatProvider_Mock(t *testing.T) {
 	}
 	if _, err := p.GetPhoneNumber(ctx, "mock:12345"); errors.Reason(err) != errors.Reason(userbiz.ErrWechatCodeInvalid) {
 		t.Fatalf("非法手机号 code 应返回 ErrWechatCodeInvalid: %v", err)
+	}
+}
+
+func TestUserRepo_ResolveOfficialAccountIdentityFlow(t *testing.T) {
+	d := newTestData(t)
+	ctx := context.Background()
+	repo := NewUserRepo(d)
+	uc := userbiz.NewUserUsecase(repo, nil)
+	now := time.Now().UTC().Truncate(time.Microsecond)
+
+	// 1. 先有小程序用户
+	mini, err := repo.ResolveWechatIdentity(ctx, &userbiz.WechatIdentityInput{
+		AppType:  userbiz.AppTypeMiniapp,
+		AppID:    "wx-mini",
+		OpenID:   "mini-openid-1",
+		UnionID:  strPtr("union-1"),
+		Nickname: strPtr("小程序用户"),
+	}, now)
+	if err != nil {
+		t.Fatalf("创建小程序用户失败: %v", err)
+	}
+	userID := mini.User.ID
+
+	// 2. 公众号授权同 unionid：合并到现有主用户，只新增 official_account 子身份
+	official, err := uc.ResolveOfficialAccountIdentity(ctx, &userbiz.WechatIdentityInput{
+		AppID:     "wx-official",
+		OpenID:    "official-openid-1",
+		UnionID:   strPtr("union-1"),
+		Nickname:  strPtr("公众号昵称"),
+		AvatarURL: strPtr("https://img/official.png"),
+	})
+	if err != nil {
+		t.Fatalf("公众号身份解析失败: %v", err)
+	}
+	if official.IsNewUser || !official.IsNewIdentity {
+		t.Fatalf("应按 unionid 合并主用户并新建子身份: %+v", official)
+	}
+	if official.User.ID != userID || official.Identity.UserID != userID {
+		t.Fatalf("应复用同一主用户: user=%s identityUser=%s want=%s", official.User.ID, official.Identity.UserID, userID)
+	}
+	if official.Identity.AppType != userbiz.AppTypeOfficialAccount ||
+		official.Identity.AppID != "wx-official" || official.Identity.OpenID != "official-openid-1" ||
+		derefUserString(official.Identity.UnionID) != "union-1" ||
+		derefUserString(official.Identity.Nickname) != "公众号昵称" ||
+		derefUserString(official.Identity.AvatarURL) != "https://img/official.png" {
+		t.Fatalf("公众号子身份字段异常: %+v", official.Identity)
+	}
+	officialIdentityID := official.Identity.ID
+
+	// 3. 同 openid 再次授权：幂等复用，不新增用户/子身份，更新资料
+	again, err := uc.ResolveOfficialAccountIdentity(ctx, &userbiz.WechatIdentityInput{
+		AppID:    "wx-official",
+		OpenID:   "official-openid-1",
+		UnionID:  strPtr("union-1"),
+		Nickname: strPtr("公众号昵称改"),
+	})
+	if err != nil {
+		t.Fatalf("同 openid 再次解析失败: %v", err)
+	}
+	if again.IsNewUser || again.IsNewIdentity || again.User.ID != userID || again.Identity.ID != officialIdentityID {
+		t.Fatalf("同 openid 应幂等: %+v", again)
+	}
+	if derefUserString(again.Identity.Nickname) != "公众号昵称改" || derefUserString(again.Identity.AvatarURL) != "https://img/official.png" {
+		t.Fatalf("再次授权资料更新异常: %+v", again.Identity)
+	}
+	identities, err := repo.ListIdentities(ctx, userID)
+	if err != nil || len(identities) != 2 {
+		t.Fatalf("应存在 2 个子身份: len=%d err=%v", len(identities), err)
+	}
+
+	// 4. 新 unionid 的公众号身份：新建主用户与子身份
+	other, err := uc.ResolveOfficialAccountIdentity(ctx, &userbiz.WechatIdentityInput{
+		AppID:    "wx-official",
+		OpenID:   "official-openid-2",
+		UnionID:  strPtr("union-2"),
+		Nickname: strPtr("另一位用户"),
+	})
+	if err != nil {
+		t.Fatalf("新 unionid 公众号解析失败: %v", err)
+	}
+	if !other.IsNewUser || !other.IsNewIdentity || other.User.ID == userID {
+		t.Fatalf("新 unionid 应新建主用户: %+v", other)
+	}
+	if other.User.UnionID == nil || *other.User.UnionID != "union-2" || other.Identity.AppType != userbiz.AppTypeOfficialAccount {
+		t.Fatalf("新用户字段异常: user=%+v identity=%+v", other.User, other.Identity)
+	}
+	// 同一公众号 openid 携带冲突 unionid 应拒绝
+	_, err = uc.ResolveOfficialAccountIdentity(ctx, &userbiz.WechatIdentityInput{
+		AppID: "wx-official", OpenID: "official-openid-2", UnionID: strPtr("union-other"),
+	})
+	requireUserDataReason(t, err, errors.Reason(userbiz.ErrUserUnionIDConflict))
+
+	// 5. 无 unionid 的公众号身份可独立建档
+	noUnion, err := uc.ResolveOfficialAccountIdentity(ctx, &userbiz.WechatIdentityInput{
+		AppID: "wx-official", OpenID: "official-openid-3", Nickname: strPtr("无 union"),
+	})
+	if err != nil || !noUnion.IsNewUser || noUnion.User.UnionID != nil {
+		t.Fatalf("无 unionid 公众号建档异常: %+v err=%v", noUnion, err)
+	}
+
+	// 6. 封禁用户禁止公众号授权解析
+	if _, err := repo.UpdateStatus(ctx, userID, userbiz.StatusBlocked); err != nil {
+		t.Fatalf("封禁失败: %v", err)
+	}
+	_, err = uc.ResolveOfficialAccountIdentity(ctx, &userbiz.WechatIdentityInput{
+		AppID: "wx-official", OpenID: "official-openid-1", UnionID: strPtr("union-1"),
+	})
+	requireUserDataReason(t, err, errors.Reason(userbiz.ErrUserBlocked))
+
+	// 7. 落库校验：official_account 子身份数量与 app_type
+	officialCount, err := d.db.UserWechatIdentity.Query().
+		Where(userwechatidentity.AppTypeEQ(userbiz.AppTypeOfficialAccount)).
+		Count(ctx)
+	if err != nil || officialCount != 3 {
+		t.Fatalf("official_account 子身份数量异常: count=%d err=%v", officialCount, err)
 	}
 }

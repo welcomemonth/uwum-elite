@@ -385,3 +385,51 @@ func TestWechatLogin_EmptyProviderSession(t *testing.T) {
 	_, err := uc.WechatLogin(context.Background(), "code", nil, nil)
 	requireUserReason(t, err, userv1.ErrorReason_USER_WECHAT_CODE_INVALID.String())
 }
+
+func TestResolveOfficialAccountIdentity(t *testing.T) {
+	ctx := context.Background()
+	repo := newFakeUserRepo()
+	uc := NewUserUsecase(repo, &fakeWechatProvider{})
+
+	// 强制 app_type=official_account，并归一化字段
+	res, err := uc.ResolveOfficialAccountIdentity(ctx, &WechatIdentityInput{
+		AppType:   AppTypeMiniapp,
+		AppID:     " wxmp ",
+		OpenID:    " oid-1 ",
+		UnionID:   strPtr(" uid-1 "),
+		Nickname:  strPtr(" 公众号昵称 "),
+		AvatarURL: strPtr(" https://img/1.png "),
+	})
+	if err != nil {
+		t.Fatalf("公众号身份解析失败: %v", err)
+	}
+	if res == nil || res.Identity == nil || res.Identity.AppType != AppTypeOfficialAccount {
+		t.Fatalf("解析结果异常: %+v", res)
+	}
+	in := repo.resolveIn
+	if in == nil {
+		t.Fatal("未调用仓储解析")
+	}
+	if in.AppType != AppTypeOfficialAccount || in.AppID != "wxmp" || in.OpenID != "oid-1" {
+		t.Fatalf("基础字段异常: %+v", in)
+	}
+	if deref(in.UnionID) != "uid-1" || deref(in.Nickname) != "公众号昵称" || deref(in.AvatarURL) != "https://img/1.png" {
+		t.Fatalf("资料字段未归一化: %+v", in)
+	}
+
+	// nil 与非法参数
+	_, err = uc.ResolveOfficialAccountIdentity(ctx, nil)
+	requireUserReason(t, err, userv1.ErrorReason_INVALID_USER_PARAMETER.String())
+	_, err = uc.ResolveOfficialAccountIdentity(ctx, &WechatIdentityInput{AppID: "wxmp", OpenID: "  "})
+	requireUserReason(t, err, userv1.ErrorReason_INVALID_USER_PARAMETER.String())
+	_, err = uc.ResolveOfficialAccountIdentity(ctx, &WechatIdentityInput{AppID: "wxmp", OpenID: "oid", Meta: strPtr("bad-json")})
+	requireUserReason(t, err, userv1.ErrorReason_INVALID_USER_PARAMETER.String())
+
+	// 仓储错误透传
+	repo.resolveErr = ErrUserBlocked
+	_, err = uc.ResolveOfficialAccountIdentity(ctx, &WechatIdentityInput{AppID: "wxmp", OpenID: "oid-2"})
+	requireUserReason(t, err, userv1.ErrorReason_USER_BLOCKED.String())
+	repo.resolveErr = ErrUserUnionIDConflict
+	_, err = uc.ResolveOfficialAccountIdentity(ctx, &WechatIdentityInput{AppID: "wxmp", OpenID: "oid-3"})
+	requireUserReason(t, err, userv1.ErrorReason_USER_UNION_ID_CONFLICT.String())
+}
