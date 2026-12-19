@@ -1,0 +1,166 @@
+package service
+
+import (
+	"context"
+	"time"
+
+	"github.com/google/uuid"
+	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
+	paymentv1 "github.com/welcomemonth/uwum-elite/api/payment/v1"
+	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
+	"go.einride.tech/aip/filtering"
+	"go.einride.tech/aip/ordering"
+	"go.einride.tech/aip/pagination"
+	"google.golang.org/protobuf/types/known/timestamppb"
+)
+
+// convertPayment 将支付流水领域模型 DO 转换为接口返回的 DTO。
+func convertPayment(p *paybiz.Payment) *paymentv1.Payment {
+	out := &paymentv1.Payment{
+		Id:         p.ID.String(),
+		OrderId:    p.OrderID.String(),
+		Type:       p.Type,
+		Amount:     p.Amount,
+		Status:     p.Status,
+		NotifiedAt: paymentTimestampOrNil(p.NotifiedAt),
+		CreatedAt:  timestamppb.New(p.CreatedAt),
+		UpdatedAt:  timestamppb.New(p.UpdatedAt),
+	}
+	if p.PrepayID != nil {
+		out.PrepayId = *p.PrepayID
+	}
+	if p.TransactionID != nil {
+		out.TransactionId = *p.TransactionID
+	}
+	if p.RefundID != nil {
+		out.RefundId = *p.RefundID
+	}
+	if p.RawCallback != nil {
+		out.RawCallback = *p.RawCallback
+	}
+	return out
+}
+
+// paymentTimestampOrNil 把可空时间转换为 proto Timestamp。
+func paymentTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
+	if t == nil {
+		return nil
+	}
+	return timestamppb.New(*t)
+}
+
+// parsePaymentID 将接口流水 ID 解析为 UUID，非法时返回领域错误。
+func parsePaymentID(id string) (uuid.UUID, error) {
+	parsed, err := uuid.Parse(id)
+	if err != nil {
+		return uuid.Nil, paybiz.ErrInvalidPaymentID
+	}
+	return parsed, nil
+}
+
+// PaymentService 是后台支付流水管理服务的传输层适配器。
+type PaymentService struct {
+	adminv1.UnimplementedPaymentServiceServer
+
+	uc *paybiz.PaymentUsecase
+}
+
+// NewPaymentService 构造支付流水后台服务。
+func NewPaymentService(uc *paybiz.PaymentUsecase) *PaymentService {
+	return &PaymentService{uc: uc}
+}
+
+// ListPayments 实现流水列表查询，支持 AIP 过滤、排序、分页。
+func (s *PaymentService) ListPayments(ctx context.Context, req *paymentv1.ListPaymentsRequest) (*paymentv1.PaymentSet, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	declarations, err := filtering.NewDeclarations(
+		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("order_id", filtering.TypeString),
+		filtering.DeclareIdent("type", filtering.TypeString),
+		filtering.DeclareIdent("status", filtering.TypeString),
+		filtering.DeclareIdent("transaction_id", filtering.TypeString),
+		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
+	)
+	if err != nil {
+		return nil, err
+	}
+	filter, err := filtering.ParseFilter(req, declarations)
+	if err != nil {
+		return nil, err
+	}
+	pageToken, err := pagination.ParsePageToken(req)
+	if err != nil {
+		return nil, err
+	}
+	orderBy, err := ordering.ParseOrderBy(req)
+	if err != nil {
+		return nil, err
+	}
+	if req.PageSize <= 0 {
+		req.PageSize = 20
+	}
+	list, err := s.uc.ListPayments(ctx,
+		biz.ListFilter(filter),
+		biz.ListOrderBy(orderBy),
+		biz.ListLimit(int(req.PageSize)),
+		biz.ListOffset(int(pageToken.Offset)),
+	)
+	if err != nil {
+		return nil, err
+	}
+	set := &paymentv1.PaymentSet{Payments: make([]*paymentv1.Payment, 0, len(list))}
+	if len(list) >= int(req.PageSize) {
+		set.NextPageToken = pageToken.Next(req).String()
+	}
+	for _, p := range list {
+		set.Payments = append(set.Payments, convertPayment(p))
+	}
+	return set, nil
+}
+
+// GetPayment 实现流水详情查询。
+func (s *PaymentService) GetPayment(ctx context.Context, req *paymentv1.GetPaymentRequest) (*paymentv1.Payment, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	id, err := parsePaymentID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	p, err := s.uc.GetPayment(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return convertPayment(p), nil
+}
+
+// NotifyPayment 实现支付结果回调入账。
+func (s *PaymentService) NotifyPayment(ctx context.Context, req *paymentv1.NotifyPaymentRequest) (*paymentv1.Payment, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	orderID, err := parseOrderID(req.OrderId)
+	if err != nil {
+		return nil, err
+	}
+	do := &paybiz.Payment{
+		OrderID:     orderID,
+		Type:        paybiz.TypePay,
+		Amount:      req.Amount,
+		Status:      req.Status,
+		PrepayID:    stringPtrOrNil(req.PrepayId),
+		RawCallback: stringPtrOrNil(req.RawCallback),
+	}
+	if req.TransactionId != "" {
+		txID := req.TransactionId
+		do.TransactionID = &txID
+	}
+	payment, err := s.uc.NotifyPayment(ctx, do)
+	if err != nil {
+		return nil, err
+	}
+	return convertPayment(payment), nil
+}

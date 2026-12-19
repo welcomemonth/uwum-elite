@@ -12,7 +12,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService) *http.Server {
+func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService) *http.Server {
 	var opts = []http.ServerOption{
 		http.Filter(
 			auth.Middleware(),
@@ -41,5 +41,6 @@ func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.
 	v1.RegisterWaitlistServiceHTTPServer(srv, waitlist)
 	v1.RegisterAddOnServiceServiceHTTPServer(srv, addon)
 	v1.RegisterOrderServiceHTTPServer(srv, order)
+	v1.RegisterPaymentServiceHTTPServer(srv, payment)
 	return srv
 }
