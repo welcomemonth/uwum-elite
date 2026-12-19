@@ -14,6 +14,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
 	"github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	"github.com/welcomemonth/uwum-elite/internal/biz/material"
+	"github.com/welcomemonth/uwum-elite/internal/biz/message"
 	"github.com/welcomemonth/uwum-elite/internal/biz/order"
 	"github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	"github.com/welcomemonth/uwum-elite/internal/biz/player"
@@ -95,8 +96,16 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	rankingRepo := data.NewRankingRepo(dataData)
 	rankingUsecase := ranking.NewRankingUsecase(rankingRepo, seasonRepo, eventRepo, playerRepo)
 	rankingService := service.NewRankingService(rankingUsecase)
-	grpcServer := server.NewGRPCServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService)
-	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService)
+	messageRepo := data.NewMessageLogRepo(dataData)
+	sender, err := data.NewNotificationSender()
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	messageUsecase := message.NewMessageUsecase(messageRepo, sender)
+	messageService := service.NewMessageService(messageUsecase)
+	grpcServer := server.NewGRPCServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService)
+	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()

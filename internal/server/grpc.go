@@ -12,7 +12,7 @@ import (
 )
 
 // NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService) *grpc.Server {
+func NewGRPCServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService, message *service.MessageService) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(servermw.Default(logger)...),
 	}
@@ -43,5 +43,6 @@ func NewGRPCServer(c *conf.Server, logger *slog.Logger, admin *service.AdminServ
 	v1.RegisterAudioReviewServiceServer(srv, audioReview)
 	v1.RegisterUserServiceServer(srv, user)
 	v1.RegisterRankingServiceServer(srv, ranking)
+	v1.RegisterMessageServiceServer(srv, message)
 	return srv
 }

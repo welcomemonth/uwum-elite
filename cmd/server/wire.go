@@ -14,6 +14,7 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	lotterybiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
+	messagebiz "github.com/welcomemonth/uwum-elite/internal/biz/message"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	paymentbiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
@@ -35,5 +36,5 @@ import (
 
 // wireApp init kratos application.
 func wireApp(*conf.Server, *conf.Data, *slog.Logger) (*kratos.App, func(), error) {
-	panic(wire.Build(server.ProviderSet, data.ProviderSet, adminbiz.ProviderSet, seasonbiz.ProviderSet, eventbiz.ProviderSet, playerbiz.ProviderSet, registrationbiz.ProviderSet, waitlistbiz.ProviderSet, addonbiz.ProviderSet, orderbiz.ProviderSet, paymentbiz.ProviderSet, refundbiz.ProviderSet, publiclinkbiz.ProviderSet, lotterybiz.ProviderSet, materialbiz.ProviderSet, audioreviewbiz.ProviderSet, userbiz.ProviderSet, rankingbiz.ProviderSet, service.ProviderSet, newApp))
+	panic(wire.Build(server.ProviderSet, data.ProviderSet, adminbiz.ProviderSet, seasonbiz.ProviderSet, eventbiz.ProviderSet, playerbiz.ProviderSet, registrationbiz.ProviderSet, waitlistbiz.ProviderSet, addonbiz.ProviderSet, orderbiz.ProviderSet, paymentbiz.ProviderSet, refundbiz.ProviderSet, publiclinkbiz.ProviderSet, lotterybiz.ProviderSet, materialbiz.ProviderSet, audioreviewbiz.ProviderSet, userbiz.ProviderSet, rankingbiz.ProviderSet, messagebiz.ProviderSet, service.ProviderSet, newApp))
 }
