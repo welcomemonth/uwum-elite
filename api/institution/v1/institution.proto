@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package institution.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
+message Institution {
+  string id = 1;
+  // name 机构全称（唯一）
+  string name = 2;
+  string short_name = 3;
+  string contact_name = 4;
+  // contact_phone 联系电话（明文）
+  string contact_phone = 5;
+  // referral_code 机构专属推荐码（唯一，可空，存储为大写）
+  string referral_code = 6;
+  // commission_rate 默认返点比例（万分比，0-10000，默认 1000）
+  int32 commission_rate = 7;
+  // status 取值：pending（待审核）/ active（正常）/ disabled（停用）
+  string status = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message InstitutionSet {
+  repeated Institution institutions = 1;
+  string next_page_token = 2;
+}
+
+message CreateInstitutionRequest {
+  string name = 1;
+  string short_name = 2;
+  string contact_name = 3;
+  string contact_phone = 4;
+  string referral_code = 5;
+  // commission_rate 省略时默认 1000；显式 0 表示 0%
+  optional int32 commission_rate = 6;
+}
+
+message UpdateInstitutionRequest {
+  string id = 1;
+  Institution institution = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}
+
+message UpdateInstitutionStatusRequest {
+  string id = 1;
+  // status 目标状态：active（审核通过）/ disabled（停用）/ pending（停用后重新启用，需再次审核）
+  string status = 2;
+}
+
+message GetInstitutionRequest {
+  string id = 1;
+}
+
+message GetInstitutionByReferralCodeRequest {
+  string referral_code = 1;
+}
+
+message ListInstitutionsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：name、short_name、contact_name、contact_phone、referral_code、commission_rate、status、created_at、updated_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：name、commission_rate、status、created_at、updated_at
+  string order_by = 4;
+}
+
+// InstitutionService 是机构领域契约，不带 HTTP 注解。
+service InstitutionService {
+  rpc ListInstitutions(ListInstitutionsRequest) returns (InstitutionSet) {}
+  rpc GetInstitution(GetInstitutionRequest) returns (Institution) {}
+  rpc GetInstitutionByReferralCode(GetInstitutionByReferralCodeRequest) returns (Institution) {}
+  rpc CreateInstitution(CreateInstitutionRequest) returns (Institution) {}
+  rpc UpdateInstitution(UpdateInstitutionRequest) returns (Institution) {}
+  rpc UpdateInstitutionStatus(UpdateInstitutionStatusRequest) returns (Institution) {}
+}

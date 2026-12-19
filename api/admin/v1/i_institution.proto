@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "institution/v1/institution.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// InstitutionService 是机构后台管理的 BFF，只声明 HTTP 绑定。
+service InstitutionService {
+  rpc ListInstitutions (institution.v1.ListInstitutionsRequest) returns (institution.v1.InstitutionSet) {
+    option (google.api.http) = {
+      get: "/v1/institutions"
+    };
+  }
+
+  rpc GetInstitution (institution.v1.GetInstitutionRequest) returns (institution.v1.Institution) {
+    option (google.api.http) = {
+      get: "/v1/institutions/{id}"
+    };
+  }
+
+  rpc GetInstitutionByReferralCode (institution.v1.GetInstitutionByReferralCodeRequest) returns (institution.v1.Institution) {
+    option (google.api.http) = {
+      get: "/v1/institutions/by-referral-code/{referral_code}"
+    };
+  }
+
+  rpc CreateInstitution (institution.v1.CreateInstitutionRequest) returns (institution.v1.Institution) {
+    option (google.api.http) = {
+      post: "/v1/institutions"
+      body: "*"
+    };
+  }
+
+  rpc UpdateInstitution (institution.v1.UpdateInstitutionRequest) returns (institution.v1.Institution) {
+    option (google.api.http) = {
+      put: "/v1/institutions/{id}"
+      body: "*"
+    };
+  }
+
+  rpc UpdateInstitutionStatus (institution.v1.UpdateInstitutionStatusRequest) returns (institution.v1.Institution) {
+    option (google.api.http) = {
+      post: "/v1/institutions/{id}/status"
+      body: "*"
+    };
+  }
+}
