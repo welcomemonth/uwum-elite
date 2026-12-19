@@ -1493,8 +1493,6 @@ type H5LotteryEntry struct {
 	Genre         string                 `protobuf:"bytes,2,opt,name=genre,proto3" json:"genre,omitempty"`
 	GenreLabel    string                 `protobuf:"bytes,3,opt,name=genre_label,json=genreLabel,proto3" json:"genre_label,omitempty"`
 	AgeGroup      string                 `protobuf:"bytes,4,opt,name=age_group,json=ageGroup,proto3" json:"age_group,omitempty"`
-	Program       string                 `protobuf:"bytes,5,opt,name=program,proto3" json:"program,omitempty"`
-	Institution   string                 `protobuf:"bytes,6,opt,name=institution,proto3" json:"institution,omitempty"`
 	Slot          *H5LotterySlot         `protobuf:"bytes,7,opt,name=slot,proto3" json:"slot,omitempty"`
 	DrawnAt       *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=drawn_at,json=drawnAt,proto3" json:"drawn_at,omitempty"`
 	AutoDrawn     bool                   `protobuf:"varint,9,opt,name=auto_drawn,json=autoDrawn,proto3" json:"auto_drawn,omitempty"`
@@ -1557,20 +1555,6 @@ func (x *H5LotteryEntry) GetGenreLabel() string {
 func (x *H5LotteryEntry) GetAgeGroup() string {
 	if x != nil {
 		return x.AgeGroup
-	}
-	return ""
-}
-
-func (x *H5LotteryEntry) GetProgram() string {
-	if x != nil {
-		return x.Program
-	}
-	return ""
-}
-
-func (x *H5LotteryEntry) GetInstitution() string {
-	if x != nil {
-		return x.Institution
 	}
 	return ""
 }
@@ -2088,21 +2072,19 @@ const file_lottery_v1_lottery_proto_rawDesc = "" +
 	"authorized\"7\n" +
 	"\rH5LotterySlot\x12\x16\n" +
 	"\x06letter\x18\x01 \x01(\tR\x06letter\x12\x0e\n" +
-	"\x02no\x18\x02 \x01(\x05R\x02no\"\xcf\x02\n" +
+	"\x02no\x18\x02 \x01(\x05R\x02no\"\xb5\x02\n" +
 	"\x0eH5LotteryEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05genre\x18\x02 \x01(\tR\x05genre\x12\x1f\n" +
 	"\vgenre_label\x18\x03 \x01(\tR\n" +
 	"genreLabel\x12\x1b\n" +
-	"\tage_group\x18\x04 \x01(\tR\bageGroup\x12\x18\n" +
-	"\aprogram\x18\x05 \x01(\tR\aprogram\x12 \n" +
-	"\vinstitution\x18\x06 \x01(\tR\vinstitution\x12-\n" +
+	"\tage_group\x18\x04 \x01(\tR\bageGroup\x12-\n" +
 	"\x04slot\x18\a \x01(\v2\x19.lottery.v1.H5LotterySlotR\x04slot\x125\n" +
 	"\bdrawn_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\adrawnAt\x12\x1d\n" +
 	"\n" +
 	"auto_drawn\x18\t \x01(\bR\tautoDrawn\x12\x14\n" +
 	"\x05drawn\x18\n" +
-	" \x01(\bR\x05drawn\"I\n" +
+	" \x01(\bR\x05drawnJ\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\aprogramR\vinstitution\"I\n" +
 	"\x11H5LotteryEntrySet\x124\n" +
 	"\aentries\x18\x01 \x03(\v2\x1a.lottery.v1.H5LotteryEntryR\aentries\"[\n" +
 	"\x16H5LotteryLookupRequest\x12\x14\n" +

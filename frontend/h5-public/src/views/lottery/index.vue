@@ -437,7 +437,7 @@ onBeforeUnmount(() => {
               v-model="identity.idCard"
               class="field-input"
               type="text"
-              placeholder="请输入身份证号 / 报名证件号"
+              placeholder="请输入身份证号或护照号"
               autocomplete="off"
               maxlength="40"
             >
@@ -455,7 +455,7 @@ onBeforeUnmount(() => {
               v-model="queryIdCard"
               class="field-input"
               type="text"
-              placeholder="请输入报名证件号查询全部记录"
+              placeholder="请输入身份证号或护照号查询全部记录"
               autocomplete="off"
               maxlength="40"
             >
@@ -494,8 +494,6 @@ onBeforeUnmount(() => {
               <span v-if="entry.autoDrawn" class="tag-auto">系统自动分配</span>
             </div>
             <div class="entry-name">{{ entry.name }}</div>
-            <div v-if="entry.program" class="entry-meta">剧目：{{ entry.program }}</div>
-            <div v-if="entry.institution" class="entry-meta">选送机构：{{ entry.institution }}</div>
             <div v-if="entry.drawnAt" class="entry-meta">抽签时间：{{ formatDateTime(entry.drawnAt) }}</div>
           </div>
           <div class="entry-slot">

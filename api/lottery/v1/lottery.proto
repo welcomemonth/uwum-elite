@@ -180,12 +180,12 @@ message H5LotterySlot {
 }
 
 message H5LotteryEntry {
+  reserved 5, 6;
+  reserved "program", "institution";
   string name = 1;
   string genre = 2;
   string genre_label = 3;
   string age_group = 4;
-  string program = 5;
-  string institution = 6;
   H5LotterySlot slot = 7;
   google.protobuf.Timestamp drawn_at = 8;
   bool auto_drawn = 9;

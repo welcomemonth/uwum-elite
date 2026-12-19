@@ -61,18 +61,16 @@ type H5Slot struct {
 	No     int
 }
 
-// H5Entry 是 H5 返回的选手抽签条目（仅含安全字段，不包含证件号/手机号/内部 ID）。
+// H5Entry 是 H5 返回的选手抽签条目（仅含安全字段，不包含证件号/手机号/内部 ID/剧目等）。
 type H5Entry struct {
-	Name        string
-	Genre       string
-	GenreLabel  string
-	AgeGroup    string
-	Program     string
-	Institution string
-	Slot        *H5Slot
-	DrawnAt     *time.Time
-	AutoDrawn   bool
-	Drawn       bool
+	Name       string
+	Genre      string
+	GenreLabel string
+	AgeGroup   string
+	Slot       *H5Slot
+	DrawnAt    *time.Time
+	AutoDrawn  bool
+	Drawn      bool
 }
 
 // H5Choice 是抽签需选择舞种时的选项。
@@ -228,14 +226,12 @@ func h5Entries(entries []*LotteryEntry) []*H5Entry {
 			continue
 		}
 		item := &H5Entry{
-			Name:        e.NameSnapshot,
-			Genre:       e.Genre,
-			GenreLabel:  genreLabel(e.Genre),
-			AgeGroup:    e.AgeGroup,
-			Program:     conv.DerefString(e.ProgramSnapshot),
-			Institution: conv.DerefString(e.InstitutionSnapshot),
-			DrawnAt:     e.DrawnAt,
-			AutoDrawn:   e.AutoDrawn,
+			Name:       e.NameSnapshot,
+			Genre:      e.Genre,
+			GenreLabel: genreLabel(e.Genre),
+			AgeGroup:   e.AgeGroup,
+			DrawnAt:    e.DrawnAt,
+			AutoDrawn:  e.AutoDrawn,
 		}
 		if e.GroupLetter != nil && e.SlotNo != nil {
 			item.Slot = &H5Slot{Letter: *e.GroupLetter, No: *e.SlotNo}

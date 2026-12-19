@@ -253,10 +253,10 @@ func TestLotteryH5_LookupQueryAndDrawFlow(t *testing.T) {
 		t.Fatalf("lookup 应返回 2 条记录，实际=%d", len(entries))
 	}
 	if entries[0].Name != "张三" || entries[0].Genre != "classical" || entries[0].GenreLabel != "古典舞" ||
-		entries[0].AgeGroup != "U11" || entries[0].Program != "春闺梦" || entries[0].Slot != nil || entries[0].Drawn {
+		entries[0].AgeGroup != "U11" || entries[0].Slot != nil || entries[0].Drawn {
 		t.Fatalf("lookup 条目异常: %+v", entries[0])
 	}
-	if entries[1].Genre != "folk" || entries[1].Program != "雀之灵" {
+	if entries[1].Genre != "folk" {
 		t.Fatalf("lookup 第二条异常: %+v", entries[1])
 	}
 	// 姓名不匹配

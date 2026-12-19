@@ -4116,8 +4116,6 @@ export type lotteryv1_H5LotteryEntry = {
   genre: string | undefined;
   genreLabel: string | undefined;
   ageGroup: string | undefined;
-  program: string | undefined;
-  institution: string | undefined;
   slot: lotteryv1_H5LotterySlot | undefined;
   drawnAt: wellKnownTimestamp | undefined;
   autoDrawn: boolean | undefined;

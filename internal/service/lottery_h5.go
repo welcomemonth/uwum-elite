@@ -80,15 +80,13 @@ func convertH5LotteryEntry(e *lotbiz.H5Entry) *lotteryv1.H5LotteryEntry {
 		return nil
 	}
 	out := &lotteryv1.H5LotteryEntry{
-		Name:        e.Name,
-		Genre:       e.Genre,
-		GenreLabel:  e.GenreLabel,
-		AgeGroup:    e.AgeGroup,
-		Program:     e.Program,
-		Institution: e.Institution,
-		DrawnAt:     conv.TimestampOrNil(e.DrawnAt),
-		AutoDrawn:   e.AutoDrawn,
-		Drawn:       e.Drawn,
+		Name:       e.Name,
+		Genre:      e.Genre,
+		GenreLabel: e.GenreLabel,
+		AgeGroup:   e.AgeGroup,
+		DrawnAt:    conv.TimestampOrNil(e.DrawnAt),
+		AutoDrawn:  e.AutoDrawn,
+		Drawn:      e.Drawn,
 	}
 	if e.Slot != nil {
 		out.Slot = &lotteryv1.H5LotterySlot{Letter: e.Slot.Letter, No: int32(e.Slot.No)}

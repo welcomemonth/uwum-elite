@@ -15,8 +15,6 @@ export interface H5LotteryEntry {
   genre: string
   genreLabel: string
   ageGroup: string
-  program: string
-  institution: string
   slot?: H5LotterySlot | null
   drawnAt?: string | null
   autoDrawn: boolean

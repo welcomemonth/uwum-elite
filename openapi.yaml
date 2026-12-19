@@ -6503,10 +6503,6 @@ components:
                     type: string
                 ageGroup:
                     type: string
-                program:
-                    type: string
-                institution:
-                    type: string
                 slot:
                     $ref: '#/components/schemas/lottery.v1.H5LotterySlot'
                 drawnAt:
