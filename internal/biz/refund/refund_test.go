@@ -70,6 +70,8 @@ type fakeRefundRepo struct {
 	failNotifyCalls int
 	lastRawCallback *string
 	lastCompleteID  string
+	completeErr     error
+	failNotifyErr   error
 }
 
 func newFakeRefundRepo(orders *fakeOrderRepo) *fakeRefundRepo {
@@ -176,6 +178,28 @@ func (r *fakeRefundRepo) FailRefund(_ context.Context, id uuid.UUID, failReason 
 	return &cp, nil
 }
 
+func (r *fakeRefundRepo) ListRefundWatchdogCandidates(_ context.Context, cutoff time.Time, limit int) ([]*RefundTicket, error) {
+	out := make([]*RefundTicket, 0)
+	for _, t := range r.items {
+		if t.Status != StatusProcessing && t.Status != StatusApproved {
+			continue
+		}
+		ref := t.UpdatedAt
+		if t.HandledAt != nil {
+			ref = *t.HandledAt
+		}
+		if ref.After(cutoff) {
+			continue
+		}
+		cp := *t
+		out = append(out, &cp)
+	}
+	if limit > 0 && len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
+}
+
 func (r *fakeRefundRepo) AttachRefundID(_ context.Context, id uuid.UUID, refundID string, _ time.Time) (*RefundTicket, error) {
 	t, ok := r.items[id]
 	if !ok {
@@ -191,6 +215,9 @@ func (r *fakeRefundRepo) AttachRefundID(_ context.Context, id uuid.UUID, refundI
 }
 
 func (r *fakeRefundRepo) CompleteRefund(_ context.Context, id uuid.UUID, refundID string, rawCallback *string, _ time.Time) (*RefundTicket, bool, error) {
+	if r.completeErr != nil {
+		return nil, false, r.completeErr
+	}
 	t, ok := r.items[id]
 	if !ok {
 		return nil, false, ErrRefundTicketNotFound
@@ -213,6 +240,9 @@ func (r *fakeRefundRepo) CompleteRefund(_ context.Context, id uuid.UUID, refundI
 }
 
 func (r *fakeRefundRepo) FailRefundFromNotify(_ context.Context, id uuid.UUID, refundID string, rawCallback *string, _ time.Time) (*RefundTicket, bool, error) {
+	if r.failNotifyErr != nil {
+		return nil, false, r.failNotifyErr
+	}
 	t, ok := r.items[id]
 	if !ok {
 		return nil, false, ErrRefundTicketNotFound
@@ -249,12 +279,15 @@ func requireRefundReason(t *testing.T, err error, want string) {
 func strPtr(s string) *string { return &s }
 
 type fakeRefundGateway struct {
-	refundCalls       []*wechatpay.RefundRequest
-	refundErr         error
-	refundID          string
-	refundOutRefundNo string
-	verifyEnvelope    *wechatpay.NotifyEnvelope
-	verifyErr         error
+	refundCalls        []*wechatpay.RefundRequest
+	refundErr          error
+	refundID           string
+	refundOutRefundNo  string
+	verifyEnvelope     *wechatpay.NotifyEnvelope
+	verifyErr          error
+	queryRefundCalls   []string
+	queryRefundResults map[string]*wechatpay.RefundResult
+	queryRefundErrors  map[string]error
 }
 
 func (g *fakeRefundGateway) Refund(_ context.Context, req *wechatpay.RefundRequest) (*wechatpay.RefundResult, error) {
@@ -276,8 +309,16 @@ func (g *fakeRefundGateway) Refund(_ context.Context, req *wechatpay.RefundReque
 	}, nil
 }
 
-func (g *fakeRefundGateway) QueryRefund(context.Context, string) (*wechatpay.RefundResult, error) {
-	return nil, nil
+func (g *fakeRefundGateway) QueryRefund(_ context.Context, outRefundNo string) (*wechatpay.RefundResult, error) {
+	g.queryRefundCalls = append(g.queryRefundCalls, outRefundNo)
+	if err, ok := g.queryRefundErrors[outRefundNo]; ok {
+		return nil, err
+	}
+	if res, ok := g.queryRefundResults[outRefundNo]; ok {
+		cp := *res
+		return &cp, nil
+	}
+	return &wechatpay.RefundResult{OutRefundNo: outRefundNo, Status: wechatpay.RefundStatusProcessing}, nil
 }
 
 func (g *fakeRefundGateway) VerifyAndDecryptNotify(http.Header, []byte) (*wechatpay.NotifyEnvelope, error) {

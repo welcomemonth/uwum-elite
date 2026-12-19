@@ -34,6 +34,14 @@ const (
 	MockDefaultAPIv3Key = "mock-api-v3-key-0123456789012345"
 	// MockNotifySerial mock 签名回调使用的证书序列号。
 	MockNotifySerial = "MOCK-SERIAL-0001"
+	// MockQueryFailPrefix 退款原因以该前缀开头时，QueryRefund 返回 SYSTEM_ERROR（看门狗查询失败场景）。
+	MockQueryFailPrefix = "mock_query_fail_"
+	// MockQuerySuccessPrefix 退款原因以该前缀开头时，QueryRefund 对 PROCESSING 退款返回 SUCCESS（看门狗补结账场景）。
+	MockQuerySuccessPrefix = "mock_query_success_"
+	// MockQueryClosedPrefix 退款原因以该前缀开头时，QueryRefund 返回 CLOSED（看门狗失败回退场景）。
+	MockQueryClosedPrefix = "mock_query_closed_"
+	// MockQueryAbnormalPrefix 退款原因以该前缀开头时，QueryRefund 返回 ABNORMAL。
+	MockQueryAbnormalPrefix = "mock_query_abnormal_"
 )
 
 // MockPrepayID 按 out_trade_no 生成稳定的 mock prepay_id。
@@ -80,6 +88,7 @@ type mockOrder struct {
 
 type mockRefund struct {
 	result RefundResult
+	reason string
 }
 
 type mockTransfer struct {
@@ -398,7 +407,7 @@ func (m *MockGateway) Refund(ctx context.Context, req *RefundRequest) (*RefundRe
 		AmountRefund:  req.Refund,
 		CreateTime:    m.now().UTC().Format(time.RFC3339),
 	}
-	m.refunds[req.OutRefundNo] = &mockRefund{result: result}
+	m.refunds[req.OutRefundNo] = &mockRefund{result: result, reason: req.Reason}
 	out := result
 	return &out, nil
 }
@@ -415,7 +424,22 @@ func (m *MockGateway) QueryRefund(_ context.Context, outRefundNo string) (*Refun
 	if !ok {
 		return nil, &APIError{Code: APIErrorCodeResourceMissing, Message: "退款单不存在", HTTPStatus: 404}
 	}
+	reason := refund.reason
+	if strings.HasPrefix(reason, MockQueryFailPrefix) {
+		return nil, &APIError{Code: "SYSTEM_ERROR", Message: "mock: 查询退款失败", HTTPStatus: 500}
+	}
 	result := refund.result
+	if result.Status == RefundStatusProcessing {
+		switch {
+		case strings.HasPrefix(reason, MockQuerySuccessPrefix):
+			result.Status = RefundStatusSuccess
+			result.SuccessTime = m.now().UTC().Format(time.RFC3339)
+		case strings.HasPrefix(reason, MockQueryClosedPrefix):
+			result.Status = RefundStatusClosed
+		case strings.HasPrefix(reason, MockQueryAbnormalPrefix):
+			result.Status = RefundStatusAbnormal
+		}
+	}
 	return &result, nil
 }
 

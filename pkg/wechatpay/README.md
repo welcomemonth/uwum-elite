@@ -47,6 +47,10 @@
 - 口径：**机构返点默认采用站内佣金 + 提现，不默认接入微信支付分账 API**；分账能力仅按配置开关预留，供后续按需启用。
 - 提现商家转账：`internal/data/transfer_gateway.go` 的 `NewTransferGateway` 已切换为 `wechatpay.Gateway` 适配器（mock/真实随 `WECHAT_PAY_MOCK` 与真实配置切换）：`wx_transfer_no` 作为 `out_bill_no`（失败重试复用幂等），`transfer_bill_no` 映射为 `wx_transfer_id`，真实模式收款人姓名由 gopay 平台公钥加密上传。mock 模式保持 `fail_once`（同一单号首次 FAIL、重试 SUCCESS）与 `fail_`（始终 FAIL）收款人约定。
 
+### 退款看门狗（T19）
+
+`internal/biz/refund.RunRefundWatchdog` 由调度器 `refund_watchdog` 任务周期执行（`scheduler.refund_watchdog_minutes`，默认 10 分钟）：扫描 `processing/approved` 且超过窗口未回调的工单，调用 `QueryRefund(ctx, out_refund_no)`（`out_refund_no = ticket_no`）查单；`SUCCESS` 幂等补结账（同事务推进订单/报名/名额、退款流水、佣金冲正与通知入队）、`CLOSED/ABNORMAL` 回退 `refund_failed` 与订单 `paid` 以支持重试、`PROCESSING` 等待下轮、查询/落库失败仅输出 `refund.*` 告警并跳过，不阻断同批其他工单。mock 网关默认跳过看门狗；测试/联调可设置 `REFUND_WATCHDOG_ENABLE_MOCK=1` 显式开启，并使用退款原因前缀约定 `mock_query_success_` / `mock_query_closed_` / `mock_query_abnormal_` / `mock_query_fail_` 模拟 `QueryRefund` 结果。
+
 ### 退款接入（T15）
 
 `internal/data/wechatpay.go` 注册 `NewRefundGateway` / `NewRefundOptions`：同意退款时调用 `RefundGateway.Refund`，以工单号 `ticket_no` 作为 `out_refund_no`（重试复用同一单号幂等），受理成功后把微信 `refund_id` 持久化到 `refund_tickets.refund_id`（部分唯一）。退款回调地址由 `WECHAT_PAY_REFUND_NOTIFY_URL` 配置，路由 `POST /v1/payments/wechat/refund-notify` 免登录并验签解密后处理：`SUCCESS` 同事务推进工单/订单/报名/名额、写/补齐退款流水、接入 T09 佣金冲正并入队 `message_logs(scene=refund_result)`；`CLOSED/ABNORMAL` 回退 `refund_failed`/订单 `paid`、流水 `failed` 并允许重试，迟到的成功回调仍以成功为准。后台 `complete` 模拟入口仅在 `WECHAT_PAY_MOCK=1` 或 `APP_ENV=dev` 时开放。

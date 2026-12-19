@@ -91,6 +91,9 @@ type RefundTicketRepo interface {
 	// FailRefundFromNotify 处理退款回调 CLOSED/ABNORMAL：工单 refund_failed、订单回退 paid、
 	// 退款流水置 failed；若退款已成功则忽略失败通知，重复通知幂等返回 changed=false。
 	FailRefundFromNotify(ctx context.Context, id uuid.UUID, refundID string, rawCallback *string, now time.Time) (*RefundTicket, bool, error)
+	// ListRefundWatchdogCandidates 查询超时未回调的退款工单（processing/approved 且
+	// handled_at <= cutoff；handled_at 为空时按 updated_at <= cutoff），供退款看门狗查单。
+	ListRefundWatchdogCandidates(ctx context.Context, cutoff time.Time, limit int) ([]*RefundTicket, error)
 }
 
 // RefundOptions 是退款相关的静态配置（由 data 层从环境变量装配）。
@@ -99,6 +102,8 @@ type RefundOptions struct {
 	NotifyURL string
 	// AllowMockComplete 表示是否允许后台模拟退款完成入口（仅 WECHAT_PAY_MOCK=1 或 APP_ENV=dev 时开放）。
 	AllowMockComplete bool
+	// SkipMockWatchdog 表示 mock 网关下跳过退款看门狗（无真实退款单；测试/联调可显式开启）。
+	SkipMockWatchdog bool
 }
 
 // WechatRefundNotifyResult 是微信退款回调处理结果。

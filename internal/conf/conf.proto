@@ -16,6 +16,8 @@ message Scheduler {
   int32 status_tick_seconds = 1;
   // task_timeout_seconds 是单个任务单轮执行超时（秒），<=0 时默认 30。
   int32 task_timeout_seconds = 2;
+  // refund_watchdog_minutes 是退款看门狗判定超时未回调的分钟数，<=0 时默认 10。
+  int32 refund_watchdog_minutes = 3;
 }
 
 message Server {

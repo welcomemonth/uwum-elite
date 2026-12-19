@@ -19,7 +19,7 @@ func clearWechatPayEnv(t *testing.T) {
 		wechatpay.EnvPlatformCertSerialNo, wechatpay.EnvPublicKeyFile,
 		wechatpay.EnvPublicKeyID, wechatpay.EnvNotifyURL,
 		wechatpay.EnvRefundNotifyURL, wechatpay.EnvAutoFetchPlatformCert,
-		wechatpay.EnvProfitSharingEnabled,
+		wechatpay.EnvProfitSharingEnabled, "REFUND_WATCHDOG_ENABLE_MOCK",
 	} {
 		t.Setenv(key, "")
 	}
@@ -157,5 +157,31 @@ func TestNewProfitSharingGateway_ConfigSwitch(t *testing.T) {
 	})
 	if err != nil || res == nil || res.State != wechatpay.ProfitSharingStateFinished {
 		t.Fatalf("开启后 RequestProfitSharing 应成功: res=%+v err=%v", res, err)
+	}
+}
+
+func TestNewRefundOptions_WatchdogMockSkip(t *testing.T) {
+	cases := []struct {
+		name     string
+		env      map[string]string
+		wantSkip bool
+	}{
+		{"mock 默认跳过看门狗", map[string]string{"WECHAT_PAY_MOCK": "1"}, true},
+		{"mock 显式开启看门狗", map[string]string{"WECHAT_PAY_MOCK": "1", "REFUND_WATCHDOG_ENABLE_MOCK": "1"}, false},
+		{"dev 默认跳过看门狗", map[string]string{"APP_ENV": "dev"}, true},
+		{"prod 不跳过", map[string]string{"APP_ENV": "prod"}, false},
+		{"未设置环境不跳过", map[string]string{}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			clearWechatPayEnv(t)
+			for k, v := range tc.env {
+				t.Setenv(k, v)
+			}
+			opts := NewRefundOptions()
+			if opts.SkipMockWatchdog != tc.wantSkip {
+				t.Fatalf("SkipMockWatchdog=%v，期望 %v", opts.SkipMockWatchdog, tc.wantSkip)
+			}
+		})
 	}
 }

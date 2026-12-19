@@ -23,3 +23,4 @@ scheduler:
   # 进程内调度器扫描周期与单任务超时（秒）
   status_tick_seconds: 60
   task_timeout_seconds: 30
+  refund_watchdog_minutes: 10

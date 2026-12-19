@@ -490,3 +490,70 @@ func TestRefundTicketRepo_RefundIDUniqueAcrossTickets(t *testing.T) {
 		t.Fatalf("跨工单重复 refund_id 应返回 ErrRefundIDConflict，实际=%v", err)
 	}
 }
+
+func TestRefundTicketRepo_ListRefundWatchdogCandidates(t *testing.T) {
+	d := newTestData(t)
+	ctx := context.Background()
+	refundRepo := NewRefundTicketRepo(d)
+	eventID := newTestEvent(t, d, string(eventbiz.EventStatusRegistering))
+	groupID := newTestRegistrationGroup(t, d, eventID, eventbiz.LevelU11, eventbiz.DanceTypeClassical, 5)
+	orderID, _ := setupPaidRegistrationOrder(t, d, eventID, groupID, "no70201", "202701010930000070201", "42000070201")
+	now := time.Now().UTC()
+	old := now.Add(-30 * time.Minute)
+	recent := now.Add(-5 * time.Minute)
+	cutoff := now.Add(-10 * time.Minute)
+
+	mk := func(no string, status refundbiz.RefundTicketStatus) *refundbiz.RefundTicket {
+		t.Helper()
+		tk, err := refundRepo.CreateRefundTicket(ctx, &refundbiz.RefundTicket{
+			TicketNo: no, OrderID: orderID, Reason: "看门狗测试", Amount: 1000, Status: status,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tk
+	}
+	// 1. approved 且 handled_at 早于 cutoff -> 命中
+	approvedOld := mk("TK20270101093000000201", refundbiz.StatusApproved)
+	if _, err := d.db.RefundTicket.UpdateOneID(approvedOld.ID).SetHandledAt(old).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// 2. approved 且 handled_at 晚于 cutoff -> 不命中
+	approvedRecent := mk("TK20270101093000000202", refundbiz.StatusApproved)
+	if _, err := d.db.RefundTicket.UpdateOneID(approvedRecent.ID).SetHandledAt(recent).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// 3. processing 且 handled_at 为空、updated_at 早于 cutoff -> 命中（兜底）
+	processingOld := mk("TK20270101093000000203", refundbiz.StatusProcessing)
+	if _, err := d.db.ExecContext(ctx, `update refund_tickets set handled_at = NULL, updated_at = ? where id = ?`, old, processingOld.ID); err != nil {
+		t.Fatal(err)
+	}
+	// 4. refunded / refund_failed 即使很早也不命中
+	refundedOld := mk("TK20270101093000000204", refundbiz.StatusRefunded)
+	if _, err := d.db.RefundTicket.UpdateOneID(refundedOld.ID).SetHandledAt(old).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+	failedOld := mk("TK20270101093000000205", refundbiz.StatusRefundFailed)
+	if _, err := d.db.RefundTicket.UpdateOneID(failedOld.ID).SetHandledAt(old).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	list, err := refundRepo.ListRefundWatchdogCandidates(ctx, cutoff, 10)
+	if err != nil {
+		t.Fatalf("查询看门狗候选失败: %v", err)
+	}
+	if len(list) != 2 {
+		t.Fatalf("应返回 2 条候选工单，实际=%d: %+v", len(list), list)
+	}
+	got := map[uuid.UUID]bool{}
+	for _, tk := range list {
+		got[tk.ID] = true
+	}
+	if !got[approvedOld.ID] || !got[processingOld.ID] {
+		t.Fatalf("候选工单集合异常: %v", got)
+	}
+	limited, err := refundRepo.ListRefundWatchdogCandidates(ctx, cutoff, 1)
+	if err != nil || len(limited) != 1 {
+		t.Fatalf("limit 应生效: len=%d err=%v", len(limited), err)
+	}
+}

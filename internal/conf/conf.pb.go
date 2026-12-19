@@ -88,8 +88,10 @@ type Scheduler struct {
 	StatusTickSeconds int32 `protobuf:"varint,1,opt,name=status_tick_seconds,json=statusTickSeconds,proto3" json:"status_tick_seconds,omitempty"`
 	// task_timeout_seconds 是单个任务单轮执行超时（秒），<=0 时默认 30。
 	TaskTimeoutSeconds int32 `protobuf:"varint,2,opt,name=task_timeout_seconds,json=taskTimeoutSeconds,proto3" json:"task_timeout_seconds,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// refund_watchdog_minutes 是退款看门狗判定超时未回调的分钟数，<=0 时默认 10。
+	RefundWatchdogMinutes int32 `protobuf:"varint,3,opt,name=refund_watchdog_minutes,json=refundWatchdogMinutes,proto3" json:"refund_watchdog_minutes,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *Scheduler) Reset() {
@@ -132,6 +134,13 @@ func (x *Scheduler) GetStatusTickSeconds() int32 {
 func (x *Scheduler) GetTaskTimeoutSeconds() int32 {
 	if x != nil {
 		return x.TaskTimeoutSeconds
+	}
+	return 0
+}
+
+func (x *Scheduler) GetRefundWatchdogMinutes() int32 {
+	if x != nil {
+		return x.RefundWatchdogMinutes
 	}
 	return 0
 }
@@ -526,10 +535,11 @@ const file_conf_conf_proto_rawDesc = "" +
 	"\tBootstrap\x12*\n" +
 	"\x06server\x18\x01 \x01(\v2\x12.kratos.api.ServerR\x06server\x12$\n" +
 	"\x04data\x18\x02 \x01(\v2\x10.kratos.api.DataR\x04data\x123\n" +
-	"\tscheduler\x18\x03 \x01(\v2\x15.kratos.api.SchedulerR\tscheduler\"m\n" +
+	"\tscheduler\x18\x03 \x01(\v2\x15.kratos.api.SchedulerR\tscheduler\"\xa5\x01\n" +
 	"\tScheduler\x12.\n" +
 	"\x13status_tick_seconds\x18\x01 \x01(\x05R\x11statusTickSeconds\x120\n" +
-	"\x14task_timeout_seconds\x18\x02 \x01(\x05R\x12taskTimeoutSeconds\"\x86\x03\n" +
+	"\x14task_timeout_seconds\x18\x02 \x01(\x05R\x12taskTimeoutSeconds\x126\n" +
+	"\x17refund_watchdog_minutes\x18\x03 \x01(\x05R\x15refundWatchdogMinutes\"\x86\x03\n" +
 	"\x06Server\x12+\n" +
 	"\x04http\x18\x01 \x01(\v2\x17.kratos.api.Server.HTTPR\x04http\x12+\n" +
 	"\x04grpc\x18\x02 \x01(\v2\x17.kratos.api.Server.GRPCR\x04grpc\x12&\n" +

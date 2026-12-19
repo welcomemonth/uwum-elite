@@ -46,8 +46,15 @@ func NewRefundGateway(gw wechatpay.Gateway) wechatpay.RefundGateway {
 // 后台模拟退款完成接口仅在显式 WECHAT_PAY_MOCK=1 或 APP_ENV=dev 时开放。
 func NewRefundOptions() refundbiz.RefundOptions {
 	cfg := wechatpay.LoadConfigFromEnv()
-	allowMockComplete := cfg.Mock || os.Getenv("APP_ENV") == "dev"
-	return refundbiz.RefundOptions{NotifyURL: cfg.RefundNotifyURL, AllowMockComplete: allowMockComplete}
+	isMock := cfg.Mock || os.Getenv("APP_ENV") == "dev"
+	allowMockComplete := isMock
+	// mock 网关默认跳过退款看门狗；测试/联调可设置 REFUND_WATCHDOG_ENABLE_MOCK=1 显式开启
+	allowMockWatchdog := os.Getenv("REFUND_WATCHDOG_ENABLE_MOCK") == "1"
+	return refundbiz.RefundOptions{
+		NotifyURL:         cfg.RefundNotifyURL,
+		AllowMockComplete: allowMockComplete,
+		SkipMockWatchdog:  isMock && !allowMockWatchdog,
+	}
 }
 
 // NewPrepayOptions 从环境变量读取预下单配置。

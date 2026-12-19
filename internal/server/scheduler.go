@@ -7,15 +7,19 @@ import (
 
 	lotterybiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	paymentbiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
+	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/pkg/scheduler"
 )
 
 const (
-	orderExpiryJobName       = "order_expiry"
-	orderExpiryBatchSize     = 100
-	lotteryAutoDrawJobName   = "lottery_auto_draw"
-	lotteryAutoDrawBatchSize = 100
+	orderExpiryJobName          = "order_expiry"
+	orderExpiryBatchSize        = 100
+	lotteryAutoDrawJobName      = "lottery_auto_draw"
+	lotteryAutoDrawBatchSize    = 100
+	refundWatchdogJobName       = "refund_watchdog"
+	refundWatchdogBatchSize     = 100
+	defaultRefundWatchdogMinute = 10
 )
 
 // SchedulerServer 封装进程内调度器并注册系统任务，实现 Kratos transport.Server 生命周期。
@@ -32,6 +36,7 @@ func NewSchedulerServer(
 	logger *slog.Logger,
 	payment *paymentbiz.PaymentUsecase,
 	lottery *lotterybiz.LotterySessionUsecase,
+	refund *refundbiz.RefundTicketUsecase,
 ) (*SchedulerServer, error) {
 	tick := scheduler.DefaultTick
 	if c != nil && c.GetStatusTickSeconds() > 0 {
@@ -55,6 +60,17 @@ func NewSchedulerServer(
 	}
 	if err := s.Register(lotteryAutoDrawJobName, func(ctx context.Context) error {
 		_, err := lottery.AutoDrawDueSessions(ctx, time.Now().UTC(), lotteryAutoDrawBatchSize)
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	watchdogMinutes := defaultRefundWatchdogMinute
+	if c != nil && c.GetRefundWatchdogMinutes() > 0 {
+		watchdogMinutes = int(c.GetRefundWatchdogMinutes())
+	}
+	watchdogStaleAfter := time.Duration(watchdogMinutes) * time.Minute
+	if err := s.Register(refundWatchdogJobName, func(ctx context.Context) error {
+		_, err := refund.RunRefundWatchdog(ctx, time.Now().UTC(), watchdogStaleAfter, refundWatchdogBatchSize)
 		return err
 	}); err != nil {
 		return nil, err

@@ -718,3 +718,41 @@ func TestMockTransferFailOnceAndAlwaysFailByRecipient(t *testing.T) {
 		}
 	}
 }
+
+func TestMockQueryRefundWatchdogPrefixes(t *testing.T) {
+	ctx := context.Background()
+	gw := NewMockGateway(nil)
+	cases := []struct {
+		outRefundNo string
+		reason      string
+		wantStatus  string
+		wantErrCode string
+	}{
+		{"REF-NORMAL", "普通退赛", RefundStatusProcessing, ""},
+		{"REF-SUCCESS", MockQuerySuccessPrefix + "退赛", RefundStatusSuccess, ""},
+		{"REF-CLOSED", MockQueryClosedPrefix + "退赛", RefundStatusClosed, ""},
+		{"REF-ABNORMAL", MockQueryAbnormalPrefix + "退赛", RefundStatusAbnormal, ""},
+		{"REF-FAIL", MockQueryFailPrefix + "退赛", "", "SYSTEM_ERROR"},
+	}
+	for _, tc := range cases {
+		if _, err := gw.Refund(ctx, &RefundRequest{
+			OutTradeNo: "ORD-" + tc.outRefundNo, OutRefundNo: tc.outRefundNo,
+			Amount: 1000, Refund: 500, Reason: tc.reason,
+		}); err != nil {
+			t.Fatalf("Refund %s 失败: %v", tc.outRefundNo, err)
+		}
+		res, err := gw.QueryRefund(ctx, tc.outRefundNo)
+		if tc.wantErrCode != "" {
+			if !IsAPIErrorCode(err, tc.wantErrCode) {
+				t.Fatalf("QueryRefund %s 应返回 %s，实际 res=%+v err=%v", tc.outRefundNo, tc.wantErrCode, res, err)
+			}
+			continue
+		}
+		if err != nil || res == nil || res.Status != tc.wantStatus {
+			t.Fatalf("QueryRefund %s 期望状态 %s，实际 res=%+v err=%v", tc.outRefundNo, tc.wantStatus, res, err)
+		}
+		if tc.wantStatus == RefundStatusSuccess && res.SuccessTime == "" {
+			t.Fatalf("SUCCESS 查询应带 success_time: %+v", res)
+		}
+	}
+}

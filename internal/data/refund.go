@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/aip-go/ents"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
@@ -843,4 +844,31 @@ func (r *refundTicketRepo) FailRefundFromNotify(ctx context.Context, id uuid.UUI
 		return nil, false, err
 	}
 	return bizTicket, true, nil
+}
+
+// ListRefundWatchdogCandidates 查询超时未回调的退款工单（processing/approved）：
+// handled_at <= cutoff；handled_at 为空时按 updated_at <= cutoff 兜底，按处理时间升序返回。
+func (r *refundTicketRepo) ListRefundWatchdogCandidates(ctx context.Context, cutoff time.Time, limit int) ([]*refundbiz.RefundTicket, error) {
+	if limit <= 0 {
+		limit = 100
+	}
+	pos, err := r.data.db.RefundTicket.Query().
+		Where(
+			refundticket.StatusIn(string(refundbiz.StatusProcessing), string(refundbiz.StatusApproved)),
+			refundticket.Or(
+				refundticket.And(refundticket.HandledAtNotNil(), refundticket.HandledAtLTE(cutoff)),
+				refundticket.And(refundticket.HandledAtIsNil(), refundticket.UpdatedAtLTE(cutoff)),
+			),
+		).
+		Order(refundticket.ByUpdatedAt(sql.OrderAsc()), refundticket.ByID(sql.OrderAsc())).
+		Limit(limit).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*refundbiz.RefundTicket, 0, len(pos))
+	for _, po := range pos {
+		out = append(out, toBizRefundTicket(po))
+	}
+	return out, nil
 }
