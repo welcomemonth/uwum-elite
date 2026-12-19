@@ -165,6 +165,30 @@ func (f InstitutionAccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionAccountMutation", m)
 }
 
+// The InstitutionBalanceFunc type is an adapter to allow the use of ordinary
+// function as InstitutionBalance mutator.
+type InstitutionBalanceFunc func(context.Context, *ent.InstitutionBalanceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InstitutionBalanceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InstitutionBalanceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionBalanceMutation", m)
+}
+
+// The InstitutionBalanceLogFunc type is an adapter to allow the use of ordinary
+// function as InstitutionBalanceLog mutator.
+type InstitutionBalanceLogFunc func(context.Context, *ent.InstitutionBalanceLogMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InstitutionBalanceLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InstitutionBalanceLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionBalanceLogMutation", m)
+}
+
 // The InstitutionCommissionFunc type is an adapter to allow the use of ordinary
 // function as InstitutionCommission mutator.
 type InstitutionCommissionFunc func(context.Context, *ent.InstitutionCommissionMutation) (ent.Value, error)

@@ -462,6 +462,60 @@ var (
 			},
 		},
 	}
+	// InstitutionBalancesColumns holds the columns for the "institution_balances" table.
+	InstitutionBalancesColumns = []*schema.Column{
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "pending_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "available_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "withdrawing_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "total_earned", Type: field.TypeInt64, Default: 0},
+		{Name: "total_withdrawn", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// InstitutionBalancesTable holds the schema information for the "institution_balances" table.
+	InstitutionBalancesTable = &schema.Table{
+		Name:       "institution_balances",
+		Columns:    InstitutionBalancesColumns,
+		PrimaryKey: []*schema.Column{InstitutionBalancesColumns[0]},
+	}
+	// InstitutionBalanceLogsColumns holds the columns for the "institution_balance_logs" table.
+	InstitutionBalanceLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "type", Type: field.TypeString},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "pending_before", Type: field.TypeInt64, Default: 0},
+		{Name: "pending_after", Type: field.TypeInt64, Default: 0},
+		{Name: "available_before", Type: field.TypeInt64, Default: 0},
+		{Name: "available_after", Type: field.TypeInt64, Default: 0},
+		{Name: "withdrawing_before", Type: field.TypeInt64, Default: 0},
+		{Name: "withdrawing_after", Type: field.TypeInt64, Default: 0},
+		{Name: "ref_type", Type: field.TypeString, Nullable: true},
+		{Name: "ref_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "idempotency_key", Type: field.TypeString, Unique: true},
+		{Name: "operator_admin_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "remark", Type: field.TypeString, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// InstitutionBalanceLogsTable holds the schema information for the "institution_balance_logs" table.
+	InstitutionBalanceLogsTable = &schema.Table{
+		Name:       "institution_balance_logs",
+		Columns:    InstitutionBalanceLogsColumns,
+		PrimaryKey: []*schema.Column{InstitutionBalanceLogsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_institution_balance_logs_institution_created",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionBalanceLogsColumns[1], InstitutionBalanceLogsColumns[15]},
+			},
+			{
+				Name:    "idx_institution_balance_logs_ref",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionBalanceLogsColumns[10], InstitutionBalanceLogsColumns[11]},
+			},
+		},
+	}
 	// InstitutionCommissionsColumns holds the columns for the "institution_commissions" table.
 	InstitutionCommissionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -1648,6 +1702,8 @@ var (
 		FinalQualificationsTable,
 		InstitutionsTable,
 		InstitutionAccountsTable,
+		InstitutionBalancesTable,
+		InstitutionBalanceLogsTable,
 		InstitutionCommissionsTable,
 		InstitutionEventRatesTable,
 		InstitutionPayoutAccountsTable,
@@ -1728,6 +1784,21 @@ func init() {
 	}
 	InstitutionAccountsTable.Annotation = &entsql.Annotation{
 		Table: "institution_accounts",
+	}
+	InstitutionBalancesTable.Annotation = &entsql.Annotation{
+		Table: "institution_balances",
+	}
+	InstitutionBalancesTable.Annotation.Checks = map[string]string{
+		"institution_balance_pending_non_negative":     "pending_amount >= 0",
+		"institution_balance_withdrawing_non_negative": "withdrawing_amount >= 0",
+	}
+	InstitutionBalanceLogsTable.Annotation = &entsql.Annotation{
+		Table: "institution_balance_logs",
+	}
+	InstitutionBalanceLogsTable.Annotation.Checks = map[string]string{
+		"institution_balance_log_amount_positive": "amount > 0",
+		"institution_balance_log_ref_type_valid":  "ref_type IS NULL OR ref_type IN ('commission', 'withdrawal', 'admin')",
+		"institution_balance_log_type_valid":      "type IN ('commission', 'settle', 'commission_cancel', 'commission_reverse', 'withdraw_freeze', 'withdraw_success', 'withdraw_unfreeze', 'adjust')",
 	}
 	InstitutionCommissionsTable.Annotation = &entsql.Annotation{
 		Table: "institution_commissions",

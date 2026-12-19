@@ -110,6 +110,16 @@ const (
 	ErrorReason_INVALID_INSTITUTION_COMMISSION_ID ErrorReason = 41
 	// 返点佣金参数校验失败
 	ErrorReason_INVALID_INSTITUTION_COMMISSION_PARAMETER ErrorReason = 42
+	// 机构余额记录不存在
+	ErrorReason_INSTITUTION_BALANCE_NOT_FOUND ErrorReason = 43
+	// 机构余额参数校验失败（金额、幂等键、调整增量等）
+	ErrorReason_INVALID_INSTITUTION_BALANCE_PARAMETER ErrorReason = 44
+	// 机构余额不足（透支保护）
+	ErrorReason_INSTITUTION_BALANCE_INSUFFICIENT ErrorReason = 45
+	// 机构余额变动类型不合法
+	ErrorReason_INVALID_INSTITUTION_BALANCE_CHANGE_TYPE ErrorReason = 46
+	// 返点佣金当前状态不允许取消
+	ErrorReason_INSTITUTION_COMMISSION_NOT_CANCELABLE ErrorReason = 47
 )
 
 // Enum value maps for ErrorReason.
@@ -158,6 +168,11 @@ var (
 		40: "INSTITUTION_COMMISSION_NOT_FOUND",
 		41: "INVALID_INSTITUTION_COMMISSION_ID",
 		42: "INVALID_INSTITUTION_COMMISSION_PARAMETER",
+		43: "INSTITUTION_BALANCE_NOT_FOUND",
+		44: "INVALID_INSTITUTION_BALANCE_PARAMETER",
+		45: "INSTITUTION_BALANCE_INSUFFICIENT",
+		46: "INVALID_INSTITUTION_BALANCE_CHANGE_TYPE",
+		47: "INSTITUTION_COMMISSION_NOT_CANCELABLE",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":                     0,
@@ -203,6 +218,11 @@ var (
 		"INSTITUTION_COMMISSION_NOT_FOUND":             40,
 		"INVALID_INSTITUTION_COMMISSION_ID":            41,
 		"INVALID_INSTITUTION_COMMISSION_PARAMETER":     42,
+		"INSTITUTION_BALANCE_NOT_FOUND":                43,
+		"INVALID_INSTITUTION_BALANCE_PARAMETER":        44,
+		"INSTITUTION_BALANCE_INSUFFICIENT":             45,
+		"INVALID_INSTITUTION_BALANCE_CHANGE_TYPE":      46,
+		"INSTITUTION_COMMISSION_NOT_CANCELABLE":        47,
 	}
 )
 
@@ -237,7 +257,7 @@ var File_institution_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_institution_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"!institution/v1/error_reason.proto\x12\x0einstitution.v1*\xad\f\n" +
+	"!institution/v1/error_reason.proto\x12\x0einstitution.v1*\xf9\r\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15INSTITUTION_NOT_FOUND\x10\x01\x12\x1a\n" +
@@ -282,7 +302,12 @@ const file_institution_v1_error_reason_proto_rawDesc = "" +
 	"%INSTITUTION_CLAIM_EVENT_NOT_AVAILABLE\x10'\x12$\n" +
 	" INSTITUTION_COMMISSION_NOT_FOUND\x10(\x12%\n" +
 	"!INVALID_INSTITUTION_COMMISSION_ID\x10)\x12,\n" +
-	"(INVALID_INSTITUTION_COMMISSION_PARAMETER\x10*B[\n" +
+	"(INVALID_INSTITUTION_COMMISSION_PARAMETER\x10*\x12!\n" +
+	"\x1dINSTITUTION_BALANCE_NOT_FOUND\x10+\x12)\n" +
+	"%INVALID_INSTITUTION_BALANCE_PARAMETER\x10,\x12$\n" +
+	" INSTITUTION_BALANCE_INSUFFICIENT\x10-\x12+\n" +
+	"'INVALID_INSTITUTION_BALANCE_CHANGE_TYPE\x10.\x12)\n" +
+	"%INSTITUTION_COMMISSION_NOT_CANCELABLE\x10/B[\n" +
 	"\x12api.institution.v1P\x01ZCgithub.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1b\x06proto3"
 
 var (

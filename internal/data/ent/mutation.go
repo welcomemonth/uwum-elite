@@ -25,6 +25,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institution"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionaccount"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionbalance"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionbalancelog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioncommission"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioneventrate"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
@@ -78,6 +80,8 @@ const (
 	TypeFinalQualification       = "FinalQualification"
 	TypeInstitution              = "Institution"
 	TypeInstitutionAccount       = "InstitutionAccount"
+	TypeInstitutionBalance       = "InstitutionBalance"
+	TypeInstitutionBalanceLog    = "InstitutionBalanceLog"
 	TypeInstitutionCommission    = "InstitutionCommission"
 	TypeInstitutionEventRate     = "InstitutionEventRate"
 	TypeInstitutionPayoutAccount = "InstitutionPayoutAccount"
@@ -11577,6 +11581,2231 @@ func (m *InstitutionAccountMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *InstitutionAccountMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown InstitutionAccount edge %s", name)
+}
+
+// InstitutionBalanceMutation represents an operation that mutates the InstitutionBalance nodes in the graph.
+type InstitutionBalanceMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *uuid.UUID
+	pending_amount        *int64
+	addpending_amount     *int64
+	available_amount      *int64
+	addavailable_amount   *int64
+	withdrawing_amount    *int64
+	addwithdrawing_amount *int64
+	total_earned          *int64
+	addtotal_earned       *int64
+	total_withdrawn       *int64
+	addtotal_withdrawn    *int64
+	created_at            *time.Time
+	updated_at            *time.Time
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*InstitutionBalance, error)
+	predicates            []predicate.InstitutionBalance
+}
+
+var _ ent.Mutation = (*InstitutionBalanceMutation)(nil)
+
+// institutionbalanceOption allows management of the mutation configuration using functional options.
+type institutionbalanceOption func(*InstitutionBalanceMutation)
+
+// newInstitutionBalanceMutation creates new mutation for the InstitutionBalance entity.
+func newInstitutionBalanceMutation(c config, op Op, opts ...institutionbalanceOption) *InstitutionBalanceMutation {
+	m := &InstitutionBalanceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInstitutionBalance,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInstitutionBalanceID sets the ID field of the mutation.
+func withInstitutionBalanceID(id uuid.UUID) institutionbalanceOption {
+	return func(m *InstitutionBalanceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InstitutionBalance
+		)
+		m.oldValue = func(ctx context.Context) (*InstitutionBalance, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InstitutionBalance.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInstitutionBalance sets the old InstitutionBalance of the mutation.
+func withInstitutionBalance(node *InstitutionBalance) institutionbalanceOption {
+	return func(m *InstitutionBalanceMutation) {
+		m.oldValue = func(context.Context) (*InstitutionBalance, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InstitutionBalanceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InstitutionBalanceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of InstitutionBalance entities.
+func (m *InstitutionBalanceMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InstitutionBalanceMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InstitutionBalanceMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().InstitutionBalance.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPendingAmount sets the "pending_amount" field.
+func (m *InstitutionBalanceMutation) SetPendingAmount(i int64) {
+	m.pending_amount = &i
+	m.addpending_amount = nil
+}
+
+// PendingAmount returns the value of the "pending_amount" field in the mutation.
+func (m *InstitutionBalanceMutation) PendingAmount() (r int64, exists bool) {
+	v := m.pending_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPendingAmount returns the old "pending_amount" field's value of the InstitutionBalance entity.
+// If the InstitutionBalance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceMutation) OldPendingAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPendingAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPendingAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPendingAmount: %w", err)
+	}
+	return oldValue.PendingAmount, nil
+}
+
+// AddPendingAmount adds i to the "pending_amount" field.
+func (m *InstitutionBalanceMutation) AddPendingAmount(i int64) {
+	if m.addpending_amount != nil {
+		*m.addpending_amount += i
+	} else {
+		m.addpending_amount = &i
+	}
+}
+
+// AddedPendingAmount returns the value that was added to the "pending_amount" field in this mutation.
+func (m *InstitutionBalanceMutation) AddedPendingAmount() (r int64, exists bool) {
+	v := m.addpending_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPendingAmount resets all changes to the "pending_amount" field.
+func (m *InstitutionBalanceMutation) ResetPendingAmount() {
+	m.pending_amount = nil
+	m.addpending_amount = nil
+}
+
+// SetAvailableAmount sets the "available_amount" field.
+func (m *InstitutionBalanceMutation) SetAvailableAmount(i int64) {
+	m.available_amount = &i
+	m.addavailable_amount = nil
+}
+
+// AvailableAmount returns the value of the "available_amount" field in the mutation.
+func (m *InstitutionBalanceMutation) AvailableAmount() (r int64, exists bool) {
+	v := m.available_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAvailableAmount returns the old "available_amount" field's value of the InstitutionBalance entity.
+// If the InstitutionBalance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceMutation) OldAvailableAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAvailableAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAvailableAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAvailableAmount: %w", err)
+	}
+	return oldValue.AvailableAmount, nil
+}
+
+// AddAvailableAmount adds i to the "available_amount" field.
+func (m *InstitutionBalanceMutation) AddAvailableAmount(i int64) {
+	if m.addavailable_amount != nil {
+		*m.addavailable_amount += i
+	} else {
+		m.addavailable_amount = &i
+	}
+}
+
+// AddedAvailableAmount returns the value that was added to the "available_amount" field in this mutation.
+func (m *InstitutionBalanceMutation) AddedAvailableAmount() (r int64, exists bool) {
+	v := m.addavailable_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAvailableAmount resets all changes to the "available_amount" field.
+func (m *InstitutionBalanceMutation) ResetAvailableAmount() {
+	m.available_amount = nil
+	m.addavailable_amount = nil
+}
+
+// SetWithdrawingAmount sets the "withdrawing_amount" field.
+func (m *InstitutionBalanceMutation) SetWithdrawingAmount(i int64) {
+	m.withdrawing_amount = &i
+	m.addwithdrawing_amount = nil
+}
+
+// WithdrawingAmount returns the value of the "withdrawing_amount" field in the mutation.
+func (m *InstitutionBalanceMutation) WithdrawingAmount() (r int64, exists bool) {
+	v := m.withdrawing_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWithdrawingAmount returns the old "withdrawing_amount" field's value of the InstitutionBalance entity.
+// If the InstitutionBalance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceMutation) OldWithdrawingAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWithdrawingAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWithdrawingAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWithdrawingAmount: %w", err)
+	}
+	return oldValue.WithdrawingAmount, nil
+}
+
+// AddWithdrawingAmount adds i to the "withdrawing_amount" field.
+func (m *InstitutionBalanceMutation) AddWithdrawingAmount(i int64) {
+	if m.addwithdrawing_amount != nil {
+		*m.addwithdrawing_amount += i
+	} else {
+		m.addwithdrawing_amount = &i
+	}
+}
+
+// AddedWithdrawingAmount returns the value that was added to the "withdrawing_amount" field in this mutation.
+func (m *InstitutionBalanceMutation) AddedWithdrawingAmount() (r int64, exists bool) {
+	v := m.addwithdrawing_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWithdrawingAmount resets all changes to the "withdrawing_amount" field.
+func (m *InstitutionBalanceMutation) ResetWithdrawingAmount() {
+	m.withdrawing_amount = nil
+	m.addwithdrawing_amount = nil
+}
+
+// SetTotalEarned sets the "total_earned" field.
+func (m *InstitutionBalanceMutation) SetTotalEarned(i int64) {
+	m.total_earned = &i
+	m.addtotal_earned = nil
+}
+
+// TotalEarned returns the value of the "total_earned" field in the mutation.
+func (m *InstitutionBalanceMutation) TotalEarned() (r int64, exists bool) {
+	v := m.total_earned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalEarned returns the old "total_earned" field's value of the InstitutionBalance entity.
+// If the InstitutionBalance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceMutation) OldTotalEarned(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalEarned is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalEarned requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalEarned: %w", err)
+	}
+	return oldValue.TotalEarned, nil
+}
+
+// AddTotalEarned adds i to the "total_earned" field.
+func (m *InstitutionBalanceMutation) AddTotalEarned(i int64) {
+	if m.addtotal_earned != nil {
+		*m.addtotal_earned += i
+	} else {
+		m.addtotal_earned = &i
+	}
+}
+
+// AddedTotalEarned returns the value that was added to the "total_earned" field in this mutation.
+func (m *InstitutionBalanceMutation) AddedTotalEarned() (r int64, exists bool) {
+	v := m.addtotal_earned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalEarned resets all changes to the "total_earned" field.
+func (m *InstitutionBalanceMutation) ResetTotalEarned() {
+	m.total_earned = nil
+	m.addtotal_earned = nil
+}
+
+// SetTotalWithdrawn sets the "total_withdrawn" field.
+func (m *InstitutionBalanceMutation) SetTotalWithdrawn(i int64) {
+	m.total_withdrawn = &i
+	m.addtotal_withdrawn = nil
+}
+
+// TotalWithdrawn returns the value of the "total_withdrawn" field in the mutation.
+func (m *InstitutionBalanceMutation) TotalWithdrawn() (r int64, exists bool) {
+	v := m.total_withdrawn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalWithdrawn returns the old "total_withdrawn" field's value of the InstitutionBalance entity.
+// If the InstitutionBalance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceMutation) OldTotalWithdrawn(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalWithdrawn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalWithdrawn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalWithdrawn: %w", err)
+	}
+	return oldValue.TotalWithdrawn, nil
+}
+
+// AddTotalWithdrawn adds i to the "total_withdrawn" field.
+func (m *InstitutionBalanceMutation) AddTotalWithdrawn(i int64) {
+	if m.addtotal_withdrawn != nil {
+		*m.addtotal_withdrawn += i
+	} else {
+		m.addtotal_withdrawn = &i
+	}
+}
+
+// AddedTotalWithdrawn returns the value that was added to the "total_withdrawn" field in this mutation.
+func (m *InstitutionBalanceMutation) AddedTotalWithdrawn() (r int64, exists bool) {
+	v := m.addtotal_withdrawn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalWithdrawn resets all changes to the "total_withdrawn" field.
+func (m *InstitutionBalanceMutation) ResetTotalWithdrawn() {
+	m.total_withdrawn = nil
+	m.addtotal_withdrawn = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *InstitutionBalanceMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *InstitutionBalanceMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the InstitutionBalance entity.
+// If the InstitutionBalance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *InstitutionBalanceMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *InstitutionBalanceMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *InstitutionBalanceMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the InstitutionBalance entity.
+// If the InstitutionBalance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *InstitutionBalanceMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the InstitutionBalanceMutation builder.
+func (m *InstitutionBalanceMutation) Where(ps ...predicate.InstitutionBalance) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InstitutionBalanceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InstitutionBalanceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.InstitutionBalance, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InstitutionBalanceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InstitutionBalanceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (InstitutionBalance).
+func (m *InstitutionBalanceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InstitutionBalanceMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.pending_amount != nil {
+		fields = append(fields, institutionbalance.FieldPendingAmount)
+	}
+	if m.available_amount != nil {
+		fields = append(fields, institutionbalance.FieldAvailableAmount)
+	}
+	if m.withdrawing_amount != nil {
+		fields = append(fields, institutionbalance.FieldWithdrawingAmount)
+	}
+	if m.total_earned != nil {
+		fields = append(fields, institutionbalance.FieldTotalEarned)
+	}
+	if m.total_withdrawn != nil {
+		fields = append(fields, institutionbalance.FieldTotalWithdrawn)
+	}
+	if m.created_at != nil {
+		fields = append(fields, institutionbalance.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, institutionbalance.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InstitutionBalanceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case institutionbalance.FieldPendingAmount:
+		return m.PendingAmount()
+	case institutionbalance.FieldAvailableAmount:
+		return m.AvailableAmount()
+	case institutionbalance.FieldWithdrawingAmount:
+		return m.WithdrawingAmount()
+	case institutionbalance.FieldTotalEarned:
+		return m.TotalEarned()
+	case institutionbalance.FieldTotalWithdrawn:
+		return m.TotalWithdrawn()
+	case institutionbalance.FieldCreatedAt:
+		return m.CreatedAt()
+	case institutionbalance.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InstitutionBalanceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case institutionbalance.FieldPendingAmount:
+		return m.OldPendingAmount(ctx)
+	case institutionbalance.FieldAvailableAmount:
+		return m.OldAvailableAmount(ctx)
+	case institutionbalance.FieldWithdrawingAmount:
+		return m.OldWithdrawingAmount(ctx)
+	case institutionbalance.FieldTotalEarned:
+		return m.OldTotalEarned(ctx)
+	case institutionbalance.FieldTotalWithdrawn:
+		return m.OldTotalWithdrawn(ctx)
+	case institutionbalance.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case institutionbalance.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown InstitutionBalance field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InstitutionBalanceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case institutionbalance.FieldPendingAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPendingAmount(v)
+		return nil
+	case institutionbalance.FieldAvailableAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAvailableAmount(v)
+		return nil
+	case institutionbalance.FieldWithdrawingAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWithdrawingAmount(v)
+		return nil
+	case institutionbalance.FieldTotalEarned:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalEarned(v)
+		return nil
+	case institutionbalance.FieldTotalWithdrawn:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalWithdrawn(v)
+		return nil
+	case institutionbalance.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case institutionbalance.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionBalance field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InstitutionBalanceMutation) AddedFields() []string {
+	var fields []string
+	if m.addpending_amount != nil {
+		fields = append(fields, institutionbalance.FieldPendingAmount)
+	}
+	if m.addavailable_amount != nil {
+		fields = append(fields, institutionbalance.FieldAvailableAmount)
+	}
+	if m.addwithdrawing_amount != nil {
+		fields = append(fields, institutionbalance.FieldWithdrawingAmount)
+	}
+	if m.addtotal_earned != nil {
+		fields = append(fields, institutionbalance.FieldTotalEarned)
+	}
+	if m.addtotal_withdrawn != nil {
+		fields = append(fields, institutionbalance.FieldTotalWithdrawn)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InstitutionBalanceMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case institutionbalance.FieldPendingAmount:
+		return m.AddedPendingAmount()
+	case institutionbalance.FieldAvailableAmount:
+		return m.AddedAvailableAmount()
+	case institutionbalance.FieldWithdrawingAmount:
+		return m.AddedWithdrawingAmount()
+	case institutionbalance.FieldTotalEarned:
+		return m.AddedTotalEarned()
+	case institutionbalance.FieldTotalWithdrawn:
+		return m.AddedTotalWithdrawn()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InstitutionBalanceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case institutionbalance.FieldPendingAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPendingAmount(v)
+		return nil
+	case institutionbalance.FieldAvailableAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAvailableAmount(v)
+		return nil
+	case institutionbalance.FieldWithdrawingAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWithdrawingAmount(v)
+		return nil
+	case institutionbalance.FieldTotalEarned:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalEarned(v)
+		return nil
+	case institutionbalance.FieldTotalWithdrawn:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalWithdrawn(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionBalance numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InstitutionBalanceMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InstitutionBalanceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InstitutionBalanceMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown InstitutionBalance nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InstitutionBalanceMutation) ResetField(name string) error {
+	switch name {
+	case institutionbalance.FieldPendingAmount:
+		m.ResetPendingAmount()
+		return nil
+	case institutionbalance.FieldAvailableAmount:
+		m.ResetAvailableAmount()
+		return nil
+	case institutionbalance.FieldWithdrawingAmount:
+		m.ResetWithdrawingAmount()
+		return nil
+	case institutionbalance.FieldTotalEarned:
+		m.ResetTotalEarned()
+		return nil
+	case institutionbalance.FieldTotalWithdrawn:
+		m.ResetTotalWithdrawn()
+		return nil
+	case institutionbalance.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case institutionbalance.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionBalance field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InstitutionBalanceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InstitutionBalanceMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InstitutionBalanceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InstitutionBalanceMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InstitutionBalanceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InstitutionBalanceMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InstitutionBalanceMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown InstitutionBalance unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InstitutionBalanceMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown InstitutionBalance edge %s", name)
+}
+
+// InstitutionBalanceLogMutation represents an operation that mutates the InstitutionBalanceLog nodes in the graph.
+type InstitutionBalanceLogMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *uuid.UUID
+	institution_id        *uuid.UUID
+	_type                 *string
+	amount                *int64
+	addamount             *int64
+	pending_before        *int64
+	addpending_before     *int64
+	pending_after         *int64
+	addpending_after      *int64
+	available_before      *int64
+	addavailable_before   *int64
+	available_after       *int64
+	addavailable_after    *int64
+	withdrawing_before    *int64
+	addwithdrawing_before *int64
+	withdrawing_after     *int64
+	addwithdrawing_after  *int64
+	ref_type              *string
+	ref_id                *uuid.UUID
+	idempotency_key       *string
+	operator_admin_id     *uuid.UUID
+	remark                *string
+	created_at            *time.Time
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*InstitutionBalanceLog, error)
+	predicates            []predicate.InstitutionBalanceLog
+}
+
+var _ ent.Mutation = (*InstitutionBalanceLogMutation)(nil)
+
+// institutionbalancelogOption allows management of the mutation configuration using functional options.
+type institutionbalancelogOption func(*InstitutionBalanceLogMutation)
+
+// newInstitutionBalanceLogMutation creates new mutation for the InstitutionBalanceLog entity.
+func newInstitutionBalanceLogMutation(c config, op Op, opts ...institutionbalancelogOption) *InstitutionBalanceLogMutation {
+	m := &InstitutionBalanceLogMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInstitutionBalanceLog,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInstitutionBalanceLogID sets the ID field of the mutation.
+func withInstitutionBalanceLogID(id uuid.UUID) institutionbalancelogOption {
+	return func(m *InstitutionBalanceLogMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InstitutionBalanceLog
+		)
+		m.oldValue = func(ctx context.Context) (*InstitutionBalanceLog, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InstitutionBalanceLog.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInstitutionBalanceLog sets the old InstitutionBalanceLog of the mutation.
+func withInstitutionBalanceLog(node *InstitutionBalanceLog) institutionbalancelogOption {
+	return func(m *InstitutionBalanceLogMutation) {
+		m.oldValue = func(context.Context) (*InstitutionBalanceLog, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InstitutionBalanceLogMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InstitutionBalanceLogMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of InstitutionBalanceLog entities.
+func (m *InstitutionBalanceLogMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InstitutionBalanceLogMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InstitutionBalanceLogMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().InstitutionBalanceLog.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetInstitutionID sets the "institution_id" field.
+func (m *InstitutionBalanceLogMutation) SetInstitutionID(u uuid.UUID) {
+	m.institution_id = &u
+}
+
+// InstitutionID returns the value of the "institution_id" field in the mutation.
+func (m *InstitutionBalanceLogMutation) InstitutionID() (r uuid.UUID, exists bool) {
+	v := m.institution_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstitutionID returns the old "institution_id" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldInstitutionID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstitutionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstitutionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstitutionID: %w", err)
+	}
+	return oldValue.InstitutionID, nil
+}
+
+// ResetInstitutionID resets all changes to the "institution_id" field.
+func (m *InstitutionBalanceLogMutation) ResetInstitutionID() {
+	m.institution_id = nil
+}
+
+// SetType sets the "type" field.
+func (m *InstitutionBalanceLogMutation) SetType(s string) {
+	m._type = &s
+}
+
+// GetType returns the value of the "type" field in the mutation.
+func (m *InstitutionBalanceLogMutation) GetType() (r string, exists bool) {
+	v := m._type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldType returns the old "type" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldType: %w", err)
+	}
+	return oldValue.Type, nil
+}
+
+// ResetType resets all changes to the "type" field.
+func (m *InstitutionBalanceLogMutation) ResetType() {
+	m._type = nil
+}
+
+// SetAmount sets the "amount" field.
+func (m *InstitutionBalanceLogMutation) SetAmount(i int64) {
+	m.amount = &i
+	m.addamount = nil
+}
+
+// Amount returns the value of the "amount" field in the mutation.
+func (m *InstitutionBalanceLogMutation) Amount() (r int64, exists bool) {
+	v := m.amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAmount returns the old "amount" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
+	}
+	return oldValue.Amount, nil
+}
+
+// AddAmount adds i to the "amount" field.
+func (m *InstitutionBalanceLogMutation) AddAmount(i int64) {
+	if m.addamount != nil {
+		*m.addamount += i
+	} else {
+		m.addamount = &i
+	}
+}
+
+// AddedAmount returns the value that was added to the "amount" field in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedAmount() (r int64, exists bool) {
+	v := m.addamount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAmount resets all changes to the "amount" field.
+func (m *InstitutionBalanceLogMutation) ResetAmount() {
+	m.amount = nil
+	m.addamount = nil
+}
+
+// SetPendingBefore sets the "pending_before" field.
+func (m *InstitutionBalanceLogMutation) SetPendingBefore(i int64) {
+	m.pending_before = &i
+	m.addpending_before = nil
+}
+
+// PendingBefore returns the value of the "pending_before" field in the mutation.
+func (m *InstitutionBalanceLogMutation) PendingBefore() (r int64, exists bool) {
+	v := m.pending_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPendingBefore returns the old "pending_before" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldPendingBefore(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPendingBefore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPendingBefore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPendingBefore: %w", err)
+	}
+	return oldValue.PendingBefore, nil
+}
+
+// AddPendingBefore adds i to the "pending_before" field.
+func (m *InstitutionBalanceLogMutation) AddPendingBefore(i int64) {
+	if m.addpending_before != nil {
+		*m.addpending_before += i
+	} else {
+		m.addpending_before = &i
+	}
+}
+
+// AddedPendingBefore returns the value that was added to the "pending_before" field in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedPendingBefore() (r int64, exists bool) {
+	v := m.addpending_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPendingBefore resets all changes to the "pending_before" field.
+func (m *InstitutionBalanceLogMutation) ResetPendingBefore() {
+	m.pending_before = nil
+	m.addpending_before = nil
+}
+
+// SetPendingAfter sets the "pending_after" field.
+func (m *InstitutionBalanceLogMutation) SetPendingAfter(i int64) {
+	m.pending_after = &i
+	m.addpending_after = nil
+}
+
+// PendingAfter returns the value of the "pending_after" field in the mutation.
+func (m *InstitutionBalanceLogMutation) PendingAfter() (r int64, exists bool) {
+	v := m.pending_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPendingAfter returns the old "pending_after" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldPendingAfter(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPendingAfter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPendingAfter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPendingAfter: %w", err)
+	}
+	return oldValue.PendingAfter, nil
+}
+
+// AddPendingAfter adds i to the "pending_after" field.
+func (m *InstitutionBalanceLogMutation) AddPendingAfter(i int64) {
+	if m.addpending_after != nil {
+		*m.addpending_after += i
+	} else {
+		m.addpending_after = &i
+	}
+}
+
+// AddedPendingAfter returns the value that was added to the "pending_after" field in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedPendingAfter() (r int64, exists bool) {
+	v := m.addpending_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPendingAfter resets all changes to the "pending_after" field.
+func (m *InstitutionBalanceLogMutation) ResetPendingAfter() {
+	m.pending_after = nil
+	m.addpending_after = nil
+}
+
+// SetAvailableBefore sets the "available_before" field.
+func (m *InstitutionBalanceLogMutation) SetAvailableBefore(i int64) {
+	m.available_before = &i
+	m.addavailable_before = nil
+}
+
+// AvailableBefore returns the value of the "available_before" field in the mutation.
+func (m *InstitutionBalanceLogMutation) AvailableBefore() (r int64, exists bool) {
+	v := m.available_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAvailableBefore returns the old "available_before" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldAvailableBefore(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAvailableBefore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAvailableBefore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAvailableBefore: %w", err)
+	}
+	return oldValue.AvailableBefore, nil
+}
+
+// AddAvailableBefore adds i to the "available_before" field.
+func (m *InstitutionBalanceLogMutation) AddAvailableBefore(i int64) {
+	if m.addavailable_before != nil {
+		*m.addavailable_before += i
+	} else {
+		m.addavailable_before = &i
+	}
+}
+
+// AddedAvailableBefore returns the value that was added to the "available_before" field in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedAvailableBefore() (r int64, exists bool) {
+	v := m.addavailable_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAvailableBefore resets all changes to the "available_before" field.
+func (m *InstitutionBalanceLogMutation) ResetAvailableBefore() {
+	m.available_before = nil
+	m.addavailable_before = nil
+}
+
+// SetAvailableAfter sets the "available_after" field.
+func (m *InstitutionBalanceLogMutation) SetAvailableAfter(i int64) {
+	m.available_after = &i
+	m.addavailable_after = nil
+}
+
+// AvailableAfter returns the value of the "available_after" field in the mutation.
+func (m *InstitutionBalanceLogMutation) AvailableAfter() (r int64, exists bool) {
+	v := m.available_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAvailableAfter returns the old "available_after" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldAvailableAfter(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAvailableAfter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAvailableAfter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAvailableAfter: %w", err)
+	}
+	return oldValue.AvailableAfter, nil
+}
+
+// AddAvailableAfter adds i to the "available_after" field.
+func (m *InstitutionBalanceLogMutation) AddAvailableAfter(i int64) {
+	if m.addavailable_after != nil {
+		*m.addavailable_after += i
+	} else {
+		m.addavailable_after = &i
+	}
+}
+
+// AddedAvailableAfter returns the value that was added to the "available_after" field in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedAvailableAfter() (r int64, exists bool) {
+	v := m.addavailable_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAvailableAfter resets all changes to the "available_after" field.
+func (m *InstitutionBalanceLogMutation) ResetAvailableAfter() {
+	m.available_after = nil
+	m.addavailable_after = nil
+}
+
+// SetWithdrawingBefore sets the "withdrawing_before" field.
+func (m *InstitutionBalanceLogMutation) SetWithdrawingBefore(i int64) {
+	m.withdrawing_before = &i
+	m.addwithdrawing_before = nil
+}
+
+// WithdrawingBefore returns the value of the "withdrawing_before" field in the mutation.
+func (m *InstitutionBalanceLogMutation) WithdrawingBefore() (r int64, exists bool) {
+	v := m.withdrawing_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWithdrawingBefore returns the old "withdrawing_before" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldWithdrawingBefore(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWithdrawingBefore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWithdrawingBefore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWithdrawingBefore: %w", err)
+	}
+	return oldValue.WithdrawingBefore, nil
+}
+
+// AddWithdrawingBefore adds i to the "withdrawing_before" field.
+func (m *InstitutionBalanceLogMutation) AddWithdrawingBefore(i int64) {
+	if m.addwithdrawing_before != nil {
+		*m.addwithdrawing_before += i
+	} else {
+		m.addwithdrawing_before = &i
+	}
+}
+
+// AddedWithdrawingBefore returns the value that was added to the "withdrawing_before" field in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedWithdrawingBefore() (r int64, exists bool) {
+	v := m.addwithdrawing_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWithdrawingBefore resets all changes to the "withdrawing_before" field.
+func (m *InstitutionBalanceLogMutation) ResetWithdrawingBefore() {
+	m.withdrawing_before = nil
+	m.addwithdrawing_before = nil
+}
+
+// SetWithdrawingAfter sets the "withdrawing_after" field.
+func (m *InstitutionBalanceLogMutation) SetWithdrawingAfter(i int64) {
+	m.withdrawing_after = &i
+	m.addwithdrawing_after = nil
+}
+
+// WithdrawingAfter returns the value of the "withdrawing_after" field in the mutation.
+func (m *InstitutionBalanceLogMutation) WithdrawingAfter() (r int64, exists bool) {
+	v := m.withdrawing_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWithdrawingAfter returns the old "withdrawing_after" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldWithdrawingAfter(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWithdrawingAfter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWithdrawingAfter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWithdrawingAfter: %w", err)
+	}
+	return oldValue.WithdrawingAfter, nil
+}
+
+// AddWithdrawingAfter adds i to the "withdrawing_after" field.
+func (m *InstitutionBalanceLogMutation) AddWithdrawingAfter(i int64) {
+	if m.addwithdrawing_after != nil {
+		*m.addwithdrawing_after += i
+	} else {
+		m.addwithdrawing_after = &i
+	}
+}
+
+// AddedWithdrawingAfter returns the value that was added to the "withdrawing_after" field in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedWithdrawingAfter() (r int64, exists bool) {
+	v := m.addwithdrawing_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWithdrawingAfter resets all changes to the "withdrawing_after" field.
+func (m *InstitutionBalanceLogMutation) ResetWithdrawingAfter() {
+	m.withdrawing_after = nil
+	m.addwithdrawing_after = nil
+}
+
+// SetRefType sets the "ref_type" field.
+func (m *InstitutionBalanceLogMutation) SetRefType(s string) {
+	m.ref_type = &s
+}
+
+// RefType returns the value of the "ref_type" field in the mutation.
+func (m *InstitutionBalanceLogMutation) RefType() (r string, exists bool) {
+	v := m.ref_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRefType returns the old "ref_type" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldRefType(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRefType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRefType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefType: %w", err)
+	}
+	return oldValue.RefType, nil
+}
+
+// ClearRefType clears the value of the "ref_type" field.
+func (m *InstitutionBalanceLogMutation) ClearRefType() {
+	m.ref_type = nil
+	m.clearedFields[institutionbalancelog.FieldRefType] = struct{}{}
+}
+
+// RefTypeCleared returns if the "ref_type" field was cleared in this mutation.
+func (m *InstitutionBalanceLogMutation) RefTypeCleared() bool {
+	_, ok := m.clearedFields[institutionbalancelog.FieldRefType]
+	return ok
+}
+
+// ResetRefType resets all changes to the "ref_type" field.
+func (m *InstitutionBalanceLogMutation) ResetRefType() {
+	m.ref_type = nil
+	delete(m.clearedFields, institutionbalancelog.FieldRefType)
+}
+
+// SetRefID sets the "ref_id" field.
+func (m *InstitutionBalanceLogMutation) SetRefID(u uuid.UUID) {
+	m.ref_id = &u
+}
+
+// RefID returns the value of the "ref_id" field in the mutation.
+func (m *InstitutionBalanceLogMutation) RefID() (r uuid.UUID, exists bool) {
+	v := m.ref_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRefID returns the old "ref_id" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldRefID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRefID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRefID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefID: %w", err)
+	}
+	return oldValue.RefID, nil
+}
+
+// ClearRefID clears the value of the "ref_id" field.
+func (m *InstitutionBalanceLogMutation) ClearRefID() {
+	m.ref_id = nil
+	m.clearedFields[institutionbalancelog.FieldRefID] = struct{}{}
+}
+
+// RefIDCleared returns if the "ref_id" field was cleared in this mutation.
+func (m *InstitutionBalanceLogMutation) RefIDCleared() bool {
+	_, ok := m.clearedFields[institutionbalancelog.FieldRefID]
+	return ok
+}
+
+// ResetRefID resets all changes to the "ref_id" field.
+func (m *InstitutionBalanceLogMutation) ResetRefID() {
+	m.ref_id = nil
+	delete(m.clearedFields, institutionbalancelog.FieldRefID)
+}
+
+// SetIdempotencyKey sets the "idempotency_key" field.
+func (m *InstitutionBalanceLogMutation) SetIdempotencyKey(s string) {
+	m.idempotency_key = &s
+}
+
+// IdempotencyKey returns the value of the "idempotency_key" field in the mutation.
+func (m *InstitutionBalanceLogMutation) IdempotencyKey() (r string, exists bool) {
+	v := m.idempotency_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIdempotencyKey returns the old "idempotency_key" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldIdempotencyKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIdempotencyKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIdempotencyKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIdempotencyKey: %w", err)
+	}
+	return oldValue.IdempotencyKey, nil
+}
+
+// ResetIdempotencyKey resets all changes to the "idempotency_key" field.
+func (m *InstitutionBalanceLogMutation) ResetIdempotencyKey() {
+	m.idempotency_key = nil
+}
+
+// SetOperatorAdminID sets the "operator_admin_id" field.
+func (m *InstitutionBalanceLogMutation) SetOperatorAdminID(u uuid.UUID) {
+	m.operator_admin_id = &u
+}
+
+// OperatorAdminID returns the value of the "operator_admin_id" field in the mutation.
+func (m *InstitutionBalanceLogMutation) OperatorAdminID() (r uuid.UUID, exists bool) {
+	v := m.operator_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorAdminID returns the old "operator_admin_id" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldOperatorAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorAdminID: %w", err)
+	}
+	return oldValue.OperatorAdminID, nil
+}
+
+// ClearOperatorAdminID clears the value of the "operator_admin_id" field.
+func (m *InstitutionBalanceLogMutation) ClearOperatorAdminID() {
+	m.operator_admin_id = nil
+	m.clearedFields[institutionbalancelog.FieldOperatorAdminID] = struct{}{}
+}
+
+// OperatorAdminIDCleared returns if the "operator_admin_id" field was cleared in this mutation.
+func (m *InstitutionBalanceLogMutation) OperatorAdminIDCleared() bool {
+	_, ok := m.clearedFields[institutionbalancelog.FieldOperatorAdminID]
+	return ok
+}
+
+// ResetOperatorAdminID resets all changes to the "operator_admin_id" field.
+func (m *InstitutionBalanceLogMutation) ResetOperatorAdminID() {
+	m.operator_admin_id = nil
+	delete(m.clearedFields, institutionbalancelog.FieldOperatorAdminID)
+}
+
+// SetRemark sets the "remark" field.
+func (m *InstitutionBalanceLogMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *InstitutionBalanceLogMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldRemark(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ClearRemark clears the value of the "remark" field.
+func (m *InstitutionBalanceLogMutation) ClearRemark() {
+	m.remark = nil
+	m.clearedFields[institutionbalancelog.FieldRemark] = struct{}{}
+}
+
+// RemarkCleared returns if the "remark" field was cleared in this mutation.
+func (m *InstitutionBalanceLogMutation) RemarkCleared() bool {
+	_, ok := m.clearedFields[institutionbalancelog.FieldRemark]
+	return ok
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *InstitutionBalanceLogMutation) ResetRemark() {
+	m.remark = nil
+	delete(m.clearedFields, institutionbalancelog.FieldRemark)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *InstitutionBalanceLogMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *InstitutionBalanceLogMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the InstitutionBalanceLog entity.
+// If the InstitutionBalanceLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionBalanceLogMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *InstitutionBalanceLogMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the InstitutionBalanceLogMutation builder.
+func (m *InstitutionBalanceLogMutation) Where(ps ...predicate.InstitutionBalanceLog) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InstitutionBalanceLogMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InstitutionBalanceLogMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.InstitutionBalanceLog, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InstitutionBalanceLogMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InstitutionBalanceLogMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (InstitutionBalanceLog).
+func (m *InstitutionBalanceLogMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InstitutionBalanceLogMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.institution_id != nil {
+		fields = append(fields, institutionbalancelog.FieldInstitutionID)
+	}
+	if m._type != nil {
+		fields = append(fields, institutionbalancelog.FieldType)
+	}
+	if m.amount != nil {
+		fields = append(fields, institutionbalancelog.FieldAmount)
+	}
+	if m.pending_before != nil {
+		fields = append(fields, institutionbalancelog.FieldPendingBefore)
+	}
+	if m.pending_after != nil {
+		fields = append(fields, institutionbalancelog.FieldPendingAfter)
+	}
+	if m.available_before != nil {
+		fields = append(fields, institutionbalancelog.FieldAvailableBefore)
+	}
+	if m.available_after != nil {
+		fields = append(fields, institutionbalancelog.FieldAvailableAfter)
+	}
+	if m.withdrawing_before != nil {
+		fields = append(fields, institutionbalancelog.FieldWithdrawingBefore)
+	}
+	if m.withdrawing_after != nil {
+		fields = append(fields, institutionbalancelog.FieldWithdrawingAfter)
+	}
+	if m.ref_type != nil {
+		fields = append(fields, institutionbalancelog.FieldRefType)
+	}
+	if m.ref_id != nil {
+		fields = append(fields, institutionbalancelog.FieldRefID)
+	}
+	if m.idempotency_key != nil {
+		fields = append(fields, institutionbalancelog.FieldIdempotencyKey)
+	}
+	if m.operator_admin_id != nil {
+		fields = append(fields, institutionbalancelog.FieldOperatorAdminID)
+	}
+	if m.remark != nil {
+		fields = append(fields, institutionbalancelog.FieldRemark)
+	}
+	if m.created_at != nil {
+		fields = append(fields, institutionbalancelog.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InstitutionBalanceLogMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case institutionbalancelog.FieldInstitutionID:
+		return m.InstitutionID()
+	case institutionbalancelog.FieldType:
+		return m.GetType()
+	case institutionbalancelog.FieldAmount:
+		return m.Amount()
+	case institutionbalancelog.FieldPendingBefore:
+		return m.PendingBefore()
+	case institutionbalancelog.FieldPendingAfter:
+		return m.PendingAfter()
+	case institutionbalancelog.FieldAvailableBefore:
+		return m.AvailableBefore()
+	case institutionbalancelog.FieldAvailableAfter:
+		return m.AvailableAfter()
+	case institutionbalancelog.FieldWithdrawingBefore:
+		return m.WithdrawingBefore()
+	case institutionbalancelog.FieldWithdrawingAfter:
+		return m.WithdrawingAfter()
+	case institutionbalancelog.FieldRefType:
+		return m.RefType()
+	case institutionbalancelog.FieldRefID:
+		return m.RefID()
+	case institutionbalancelog.FieldIdempotencyKey:
+		return m.IdempotencyKey()
+	case institutionbalancelog.FieldOperatorAdminID:
+		return m.OperatorAdminID()
+	case institutionbalancelog.FieldRemark:
+		return m.Remark()
+	case institutionbalancelog.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InstitutionBalanceLogMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case institutionbalancelog.FieldInstitutionID:
+		return m.OldInstitutionID(ctx)
+	case institutionbalancelog.FieldType:
+		return m.OldType(ctx)
+	case institutionbalancelog.FieldAmount:
+		return m.OldAmount(ctx)
+	case institutionbalancelog.FieldPendingBefore:
+		return m.OldPendingBefore(ctx)
+	case institutionbalancelog.FieldPendingAfter:
+		return m.OldPendingAfter(ctx)
+	case institutionbalancelog.FieldAvailableBefore:
+		return m.OldAvailableBefore(ctx)
+	case institutionbalancelog.FieldAvailableAfter:
+		return m.OldAvailableAfter(ctx)
+	case institutionbalancelog.FieldWithdrawingBefore:
+		return m.OldWithdrawingBefore(ctx)
+	case institutionbalancelog.FieldWithdrawingAfter:
+		return m.OldWithdrawingAfter(ctx)
+	case institutionbalancelog.FieldRefType:
+		return m.OldRefType(ctx)
+	case institutionbalancelog.FieldRefID:
+		return m.OldRefID(ctx)
+	case institutionbalancelog.FieldIdempotencyKey:
+		return m.OldIdempotencyKey(ctx)
+	case institutionbalancelog.FieldOperatorAdminID:
+		return m.OldOperatorAdminID(ctx)
+	case institutionbalancelog.FieldRemark:
+		return m.OldRemark(ctx)
+	case institutionbalancelog.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown InstitutionBalanceLog field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InstitutionBalanceLogMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case institutionbalancelog.FieldInstitutionID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstitutionID(v)
+		return nil
+	case institutionbalancelog.FieldType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetType(v)
+		return nil
+	case institutionbalancelog.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAmount(v)
+		return nil
+	case institutionbalancelog.FieldPendingBefore:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPendingBefore(v)
+		return nil
+	case institutionbalancelog.FieldPendingAfter:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPendingAfter(v)
+		return nil
+	case institutionbalancelog.FieldAvailableBefore:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAvailableBefore(v)
+		return nil
+	case institutionbalancelog.FieldAvailableAfter:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAvailableAfter(v)
+		return nil
+	case institutionbalancelog.FieldWithdrawingBefore:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWithdrawingBefore(v)
+		return nil
+	case institutionbalancelog.FieldWithdrawingAfter:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWithdrawingAfter(v)
+		return nil
+	case institutionbalancelog.FieldRefType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRefType(v)
+		return nil
+	case institutionbalancelog.FieldRefID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRefID(v)
+		return nil
+	case institutionbalancelog.FieldIdempotencyKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIdempotencyKey(v)
+		return nil
+	case institutionbalancelog.FieldOperatorAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorAdminID(v)
+		return nil
+	case institutionbalancelog.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case institutionbalancelog.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionBalanceLog field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InstitutionBalanceLogMutation) AddedFields() []string {
+	var fields []string
+	if m.addamount != nil {
+		fields = append(fields, institutionbalancelog.FieldAmount)
+	}
+	if m.addpending_before != nil {
+		fields = append(fields, institutionbalancelog.FieldPendingBefore)
+	}
+	if m.addpending_after != nil {
+		fields = append(fields, institutionbalancelog.FieldPendingAfter)
+	}
+	if m.addavailable_before != nil {
+		fields = append(fields, institutionbalancelog.FieldAvailableBefore)
+	}
+	if m.addavailable_after != nil {
+		fields = append(fields, institutionbalancelog.FieldAvailableAfter)
+	}
+	if m.addwithdrawing_before != nil {
+		fields = append(fields, institutionbalancelog.FieldWithdrawingBefore)
+	}
+	if m.addwithdrawing_after != nil {
+		fields = append(fields, institutionbalancelog.FieldWithdrawingAfter)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InstitutionBalanceLogMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case institutionbalancelog.FieldAmount:
+		return m.AddedAmount()
+	case institutionbalancelog.FieldPendingBefore:
+		return m.AddedPendingBefore()
+	case institutionbalancelog.FieldPendingAfter:
+		return m.AddedPendingAfter()
+	case institutionbalancelog.FieldAvailableBefore:
+		return m.AddedAvailableBefore()
+	case institutionbalancelog.FieldAvailableAfter:
+		return m.AddedAvailableAfter()
+	case institutionbalancelog.FieldWithdrawingBefore:
+		return m.AddedWithdrawingBefore()
+	case institutionbalancelog.FieldWithdrawingAfter:
+		return m.AddedWithdrawingAfter()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InstitutionBalanceLogMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case institutionbalancelog.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAmount(v)
+		return nil
+	case institutionbalancelog.FieldPendingBefore:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPendingBefore(v)
+		return nil
+	case institutionbalancelog.FieldPendingAfter:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPendingAfter(v)
+		return nil
+	case institutionbalancelog.FieldAvailableBefore:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAvailableBefore(v)
+		return nil
+	case institutionbalancelog.FieldAvailableAfter:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAvailableAfter(v)
+		return nil
+	case institutionbalancelog.FieldWithdrawingBefore:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWithdrawingBefore(v)
+		return nil
+	case institutionbalancelog.FieldWithdrawingAfter:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWithdrawingAfter(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionBalanceLog numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InstitutionBalanceLogMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(institutionbalancelog.FieldRefType) {
+		fields = append(fields, institutionbalancelog.FieldRefType)
+	}
+	if m.FieldCleared(institutionbalancelog.FieldRefID) {
+		fields = append(fields, institutionbalancelog.FieldRefID)
+	}
+	if m.FieldCleared(institutionbalancelog.FieldOperatorAdminID) {
+		fields = append(fields, institutionbalancelog.FieldOperatorAdminID)
+	}
+	if m.FieldCleared(institutionbalancelog.FieldRemark) {
+		fields = append(fields, institutionbalancelog.FieldRemark)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InstitutionBalanceLogMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InstitutionBalanceLogMutation) ClearField(name string) error {
+	switch name {
+	case institutionbalancelog.FieldRefType:
+		m.ClearRefType()
+		return nil
+	case institutionbalancelog.FieldRefID:
+		m.ClearRefID()
+		return nil
+	case institutionbalancelog.FieldOperatorAdminID:
+		m.ClearOperatorAdminID()
+		return nil
+	case institutionbalancelog.FieldRemark:
+		m.ClearRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionBalanceLog nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InstitutionBalanceLogMutation) ResetField(name string) error {
+	switch name {
+	case institutionbalancelog.FieldInstitutionID:
+		m.ResetInstitutionID()
+		return nil
+	case institutionbalancelog.FieldType:
+		m.ResetType()
+		return nil
+	case institutionbalancelog.FieldAmount:
+		m.ResetAmount()
+		return nil
+	case institutionbalancelog.FieldPendingBefore:
+		m.ResetPendingBefore()
+		return nil
+	case institutionbalancelog.FieldPendingAfter:
+		m.ResetPendingAfter()
+		return nil
+	case institutionbalancelog.FieldAvailableBefore:
+		m.ResetAvailableBefore()
+		return nil
+	case institutionbalancelog.FieldAvailableAfter:
+		m.ResetAvailableAfter()
+		return nil
+	case institutionbalancelog.FieldWithdrawingBefore:
+		m.ResetWithdrawingBefore()
+		return nil
+	case institutionbalancelog.FieldWithdrawingAfter:
+		m.ResetWithdrawingAfter()
+		return nil
+	case institutionbalancelog.FieldRefType:
+		m.ResetRefType()
+		return nil
+	case institutionbalancelog.FieldRefID:
+		m.ResetRefID()
+		return nil
+	case institutionbalancelog.FieldIdempotencyKey:
+		m.ResetIdempotencyKey()
+		return nil
+	case institutionbalancelog.FieldOperatorAdminID:
+		m.ResetOperatorAdminID()
+		return nil
+	case institutionbalancelog.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case institutionbalancelog.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionBalanceLog field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InstitutionBalanceLogMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InstitutionBalanceLogMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InstitutionBalanceLogMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InstitutionBalanceLogMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InstitutionBalanceLogMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InstitutionBalanceLogMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown InstitutionBalanceLog unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InstitutionBalanceLogMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown InstitutionBalanceLog edge %s", name)
 }
 
 // InstitutionCommissionMutation represents an operation that mutates the InstitutionCommission nodes in the graph.

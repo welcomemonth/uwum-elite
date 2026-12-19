@@ -25,6 +25,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institution"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionaccount"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionbalance"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionbalancelog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioncommission"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioneventrate"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
@@ -126,6 +128,8 @@ func checkColumn(t, c string) error {
 			finalqualification.Table:       finalqualification.ValidColumn,
 			institution.Table:              institution.ValidColumn,
 			institutionaccount.Table:       institutionaccount.ValidColumn,
+			institutionbalance.Table:       institutionbalance.ValidColumn,
+			institutionbalancelog.Table:    institutionbalancelog.ValidColumn,
 			institutioncommission.Table:    institutioncommission.ValidColumn,
 			institutioneventrate.Table:     institutioneventrate.ValidColumn,
 			institutionpayoutaccount.Table: institutionpayoutaccount.ValidColumn,

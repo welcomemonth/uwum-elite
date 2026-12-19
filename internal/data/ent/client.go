@@ -28,6 +28,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institution"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionaccount"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionbalance"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionbalancelog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioncommission"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioneventrate"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
@@ -91,6 +93,10 @@ type Client struct {
 	Institution *InstitutionClient
 	// InstitutionAccount is the client for interacting with the InstitutionAccount builders.
 	InstitutionAccount *InstitutionAccountClient
+	// InstitutionBalance is the client for interacting with the InstitutionBalance builders.
+	InstitutionBalance *InstitutionBalanceClient
+	// InstitutionBalanceLog is the client for interacting with the InstitutionBalanceLog builders.
+	InstitutionBalanceLog *InstitutionBalanceLogClient
 	// InstitutionCommission is the client for interacting with the InstitutionCommission builders.
 	InstitutionCommission *InstitutionCommissionClient
 	// InstitutionEventRate is the client for interacting with the InstitutionEventRate builders.
@@ -171,6 +177,8 @@ func (c *Client) init() {
 	c.FinalQualification = NewFinalQualificationClient(c.config)
 	c.Institution = NewInstitutionClient(c.config)
 	c.InstitutionAccount = NewInstitutionAccountClient(c.config)
+	c.InstitutionBalance = NewInstitutionBalanceClient(c.config)
+	c.InstitutionBalanceLog = NewInstitutionBalanceLogClient(c.config)
 	c.InstitutionCommission = NewInstitutionCommissionClient(c.config)
 	c.InstitutionEventRate = NewInstitutionEventRateClient(c.config)
 	c.InstitutionPayoutAccount = NewInstitutionPayoutAccountClient(c.config)
@@ -304,6 +312,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		FinalQualification:       NewFinalQualificationClient(cfg),
 		Institution:              NewInstitutionClient(cfg),
 		InstitutionAccount:       NewInstitutionAccountClient(cfg),
+		InstitutionBalance:       NewInstitutionBalanceClient(cfg),
+		InstitutionBalanceLog:    NewInstitutionBalanceLogClient(cfg),
 		InstitutionCommission:    NewInstitutionCommissionClient(cfg),
 		InstitutionEventRate:     NewInstitutionEventRateClient(cfg),
 		InstitutionPayoutAccount: NewInstitutionPayoutAccountClient(cfg),
@@ -364,6 +374,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		FinalQualification:       NewFinalQualificationClient(cfg),
 		Institution:              NewInstitutionClient(cfg),
 		InstitutionAccount:       NewInstitutionAccountClient(cfg),
+		InstitutionBalance:       NewInstitutionBalanceClient(cfg),
+		InstitutionBalanceLog:    NewInstitutionBalanceLogClient(cfg),
 		InstitutionCommission:    NewInstitutionCommissionClient(cfg),
 		InstitutionEventRate:     NewInstitutionEventRateClient(cfg),
 		InstitutionPayoutAccount: NewInstitutionPayoutAccountClient(cfg),
@@ -424,12 +436,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AddOnService, c.Admin, c.AdminLog, c.AudioReviewItem, c.AudioReviewSession,
 		c.Board, c.CSTicket, c.Event, c.EventGroup, c.EventStudentInstitution,
 		c.FinalQualification, c.Institution, c.InstitutionAccount,
-		c.InstitutionCommission, c.InstitutionEventRate, c.InstitutionPayoutAccount,
-		c.InstitutionPoint, c.InstitutionStudentClaim, c.LotteryEntry, c.LotteryGroup,
-		c.LotterySession, c.MaterialContact, c.MessageLog, c.Order, c.OrderItem,
-		c.Payment, c.Player, c.PlayerPoint, c.Prize, c.PublicLink, c.RefundTicket,
-		c.Registration, c.RegistrationForm, c.RegistrationMaterial, c.Result,
-		c.ResultScore, c.Season, c.Settings, c.User, c.UserWechatIdentity, c.Waitlist,
+		c.InstitutionBalance, c.InstitutionBalanceLog, c.InstitutionCommission,
+		c.InstitutionEventRate, c.InstitutionPayoutAccount, c.InstitutionPoint,
+		c.InstitutionStudentClaim, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
+		c.MaterialContact, c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player,
+		c.PlayerPoint, c.Prize, c.PublicLink, c.RefundTicket, c.Registration,
+		c.RegistrationForm, c.RegistrationMaterial, c.Result, c.ResultScore, c.Season,
+		c.Settings, c.User, c.UserWechatIdentity, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -442,12 +455,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AddOnService, c.Admin, c.AdminLog, c.AudioReviewItem, c.AudioReviewSession,
 		c.Board, c.CSTicket, c.Event, c.EventGroup, c.EventStudentInstitution,
 		c.FinalQualification, c.Institution, c.InstitutionAccount,
-		c.InstitutionCommission, c.InstitutionEventRate, c.InstitutionPayoutAccount,
-		c.InstitutionPoint, c.InstitutionStudentClaim, c.LotteryEntry, c.LotteryGroup,
-		c.LotterySession, c.MaterialContact, c.MessageLog, c.Order, c.OrderItem,
-		c.Payment, c.Player, c.PlayerPoint, c.Prize, c.PublicLink, c.RefundTicket,
-		c.Registration, c.RegistrationForm, c.RegistrationMaterial, c.Result,
-		c.ResultScore, c.Season, c.Settings, c.User, c.UserWechatIdentity, c.Waitlist,
+		c.InstitutionBalance, c.InstitutionBalanceLog, c.InstitutionCommission,
+		c.InstitutionEventRate, c.InstitutionPayoutAccount, c.InstitutionPoint,
+		c.InstitutionStudentClaim, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
+		c.MaterialContact, c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player,
+		c.PlayerPoint, c.Prize, c.PublicLink, c.RefundTicket, c.Registration,
+		c.RegistrationForm, c.RegistrationMaterial, c.Result, c.ResultScore, c.Season,
+		c.Settings, c.User, c.UserWechatIdentity, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -482,6 +496,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Institution.mutate(ctx, m)
 	case *InstitutionAccountMutation:
 		return c.InstitutionAccount.mutate(ctx, m)
+	case *InstitutionBalanceMutation:
+		return c.InstitutionBalance.mutate(ctx, m)
+	case *InstitutionBalanceLogMutation:
+		return c.InstitutionBalanceLog.mutate(ctx, m)
 	case *InstitutionCommissionMutation:
 		return c.InstitutionCommission.mutate(ctx, m)
 	case *InstitutionEventRateMutation:
@@ -2269,6 +2287,272 @@ func (c *InstitutionAccountClient) mutate(ctx context.Context, m *InstitutionAcc
 		return (&InstitutionAccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown InstitutionAccount mutation op: %q", m.Op())
+	}
+}
+
+// InstitutionBalanceClient is a client for the InstitutionBalance schema.
+type InstitutionBalanceClient struct {
+	config
+}
+
+// NewInstitutionBalanceClient returns a client for the InstitutionBalance from the given config.
+func NewInstitutionBalanceClient(c config) *InstitutionBalanceClient {
+	return &InstitutionBalanceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `institutionbalance.Hooks(f(g(h())))`.
+func (c *InstitutionBalanceClient) Use(hooks ...Hook) {
+	c.hooks.InstitutionBalance = append(c.hooks.InstitutionBalance, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `institutionbalance.Intercept(f(g(h())))`.
+func (c *InstitutionBalanceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InstitutionBalance = append(c.inters.InstitutionBalance, interceptors...)
+}
+
+// Create returns a builder for creating a InstitutionBalance entity.
+func (c *InstitutionBalanceClient) Create() *InstitutionBalanceCreate {
+	mutation := newInstitutionBalanceMutation(c.config, OpCreate)
+	return &InstitutionBalanceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InstitutionBalance entities.
+func (c *InstitutionBalanceClient) CreateBulk(builders ...*InstitutionBalanceCreate) *InstitutionBalanceCreateBulk {
+	return &InstitutionBalanceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InstitutionBalanceClient) MapCreateBulk(slice any, setFunc func(*InstitutionBalanceCreate, int)) *InstitutionBalanceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InstitutionBalanceCreateBulk{err: fmt.Errorf("calling to InstitutionBalanceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InstitutionBalanceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InstitutionBalanceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InstitutionBalance.
+func (c *InstitutionBalanceClient) Update() *InstitutionBalanceUpdate {
+	mutation := newInstitutionBalanceMutation(c.config, OpUpdate)
+	return &InstitutionBalanceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InstitutionBalanceClient) UpdateOne(_m *InstitutionBalance) *InstitutionBalanceUpdateOne {
+	mutation := newInstitutionBalanceMutation(c.config, OpUpdateOne, withInstitutionBalance(_m))
+	return &InstitutionBalanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InstitutionBalanceClient) UpdateOneID(id uuid.UUID) *InstitutionBalanceUpdateOne {
+	mutation := newInstitutionBalanceMutation(c.config, OpUpdateOne, withInstitutionBalanceID(id))
+	return &InstitutionBalanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InstitutionBalance.
+func (c *InstitutionBalanceClient) Delete() *InstitutionBalanceDelete {
+	mutation := newInstitutionBalanceMutation(c.config, OpDelete)
+	return &InstitutionBalanceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InstitutionBalanceClient) DeleteOne(_m *InstitutionBalance) *InstitutionBalanceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InstitutionBalanceClient) DeleteOneID(id uuid.UUID) *InstitutionBalanceDeleteOne {
+	builder := c.Delete().Where(institutionbalance.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InstitutionBalanceDeleteOne{builder}
+}
+
+// Query returns a query builder for InstitutionBalance.
+func (c *InstitutionBalanceClient) Query() *InstitutionBalanceQuery {
+	return &InstitutionBalanceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInstitutionBalance},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InstitutionBalance entity by its id.
+func (c *InstitutionBalanceClient) Get(ctx context.Context, id uuid.UUID) (*InstitutionBalance, error) {
+	return c.Query().Where(institutionbalance.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InstitutionBalanceClient) GetX(ctx context.Context, id uuid.UUID) *InstitutionBalance {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *InstitutionBalanceClient) Hooks() []Hook {
+	return c.hooks.InstitutionBalance
+}
+
+// Interceptors returns the client interceptors.
+func (c *InstitutionBalanceClient) Interceptors() []Interceptor {
+	return c.inters.InstitutionBalance
+}
+
+func (c *InstitutionBalanceClient) mutate(ctx context.Context, m *InstitutionBalanceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InstitutionBalanceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InstitutionBalanceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InstitutionBalanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InstitutionBalanceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InstitutionBalance mutation op: %q", m.Op())
+	}
+}
+
+// InstitutionBalanceLogClient is a client for the InstitutionBalanceLog schema.
+type InstitutionBalanceLogClient struct {
+	config
+}
+
+// NewInstitutionBalanceLogClient returns a client for the InstitutionBalanceLog from the given config.
+func NewInstitutionBalanceLogClient(c config) *InstitutionBalanceLogClient {
+	return &InstitutionBalanceLogClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `institutionbalancelog.Hooks(f(g(h())))`.
+func (c *InstitutionBalanceLogClient) Use(hooks ...Hook) {
+	c.hooks.InstitutionBalanceLog = append(c.hooks.InstitutionBalanceLog, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `institutionbalancelog.Intercept(f(g(h())))`.
+func (c *InstitutionBalanceLogClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InstitutionBalanceLog = append(c.inters.InstitutionBalanceLog, interceptors...)
+}
+
+// Create returns a builder for creating a InstitutionBalanceLog entity.
+func (c *InstitutionBalanceLogClient) Create() *InstitutionBalanceLogCreate {
+	mutation := newInstitutionBalanceLogMutation(c.config, OpCreate)
+	return &InstitutionBalanceLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InstitutionBalanceLog entities.
+func (c *InstitutionBalanceLogClient) CreateBulk(builders ...*InstitutionBalanceLogCreate) *InstitutionBalanceLogCreateBulk {
+	return &InstitutionBalanceLogCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InstitutionBalanceLogClient) MapCreateBulk(slice any, setFunc func(*InstitutionBalanceLogCreate, int)) *InstitutionBalanceLogCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InstitutionBalanceLogCreateBulk{err: fmt.Errorf("calling to InstitutionBalanceLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InstitutionBalanceLogCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InstitutionBalanceLogCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InstitutionBalanceLog.
+func (c *InstitutionBalanceLogClient) Update() *InstitutionBalanceLogUpdate {
+	mutation := newInstitutionBalanceLogMutation(c.config, OpUpdate)
+	return &InstitutionBalanceLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InstitutionBalanceLogClient) UpdateOne(_m *InstitutionBalanceLog) *InstitutionBalanceLogUpdateOne {
+	mutation := newInstitutionBalanceLogMutation(c.config, OpUpdateOne, withInstitutionBalanceLog(_m))
+	return &InstitutionBalanceLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InstitutionBalanceLogClient) UpdateOneID(id uuid.UUID) *InstitutionBalanceLogUpdateOne {
+	mutation := newInstitutionBalanceLogMutation(c.config, OpUpdateOne, withInstitutionBalanceLogID(id))
+	return &InstitutionBalanceLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InstitutionBalanceLog.
+func (c *InstitutionBalanceLogClient) Delete() *InstitutionBalanceLogDelete {
+	mutation := newInstitutionBalanceLogMutation(c.config, OpDelete)
+	return &InstitutionBalanceLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InstitutionBalanceLogClient) DeleteOne(_m *InstitutionBalanceLog) *InstitutionBalanceLogDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InstitutionBalanceLogClient) DeleteOneID(id uuid.UUID) *InstitutionBalanceLogDeleteOne {
+	builder := c.Delete().Where(institutionbalancelog.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InstitutionBalanceLogDeleteOne{builder}
+}
+
+// Query returns a query builder for InstitutionBalanceLog.
+func (c *InstitutionBalanceLogClient) Query() *InstitutionBalanceLogQuery {
+	return &InstitutionBalanceLogQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInstitutionBalanceLog},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InstitutionBalanceLog entity by its id.
+func (c *InstitutionBalanceLogClient) Get(ctx context.Context, id uuid.UUID) (*InstitutionBalanceLog, error) {
+	return c.Query().Where(institutionbalancelog.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InstitutionBalanceLogClient) GetX(ctx context.Context, id uuid.UUID) *InstitutionBalanceLog {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *InstitutionBalanceLogClient) Hooks() []Hook {
+	return c.hooks.InstitutionBalanceLog
+}
+
+// Interceptors returns the client interceptors.
+func (c *InstitutionBalanceLogClient) Interceptors() []Interceptor {
+	return c.inters.InstitutionBalanceLog
+}
+
+func (c *InstitutionBalanceLogClient) mutate(ctx context.Context, m *InstitutionBalanceLogMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InstitutionBalanceLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InstitutionBalanceLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InstitutionBalanceLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InstitutionBalanceLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InstitutionBalanceLog mutation op: %q", m.Op())
 	}
 }
 
@@ -6001,22 +6285,24 @@ type (
 	hooks struct {
 		AddOnService, Admin, AdminLog, AudioReviewItem, AudioReviewSession, Board,
 		CSTicket, Event, EventGroup, EventStudentInstitution, FinalQualification,
-		Institution, InstitutionAccount, InstitutionCommission, InstitutionEventRate,
-		InstitutionPayoutAccount, InstitutionPoint, InstitutionStudentClaim,
-		LotteryEntry, LotteryGroup, LotterySession, MaterialContact, MessageLog, Order,
-		OrderItem, Payment, Player, PlayerPoint, Prize, PublicLink, RefundTicket,
-		Registration, RegistrationForm, RegistrationMaterial, Result, ResultScore,
-		Season, Settings, User, UserWechatIdentity, Waitlist []ent.Hook
+		Institution, InstitutionAccount, InstitutionBalance, InstitutionBalanceLog,
+		InstitutionCommission, InstitutionEventRate, InstitutionPayoutAccount,
+		InstitutionPoint, InstitutionStudentClaim, LotteryEntry, LotteryGroup,
+		LotterySession, MaterialContact, MessageLog, Order, OrderItem, Payment, Player,
+		PlayerPoint, Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
+		RegistrationMaterial, Result, ResultScore, Season, Settings, User,
+		UserWechatIdentity, Waitlist []ent.Hook
 	}
 	inters struct {
 		AddOnService, Admin, AdminLog, AudioReviewItem, AudioReviewSession, Board,
 		CSTicket, Event, EventGroup, EventStudentInstitution, FinalQualification,
-		Institution, InstitutionAccount, InstitutionCommission, InstitutionEventRate,
-		InstitutionPayoutAccount, InstitutionPoint, InstitutionStudentClaim,
-		LotteryEntry, LotteryGroup, LotterySession, MaterialContact, MessageLog, Order,
-		OrderItem, Payment, Player, PlayerPoint, Prize, PublicLink, RefundTicket,
-		Registration, RegistrationForm, RegistrationMaterial, Result, ResultScore,
-		Season, Settings, User, UserWechatIdentity, Waitlist []ent.Interceptor
+		Institution, InstitutionAccount, InstitutionBalance, InstitutionBalanceLog,
+		InstitutionCommission, InstitutionEventRate, InstitutionPayoutAccount,
+		InstitutionPoint, InstitutionStudentClaim, LotteryEntry, LotteryGroup,
+		LotterySession, MaterialContact, MessageLog, Order, OrderItem, Payment, Player,
+		PlayerPoint, Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
+		RegistrationMaterial, Result, ResultScore, Season, Settings, User,
+		UserWechatIdentity, Waitlist []ent.Interceptor
 	}
 )
 

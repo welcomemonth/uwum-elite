@@ -45,6 +45,12 @@ type Institution func(*sql.Selector)
 // InstitutionAccount is the predicate function for institutionaccount builders.
 type InstitutionAccount func(*sql.Selector)
 
+// InstitutionBalance is the predicate function for institutionbalance builders.
+type InstitutionBalance func(*sql.Selector)
+
+// InstitutionBalanceLog is the predicate function for institutionbalancelog builders.
+type InstitutionBalanceLog func(*sql.Selector)
+
 // InstitutionCommission is the predicate function for institutioncommission builders.
 type InstitutionCommission func(*sql.Selector)
 

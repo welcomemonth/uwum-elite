@@ -6,9 +6,9 @@ const (
 	ActionAdminLogin       = "admin.auth.login"
 	ActionAdminLoginLocked = "admin.login_locked"
 	ActionAdminLogout      = "admin.auth.logout"
-	ActionAdminCreate = "admin.account.create"
-	ActionAdminUpdate = "admin.account.update"
-	ActionAdminDelete = "admin.account.delete"
+	ActionAdminCreate      = "admin.account.create"
+	ActionAdminUpdate      = "admin.account.update"
+	ActionAdminDelete      = "admin.account.delete"
 
 	// 赛季。
 	ActionSeasonCreate           = "admin.season.create"
@@ -140,6 +140,9 @@ const (
 	ActionInstitutionClaimCancel  = "institution.claim.cancel"
 	ActionInstitutionClaimApprove = "admin.institution_claim.approve"
 	ActionInstitutionClaimReject  = "admin.institution_claim.reject"
+
+	// 机构余额手工调账（审计）。
+	ActionInstitutionBalanceAdjust = "admin.institution_balance.adjust"
 
 	// 机构账号管理与机构端登录/登出。
 	ActionInstitutionAccountCreate        = "admin.institution_account.create"

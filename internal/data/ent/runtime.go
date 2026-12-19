@@ -19,6 +19,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institution"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionaccount"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionbalance"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionbalancelog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioncommission"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioneventrate"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
@@ -533,6 +535,91 @@ func init() {
 	institutionaccountDescID := institutionaccountMixinFields0[0].Descriptor()
 	// institutionaccount.DefaultID holds the default value on creation for the id field.
 	institutionaccount.DefaultID = institutionaccountDescID.Default.(func() uuid.UUID)
+	institutionbalanceFields := schema.InstitutionBalance{}.Fields()
+	_ = institutionbalanceFields
+	// institutionbalanceDescPendingAmount is the schema descriptor for pending_amount field.
+	institutionbalanceDescPendingAmount := institutionbalanceFields[1].Descriptor()
+	// institutionbalance.DefaultPendingAmount holds the default value on creation for the pending_amount field.
+	institutionbalance.DefaultPendingAmount = institutionbalanceDescPendingAmount.Default.(int64)
+	// institutionbalanceDescAvailableAmount is the schema descriptor for available_amount field.
+	institutionbalanceDescAvailableAmount := institutionbalanceFields[2].Descriptor()
+	// institutionbalance.DefaultAvailableAmount holds the default value on creation for the available_amount field.
+	institutionbalance.DefaultAvailableAmount = institutionbalanceDescAvailableAmount.Default.(int64)
+	// institutionbalanceDescWithdrawingAmount is the schema descriptor for withdrawing_amount field.
+	institutionbalanceDescWithdrawingAmount := institutionbalanceFields[3].Descriptor()
+	// institutionbalance.DefaultWithdrawingAmount holds the default value on creation for the withdrawing_amount field.
+	institutionbalance.DefaultWithdrawingAmount = institutionbalanceDescWithdrawingAmount.Default.(int64)
+	// institutionbalanceDescTotalEarned is the schema descriptor for total_earned field.
+	institutionbalanceDescTotalEarned := institutionbalanceFields[4].Descriptor()
+	// institutionbalance.DefaultTotalEarned holds the default value on creation for the total_earned field.
+	institutionbalance.DefaultTotalEarned = institutionbalanceDescTotalEarned.Default.(int64)
+	// institutionbalanceDescTotalWithdrawn is the schema descriptor for total_withdrawn field.
+	institutionbalanceDescTotalWithdrawn := institutionbalanceFields[5].Descriptor()
+	// institutionbalance.DefaultTotalWithdrawn holds the default value on creation for the total_withdrawn field.
+	institutionbalance.DefaultTotalWithdrawn = institutionbalanceDescTotalWithdrawn.Default.(int64)
+	// institutionbalanceDescCreatedAt is the schema descriptor for created_at field.
+	institutionbalanceDescCreatedAt := institutionbalanceFields[6].Descriptor()
+	// institutionbalance.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutionbalance.DefaultCreatedAt = institutionbalanceDescCreatedAt.Default.(func() time.Time)
+	// institutionbalanceDescUpdatedAt is the schema descriptor for updated_at field.
+	institutionbalanceDescUpdatedAt := institutionbalanceFields[7].Descriptor()
+	// institutionbalance.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutionbalance.DefaultUpdatedAt = institutionbalanceDescUpdatedAt.Default.(func() time.Time)
+	// institutionbalance.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutionbalance.UpdateDefaultUpdatedAt = institutionbalanceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutionbalanceDescID is the schema descriptor for id field.
+	institutionbalanceDescID := institutionbalanceFields[0].Descriptor()
+	// institutionbalance.DefaultID holds the default value on creation for the id field.
+	institutionbalance.DefaultID = institutionbalanceDescID.Default.(func() uuid.UUID)
+	institutionbalancelogMixin := schema.InstitutionBalanceLog{}.Mixin()
+	institutionbalancelogMixinFields0 := institutionbalancelogMixin[0].Fields()
+	_ = institutionbalancelogMixinFields0
+	institutionbalancelogFields := schema.InstitutionBalanceLog{}.Fields()
+	_ = institutionbalancelogFields
+	// institutionbalancelogDescType is the schema descriptor for type field.
+	institutionbalancelogDescType := institutionbalancelogFields[1].Descriptor()
+	// institutionbalancelog.TypeValidator is a validator for the "type" field. It is called by the builders before save.
+	institutionbalancelog.TypeValidator = institutionbalancelogDescType.Validators[0].(func(string) error)
+	// institutionbalancelogDescPendingBefore is the schema descriptor for pending_before field.
+	institutionbalancelogDescPendingBefore := institutionbalancelogFields[3].Descriptor()
+	// institutionbalancelog.DefaultPendingBefore holds the default value on creation for the pending_before field.
+	institutionbalancelog.DefaultPendingBefore = institutionbalancelogDescPendingBefore.Default.(int64)
+	// institutionbalancelogDescPendingAfter is the schema descriptor for pending_after field.
+	institutionbalancelogDescPendingAfter := institutionbalancelogFields[4].Descriptor()
+	// institutionbalancelog.DefaultPendingAfter holds the default value on creation for the pending_after field.
+	institutionbalancelog.DefaultPendingAfter = institutionbalancelogDescPendingAfter.Default.(int64)
+	// institutionbalancelogDescAvailableBefore is the schema descriptor for available_before field.
+	institutionbalancelogDescAvailableBefore := institutionbalancelogFields[5].Descriptor()
+	// institutionbalancelog.DefaultAvailableBefore holds the default value on creation for the available_before field.
+	institutionbalancelog.DefaultAvailableBefore = institutionbalancelogDescAvailableBefore.Default.(int64)
+	// institutionbalancelogDescAvailableAfter is the schema descriptor for available_after field.
+	institutionbalancelogDescAvailableAfter := institutionbalancelogFields[6].Descriptor()
+	// institutionbalancelog.DefaultAvailableAfter holds the default value on creation for the available_after field.
+	institutionbalancelog.DefaultAvailableAfter = institutionbalancelogDescAvailableAfter.Default.(int64)
+	// institutionbalancelogDescWithdrawingBefore is the schema descriptor for withdrawing_before field.
+	institutionbalancelogDescWithdrawingBefore := institutionbalancelogFields[7].Descriptor()
+	// institutionbalancelog.DefaultWithdrawingBefore holds the default value on creation for the withdrawing_before field.
+	institutionbalancelog.DefaultWithdrawingBefore = institutionbalancelogDescWithdrawingBefore.Default.(int64)
+	// institutionbalancelogDescWithdrawingAfter is the schema descriptor for withdrawing_after field.
+	institutionbalancelogDescWithdrawingAfter := institutionbalancelogFields[8].Descriptor()
+	// institutionbalancelog.DefaultWithdrawingAfter holds the default value on creation for the withdrawing_after field.
+	institutionbalancelog.DefaultWithdrawingAfter = institutionbalancelogDescWithdrawingAfter.Default.(int64)
+	// institutionbalancelogDescRefType is the schema descriptor for ref_type field.
+	institutionbalancelogDescRefType := institutionbalancelogFields[9].Descriptor()
+	// institutionbalancelog.RefTypeValidator is a validator for the "ref_type" field. It is called by the builders before save.
+	institutionbalancelog.RefTypeValidator = institutionbalancelogDescRefType.Validators[0].(func(string) error)
+	// institutionbalancelogDescIdempotencyKey is the schema descriptor for idempotency_key field.
+	institutionbalancelogDescIdempotencyKey := institutionbalancelogFields[11].Descriptor()
+	// institutionbalancelog.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
+	institutionbalancelog.IdempotencyKeyValidator = institutionbalancelogDescIdempotencyKey.Validators[0].(func(string) error)
+	// institutionbalancelogDescCreatedAt is the schema descriptor for created_at field.
+	institutionbalancelogDescCreatedAt := institutionbalancelogFields[14].Descriptor()
+	// institutionbalancelog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutionbalancelog.DefaultCreatedAt = institutionbalancelogDescCreatedAt.Default.(func() time.Time)
+	// institutionbalancelogDescID is the schema descriptor for id field.
+	institutionbalancelogDescID := institutionbalancelogMixinFields0[0].Descriptor()
+	// institutionbalancelog.DefaultID holds the default value on creation for the id field.
+	institutionbalancelog.DefaultID = institutionbalancelogDescID.Default.(func() uuid.UUID)
 	institutioncommissionMixin := schema.InstitutionCommission{}.Mixin()
 	institutioncommissionMixinFields0 := institutioncommissionMixin[0].Fields()
 	_ = institutioncommissionMixinFields0

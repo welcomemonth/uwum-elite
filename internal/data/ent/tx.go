@@ -40,6 +40,10 @@ type Tx struct {
 	Institution *InstitutionClient
 	// InstitutionAccount is the client for interacting with the InstitutionAccount builders.
 	InstitutionAccount *InstitutionAccountClient
+	// InstitutionBalance is the client for interacting with the InstitutionBalance builders.
+	InstitutionBalance *InstitutionBalanceClient
+	// InstitutionBalanceLog is the client for interacting with the InstitutionBalanceLog builders.
+	InstitutionBalanceLog *InstitutionBalanceLogClient
 	// InstitutionCommission is the client for interacting with the InstitutionCommission builders.
 	InstitutionCommission *InstitutionCommissionClient
 	// InstitutionEventRate is the client for interacting with the InstitutionEventRate builders.
@@ -240,6 +244,8 @@ func (tx *Tx) init() {
 	tx.FinalQualification = NewFinalQualificationClient(tx.config)
 	tx.Institution = NewInstitutionClient(tx.config)
 	tx.InstitutionAccount = NewInstitutionAccountClient(tx.config)
+	tx.InstitutionBalance = NewInstitutionBalanceClient(tx.config)
+	tx.InstitutionBalanceLog = NewInstitutionBalanceLogClient(tx.config)
 	tx.InstitutionCommission = NewInstitutionCommissionClient(tx.config)
 	tx.InstitutionEventRate = NewInstitutionEventRateClient(tx.config)
 	tx.InstitutionPayoutAccount = NewInstitutionPayoutAccountClient(tx.config)
