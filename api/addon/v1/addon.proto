@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package addon.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/addon/v1;addonv1";
+option java_multiple_files = true;
+option java_package = "api.addon.v1";
+
+// AddOnService 是增值服务目录项。
+message AddOnService {
+  string id = 1;
+  string name = 2;
+  // price 是单价（分），按每位选手计
+  int64 price = 3;
+  string summary = 4;
+  string detail = 5;
+  bool enabled = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message AddOnServiceSet {
+  repeated AddOnService add_on_services = 1;
+  string next_page_token = 2;
+}
+
+message ListAddOnServicesRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：name、enabled、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：name、price、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetAddOnServiceRequest {
+  string id = 1;
+}
+
+message CreateAddOnServiceRequest {
+  string name = 1;
+  int64 price = 2;
+  string summary = 3;
+  string detail = 4;
+  // enabled 缺省为 true
+  optional bool enabled = 5;
+}
+
+message UpdateAddOnServiceRequest {
+  string id = 1;
+  string name = 2;
+  int64 price = 3;
+  string summary = 4;
+  string detail = 5;
+  // enabled 缺省保持原值
+  optional bool enabled = 6;
+}
+
+message DeleteAddOnServiceRequest {
+  string id = 1;
+}
+
+// AddOnServiceService 是增值服务领域契约，不带 HTTP 注解。
+service AddOnServiceService {
+  rpc ListAddOnServices(ListAddOnServicesRequest) returns (AddOnServiceSet) {}
+  rpc GetAddOnService(GetAddOnServiceRequest) returns (AddOnService) {}
+  rpc CreateAddOnService(CreateAddOnServiceRequest) returns (AddOnService) {}
+  rpc UpdateAddOnService(UpdateAddOnServiceRequest) returns (AddOnService) {}
+  rpc DeleteAddOnService(DeleteAddOnServiceRequest) returns (google.protobuf.Empty) {}
+}

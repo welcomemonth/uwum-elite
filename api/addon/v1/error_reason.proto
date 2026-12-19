@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package addon.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/addon/v1;addonv1";
+option java_multiple_files = true;
+option java_package = "api.addon.v1";
+
+// ErrorReason 是增值服务域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 增值服务不存在
+  ADD_ON_SERVICE_NOT_FOUND = 1;
+  // 增值服务 ID 不是合法 UUID
+  INVALID_ADD_ON_SERVICE_ID = 2;
+  // 增值服务字段校验失败（名称、价格、摘要、详情等）
+  INVALID_ADD_ON_SERVICE_PARAMETER = 3;
+}

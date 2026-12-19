@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "addon/v1/addon.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
+service AddOnServiceService {
+  rpc ListAddOnServices (addon.v1.ListAddOnServicesRequest) returns (addon.v1.AddOnServiceSet) {
+    option (google.api.http) = {
+      get: "/v1/add-ons"
+    };
+  }
+
+  rpc GetAddOnService (addon.v1.GetAddOnServiceRequest) returns (addon.v1.AddOnService) {
+    option (google.api.http) = {
+      get: "/v1/add-ons/{id}"
+    };
+  }
+
+  rpc CreateAddOnService (addon.v1.CreateAddOnServiceRequest) returns (addon.v1.AddOnService) {
+    option (google.api.http) = {
+      post: "/v1/add-ons"
+      body: "*"
+    };
+  }
+
+  rpc UpdateAddOnService (addon.v1.UpdateAddOnServiceRequest) returns (addon.v1.AddOnService) {
+    option (google.api.http) = {
+      put: "/v1/add-ons/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteAddOnService (addon.v1.DeleteAddOnServiceRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/add-ons/{id}"
+    };
+  }
+}

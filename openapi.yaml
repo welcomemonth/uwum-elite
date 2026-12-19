@@ -6,6 +6,110 @@ info:
     title: ""
     version: 0.0.1
 paths:
+    /v1/add-ons:
+        get:
+            tags:
+                - AddOnServiceService
+            operationId: AddOnServiceService_ListAddOnServices
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：name、enabled、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：name、price、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/addon.v1.AddOnServiceSet'
+        post:
+            tags:
+                - AddOnServiceService
+            operationId: AddOnServiceService_CreateAddOnService
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/addon.v1.CreateAddOnServiceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/addon.v1.AddOnService'
+    /v1/add-ons/{id}:
+        get:
+            tags:
+                - AddOnServiceService
+            operationId: AddOnServiceService_GetAddOnService
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/addon.v1.AddOnService'
+        put:
+            tags:
+                - AddOnServiceService
+            operationId: AddOnServiceService_UpdateAddOnService
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/addon.v1.UpdateAddOnServiceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/addon.v1.AddOnService'
+        delete:
+            tags:
+                - AddOnServiceService
+            operationId: AddOnServiceService_DeleteAddOnService
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /v1/admins/create:
         post:
             tags:
@@ -1077,6 +1181,68 @@ paths:
                                 $ref: '#/components/schemas/waitlist.v1.Waitlist'
 components:
     schemas:
+        addon.v1.AddOnService:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                price:
+                    type: string
+                    description: price 是单价（分），按每位选手计
+                summary:
+                    type: string
+                detail:
+                    type: string
+                enabled:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: AddOnService 是增值服务目录项。
+        addon.v1.AddOnServiceSet:
+            type: object
+            properties:
+                addOnServices:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/addon.v1.AddOnService'
+                nextPageToken:
+                    type: string
+        addon.v1.CreateAddOnServiceRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                price:
+                    type: string
+                summary:
+                    type: string
+                detail:
+                    type: string
+                enabled:
+                    type: boolean
+                    description: enabled 缺省为 true
+        addon.v1.UpdateAddOnServiceRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                price:
+                    type: string
+                summary:
+                    type: string
+                detail:
+                    type: string
+                enabled:
+                    type: boolean
+                    description: enabled 缺省保持原值
         admin.v1.Admin:
             type: object
             properties:
@@ -1679,6 +1845,8 @@ components:
                 nextPageToken:
                     type: string
 tags:
+    - name: AddOnServiceService
+      description: AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
     - name: AdminService
       description: AdminService is the admin service definition.
     - name: EventGroupService

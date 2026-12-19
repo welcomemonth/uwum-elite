@@ -361,6 +361,181 @@ export type ErrorReason =
   | "PERMISSION_DENIED"
   // The request carried an admin ID that is not a valid UUID.
   | "INVALID_ADMIN_ID";
+// AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
+export interface AddOnServiceService {
+  ListAddOnServices(request: addonv1_ListAddOnServicesRequest): Promise<addonv1_AddOnServiceSet>;
+  GetAddOnService(request: addonv1_GetAddOnServiceRequest): Promise<addonv1_AddOnService>;
+  CreateAddOnService(request: addonv1_CreateAddOnServiceRequest): Promise<addonv1_AddOnService>;
+  UpdateAddOnService(request: addonv1_UpdateAddOnServiceRequest): Promise<addonv1_AddOnService>;
+  DeleteAddOnService(request: addonv1_DeleteAddOnServiceRequest): Promise<wellKnownEmpty>;
+}
+
+export function createAddOnServiceServiceClient(
+  handler: RequestHandler
+): AddOnServiceService {
+  return {
+    ListAddOnServices(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/add-ons`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "AddOnServiceService",
+        method: "ListAddOnServices",
+      }) as Promise<addonv1_AddOnServiceSet>;
+    },
+    GetAddOnService(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/add-ons/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "AddOnServiceService",
+        method: "GetAddOnService",
+      }) as Promise<addonv1_AddOnService>;
+    },
+    CreateAddOnService(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/add-ons`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "AddOnServiceService",
+        method: "CreateAddOnService",
+      }) as Promise<addonv1_AddOnService>;
+    },
+    UpdateAddOnService(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/add-ons/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "AddOnServiceService",
+        method: "UpdateAddOnService",
+      }) as Promise<addonv1_AddOnService>;
+    },
+    DeleteAddOnService(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/add-ons/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "DELETE",
+        body,
+      }, {
+        service: "AddOnServiceService",
+        method: "DeleteAddOnService",
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type addonv1_ListAddOnServicesRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：name、enabled、created_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：name、price、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type addonv1_AddOnServiceSet = {
+  addOnServices: addonv1_AddOnService[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// AddOnService 是增值服务目录项。
+export type addonv1_AddOnService = {
+  id: string | undefined;
+  name: string | undefined;
+  // price 是单价（分），按每位选手计
+  price: number | undefined;
+  summary: string | undefined;
+  detail: string | undefined;
+  enabled: boolean | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type addonv1_GetAddOnServiceRequest = {
+  id: string | undefined;
+};
+
+export type addonv1_CreateAddOnServiceRequest = {
+  name: string | undefined;
+  price: number | undefined;
+  summary: string | undefined;
+  detail: string | undefined;
+  // enabled 缺省为 true
+  enabled?: boolean;
+};
+
+export type addonv1_UpdateAddOnServiceRequest = {
+  id: string | undefined;
+  name: string | undefined;
+  price: number | undefined;
+  summary: string | undefined;
+  detail: string | undefined;
+  // enabled 缺省保持原值
+  enabled?: boolean;
+};
+
+export type addonv1_DeleteAddOnServiceRequest = {
+  id: string | undefined;
+};
+
 // EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
 export interface EventService {
   ListEvents(request: eventv1_ListEventsRequest): Promise<eventv1_EventSet>;
