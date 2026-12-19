@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "lottery/v1/lottery.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
+service LotterySessionService {
+  rpc ListLotterySessions (lottery.v1.ListLotterySessionsRequest) returns (lottery.v1.LotterySessionSet) {
+    option (google.api.http) = {
+      get: "/v1/lottery-sessions"
+    };
+  }
+
+  rpc GetLotterySession (lottery.v1.GetLotterySessionRequest) returns (lottery.v1.LotterySession) {
+    option (google.api.http) = {
+      get: "/v1/lottery-sessions/{id}"
+    };
+  }
+
+  rpc CreateLotterySession (lottery.v1.CreateLotterySessionRequest) returns (lottery.v1.LotterySession) {
+    option (google.api.http) = {
+      post: "/v1/lottery-sessions"
+      body: "*"
+    };
+  }
+
+  rpc UpdateLotterySessionSettings (lottery.v1.UpdateLotterySessionSettingsRequest) returns (lottery.v1.LotterySession) {
+    option (google.api.http) = {
+      put: "/v1/lottery-sessions/{id}/settings"
+      body: "*"
+    };
+  }
+
+  rpc DeleteLotterySession (lottery.v1.DeleteLotterySessionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/lottery-sessions/{id}"
+    };
+  }
+
+  rpc DrawLotteryEntry (lottery.v1.DrawLotteryEntryRequest) returns (lottery.v1.LotteryEntry) {
+    option (google.api.http) = {
+      post: "/v1/lottery-sessions/{id}/entries/{entry_id}/draw"
+      body: "*"
+    };
+  }
+
+  rpc AutoDrawLotterySession (lottery.v1.AutoDrawLotterySessionRequest) returns (lottery.v1.LotterySession) {
+    option (google.api.http) = {
+      post: "/v1/lottery-sessions/{id}/auto-draw"
+      body: "*"
+    };
+  }
+}

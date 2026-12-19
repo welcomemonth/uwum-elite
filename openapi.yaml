@@ -611,6 +611,164 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/event.v1.Event'
+    /v1/lottery-sessions:
+        get:
+            tags:
+                - LotterySessionService
+            operationId: LotterySessionService_ListLotterySessions
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：source、event_id、event_name、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：created_at、updated_at、start_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/lottery.v1.LotterySessionSet'
+        post:
+            tags:
+                - LotterySessionService
+            operationId: LotterySessionService_CreateLotterySession
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/lottery.v1.CreateLotterySessionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/lottery.v1.LotterySession'
+    /v1/lottery-sessions/{id}:
+        get:
+            tags:
+                - LotterySessionService
+            operationId: LotterySessionService_GetLotterySession
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/lottery.v1.LotterySession'
+        delete:
+            tags:
+                - LotterySessionService
+            operationId: LotterySessionService_DeleteLotterySession
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/lottery-sessions/{id}/auto-draw:
+        post:
+            tags:
+                - LotterySessionService
+            operationId: LotterySessionService_AutoDrawLotterySession
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/lottery.v1.AutoDrawLotterySessionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/lottery.v1.LotterySession'
+    /v1/lottery-sessions/{id}/entries/{entryId}/draw:
+        post:
+            tags:
+                - LotterySessionService
+            operationId: LotterySessionService_DrawLotteryEntry
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: entryId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/lottery.v1.DrawLotteryEntryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/lottery.v1.LotteryEntry'
+    /v1/lottery-sessions/{id}/settings:
+        put:
+            tags:
+                - LotterySessionService
+            operationId: LotterySessionService_UpdateLotterySessionSettings
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/lottery.v1.UpdateLotterySessionSettingsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/lottery.v1.LotterySession'
     /v1/orders:
         get:
             tags:
@@ -2034,6 +2192,242 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        lottery.v1.AutoDrawLotterySessionRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        lottery.v1.CreateLotterySessionRequest:
+            type: object
+            properties:
+                source:
+                    type: string
+                eventId:
+                    type: string
+                eventName:
+                    type: string
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                remindBeforeMinutes:
+                    type: integer
+                    format: int32
+                smsRemindTemplate:
+                    type: string
+                smsResultTemplate:
+                    type: string
+                competitionTime:
+                    type: string
+                competitionVenue:
+                    type: string
+                groups:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/lottery.v1.LotteryGroupInput'
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/lottery.v1.LotteryEntryInput'
+                    description: entries 仅 source=excel 时使用；source=event 时由有效报名自动生成
+        lottery.v1.DrawLotteryEntryRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                entryId:
+                    type: string
+                groupLetter:
+                    type: string
+                    description: group_letter 为空时自动选择有容量的分组
+                drawnByUserId:
+                    type: string
+                drawnByIdentityId:
+                    type: string
+        lottery.v1.LotteryEntry:
+            type: object
+            properties:
+                id:
+                    type: string
+                sessionId:
+                    type: string
+                playerId:
+                    type: string
+                registrationId:
+                    type: string
+                genre:
+                    type: string
+                ageGroup:
+                    type: string
+                nameSnapshot:
+                    type: string
+                institutionSnapshot:
+                    type: string
+                programSnapshot:
+                    type: string
+                contactPhone:
+                    type: string
+                groupLetter:
+                    type: string
+                    description: group_letter 为空表示尚未抽签
+                slotNo:
+                    type: integer
+                    description: slot_no 为 0 表示尚未抽签
+                    format: int32
+                drawnAt:
+                    type: string
+                    format: date-time
+                autoDrawn:
+                    type: boolean
+                drawnByUserId:
+                    type: string
+                drawnByIdentityId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: LotteryEntry 是抽签条目（一名选手 × 一个舞种）。
+        lottery.v1.LotteryEntryInput:
+            type: object
+            properties:
+                playerId:
+                    type: string
+                registrationId:
+                    type: string
+                genre:
+                    type: string
+                ageGroup:
+                    type: string
+                nameSnapshot:
+                    type: string
+                institutionSnapshot:
+                    type: string
+                programSnapshot:
+                    type: string
+                contactPhone:
+                    type: string
+        lottery.v1.LotteryGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                sessionId:
+                    type: string
+                genre:
+                    type: string
+                ageGroup:
+                    type: string
+                letter:
+                    type: string
+                size:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: LotteryGroup 是抽签字母分组。
+        lottery.v1.LotteryGroupInput:
+            type: object
+            properties:
+                genre:
+                    type: string
+                ageGroup:
+                    type: string
+                letter:
+                    type: string
+                size:
+                    type: integer
+                    format: int32
+        lottery.v1.LotterySession:
+            type: object
+            properties:
+                id:
+                    type: string
+                linkId:
+                    type: string
+                linkToken:
+                    type: string
+                    description: link_token 是关联 public_links.token，供后台分享
+                eventId:
+                    type: string
+                eventName:
+                    type: string
+                source:
+                    type: string
+                    description: source 取值：excel / event
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                remindBeforeMinutes:
+                    type: integer
+                    format: int32
+                smsRemindTemplate:
+                    type: string
+                smsResultTemplate:
+                    type: string
+                competitionTime:
+                    type: string
+                competitionVenue:
+                    type: string
+                createdByAdminId:
+                    type: string
+                groups:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/lottery.v1.LotteryGroup'
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/lottery.v1.LotteryEntry'
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: LotterySession 是抽签会话。
+        lottery.v1.LotterySessionSet:
+            type: object
+            properties:
+                lotterySessions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/lottery.v1.LotterySession'
+                nextPageToken:
+                    type: string
+        lottery.v1.UpdateLotterySessionSettingsRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                remindBeforeMinutes:
+                    type: integer
+                    format: int32
+                smsRemindTemplate:
+                    type: string
+                smsResultTemplate:
+                    type: string
+                competitionTime:
+                    type: string
+                competitionVenue:
+                    type: string
         order.v1.CancelOrderRequest:
             type: object
             properties:
@@ -2759,6 +3153,8 @@ tags:
       description: EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
     - name: EventService
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
+    - name: LotterySessionService
+      description: LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
     - name: OrderService
       description: OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
     - name: PaymentService

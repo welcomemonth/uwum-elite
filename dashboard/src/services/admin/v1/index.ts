@@ -1025,6 +1025,312 @@ export type eventv1_ReopenEventGroupRequest = {
   id: string | undefined;
 };
 
+// LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
+export interface LotterySessionService {
+  ListLotterySessions(request: lotteryv1_ListLotterySessionsRequest): Promise<lotteryv1_LotterySessionSet>;
+  GetLotterySession(request: lotteryv1_GetLotterySessionRequest): Promise<lotteryv1_LotterySession>;
+  CreateLotterySession(request: lotteryv1_CreateLotterySessionRequest): Promise<lotteryv1_LotterySession>;
+  UpdateLotterySessionSettings(request: lotteryv1_UpdateLotterySessionSettingsRequest): Promise<lotteryv1_LotterySession>;
+  DeleteLotterySession(request: lotteryv1_DeleteLotterySessionRequest): Promise<wellKnownEmpty>;
+  DrawLotteryEntry(request: lotteryv1_DrawLotteryEntryRequest): Promise<lotteryv1_LotteryEntry>;
+  AutoDrawLotterySession(request: lotteryv1_AutoDrawLotterySessionRequest): Promise<lotteryv1_LotterySession>;
+}
+
+export function createLotterySessionServiceClient(
+  handler: RequestHandler
+): LotterySessionService {
+  return {
+    ListLotterySessions(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/lottery-sessions`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "ListLotterySessions",
+      }) as Promise<lotteryv1_LotterySessionSet>;
+    },
+    GetLotterySession(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/lottery-sessions/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "GetLotterySession",
+      }) as Promise<lotteryv1_LotterySession>;
+    },
+    CreateLotterySession(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/lottery-sessions`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "CreateLotterySession",
+      }) as Promise<lotteryv1_LotterySession>;
+    },
+    UpdateLotterySessionSettings(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/lottery-sessions/${request.id}/settings`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "UpdateLotterySessionSettings",
+      }) as Promise<lotteryv1_LotterySession>;
+    },
+    DeleteLotterySession(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/lottery-sessions/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "DELETE",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "DeleteLotterySession",
+      }) as Promise<wellKnownEmpty>;
+    },
+    DrawLotteryEntry(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      if (!request.entryId) {
+        throw new Error("missing required field request.entry_id");
+      }
+      const path = `v1/lottery-sessions/${request.id}/entries/${request.entryId}/draw`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "DrawLotteryEntry",
+      }) as Promise<lotteryv1_LotteryEntry>;
+    },
+    AutoDrawLotterySession(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/lottery-sessions/${request.id}/auto-draw`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "LotterySessionService",
+        method: "AutoDrawLotterySession",
+      }) as Promise<lotteryv1_LotterySession>;
+    },
+  };
+}
+export type lotteryv1_ListLotterySessionsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：source、event_id、event_name、created_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：created_at、updated_at、start_at
+  orderBy: string | undefined;
+};
+
+export type lotteryv1_LotterySessionSet = {
+  lotterySessions: lotteryv1_LotterySession[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// LotterySession 是抽签会话。
+export type lotteryv1_LotterySession = {
+  id: string | undefined;
+  linkId: string | undefined;
+  // link_token 是关联 public_links.token，供后台分享
+  linkToken: string | undefined;
+  eventId: string | undefined;
+  eventName: string | undefined;
+  // source 取值：excel / event
+  source: string | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  endAt: wellKnownTimestamp | undefined;
+  remindBeforeMinutes: number | undefined;
+  smsRemindTemplate: string | undefined;
+  smsResultTemplate: string | undefined;
+  competitionTime: string | undefined;
+  competitionVenue: string | undefined;
+  createdByAdminId: string | undefined;
+  groups: lotteryv1_LotteryGroup[] | undefined;
+  entries: lotteryv1_LotteryEntry[] | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+// LotteryGroup 是抽签字母分组。
+export type lotteryv1_LotteryGroup = {
+  id: string | undefined;
+  sessionId: string | undefined;
+  genre: string | undefined;
+  ageGroup: string | undefined;
+  letter: string | undefined;
+  size: number | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+// LotteryEntry 是抽签条目（一名选手 × 一个舞种）。
+export type lotteryv1_LotteryEntry = {
+  id: string | undefined;
+  sessionId: string | undefined;
+  playerId: string | undefined;
+  registrationId: string | undefined;
+  genre: string | undefined;
+  ageGroup: string | undefined;
+  nameSnapshot: string | undefined;
+  institutionSnapshot: string | undefined;
+  programSnapshot: string | undefined;
+  contactPhone: string | undefined;
+  // group_letter 为空表示尚未抽签
+  groupLetter: string | undefined;
+  // slot_no 为 0 表示尚未抽签
+  slotNo: number | undefined;
+  drawnAt: wellKnownTimestamp | undefined;
+  autoDrawn: boolean | undefined;
+  drawnByUserId: string | undefined;
+  drawnByIdentityId: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type lotteryv1_GetLotterySessionRequest = {
+  id: string | undefined;
+};
+
+export type lotteryv1_CreateLotterySessionRequest = {
+  source: string | undefined;
+  eventId: string | undefined;
+  eventName: string | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  endAt: wellKnownTimestamp | undefined;
+  remindBeforeMinutes: number | undefined;
+  smsRemindTemplate: string | undefined;
+  smsResultTemplate: string | undefined;
+  competitionTime: string | undefined;
+  competitionVenue: string | undefined;
+  groups: lotteryv1_LotteryGroupInput[] | undefined;
+  // entries 仅 source=excel 时使用；source=event 时由有效报名自动生成
+  entries: lotteryv1_LotteryEntryInput[] | undefined;
+};
+
+export type lotteryv1_LotteryGroupInput = {
+  genre: string | undefined;
+  ageGroup: string | undefined;
+  letter: string | undefined;
+  size: number | undefined;
+};
+
+export type lotteryv1_LotteryEntryInput = {
+  playerId: string | undefined;
+  registrationId: string | undefined;
+  genre: string | undefined;
+  ageGroup: string | undefined;
+  nameSnapshot: string | undefined;
+  institutionSnapshot: string | undefined;
+  programSnapshot: string | undefined;
+  contactPhone: string | undefined;
+};
+
+export type lotteryv1_UpdateLotterySessionSettingsRequest = {
+  id: string | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  endAt: wellKnownTimestamp | undefined;
+  remindBeforeMinutes: number | undefined;
+  smsRemindTemplate: string | undefined;
+  smsResultTemplate: string | undefined;
+  competitionTime: string | undefined;
+  competitionVenue: string | undefined;
+};
+
+export type lotteryv1_DeleteLotterySessionRequest = {
+  id: string | undefined;
+};
+
+export type lotteryv1_DrawLotteryEntryRequest = {
+  id: string | undefined;
+  entryId: string | undefined;
+  // group_letter 为空时自动选择有容量的分组
+  groupLetter: string | undefined;
+  drawnByUserId: string | undefined;
+  drawnByIdentityId: string | undefined;
+};
+
+export type lotteryv1_AutoDrawLotterySessionRequest = {
+  id: string | undefined;
+};
+
 // OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
 export interface OrderService {
   ListOrders(request: orderv1_ListOrdersRequest): Promise<orderv1_OrderSet>;

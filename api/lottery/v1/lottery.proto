@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package lottery.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/lottery/v1;lotteryv1";
+option java_multiple_files = true;
+option java_package = "api.lottery.v1";
+
+// LotteryGroup 是抽签字母分组。
+message LotteryGroup {
+  string id = 1;
+  string session_id = 2;
+  string genre = 3;
+  string age_group = 4;
+  string letter = 5;
+  int32 size = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// LotteryEntry 是抽签条目（一名选手 × 一个舞种）。
+message LotteryEntry {
+  string id = 1;
+  string session_id = 2;
+  string player_id = 3;
+  string registration_id = 4;
+  string genre = 5;
+  string age_group = 6;
+  string name_snapshot = 7;
+  string institution_snapshot = 8;
+  string program_snapshot = 9;
+  string contact_phone = 10;
+  // group_letter 为空表示尚未抽签
+  string group_letter = 11;
+  // slot_no 为 0 表示尚未抽签
+  int32 slot_no = 12;
+  google.protobuf.Timestamp drawn_at = 13;
+  bool auto_drawn = 14;
+  string drawn_by_user_id = 15;
+  string drawn_by_identity_id = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+}
+
+// LotterySession 是抽签会话。
+message LotterySession {
+  string id = 1;
+  string link_id = 2;
+  // link_token 是关联 public_links.token，供后台分享
+  string link_token = 3;
+  string event_id = 4;
+  string event_name = 5;
+  // source 取值：excel / event
+  string source = 6;
+  google.protobuf.Timestamp start_at = 7;
+  google.protobuf.Timestamp end_at = 8;
+  int32 remind_before_minutes = 9;
+  string sms_remind_template = 10;
+  string sms_result_template = 11;
+  string competition_time = 12;
+  string competition_venue = 13;
+  string created_by_admin_id = 14;
+  repeated LotteryGroup groups = 15;
+  repeated LotteryEntry entries = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+}
+
+message LotterySessionSet {
+  repeated LotterySession lottery_sessions = 1;
+  string next_page_token = 2;
+}
+
+message ListLotterySessionsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：source、event_id、event_name、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：created_at、updated_at、start_at
+  string order_by = 4;
+}
+
+message GetLotterySessionRequest {
+  string id = 1;
+}
+
+message LotteryGroupInput {
+  string genre = 1;
+  string age_group = 2;
+  string letter = 3;
+  int32 size = 4;
+}
+
+message LotteryEntryInput {
+  string player_id = 1;
+  string registration_id = 2;
+  string genre = 3;
+  string age_group = 4;
+  string name_snapshot = 5;
+  string institution_snapshot = 6;
+  string program_snapshot = 7;
+  string contact_phone = 8;
+}
+
+message CreateLotterySessionRequest {
+  string source = 1;
+  string event_id = 2;
+  string event_name = 3;
+  google.protobuf.Timestamp start_at = 4;
+  google.protobuf.Timestamp end_at = 5;
+  int32 remind_before_minutes = 6;
+  string sms_remind_template = 7;
+  string sms_result_template = 8;
+  string competition_time = 9;
+  string competition_venue = 10;
+  repeated LotteryGroupInput groups = 11;
+  // entries 仅 source=excel 时使用；source=event 时由有效报名自动生成
+  repeated LotteryEntryInput entries = 12;
+}
+
+message UpdateLotterySessionSettingsRequest {
+  string id = 1;
+  google.protobuf.Timestamp start_at = 2;
+  google.protobuf.Timestamp end_at = 3;
+  int32 remind_before_minutes = 4;
+  string sms_remind_template = 5;
+  string sms_result_template = 6;
+  string competition_time = 7;
+  string competition_venue = 8;
+}
+
+message DeleteLotterySessionRequest {
+  string id = 1;
+}
+
+message DrawLotteryEntryRequest {
+  string id = 1;
+  string entry_id = 2;
+  // group_letter 为空时自动选择有容量的分组
+  string group_letter = 3;
+  string drawn_by_user_id = 4;
+  string drawn_by_identity_id = 5;
+}
+
+message AutoDrawLotterySessionRequest {
+  string id = 1;
+}
+
+// LotterySessionService 是抽签领域契约，不带 HTTP 注解。
+service LotterySessionService {
+  rpc ListLotterySessions(ListLotterySessionsRequest) returns (LotterySessionSet) {}
+  rpc GetLotterySession(GetLotterySessionRequest) returns (LotterySession) {}
+  rpc CreateLotterySession(CreateLotterySessionRequest) returns (LotterySession) {}
+  rpc UpdateLotterySessionSettings(UpdateLotterySessionSettingsRequest) returns (LotterySession) {}
+  rpc DeleteLotterySession(DeleteLotterySessionRequest) returns (google.protobuf.Empty) {}
+  rpc DrawLotteryEntry(DrawLotteryEntryRequest) returns (LotteryEntry) {}
+  rpc AutoDrawLotterySession(AutoDrawLotterySessionRequest) returns (LotterySession) {}
+}

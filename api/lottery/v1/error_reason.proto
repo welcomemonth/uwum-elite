@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package lottery.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/lottery/v1;lotteryv1";
+option java_multiple_files = true;
+option java_package = "api.lottery.v1";
+
+// ErrorReason 是抽签域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 抽签会话不存在
+  LOTTERY_SESSION_NOT_FOUND = 1;
+  // 抽签会话 ID 不是合法 UUID
+  INVALID_LOTTERY_SESSION_ID = 2;
+  // 抽签会话字段校验失败
+  INVALID_LOTTERY_SESSION_PARAMETER = 3;
+  // 抽签条目不存在
+  LOTTERY_ENTRY_NOT_FOUND = 4;
+  // 同一场次同一选手同一舞种条目重复
+  LOTTERY_ENTRY_DUPLICATE = 5;
+  // 条目已抽签
+  LOTTERY_ENTRY_ALREADY_DRAWN = 6;
+  // 指定的字母分组不存在
+  LOTTERY_GROUP_NOT_FOUND = 7;
+  // 无可用分组或槽位
+  LOTTERY_NO_SLOT = 8;
+  // 抽签条目 ID 不是合法 UUID
+  INVALID_LOTTERY_ENTRY_ID = 9;
+}
