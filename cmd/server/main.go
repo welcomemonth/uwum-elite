@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"log/slog"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"github.com/go-kratos/kratos/v3/config/file"
 	"github.com/go-kratos/kratos/v3/transport/grpc"
 	"github.com/go-kratos/kratos/v3/transport/http"
+	"github.com/joho/godotenv"
 
 	_ "go.uber.org/automaxprocs"
 )
@@ -52,6 +54,11 @@ func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, scheduler *se
 
 func main() {
 	flag.Parse()
+	// 加载工作目录下的 .env（若存在）：仅填充未设置的变量，进程环境优先；
+	// 需在配置加载和 Wire 装配前执行，确保各数据源能读到环境变量。
+	if err := godotenv.Load(".env"); err != nil && !errors.Is(err, os.ErrNotExist) {
+		panic(err)
+	}
 	logger := logging.Setup(logging.Options{
 		ServiceID:      id,
 		ServiceName:    Name,
