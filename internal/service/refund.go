@@ -1,0 +1,234 @@
+package service
+
+import (
+	"context"
+	"time"
+
+	"github.com/google/uuid"
+	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
+	refundv1 "github.com/welcomemonth/uwum-elite/api/refund/v1"
+	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
+	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"go.einride.tech/aip/filtering"
+	"go.einride.tech/aip/ordering"
+	"go.einride.tech/aip/pagination"
+	"google.golang.org/protobuf/types/known/timestamppb"
+)
+
+// convertRefundTicket 将退款工单领域模型 DO 转换为接口返回的 DTO。
+func convertRefundTicket(t *refundbiz.RefundTicket) *refundv1.RefundTicket {
+	out := &refundv1.RefundTicket{
+		Id:        t.ID.String(),
+		TicketNo:  t.TicketNo,
+		OrderId:   t.OrderID.String(),
+		Reason:    t.Reason,
+		Amount:    t.Amount,
+		Status:    string(t.Status),
+		HandledAt: refundTimestampOrNil(t.HandledAt),
+		CreatedAt: timestamppb.New(t.CreatedAt),
+		UpdatedAt: timestamppb.New(t.UpdatedAt),
+	}
+	if t.Applicant != nil {
+		out.Applicant = *t.Applicant
+	}
+	if t.HandlerID != nil {
+		out.HandlerId = t.HandlerID.String()
+	}
+	if t.RejectReason != nil {
+		out.RejectReason = *t.RejectReason
+	}
+	if t.CreatedByAdminID != nil {
+		out.CreatedByAdminId = t.CreatedByAdminID.String()
+	}
+	return out
+}
+
+// refundTimestampOrNil 把可空时间转换为 proto Timestamp。
+func refundTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
+	if t == nil {
+		return nil
+	}
+	return timestamppb.New(*t)
+}
+
+// parseRefundTicketID 将接口工单 ID 解析为 UUID，非法时返回领域错误。
+func parseRefundTicketID(id string) (uuid.UUID, error) {
+	parsed, err := uuid.Parse(id)
+	if err != nil {
+		return uuid.Nil, refundbiz.ErrInvalidRefundTicketID
+	}
+	return parsed, nil
+}
+
+// currentAdminID 从上下文取当前管理员 ID。
+func currentAdminID(ctx context.Context) uuid.UUID {
+	if a, ok := auth.FromContext(ctx); ok {
+		return a.UserID
+	}
+	return uuid.Nil
+}
+
+// RefundTicketService 是后台退款工单管理服务的传输层适配器。
+type RefundTicketService struct {
+	adminv1.UnimplementedRefundTicketServiceServer
+
+	uc *refundbiz.RefundTicketUsecase
+}
+
+// NewRefundTicketService 构造退款工单后台服务。
+func NewRefundTicketService(uc *refundbiz.RefundTicketUsecase) *RefundTicketService {
+	return &RefundTicketService{uc: uc}
+}
+
+// ListRefundTickets 实现工单列表查询，支持 AIP 过滤、排序、分页。
+func (s *RefundTicketService) ListRefundTickets(ctx context.Context, req *refundv1.ListRefundTicketsRequest) (*refundv1.RefundTicketSet, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	declarations, err := filtering.NewDeclarations(
+		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("ticket_no", filtering.TypeString),
+		filtering.DeclareIdent("order_id", filtering.TypeString),
+		filtering.DeclareIdent("status", filtering.TypeString),
+		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
+	)
+	if err != nil {
+		return nil, err
+	}
+	filter, err := filtering.ParseFilter(req, declarations)
+	if err != nil {
+		return nil, err
+	}
+	pageToken, err := pagination.ParsePageToken(req)
+	if err != nil {
+		return nil, err
+	}
+	orderBy, err := ordering.ParseOrderBy(req)
+	if err != nil {
+		return nil, err
+	}
+	if req.PageSize <= 0 {
+		req.PageSize = 20
+	}
+	list, err := s.uc.ListRefundTickets(ctx,
+		biz.ListFilter(filter),
+		biz.ListOrderBy(orderBy),
+		biz.ListLimit(int(req.PageSize)),
+		biz.ListOffset(int(pageToken.Offset)),
+	)
+	if err != nil {
+		return nil, err
+	}
+	set := &refundv1.RefundTicketSet{RefundTickets: make([]*refundv1.RefundTicket, 0, len(list))}
+	if len(list) >= int(req.PageSize) {
+		set.NextPageToken = pageToken.Next(req).String()
+	}
+	for _, t := range list {
+		set.RefundTickets = append(set.RefundTickets, convertRefundTicket(t))
+	}
+	return set, nil
+}
+
+// GetRefundTicket 实现工单详情查询。
+func (s *RefundTicketService) GetRefundTicket(ctx context.Context, req *refundv1.GetRefundTicketRequest) (*refundv1.RefundTicket, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	id, err := parseRefundTicketID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	t, err := s.uc.GetRefundTicket(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return convertRefundTicket(t), nil
+}
+
+// CreateRefundTicket 实现工单登记。
+func (s *RefundTicketService) CreateRefundTicket(ctx context.Context, req *refundv1.CreateRefundTicketRequest) (*refundv1.RefundTicket, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	orderID, err := parseOrderID(req.OrderId)
+	if err != nil {
+		return nil, err
+	}
+	adminID := currentAdminID(ctx)
+	created, err := s.uc.CreateRefundTicket(ctx, &refundbiz.RefundTicket{
+		OrderID:          orderID,
+		Reason:           req.Reason,
+		Applicant:        stringPtrOrNil(req.Applicant),
+		Amount:           req.Amount,
+		CreatedByAdminID: &adminID,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return convertRefundTicket(created), nil
+}
+
+// ApproveRefund 实现同意退款。
+func (s *RefundTicketService) ApproveRefund(ctx context.Context, req *refundv1.ApproveRefundRequest) (*refundv1.RefundTicket, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	id, err := parseRefundTicketID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := s.uc.ApproveRefund(ctx, id, req.Amount, req.AdjustReason, currentAdminID(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return convertRefundTicket(updated), nil
+}
+
+// RejectRefund 实现驳回退款。
+func (s *RefundTicketService) RejectRefund(ctx context.Context, req *refundv1.RejectRefundRequest) (*refundv1.RefundTicket, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	id, err := parseRefundTicketID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := s.uc.RejectRefund(ctx, id, req.RejectReason, currentAdminID(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return convertRefundTicket(updated), nil
+}
+
+// FailRefund 实现退款失败标记。
+func (s *RefundTicketService) FailRefund(ctx context.Context, req *refundv1.FailRefundRequest) (*refundv1.RefundTicket, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	id, err := parseRefundTicketID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := s.uc.FailRefund(ctx, id, req.FailReason)
+	if err != nil {
+		return nil, err
+	}
+	return convertRefundTicket(updated), nil
+}
+
+// CompleteRefund 实现退款完成（模拟微信退款成功回调）。
+func (s *RefundTicketService) CompleteRefund(ctx context.Context, req *refundv1.CompleteRefundRequest) (*refundv1.RefundTicket, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	id, err := parseRefundTicketID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := s.uc.CompleteRefund(ctx, id, req.RefundId)
+	if err != nil {
+		return nil, err
+	}
+	return convertRefundTicket(updated), nil
+}

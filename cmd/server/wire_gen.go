@@ -14,6 +14,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/order"
 	"github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	"github.com/welcomemonth/uwum-elite/internal/biz/player"
+	"github.com/welcomemonth/uwum-elite/internal/biz/refund"
 	"github.com/welcomemonth/uwum-elite/internal/biz/registration"
 	"github.com/welcomemonth/uwum-elite/internal/biz/season"
 	"github.com/welcomemonth/uwum-elite/internal/biz/waitlist"
@@ -66,8 +67,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	paymentRepo := data.NewPaymentRepo(dataData)
 	paymentUsecase := payment.NewPaymentUsecase(paymentRepo, orderRepo)
 	paymentService := service.NewPaymentService(paymentUsecase)
-	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService)
-	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService)
+	refundTicketRepo := data.NewRefundTicketRepo(dataData)
+	refundTicketUsecase := refund.NewRefundTicketUsecase(refundTicketRepo, orderRepo)
+	refundTicketService := service.NewRefundTicketService(refundTicketUsecase)
+	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService)
+	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
