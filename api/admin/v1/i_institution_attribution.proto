@@ -12,6 +12,18 @@ option java_package = "api.admin.v1";
 
 // InstitutionAttributionService 是机构归属后台管理的 BFF，只声明 HTTP 绑定。
 service InstitutionAttributionService {
+  rpc ListMyInstitutionAttributions (institution.v1.ListEventStudentInstitutionsRequest) returns (institution.v1.EventStudentInstitutionSet) {
+    option (google.api.http) = {
+      get: "/v1/institution/attributions"
+    };
+  }
+
+  rpc GetMyInstitutionAttribution (institution.v1.GetEventStudentInstitutionRequest) returns (institution.v1.EventStudentInstitution) {
+    option (google.api.http) = {
+      get: "/v1/institution/attributions/{id}"
+    };
+  }
+
   rpc ListEventStudentInstitutions (institution.v1.ListEventStudentInstitutionsRequest) returns (institution.v1.EventStudentInstitutionSet) {
     option (google.api.http) = {
       get: "/v1/institution-attributions"

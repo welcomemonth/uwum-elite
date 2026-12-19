@@ -76,6 +76,10 @@ message ChangeEventStudentInstitutionRequest {
 
 // InstitutionAttributionService 是赛事×选手机构归属契约，不带 HTTP 注解。
 service InstitutionAttributionService {
+  // 机构端：查询本机构归属（强制按 token 机构隔离）
+  rpc ListMyInstitutionAttributions(ListEventStudentInstitutionsRequest) returns (EventStudentInstitutionSet) {}
+  // 机构端：查询本机构归属详情
+  rpc GetMyInstitutionAttribution(GetEventStudentInstitutionRequest) returns (EventStudentInstitution) {}
   rpc ListEventStudentInstitutions(ListEventStudentInstitutionsRequest) returns (EventStudentInstitutionSet) {}
   rpc GetEventStudentInstitution(GetEventStudentInstitutionRequest) returns (EventStudentInstitution) {}
   rpc GetActiveEventStudentInstitution(GetActiveEventStudentInstitutionRequest) returns (EventStudentInstitution) {}

@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 
+	"github.com/go-kratos/kratos/v3/errors"
+	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	institutionv1 "github.com/welcomemonth/uwum-elite/api/institution/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
@@ -58,16 +60,42 @@ func convertInstitutionBalanceLog(l *institutionbiz.InstitutionBalanceLog) *inst
 	}
 }
 
-// InstitutionBalanceService 是机构余额与流水后台管理的传输层适配器。
+// InstitutionBalanceService 是机构余额与流水（机构端与后台）的传输层适配器。
 type InstitutionBalanceService struct {
 	adminv1.UnimplementedInstitutionBalanceServiceServer
 
-	uc *institutionbiz.BalanceUsecase
+	uc       *institutionbiz.BalanceUsecase
+	accounts *institutionbiz.InstitutionAccountUsecase
 }
 
-// NewInstitutionBalanceService 构造机构余额后台服务。
-func NewInstitutionBalanceService(uc *institutionbiz.BalanceUsecase) *InstitutionBalanceService {
-	return &InstitutionBalanceService{uc: uc}
+// NewInstitutionBalanceService 构造机构余额与流水服务。
+func NewInstitutionBalanceService(
+	uc *institutionbiz.BalanceUsecase,
+	accounts *institutionbiz.InstitutionAccountUsecase,
+) *InstitutionBalanceService {
+	return &InstitutionBalanceService{uc: uc, accounts: accounts}
+}
+
+// GetMyInstitutionBalance 机构端查询本机构余额；尚未产生余额记录时返回零值余额。
+func (s *InstitutionBalanceService) GetMyInstitutionBalance(
+	ctx context.Context,
+	_ *institutionv1.GetMyInstitutionBalanceRequest,
+) (*institutionv1.InstitutionBalance, error) {
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if _, _, err := s.accounts.Current(ctx, ia.AccountID, ia.InstitutionID); err != nil {
+		return nil, err
+	}
+	balance, err := s.uc.GetBalance(ctx, ia.InstitutionID)
+	if err != nil {
+		if errors.Is(err, institutionbiz.ErrInstitutionBalanceNotFound) {
+			return &institutionv1.InstitutionBalance{InstitutionId: ia.InstitutionID.String()}, nil
+		}
+		return nil, err
+	}
+	return convertInstitutionBalance(balance), nil
 }
 
 // ListInstitutionBalances 查询机构余额列表，支持 AIP 过滤/排序/分页。
@@ -152,14 +180,12 @@ func (s *InstitutionBalanceService) GetInstitutionBalance(
 	return convertInstitutionBalance(balance), nil
 }
 
-// ListInstitutionBalanceLogs 查询机构余额流水，支持 AIP 过滤/排序/分页与便捷筛选参数。
-func (s *InstitutionBalanceService) ListInstitutionBalanceLogs(
-	ctx context.Context,
+// parseBalanceLogListOptions 解析余额流水列表 AIP 过滤/排序/分页参数；
+// forcedInstitutionID 非空时强制限定该机构（机构端 token 隔离）。
+func parseBalanceLogListOptions(
 	req *institutionv1.ListInstitutionBalanceLogsRequest,
-) (*institutionv1.InstitutionBalanceLogSet, error) {
-	if err := requireAdmin(ctx); err != nil {
-		return nil, err
-	}
+	forcedInstitutionID *uuid.UUID,
+) ([]biz.ListOption, pagination.PageToken, int, error) {
 	declarations, err := filtering.NewDeclarations(
 		filtering.DeclareStandardFunctions(),
 		filtering.DeclareIdent("institution_id", filtering.TypeString),
@@ -178,73 +204,130 @@ func (s *InstitutionBalanceService) ListInstitutionBalanceLogs(
 		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
 	)
 	if err != nil {
-		return nil, err
+		return nil, pagination.PageToken{}, 0, err
 	}
 	clauses := make([]string, 0, 5)
 	if f := strings.TrimSpace(req.Filter); f != "" {
 		clauses = append(clauses, "("+f+")")
 	}
-	if raw := strings.TrimSpace(req.InstitutionId); raw != "" {
+	if forcedInstitutionID != nil {
+		clauses = append(clauses, `institution_id = "`+forcedInstitutionID.String()+`"`)
+	} else if raw := strings.TrimSpace(req.InstitutionId); raw != "" {
 		id, err := parseInstitutionID(raw)
 		if err != nil {
-			return nil, err
+			return nil, pagination.PageToken{}, 0, err
 		}
 		clauses = append(clauses, `institution_id = "`+id.String()+`"`)
 	}
 	if typ := strings.TrimSpace(req.Type); typ != "" {
 		if !institutionbiz.ValidBalanceLogType(typ) {
-			return nil, institutionbiz.ErrInvalidInstitutionBalanceParameter
+			return nil, pagination.PageToken{}, 0, institutionbiz.ErrInvalidInstitutionBalanceParameter
 		}
 		clauses = append(clauses, `type = "`+typ+`"`)
 	}
 	if refType := strings.TrimSpace(req.RefType); refType != "" {
 		if !institutionbiz.ValidBalanceRefType(refType) {
-			return nil, institutionbiz.ErrInvalidInstitutionBalanceParameter
+			return nil, pagination.PageToken{}, 0, institutionbiz.ErrInvalidInstitutionBalanceParameter
 		}
 		clauses = append(clauses, `ref_type = "`+refType+`"`)
 	}
 	if raw := strings.TrimSpace(req.RefId); raw != "" {
 		id, err := conv.ParseUUIDOrErr(raw, institutionbiz.ErrInvalidInstitutionBalanceParameter)
 		if err != nil {
-			return nil, err
+			return nil, pagination.PageToken{}, 0, err
 		}
 		clauses = append(clauses, `ref_id = "`+id.String()+`"`)
 	}
-	filter, err := filtering.ParseFilterString(strings.Join(clauses, " AND "), declarations)
-	if err != nil {
-		return nil, institutionbiz.ErrInvalidInstitutionBalanceParameter
+	var filter filtering.Filter
+	if filterStr := strings.Join(clauses, " AND "); filterStr != "" {
+		filter, err = filtering.ParseFilterString(filterStr, declarations)
+		if err != nil {
+			return nil, pagination.PageToken{}, 0, institutionbiz.ErrInvalidInstitutionBalanceParameter
+		}
 	}
 	pageToken, err := pagination.ParsePageToken(req)
 	if err != nil {
-		return nil, err
+		return nil, pagination.PageToken{}, 0, err
 	}
 	orderBy, err := ordering.ParseOrderBy(req)
 	if err != nil {
-		return nil, err
+		return nil, pagination.PageToken{}, 0, err
 	}
-	pageSize := req.PageSize
+	pageSize := int(req.PageSize)
 	if pageSize <= 0 {
 		pageSize = 20
 	}
-	list, err := s.uc.ListBalanceLogs(ctx,
+	opts := []biz.ListOption{
 		biz.ListFilter(filter),
 		biz.ListOrderBy(orderBy),
-		biz.ListLimit(int(pageSize)+1),
+		biz.ListLimit(pageSize + 1),
 		biz.ListOffset(int(pageToken.Offset)),
-	)
-	if err != nil {
-		return nil, err
 	}
-	hasMore := len(list) > int(pageSize)
-	if hasMore {
-		list = list[:pageSize]
-	}
+	return opts, pageToken, pageSize, nil
+}
+
+func buildBalanceLogSet(list []*institutionbiz.InstitutionBalanceLog) *institutionv1.InstitutionBalanceLogSet {
 	set := &institutionv1.InstitutionBalanceLogSet{
 		Logs: make([]*institutionv1.InstitutionBalanceLog, 0, len(list)),
 	}
 	for _, l := range list {
 		set.Logs = append(set.Logs, convertInstitutionBalanceLog(l))
 	}
+	return set
+}
+
+// ListMyInstitutionBalanceLogs 机构端查询本机构余额流水（强制按 token 机构隔离）。
+func (s *InstitutionBalanceService) ListMyInstitutionBalanceLogs(
+	ctx context.Context,
+	req *institutionv1.ListInstitutionBalanceLogsRequest,
+) (*institutionv1.InstitutionBalanceLogSet, error) {
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if _, _, err := s.accounts.Current(ctx, ia.AccountID, ia.InstitutionID); err != nil {
+		return nil, err
+	}
+	opts, pageToken, pageSize, err := parseBalanceLogListOptions(req, &ia.InstitutionID)
+	if err != nil {
+		return nil, err
+	}
+	list, err := s.uc.ListBalanceLogs(ctx, opts...)
+	if err != nil {
+		return nil, err
+	}
+	hasMore := len(list) > pageSize
+	if hasMore {
+		list = list[:pageSize]
+	}
+	set := buildBalanceLogSet(list)
+	if hasMore {
+		set.NextPageToken = pageToken.Next(req).String()
+	}
+	return set, nil
+}
+
+// ListInstitutionBalanceLogs 查询机构余额流水，支持 AIP 过滤/排序/分页与便捷筛选参数。
+func (s *InstitutionBalanceService) ListInstitutionBalanceLogs(
+	ctx context.Context,
+	req *institutionv1.ListInstitutionBalanceLogsRequest,
+) (*institutionv1.InstitutionBalanceLogSet, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	opts, pageToken, pageSize, err := parseBalanceLogListOptions(req, nil)
+	if err != nil {
+		return nil, err
+	}
+	list, err := s.uc.ListBalanceLogs(ctx, opts...)
+	if err != nil {
+		return nil, err
+	}
+	hasMore := len(list) > pageSize
+	if hasMore {
+		list = list[:pageSize]
+	}
+	set := buildBalanceLogSet(list)
 	if hasMore {
 		set.NextPageToken = pageToken.Next(req).String()
 	}

@@ -458,6 +458,9 @@ export type GetInstitutionBalanceRequest = {
   institutionId: string | undefined;
 };
 
+export type GetMyInstitutionBalanceRequest = {
+};
+
 export type ListInstitutionBalancesRequest = {
   pageSize: number | undefined;
   pageToken: string | undefined;

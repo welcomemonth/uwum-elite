@@ -20,22 +20,66 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationInstitutionBalanceServiceAdjustInstitutionBalance = "/admin.v1.InstitutionBalanceService/AdjustInstitutionBalance"
 const OperationInstitutionBalanceServiceGetInstitutionBalance = "/admin.v1.InstitutionBalanceService/GetInstitutionBalance"
+const OperationInstitutionBalanceServiceGetMyInstitutionBalance = "/admin.v1.InstitutionBalanceService/GetMyInstitutionBalance"
 const OperationInstitutionBalanceServiceListInstitutionBalanceLogs = "/admin.v1.InstitutionBalanceService/ListInstitutionBalanceLogs"
 const OperationInstitutionBalanceServiceListInstitutionBalances = "/admin.v1.InstitutionBalanceService/ListInstitutionBalances"
+const OperationInstitutionBalanceServiceListMyInstitutionBalanceLogs = "/admin.v1.InstitutionBalanceService/ListMyInstitutionBalanceLogs"
 
 type InstitutionBalanceServiceHTTPServer interface {
 	AdjustInstitutionBalance(context.Context, *v1.AdjustInstitutionBalanceRequest) (*v1.AdjustInstitutionBalanceResponse, error)
 	GetInstitutionBalance(context.Context, *v1.GetInstitutionBalanceRequest) (*v1.InstitutionBalance, error)
+	GetMyInstitutionBalance(context.Context, *v1.GetMyInstitutionBalanceRequest) (*v1.InstitutionBalance, error)
 	ListInstitutionBalanceLogs(context.Context, *v1.ListInstitutionBalanceLogsRequest) (*v1.InstitutionBalanceLogSet, error)
 	ListInstitutionBalances(context.Context, *v1.ListInstitutionBalancesRequest) (*v1.InstitutionBalanceSet, error)
+	ListMyInstitutionBalanceLogs(context.Context, *v1.ListInstitutionBalanceLogsRequest) (*v1.InstitutionBalanceLogSet, error)
 }
 
 func RegisterInstitutionBalanceServiceHTTPServer(s *http.Server, srv InstitutionBalanceServiceHTTPServer) {
 	r := s.Route("/")
+	r.Handle("GET", "/v1/institution/balance", _InstitutionBalanceService_GetMyInstitutionBalance0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/institution/balance-logs", _InstitutionBalanceService_ListMyInstitutionBalanceLogs0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-balances", _InstitutionBalanceService_ListInstitutionBalances0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-balances/{institution_id}", _InstitutionBalanceService_GetInstitutionBalance0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-balance-logs", _InstitutionBalanceService_ListInstitutionBalanceLogs0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/institution-balances/{institution_id}/adjust", _InstitutionBalanceService_AdjustInstitutionBalance0_HTTP_Handler(srv))
+}
+
+func _InstitutionBalanceService_GetMyInstitutionBalance0_HTTP_Handler(srv InstitutionBalanceServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GetMyInstitutionBalanceRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionBalanceServiceGetMyInstitutionBalance)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetMyInstitutionBalance(ctx, req.(*v1.GetMyInstitutionBalanceRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionBalance)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionBalanceService_ListMyInstitutionBalanceLogs0_HTTP_Handler(srv InstitutionBalanceServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListInstitutionBalanceLogsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionBalanceServiceListMyInstitutionBalanceLogs)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListMyInstitutionBalanceLogs(ctx, req.(*v1.ListInstitutionBalanceLogsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionBalanceLogSet)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _InstitutionBalanceService_ListInstitutionBalances0_HTTP_Handler(srv InstitutionBalanceServiceHTTPServer) func(ctx http.Context) error {
@@ -123,8 +167,10 @@ func _InstitutionBalanceService_AdjustInstitutionBalance0_HTTP_Handler(srv Insti
 type InstitutionBalanceServiceHTTPClient interface {
 	AdjustInstitutionBalance(ctx context.Context, req *v1.AdjustInstitutionBalanceRequest, opts ...http.CallOption) (rsp *v1.AdjustInstitutionBalanceResponse, err error)
 	GetInstitutionBalance(ctx context.Context, req *v1.GetInstitutionBalanceRequest, opts ...http.CallOption) (rsp *v1.InstitutionBalance, err error)
+	GetMyInstitutionBalance(ctx context.Context, req *v1.GetMyInstitutionBalanceRequest, opts ...http.CallOption) (rsp *v1.InstitutionBalance, err error)
 	ListInstitutionBalanceLogs(ctx context.Context, req *v1.ListInstitutionBalanceLogsRequest, opts ...http.CallOption) (rsp *v1.InstitutionBalanceLogSet, err error)
 	ListInstitutionBalances(ctx context.Context, req *v1.ListInstitutionBalancesRequest, opts ...http.CallOption) (rsp *v1.InstitutionBalanceSet, err error)
+	ListMyInstitutionBalanceLogs(ctx context.Context, req *v1.ListInstitutionBalanceLogsRequest, opts ...http.CallOption) (rsp *v1.InstitutionBalanceLogSet, err error)
 }
 
 type InstitutionBalanceServiceHTTPClientImpl struct {
@@ -168,6 +214,22 @@ func (c *InstitutionBalanceServiceHTTPClientImpl) GetInstitutionBalance(ctx cont
 	return &out, nil
 }
 
+func (c *InstitutionBalanceServiceHTTPClientImpl) GetMyInstitutionBalance(ctx context.Context, in *v1.GetMyInstitutionBalanceRequest, opts ...http.CallOption) (*v1.InstitutionBalance, error) {
+	var out v1.InstitutionBalance
+	pattern := "/v1/institution/balance"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionBalanceServiceGetMyInstitutionBalance),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *InstitutionBalanceServiceHTTPClientImpl) ListInstitutionBalanceLogs(ctx context.Context, in *v1.ListInstitutionBalanceLogsRequest, opts ...http.CallOption) (*v1.InstitutionBalanceLogSet, error) {
 	var out v1.InstitutionBalanceLogSet
 	pattern := "/v1/institution-balance-logs"
@@ -191,6 +253,22 @@ func (c *InstitutionBalanceServiceHTTPClientImpl) ListInstitutionBalances(ctx co
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationInstitutionBalanceServiceListInstitutionBalances),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *InstitutionBalanceServiceHTTPClientImpl) ListMyInstitutionBalanceLogs(ctx context.Context, in *v1.ListInstitutionBalanceLogsRequest, opts ...http.CallOption) (*v1.InstitutionBalanceLogSet, error) {
+	var out v1.InstitutionBalanceLogSet
+	pattern := "/v1/institution/balance-logs"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionBalanceServiceListMyInstitutionBalanceLogs),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

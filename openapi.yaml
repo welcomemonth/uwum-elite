@@ -2073,6 +2073,58 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
+    /v1/institution/attributions:
+        get:
+            tags:
+                - InstitutionAttributionService
+            operationId: InstitutionAttributionService_ListMyInstitutionAttributions
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: |-
+                    filter 支持字段：event_id、player_id、institution_id、source、claim_id、status、
+                     created_by_user_id、created_by_admin_id、created_at、updated_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：created_at、updated_at、event_id、player_id、institution_id、status
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.EventStudentInstitutionSet'
+    /v1/institution/attributions/{id}:
+        get:
+            tags:
+                - InstitutionAttributionService
+            operationId: InstitutionAttributionService_GetMyInstitutionAttribution
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
     /v1/institution/auth/current:
         get:
             tags:
@@ -2116,6 +2168,66 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/institution/balance:
+        get:
+            tags:
+                - InstitutionBalanceService
+            operationId: InstitutionBalanceService_GetMyInstitutionBalance
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionBalance'
+    /v1/institution/balance-logs:
+        get:
+            tags:
+                - InstitutionBalanceService
+            operationId: InstitutionBalanceService_ListMyInstitutionBalanceLogs
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：institution_id、type、amount、ref_type、ref_id、idempotency_key、operator_admin_id、created_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: query
+                  description: 便捷筛选参数（与 filter 取交集）
+                  schema:
+                    type: string
+                - name: type
+                  in: query
+                  schema:
+                    type: string
+                - name: refType
+                  in: query
+                  schema:
+                    type: string
+                - name: refId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionBalanceLogSet'
     /v1/institution/claims:
         get:
             tags:
@@ -2207,6 +2319,72 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
+    /v1/institution/commissions:
+        get:
+            tags:
+                - InstitutionCommissionService
+            operationId: InstitutionCommissionService_ListMyInstitutionCommissions
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：institution_id、attribution_id、event_id、order_id、order_item_id、status、created_at、updated_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: query
+                  description: 便捷筛选参数（与 filter 取交集）
+                  schema:
+                    type: string
+                - name: eventId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: orderId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionCommissionSet'
+    /v1/institution/commissions/{id}:
+        get:
+            tags:
+                - InstitutionCommissionService
+            operationId: InstitutionCommissionService_GetMyInstitutionCommission
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionCommission'
     /v1/institution/payout-accounts:
         get:
             tags:

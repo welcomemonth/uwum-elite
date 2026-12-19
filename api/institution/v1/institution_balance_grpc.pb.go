@@ -19,10 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	InstitutionBalanceService_ListInstitutionBalances_FullMethodName    = "/institution.v1.InstitutionBalanceService/ListInstitutionBalances"
-	InstitutionBalanceService_GetInstitutionBalance_FullMethodName      = "/institution.v1.InstitutionBalanceService/GetInstitutionBalance"
-	InstitutionBalanceService_ListInstitutionBalanceLogs_FullMethodName = "/institution.v1.InstitutionBalanceService/ListInstitutionBalanceLogs"
-	InstitutionBalanceService_AdjustInstitutionBalance_FullMethodName   = "/institution.v1.InstitutionBalanceService/AdjustInstitutionBalance"
+	InstitutionBalanceService_GetMyInstitutionBalance_FullMethodName      = "/institution.v1.InstitutionBalanceService/GetMyInstitutionBalance"
+	InstitutionBalanceService_ListMyInstitutionBalanceLogs_FullMethodName = "/institution.v1.InstitutionBalanceService/ListMyInstitutionBalanceLogs"
+	InstitutionBalanceService_ListInstitutionBalances_FullMethodName      = "/institution.v1.InstitutionBalanceService/ListInstitutionBalances"
+	InstitutionBalanceService_GetInstitutionBalance_FullMethodName        = "/institution.v1.InstitutionBalanceService/GetInstitutionBalance"
+	InstitutionBalanceService_ListInstitutionBalanceLogs_FullMethodName   = "/institution.v1.InstitutionBalanceService/ListInstitutionBalanceLogs"
+	InstitutionBalanceService_AdjustInstitutionBalance_FullMethodName     = "/institution.v1.InstitutionBalanceService/AdjustInstitutionBalance"
 )
 
 // InstitutionBalanceServiceClient is the client API for InstitutionBalanceService service.
@@ -31,6 +33,10 @@ const (
 //
 // InstitutionBalanceService 是机构余额与流水领域契约，不带 HTTP 注解。
 type InstitutionBalanceServiceClient interface {
+	// 机构端：查询本机构余额（强制按 token 机构隔离）
+	GetMyInstitutionBalance(ctx context.Context, in *GetMyInstitutionBalanceRequest, opts ...grpc.CallOption) (*InstitutionBalance, error)
+	// 机构端：查询本机构余额流水
+	ListMyInstitutionBalanceLogs(ctx context.Context, in *ListInstitutionBalanceLogsRequest, opts ...grpc.CallOption) (*InstitutionBalanceLogSet, error)
 	ListInstitutionBalances(ctx context.Context, in *ListInstitutionBalancesRequest, opts ...grpc.CallOption) (*InstitutionBalanceSet, error)
 	GetInstitutionBalance(ctx context.Context, in *GetInstitutionBalanceRequest, opts ...grpc.CallOption) (*InstitutionBalance, error)
 	ListInstitutionBalanceLogs(ctx context.Context, in *ListInstitutionBalanceLogsRequest, opts ...grpc.CallOption) (*InstitutionBalanceLogSet, error)
@@ -43,6 +49,26 @@ type institutionBalanceServiceClient struct {
 
 func NewInstitutionBalanceServiceClient(cc grpc.ClientConnInterface) InstitutionBalanceServiceClient {
 	return &institutionBalanceServiceClient{cc}
+}
+
+func (c *institutionBalanceServiceClient) GetMyInstitutionBalance(ctx context.Context, in *GetMyInstitutionBalanceRequest, opts ...grpc.CallOption) (*InstitutionBalance, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionBalance)
+	err := c.cc.Invoke(ctx, InstitutionBalanceService_GetMyInstitutionBalance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionBalanceServiceClient) ListMyInstitutionBalanceLogs(ctx context.Context, in *ListInstitutionBalanceLogsRequest, opts ...grpc.CallOption) (*InstitutionBalanceLogSet, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionBalanceLogSet)
+	err := c.cc.Invoke(ctx, InstitutionBalanceService_ListMyInstitutionBalanceLogs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *institutionBalanceServiceClient) ListInstitutionBalances(ctx context.Context, in *ListInstitutionBalancesRequest, opts ...grpc.CallOption) (*InstitutionBalanceSet, error) {
@@ -91,6 +117,10 @@ func (c *institutionBalanceServiceClient) AdjustInstitutionBalance(ctx context.C
 //
 // InstitutionBalanceService 是机构余额与流水领域契约，不带 HTTP 注解。
 type InstitutionBalanceServiceServer interface {
+	// 机构端：查询本机构余额（强制按 token 机构隔离）
+	GetMyInstitutionBalance(context.Context, *GetMyInstitutionBalanceRequest) (*InstitutionBalance, error)
+	// 机构端：查询本机构余额流水
+	ListMyInstitutionBalanceLogs(context.Context, *ListInstitutionBalanceLogsRequest) (*InstitutionBalanceLogSet, error)
 	ListInstitutionBalances(context.Context, *ListInstitutionBalancesRequest) (*InstitutionBalanceSet, error)
 	GetInstitutionBalance(context.Context, *GetInstitutionBalanceRequest) (*InstitutionBalance, error)
 	ListInstitutionBalanceLogs(context.Context, *ListInstitutionBalanceLogsRequest) (*InstitutionBalanceLogSet, error)
@@ -105,6 +135,12 @@ type InstitutionBalanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedInstitutionBalanceServiceServer struct{}
 
+func (UnimplementedInstitutionBalanceServiceServer) GetMyInstitutionBalance(context.Context, *GetMyInstitutionBalanceRequest) (*InstitutionBalance, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMyInstitutionBalance not implemented")
+}
+func (UnimplementedInstitutionBalanceServiceServer) ListMyInstitutionBalanceLogs(context.Context, *ListInstitutionBalanceLogsRequest) (*InstitutionBalanceLogSet, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMyInstitutionBalanceLogs not implemented")
+}
 func (UnimplementedInstitutionBalanceServiceServer) ListInstitutionBalances(context.Context, *ListInstitutionBalancesRequest) (*InstitutionBalanceSet, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListInstitutionBalances not implemented")
 }
@@ -137,6 +173,42 @@ func RegisterInstitutionBalanceServiceServer(s grpc.ServiceRegistrar, srv Instit
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&InstitutionBalanceService_ServiceDesc, srv)
+}
+
+func _InstitutionBalanceService_GetMyInstitutionBalance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMyInstitutionBalanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionBalanceServiceServer).GetMyInstitutionBalance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionBalanceService_GetMyInstitutionBalance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionBalanceServiceServer).GetMyInstitutionBalance(ctx, req.(*GetMyInstitutionBalanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionBalanceService_ListMyInstitutionBalanceLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListInstitutionBalanceLogsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionBalanceServiceServer).ListMyInstitutionBalanceLogs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionBalanceService_ListMyInstitutionBalanceLogs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionBalanceServiceServer).ListMyInstitutionBalanceLogs(ctx, req.(*ListInstitutionBalanceLogsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _InstitutionBalanceService_ListInstitutionBalances_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -218,6 +290,14 @@ var InstitutionBalanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "institution.v1.InstitutionBalanceService",
 	HandlerType: (*InstitutionBalanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetMyInstitutionBalance",
+			Handler:    _InstitutionBalanceService_GetMyInstitutionBalance_Handler,
+		},
+		{
+			MethodName: "ListMyInstitutionBalanceLogs",
+			Handler:    _InstitutionBalanceService_ListMyInstitutionBalanceLogs_Handler,
+		},
 		{
 			MethodName: "ListInstitutionBalances",
 			Handler:    _InstitutionBalanceService_ListInstitutionBalances_Handler,

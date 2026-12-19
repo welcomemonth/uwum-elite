@@ -19,6 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	InstitutionAttributionService_ListMyInstitutionAttributions_FullMethodName    = "/institution.v1.InstitutionAttributionService/ListMyInstitutionAttributions"
+	InstitutionAttributionService_GetMyInstitutionAttribution_FullMethodName      = "/institution.v1.InstitutionAttributionService/GetMyInstitutionAttribution"
 	InstitutionAttributionService_ListEventStudentInstitutions_FullMethodName     = "/institution.v1.InstitutionAttributionService/ListEventStudentInstitutions"
 	InstitutionAttributionService_GetEventStudentInstitution_FullMethodName       = "/institution.v1.InstitutionAttributionService/GetEventStudentInstitution"
 	InstitutionAttributionService_GetActiveEventStudentInstitution_FullMethodName = "/institution.v1.InstitutionAttributionService/GetActiveEventStudentInstitution"
@@ -33,6 +35,10 @@ const (
 //
 // InstitutionAttributionService 是赛事×选手机构归属契约，不带 HTTP 注解。
 type InstitutionAttributionServiceClient interface {
+	// 机构端：查询本机构归属（强制按 token 机构隔离）
+	ListMyInstitutionAttributions(ctx context.Context, in *ListEventStudentInstitutionsRequest, opts ...grpc.CallOption) (*EventStudentInstitutionSet, error)
+	// 机构端：查询本机构归属详情
+	GetMyInstitutionAttribution(ctx context.Context, in *GetEventStudentInstitutionRequest, opts ...grpc.CallOption) (*EventStudentInstitution, error)
 	ListEventStudentInstitutions(ctx context.Context, in *ListEventStudentInstitutionsRequest, opts ...grpc.CallOption) (*EventStudentInstitutionSet, error)
 	GetEventStudentInstitution(ctx context.Context, in *GetEventStudentInstitutionRequest, opts ...grpc.CallOption) (*EventStudentInstitution, error)
 	GetActiveEventStudentInstitution(ctx context.Context, in *GetActiveEventStudentInstitutionRequest, opts ...grpc.CallOption) (*EventStudentInstitution, error)
@@ -47,6 +53,26 @@ type institutionAttributionServiceClient struct {
 
 func NewInstitutionAttributionServiceClient(cc grpc.ClientConnInterface) InstitutionAttributionServiceClient {
 	return &institutionAttributionServiceClient{cc}
+}
+
+func (c *institutionAttributionServiceClient) ListMyInstitutionAttributions(ctx context.Context, in *ListEventStudentInstitutionsRequest, opts ...grpc.CallOption) (*EventStudentInstitutionSet, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EventStudentInstitutionSet)
+	err := c.cc.Invoke(ctx, InstitutionAttributionService_ListMyInstitutionAttributions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionAttributionServiceClient) GetMyInstitutionAttribution(ctx context.Context, in *GetEventStudentInstitutionRequest, opts ...grpc.CallOption) (*EventStudentInstitution, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EventStudentInstitution)
+	err := c.cc.Invoke(ctx, InstitutionAttributionService_GetMyInstitutionAttribution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *institutionAttributionServiceClient) ListEventStudentInstitutions(ctx context.Context, in *ListEventStudentInstitutionsRequest, opts ...grpc.CallOption) (*EventStudentInstitutionSet, error) {
@@ -115,6 +141,10 @@ func (c *institutionAttributionServiceClient) ChangeEventStudentInstitution(ctx 
 //
 // InstitutionAttributionService 是赛事×选手机构归属契约，不带 HTTP 注解。
 type InstitutionAttributionServiceServer interface {
+	// 机构端：查询本机构归属（强制按 token 机构隔离）
+	ListMyInstitutionAttributions(context.Context, *ListEventStudentInstitutionsRequest) (*EventStudentInstitutionSet, error)
+	// 机构端：查询本机构归属详情
+	GetMyInstitutionAttribution(context.Context, *GetEventStudentInstitutionRequest) (*EventStudentInstitution, error)
 	ListEventStudentInstitutions(context.Context, *ListEventStudentInstitutionsRequest) (*EventStudentInstitutionSet, error)
 	GetEventStudentInstitution(context.Context, *GetEventStudentInstitutionRequest) (*EventStudentInstitution, error)
 	GetActiveEventStudentInstitution(context.Context, *GetActiveEventStudentInstitutionRequest) (*EventStudentInstitution, error)
@@ -131,6 +161,12 @@ type InstitutionAttributionServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedInstitutionAttributionServiceServer struct{}
 
+func (UnimplementedInstitutionAttributionServiceServer) ListMyInstitutionAttributions(context.Context, *ListEventStudentInstitutionsRequest) (*EventStudentInstitutionSet, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMyInstitutionAttributions not implemented")
+}
+func (UnimplementedInstitutionAttributionServiceServer) GetMyInstitutionAttribution(context.Context, *GetEventStudentInstitutionRequest) (*EventStudentInstitution, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMyInstitutionAttribution not implemented")
+}
 func (UnimplementedInstitutionAttributionServiceServer) ListEventStudentInstitutions(context.Context, *ListEventStudentInstitutionsRequest) (*EventStudentInstitutionSet, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListEventStudentInstitutions not implemented")
 }
@@ -169,6 +205,42 @@ func RegisterInstitutionAttributionServiceServer(s grpc.ServiceRegistrar, srv In
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&InstitutionAttributionService_ServiceDesc, srv)
+}
+
+func _InstitutionAttributionService_ListMyInstitutionAttributions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListEventStudentInstitutionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionAttributionServiceServer).ListMyInstitutionAttributions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionAttributionService_ListMyInstitutionAttributions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionAttributionServiceServer).ListMyInstitutionAttributions(ctx, req.(*ListEventStudentInstitutionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionAttributionService_GetMyInstitutionAttribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEventStudentInstitutionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionAttributionServiceServer).GetMyInstitutionAttribution(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionAttributionService_GetMyInstitutionAttribution_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionAttributionServiceServer).GetMyInstitutionAttribution(ctx, req.(*GetEventStudentInstitutionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _InstitutionAttributionService_ListEventStudentInstitutions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -286,6 +358,14 @@ var InstitutionAttributionService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "institution.v1.InstitutionAttributionService",
 	HandlerType: (*InstitutionAttributionServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ListMyInstitutionAttributions",
+			Handler:    _InstitutionAttributionService_ListMyInstitutionAttributions_Handler,
+		},
+		{
+			MethodName: "GetMyInstitutionAttribution",
+			Handler:    _InstitutionAttributionService_GetMyInstitutionAttribution_Handler,
+		},
 		{
 			MethodName: "ListEventStudentInstitutions",
 			Handler:    _InstitutionAttributionService_ListEventStudentInstitutions_Handler,

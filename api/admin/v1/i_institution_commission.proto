@@ -12,6 +12,18 @@ option java_package = "api.admin.v1";
 
 // InstitutionCommissionService 是机构返点佣金后台查询的 BFF，只声明 HTTP 绑定。
 service InstitutionCommissionService {
+  rpc ListMyInstitutionCommissions (institution.v1.ListInstitutionCommissionsRequest) returns (institution.v1.InstitutionCommissionSet) {
+    option (google.api.http) = {
+      get: "/v1/institution/commissions"
+    };
+  }
+
+  rpc GetMyInstitutionCommission (institution.v1.GetInstitutionCommissionRequest) returns (institution.v1.InstitutionCommission) {
+    option (google.api.http) = {
+      get: "/v1/institution/commissions/{id}"
+    };
+  }
+
   rpc ListInstitutionCommissions (institution.v1.ListInstitutionCommissionsRequest) returns (institution.v1.InstitutionCommissionSet) {
     option (google.api.http) = {
       get: "/v1/institution-commissions"

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"strings"
 
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
@@ -42,16 +43,114 @@ func parseAttributionID(id string) (uuid.UUID, error) {
 	return conv.ParseUUIDOrErr(id, institutionbiz.ErrInvalidAttributionID)
 }
 
-// InstitutionAttributionService 是赛事×选手机构归属后台管理的传输层适配器。
+// InstitutionAttributionService 是赛事×选手机构归属（机构端与后台）的传输层适配器。
 type InstitutionAttributionService struct {
 	adminv1.UnimplementedInstitutionAttributionServiceServer
 
-	uc *institutionbiz.AttributionUsecase
+	uc       *institutionbiz.AttributionUsecase
+	accounts *institutionbiz.InstitutionAccountUsecase
 }
 
-// NewInstitutionAttributionService 构造机构归属后台服务。
-func NewInstitutionAttributionService(uc *institutionbiz.AttributionUsecase) *InstitutionAttributionService {
-	return &InstitutionAttributionService{uc: uc}
+// NewInstitutionAttributionService 构造机构归属服务。
+func NewInstitutionAttributionService(
+	uc *institutionbiz.AttributionUsecase,
+	accounts *institutionbiz.InstitutionAccountUsecase,
+) *InstitutionAttributionService {
+	return &InstitutionAttributionService{uc: uc, accounts: accounts}
+}
+
+// ListMyInstitutionAttributions 机构端查询本机构归属列表（强制按 token 机构隔离）。
+func (s *InstitutionAttributionService) ListMyInstitutionAttributions(ctx context.Context, req *institutionv1.ListEventStudentInstitutionsRequest) (*institutionv1.EventStudentInstitutionSet, error) {
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if _, _, err := s.accounts.Current(ctx, ia.AccountID, ia.InstitutionID); err != nil {
+		return nil, err
+	}
+	declarations, err := filtering.NewDeclarations(
+		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("event_id", filtering.TypeString),
+		filtering.DeclareIdent("player_id", filtering.TypeString),
+		filtering.DeclareIdent("institution_id", filtering.TypeString),
+		filtering.DeclareIdent("source", filtering.TypeString),
+		filtering.DeclareIdent("claim_id", filtering.TypeString),
+		filtering.DeclareIdent("status", filtering.TypeString),
+		filtering.DeclareIdent("created_by_user_id", filtering.TypeString),
+		filtering.DeclareIdent("created_by_admin_id", filtering.TypeString),
+		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
+		filtering.DeclareIdent("updated_at", filtering.TypeTimestamp),
+	)
+	if err != nil {
+		return nil, err
+	}
+	clauses := make([]string, 0, 2)
+	if f := strings.TrimSpace(req.Filter); f != "" {
+		clauses = append(clauses, "("+f+")")
+	}
+	clauses = append(clauses, `institution_id = "`+ia.InstitutionID.String()+`"`)
+	filter, err := filtering.ParseFilterString(strings.Join(clauses, " AND "), declarations)
+	if err != nil {
+		return nil, err
+	}
+	pageToken, err := pagination.ParsePageToken(req)
+	if err != nil {
+		return nil, err
+	}
+	orderBy, err := ordering.ParseOrderBy(req)
+	if err != nil {
+		return nil, err
+	}
+	pageSize := req.PageSize
+	if pageSize <= 0 {
+		pageSize = 20
+	}
+	list, err := s.uc.ListAttributions(ctx,
+		biz.ListFilter(filter),
+		biz.ListOrderBy(orderBy),
+		biz.ListLimit(int(pageSize)+1),
+		biz.ListOffset(int(pageToken.Offset)),
+	)
+	if err != nil {
+		return nil, err
+	}
+	hasMore := len(list) > int(pageSize)
+	if hasMore {
+		list = list[:pageSize]
+	}
+	set := &institutionv1.EventStudentInstitutionSet{
+		Attributions: make([]*institutionv1.EventStudentInstitution, 0, len(list)),
+	}
+	for _, a := range list {
+		set.Attributions = append(set.Attributions, convertEventStudentInstitution(a))
+	}
+	if hasMore {
+		set.NextPageToken = pageToken.Next(req).String()
+	}
+	return set, nil
+}
+
+// GetMyInstitutionAttribution 机构端查询本机构归属详情；跨机构统一返回 NotFound。
+func (s *InstitutionAttributionService) GetMyInstitutionAttribution(ctx context.Context, req *institutionv1.GetEventStudentInstitutionRequest) (*institutionv1.EventStudentInstitution, error) {
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if _, _, err := s.accounts.Current(ctx, ia.AccountID, ia.InstitutionID); err != nil {
+		return nil, err
+	}
+	id, err := parseAttributionID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	a, err := s.uc.GetAttribution(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if a.InstitutionID != ia.InstitutionID {
+		return nil, institutionbiz.ErrAttributionNotFound
+	}
+	return convertEventStudentInstitution(a), nil
 }
 
 // ListEventStudentInstitutions 查询归属列表，支持 AIP 过滤、排序、分页。

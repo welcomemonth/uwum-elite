@@ -26,8 +26,10 @@ var File_admin_v1_i_institution_balance_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_institution_balance_proto_rawDesc = "" +
 	"\n" +
-	"$admin/v1/i_institution_balance.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a(institution/v1/institution_balance.proto2\xae\x05\n" +
-	"\x19InstitutionBalanceService\x12\x92\x01\n" +
+	"$admin/v1/i_institution_balance.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a(institution/v1/institution_balance.proto2\xe3\a\n" +
+	"\x19InstitutionBalanceService\x12\x8e\x01\n" +
+	"\x17GetMyInstitutionBalance\x12..institution.v1.GetMyInstitutionBalanceRequest\x1a\".institution.v1.InstitutionBalance\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/institution/balance\x12\xa1\x01\n" +
+	"\x1cListMyInstitutionBalanceLogs\x121.institution.v1.ListInstitutionBalanceLogsRequest\x1a(.institution.v1.InstitutionBalanceLogSet\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/institution/balance-logs\x12\x92\x01\n" +
 	"\x17ListInstitutionBalances\x12..institution.v1.ListInstitutionBalancesRequest\x1a%.institution.v1.InstitutionBalanceSet\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/institution-balances\x12\x9c\x01\n" +
 	"\x15GetInstitutionBalance\x12,.institution.v1.GetInstitutionBalanceRequest\x1a\".institution.v1.InstitutionBalance\"1\x82\xd3\xe4\x93\x02+\x12)/v1/institution-balances/{institution_id}\x12\x9f\x01\n" +
 	"\x1aListInstitutionBalanceLogs\x121.institution.v1.ListInstitutionBalanceLogsRequest\x1a(.institution.v1.InstitutionBalanceLogSet\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/institution-balance-logs\x12\xba\x01\n" +
@@ -35,26 +37,31 @@ const file_admin_v1_i_institution_balance_proto_rawDesc = "" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var file_admin_v1_i_institution_balance_proto_goTypes = []any{
-	(*v1.ListInstitutionBalancesRequest)(nil),    // 0: institution.v1.ListInstitutionBalancesRequest
-	(*v1.GetInstitutionBalanceRequest)(nil),      // 1: institution.v1.GetInstitutionBalanceRequest
-	(*v1.ListInstitutionBalanceLogsRequest)(nil), // 2: institution.v1.ListInstitutionBalanceLogsRequest
-	(*v1.AdjustInstitutionBalanceRequest)(nil),   // 3: institution.v1.AdjustInstitutionBalanceRequest
-	(*v1.InstitutionBalanceSet)(nil),             // 4: institution.v1.InstitutionBalanceSet
+	(*v1.GetMyInstitutionBalanceRequest)(nil),    // 0: institution.v1.GetMyInstitutionBalanceRequest
+	(*v1.ListInstitutionBalanceLogsRequest)(nil), // 1: institution.v1.ListInstitutionBalanceLogsRequest
+	(*v1.ListInstitutionBalancesRequest)(nil),    // 2: institution.v1.ListInstitutionBalancesRequest
+	(*v1.GetInstitutionBalanceRequest)(nil),      // 3: institution.v1.GetInstitutionBalanceRequest
+	(*v1.AdjustInstitutionBalanceRequest)(nil),   // 4: institution.v1.AdjustInstitutionBalanceRequest
 	(*v1.InstitutionBalance)(nil),                // 5: institution.v1.InstitutionBalance
 	(*v1.InstitutionBalanceLogSet)(nil),          // 6: institution.v1.InstitutionBalanceLogSet
-	(*v1.AdjustInstitutionBalanceResponse)(nil),  // 7: institution.v1.AdjustInstitutionBalanceResponse
+	(*v1.InstitutionBalanceSet)(nil),             // 7: institution.v1.InstitutionBalanceSet
+	(*v1.AdjustInstitutionBalanceResponse)(nil),  // 8: institution.v1.AdjustInstitutionBalanceResponse
 }
 var file_admin_v1_i_institution_balance_proto_depIdxs = []int32{
-	0, // 0: admin.v1.InstitutionBalanceService.ListInstitutionBalances:input_type -> institution.v1.ListInstitutionBalancesRequest
-	1, // 1: admin.v1.InstitutionBalanceService.GetInstitutionBalance:input_type -> institution.v1.GetInstitutionBalanceRequest
-	2, // 2: admin.v1.InstitutionBalanceService.ListInstitutionBalanceLogs:input_type -> institution.v1.ListInstitutionBalanceLogsRequest
-	3, // 3: admin.v1.InstitutionBalanceService.AdjustInstitutionBalance:input_type -> institution.v1.AdjustInstitutionBalanceRequest
-	4, // 4: admin.v1.InstitutionBalanceService.ListInstitutionBalances:output_type -> institution.v1.InstitutionBalanceSet
-	5, // 5: admin.v1.InstitutionBalanceService.GetInstitutionBalance:output_type -> institution.v1.InstitutionBalance
-	6, // 6: admin.v1.InstitutionBalanceService.ListInstitutionBalanceLogs:output_type -> institution.v1.InstitutionBalanceLogSet
-	7, // 7: admin.v1.InstitutionBalanceService.AdjustInstitutionBalance:output_type -> institution.v1.AdjustInstitutionBalanceResponse
-	4, // [4:8] is the sub-list for method output_type
-	0, // [0:4] is the sub-list for method input_type
+	0, // 0: admin.v1.InstitutionBalanceService.GetMyInstitutionBalance:input_type -> institution.v1.GetMyInstitutionBalanceRequest
+	1, // 1: admin.v1.InstitutionBalanceService.ListMyInstitutionBalanceLogs:input_type -> institution.v1.ListInstitutionBalanceLogsRequest
+	2, // 2: admin.v1.InstitutionBalanceService.ListInstitutionBalances:input_type -> institution.v1.ListInstitutionBalancesRequest
+	3, // 3: admin.v1.InstitutionBalanceService.GetInstitutionBalance:input_type -> institution.v1.GetInstitutionBalanceRequest
+	1, // 4: admin.v1.InstitutionBalanceService.ListInstitutionBalanceLogs:input_type -> institution.v1.ListInstitutionBalanceLogsRequest
+	4, // 5: admin.v1.InstitutionBalanceService.AdjustInstitutionBalance:input_type -> institution.v1.AdjustInstitutionBalanceRequest
+	5, // 6: admin.v1.InstitutionBalanceService.GetMyInstitutionBalance:output_type -> institution.v1.InstitutionBalance
+	6, // 7: admin.v1.InstitutionBalanceService.ListMyInstitutionBalanceLogs:output_type -> institution.v1.InstitutionBalanceLogSet
+	7, // 8: admin.v1.InstitutionBalanceService.ListInstitutionBalances:output_type -> institution.v1.InstitutionBalanceSet
+	5, // 9: admin.v1.InstitutionBalanceService.GetInstitutionBalance:output_type -> institution.v1.InstitutionBalance
+	6, // 10: admin.v1.InstitutionBalanceService.ListInstitutionBalanceLogs:output_type -> institution.v1.InstitutionBalanceLogSet
+	8, // 11: admin.v1.InstitutionBalanceService.AdjustInstitutionBalance:output_type -> institution.v1.AdjustInstitutionBalanceResponse
+	6, // [6:12] is the sub-list for method output_type
+	0, // [0:6] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

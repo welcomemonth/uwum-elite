@@ -12,6 +12,18 @@ option java_package = "api.admin.v1";
 
 // InstitutionBalanceService 是机构余额与流水后台管理的 BFF，只声明 HTTP 绑定。
 service InstitutionBalanceService {
+  rpc GetMyInstitutionBalance (institution.v1.GetMyInstitutionBalanceRequest) returns (institution.v1.InstitutionBalance) {
+    option (google.api.http) = {
+      get: "/v1/institution/balance"
+    };
+  }
+
+  rpc ListMyInstitutionBalanceLogs (institution.v1.ListInstitutionBalanceLogsRequest) returns (institution.v1.InstitutionBalanceLogSet) {
+    option (google.api.http) = {
+      get: "/v1/institution/balance-logs"
+    };
+  }
+
   rpc ListInstitutionBalances (institution.v1.ListInstitutionBalancesRequest) returns (institution.v1.InstitutionBalanceSet) {
     option (google.api.http) = {
       get: "/v1/institution-balances"

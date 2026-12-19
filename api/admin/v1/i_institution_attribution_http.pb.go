@@ -22,7 +22,9 @@ const OperationInstitutionAttributionServiceAssignEventStudentInstitution = "/ad
 const OperationInstitutionAttributionServiceChangeEventStudentInstitution = "/admin.v1.InstitutionAttributionService/ChangeEventStudentInstitution"
 const OperationInstitutionAttributionServiceGetActiveEventStudentInstitution = "/admin.v1.InstitutionAttributionService/GetActiveEventStudentInstitution"
 const OperationInstitutionAttributionServiceGetEventStudentInstitution = "/admin.v1.InstitutionAttributionService/GetEventStudentInstitution"
+const OperationInstitutionAttributionServiceGetMyInstitutionAttribution = "/admin.v1.InstitutionAttributionService/GetMyInstitutionAttribution"
 const OperationInstitutionAttributionServiceListEventStudentInstitutions = "/admin.v1.InstitutionAttributionService/ListEventStudentInstitutions"
+const OperationInstitutionAttributionServiceListMyInstitutionAttributions = "/admin.v1.InstitutionAttributionService/ListMyInstitutionAttributions"
 const OperationInstitutionAttributionServiceRevokeEventStudentInstitution = "/admin.v1.InstitutionAttributionService/RevokeEventStudentInstitution"
 
 type InstitutionAttributionServiceHTTPServer interface {
@@ -30,18 +32,63 @@ type InstitutionAttributionServiceHTTPServer interface {
 	ChangeEventStudentInstitution(context.Context, *v1.ChangeEventStudentInstitutionRequest) (*v1.EventStudentInstitution, error)
 	GetActiveEventStudentInstitution(context.Context, *v1.GetActiveEventStudentInstitutionRequest) (*v1.EventStudentInstitution, error)
 	GetEventStudentInstitution(context.Context, *v1.GetEventStudentInstitutionRequest) (*v1.EventStudentInstitution, error)
+	GetMyInstitutionAttribution(context.Context, *v1.GetEventStudentInstitutionRequest) (*v1.EventStudentInstitution, error)
 	ListEventStudentInstitutions(context.Context, *v1.ListEventStudentInstitutionsRequest) (*v1.EventStudentInstitutionSet, error)
+	ListMyInstitutionAttributions(context.Context, *v1.ListEventStudentInstitutionsRequest) (*v1.EventStudentInstitutionSet, error)
 	RevokeEventStudentInstitution(context.Context, *v1.RevokeEventStudentInstitutionRequest) (*v1.EventStudentInstitution, error)
 }
 
 func RegisterInstitutionAttributionServiceHTTPServer(s *http.Server, srv InstitutionAttributionServiceHTTPServer) {
 	r := s.Route("/")
+	r.Handle("GET", "/v1/institution/attributions", _InstitutionAttributionService_ListMyInstitutionAttributions0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/institution/attributions/{id}", _InstitutionAttributionService_GetMyInstitutionAttribution0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-attributions", _InstitutionAttributionService_ListEventStudentInstitutions0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-attributions/{id}", _InstitutionAttributionService_GetEventStudentInstitution0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/events/{event_id}/players/{player_id}/institution-attribution", _InstitutionAttributionService_GetActiveEventStudentInstitution0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/events/{event_id}/players/{player_id}/institution-attribution", _InstitutionAttributionService_AssignEventStudentInstitution0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/institution-attributions/{id}/revoke", _InstitutionAttributionService_RevokeEventStudentInstitution0_HTTP_Handler(srv))
 	r.Handle("PUT", "/v1/events/{event_id}/players/{player_id}/institution-attribution", _InstitutionAttributionService_ChangeEventStudentInstitution0_HTTP_Handler(srv))
+}
+
+func _InstitutionAttributionService_ListMyInstitutionAttributions0_HTTP_Handler(srv InstitutionAttributionServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListEventStudentInstitutionsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionAttributionServiceListMyInstitutionAttributions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListMyInstitutionAttributions(ctx, req.(*v1.ListEventStudentInstitutionsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.EventStudentInstitutionSet)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionAttributionService_GetMyInstitutionAttribution0_HTTP_Handler(srv InstitutionAttributionServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GetEventStudentInstitutionRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionAttributionServiceGetMyInstitutionAttribution)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetMyInstitutionAttribution(ctx, req.(*v1.GetEventStudentInstitutionRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.EventStudentInstitution)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _InstitutionAttributionService_ListEventStudentInstitutions0_HTTP_Handler(srv InstitutionAttributionServiceHTTPServer) func(ctx http.Context) error {
@@ -178,7 +225,9 @@ type InstitutionAttributionServiceHTTPClient interface {
 	ChangeEventStudentInstitution(ctx context.Context, req *v1.ChangeEventStudentInstitutionRequest, opts ...http.CallOption) (rsp *v1.EventStudentInstitution, err error)
 	GetActiveEventStudentInstitution(ctx context.Context, req *v1.GetActiveEventStudentInstitutionRequest, opts ...http.CallOption) (rsp *v1.EventStudentInstitution, err error)
 	GetEventStudentInstitution(ctx context.Context, req *v1.GetEventStudentInstitutionRequest, opts ...http.CallOption) (rsp *v1.EventStudentInstitution, err error)
+	GetMyInstitutionAttribution(ctx context.Context, req *v1.GetEventStudentInstitutionRequest, opts ...http.CallOption) (rsp *v1.EventStudentInstitution, err error)
 	ListEventStudentInstitutions(ctx context.Context, req *v1.ListEventStudentInstitutionsRequest, opts ...http.CallOption) (rsp *v1.EventStudentInstitutionSet, err error)
+	ListMyInstitutionAttributions(ctx context.Context, req *v1.ListEventStudentInstitutionsRequest, opts ...http.CallOption) (rsp *v1.EventStudentInstitutionSet, err error)
 	RevokeEventStudentInstitution(ctx context.Context, req *v1.RevokeEventStudentInstitutionRequest, opts ...http.CallOption) (rsp *v1.EventStudentInstitution, err error)
 }
 
@@ -256,6 +305,22 @@ func (c *InstitutionAttributionServiceHTTPClientImpl) GetEventStudentInstitution
 	return &out, nil
 }
 
+func (c *InstitutionAttributionServiceHTTPClientImpl) GetMyInstitutionAttribution(ctx context.Context, in *v1.GetEventStudentInstitutionRequest, opts ...http.CallOption) (*v1.EventStudentInstitution, error) {
+	var out v1.EventStudentInstitution
+	pattern := "/v1/institution/attributions/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionAttributionServiceGetMyInstitutionAttribution),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *InstitutionAttributionServiceHTTPClientImpl) ListEventStudentInstitutions(ctx context.Context, in *v1.ListEventStudentInstitutionsRequest, opts ...http.CallOption) (*v1.EventStudentInstitutionSet, error) {
 	var out v1.EventStudentInstitutionSet
 	pattern := "/v1/institution-attributions"
@@ -263,6 +328,22 @@ func (c *InstitutionAttributionServiceHTTPClientImpl) ListEventStudentInstitutio
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationInstitutionAttributionServiceListEventStudentInstitutions),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *InstitutionAttributionServiceHTTPClientImpl) ListMyInstitutionAttributions(ctx context.Context, in *v1.ListEventStudentInstitutionsRequest, opts ...http.CallOption) (*v1.EventStudentInstitutionSet, error) {
+	var out v1.EventStudentInstitutionSet
+	pattern := "/v1/institution/attributions"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionAttributionServiceListMyInstitutionAttributions),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

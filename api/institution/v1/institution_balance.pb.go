@@ -445,6 +445,42 @@ func (x *GetInstitutionBalanceRequest) GetInstitutionId() string {
 	return ""
 }
 
+type GetMyInstitutionBalanceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMyInstitutionBalanceRequest) Reset() {
+	*x = GetMyInstitutionBalanceRequest{}
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMyInstitutionBalanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMyInstitutionBalanceRequest) ProtoMessage() {}
+
+func (x *GetMyInstitutionBalanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMyInstitutionBalanceRequest.ProtoReflect.Descriptor instead.
+func (*GetMyInstitutionBalanceRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{5}
+}
+
 type ListInstitutionBalancesRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	PageSize  int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -458,7 +494,7 @@ type ListInstitutionBalancesRequest struct {
 
 func (x *ListInstitutionBalancesRequest) Reset() {
 	*x = ListInstitutionBalancesRequest{}
-	mi := &file_institution_v1_institution_balance_proto_msgTypes[5]
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -470,7 +506,7 @@ func (x *ListInstitutionBalancesRequest) String() string {
 func (*ListInstitutionBalancesRequest) ProtoMessage() {}
 
 func (x *ListInstitutionBalancesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_institution_v1_institution_balance_proto_msgTypes[5]
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -483,7 +519,7 @@ func (x *ListInstitutionBalancesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstitutionBalancesRequest.ProtoReflect.Descriptor instead.
 func (*ListInstitutionBalancesRequest) Descriptor() ([]byte, []int) {
-	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{5}
+	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListInstitutionBalancesRequest) GetPageSize() int32 {
@@ -532,7 +568,7 @@ type ListInstitutionBalanceLogsRequest struct {
 
 func (x *ListInstitutionBalanceLogsRequest) Reset() {
 	*x = ListInstitutionBalanceLogsRequest{}
-	mi := &file_institution_v1_institution_balance_proto_msgTypes[6]
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -544,7 +580,7 @@ func (x *ListInstitutionBalanceLogsRequest) String() string {
 func (*ListInstitutionBalanceLogsRequest) ProtoMessage() {}
 
 func (x *ListInstitutionBalanceLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_institution_v1_institution_balance_proto_msgTypes[6]
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -557,7 +593,7 @@ func (x *ListInstitutionBalanceLogsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListInstitutionBalanceLogsRequest.ProtoReflect.Descriptor instead.
 func (*ListInstitutionBalanceLogsRequest) Descriptor() ([]byte, []int) {
-	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{6}
+	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListInstitutionBalanceLogsRequest) GetPageSize() int32 {
@@ -633,7 +669,7 @@ type AdjustInstitutionBalanceRequest struct {
 
 func (x *AdjustInstitutionBalanceRequest) Reset() {
 	*x = AdjustInstitutionBalanceRequest{}
-	mi := &file_institution_v1_institution_balance_proto_msgTypes[7]
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -645,7 +681,7 @@ func (x *AdjustInstitutionBalanceRequest) String() string {
 func (*AdjustInstitutionBalanceRequest) ProtoMessage() {}
 
 func (x *AdjustInstitutionBalanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_institution_v1_institution_balance_proto_msgTypes[7]
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -658,7 +694,7 @@ func (x *AdjustInstitutionBalanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdjustInstitutionBalanceRequest.ProtoReflect.Descriptor instead.
 func (*AdjustInstitutionBalanceRequest) Descriptor() ([]byte, []int) {
-	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{7}
+	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AdjustInstitutionBalanceRequest) GetInstitutionId() string {
@@ -715,7 +751,7 @@ type AdjustInstitutionBalanceResponse struct {
 
 func (x *AdjustInstitutionBalanceResponse) Reset() {
 	*x = AdjustInstitutionBalanceResponse{}
-	mi := &file_institution_v1_institution_balance_proto_msgTypes[8]
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -727,7 +763,7 @@ func (x *AdjustInstitutionBalanceResponse) String() string {
 func (*AdjustInstitutionBalanceResponse) ProtoMessage() {}
 
 func (x *AdjustInstitutionBalanceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_institution_v1_institution_balance_proto_msgTypes[8]
+	mi := &file_institution_v1_institution_balance_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -740,7 +776,7 @@ func (x *AdjustInstitutionBalanceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdjustInstitutionBalanceResponse.ProtoReflect.Descriptor instead.
 func (*AdjustInstitutionBalanceResponse) Descriptor() ([]byte, []int) {
-	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{8}
+	return file_institution_v1_institution_balance_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *AdjustInstitutionBalanceResponse) GetBalance() *InstitutionBalance {
@@ -806,7 +842,8 @@ const file_institution_v1_institution_balance_proto_rawDesc = "" +
 	"\x04logs\x18\x01 \x03(\v2%.institution.v1.InstitutionBalanceLogR\x04logs\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"E\n" +
 	"\x1cGetInstitutionBalanceRequest\x12%\n" +
-	"\x0einstitution_id\x18\x01 \x01(\tR\rinstitutionId\"\x8f\x01\n" +
+	"\x0einstitution_id\x18\x01 \x01(\tR\rinstitutionId\" \n" +
+	"\x1eGetMyInstitutionBalanceRequest\"\x8f\x01\n" +
 	"\x1eListInstitutionBalancesRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -833,8 +870,10 @@ const file_institution_v1_institution_balance_proto_rawDesc = "" +
 	" AdjustInstitutionBalanceResponse\x12<\n" +
 	"\abalance\x18\x01 \x01(\v2\".institution.v1.InstitutionBalanceR\abalance\x127\n" +
 	"\x03log\x18\x02 \x01(\v2%.institution.v1.InstitutionBalanceLogR\x03log\x12+\n" +
-	"\x11idempotent_replay\x18\x03 \x01(\bR\x10idempotentReplay2\xfa\x03\n" +
-	"\x19InstitutionBalanceService\x12r\n" +
+	"\x11idempotent_replay\x18\x03 \x01(\bR\x10idempotentReplay2\xea\x05\n" +
+	"\x19InstitutionBalanceService\x12o\n" +
+	"\x17GetMyInstitutionBalance\x12..institution.v1.GetMyInstitutionBalanceRequest\x1a\".institution.v1.InstitutionBalance\"\x00\x12}\n" +
+	"\x1cListMyInstitutionBalanceLogs\x121.institution.v1.ListInstitutionBalanceLogsRequest\x1a(.institution.v1.InstitutionBalanceLogSet\"\x00\x12r\n" +
 	"\x17ListInstitutionBalances\x12..institution.v1.ListInstitutionBalancesRequest\x1a%.institution.v1.InstitutionBalanceSet\"\x00\x12k\n" +
 	"\x15GetInstitutionBalance\x12,.institution.v1.GetInstitutionBalanceRequest\x1a\".institution.v1.InstitutionBalance\"\x00\x12{\n" +
 	"\x1aListInstitutionBalanceLogs\x121.institution.v1.ListInstitutionBalanceLogsRequest\x1a(.institution.v1.InstitutionBalanceLogSet\"\x00\x12\x7f\n" +
@@ -853,37 +892,42 @@ func file_institution_v1_institution_balance_proto_rawDescGZIP() []byte {
 	return file_institution_v1_institution_balance_proto_rawDescData
 }
 
-var file_institution_v1_institution_balance_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_institution_v1_institution_balance_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_institution_v1_institution_balance_proto_goTypes = []any{
 	(*InstitutionBalance)(nil),                // 0: institution.v1.InstitutionBalance
 	(*InstitutionBalanceSet)(nil),             // 1: institution.v1.InstitutionBalanceSet
 	(*InstitutionBalanceLog)(nil),             // 2: institution.v1.InstitutionBalanceLog
 	(*InstitutionBalanceLogSet)(nil),          // 3: institution.v1.InstitutionBalanceLogSet
 	(*GetInstitutionBalanceRequest)(nil),      // 4: institution.v1.GetInstitutionBalanceRequest
-	(*ListInstitutionBalancesRequest)(nil),    // 5: institution.v1.ListInstitutionBalancesRequest
-	(*ListInstitutionBalanceLogsRequest)(nil), // 6: institution.v1.ListInstitutionBalanceLogsRequest
-	(*AdjustInstitutionBalanceRequest)(nil),   // 7: institution.v1.AdjustInstitutionBalanceRequest
-	(*AdjustInstitutionBalanceResponse)(nil),  // 8: institution.v1.AdjustInstitutionBalanceResponse
-	(*timestamppb.Timestamp)(nil),             // 9: google.protobuf.Timestamp
+	(*GetMyInstitutionBalanceRequest)(nil),    // 5: institution.v1.GetMyInstitutionBalanceRequest
+	(*ListInstitutionBalancesRequest)(nil),    // 6: institution.v1.ListInstitutionBalancesRequest
+	(*ListInstitutionBalanceLogsRequest)(nil), // 7: institution.v1.ListInstitutionBalanceLogsRequest
+	(*AdjustInstitutionBalanceRequest)(nil),   // 8: institution.v1.AdjustInstitutionBalanceRequest
+	(*AdjustInstitutionBalanceResponse)(nil),  // 9: institution.v1.AdjustInstitutionBalanceResponse
+	(*timestamppb.Timestamp)(nil),             // 10: google.protobuf.Timestamp
 }
 var file_institution_v1_institution_balance_proto_depIdxs = []int32{
-	9,  // 0: institution.v1.InstitutionBalance.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 1: institution.v1.InstitutionBalance.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 0: institution.v1.InstitutionBalance.created_at:type_name -> google.protobuf.Timestamp
+	10, // 1: institution.v1.InstitutionBalance.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: institution.v1.InstitutionBalanceSet.balances:type_name -> institution.v1.InstitutionBalance
-	9,  // 3: institution.v1.InstitutionBalanceLog.created_at:type_name -> google.protobuf.Timestamp
+	10, // 3: institution.v1.InstitutionBalanceLog.created_at:type_name -> google.protobuf.Timestamp
 	2,  // 4: institution.v1.InstitutionBalanceLogSet.logs:type_name -> institution.v1.InstitutionBalanceLog
 	0,  // 5: institution.v1.AdjustInstitutionBalanceResponse.balance:type_name -> institution.v1.InstitutionBalance
 	2,  // 6: institution.v1.AdjustInstitutionBalanceResponse.log:type_name -> institution.v1.InstitutionBalanceLog
-	5,  // 7: institution.v1.InstitutionBalanceService.ListInstitutionBalances:input_type -> institution.v1.ListInstitutionBalancesRequest
-	4,  // 8: institution.v1.InstitutionBalanceService.GetInstitutionBalance:input_type -> institution.v1.GetInstitutionBalanceRequest
-	6,  // 9: institution.v1.InstitutionBalanceService.ListInstitutionBalanceLogs:input_type -> institution.v1.ListInstitutionBalanceLogsRequest
-	7,  // 10: institution.v1.InstitutionBalanceService.AdjustInstitutionBalance:input_type -> institution.v1.AdjustInstitutionBalanceRequest
-	1,  // 11: institution.v1.InstitutionBalanceService.ListInstitutionBalances:output_type -> institution.v1.InstitutionBalanceSet
-	0,  // 12: institution.v1.InstitutionBalanceService.GetInstitutionBalance:output_type -> institution.v1.InstitutionBalance
-	3,  // 13: institution.v1.InstitutionBalanceService.ListInstitutionBalanceLogs:output_type -> institution.v1.InstitutionBalanceLogSet
-	8,  // 14: institution.v1.InstitutionBalanceService.AdjustInstitutionBalance:output_type -> institution.v1.AdjustInstitutionBalanceResponse
-	11, // [11:15] is the sub-list for method output_type
-	7,  // [7:11] is the sub-list for method input_type
+	5,  // 7: institution.v1.InstitutionBalanceService.GetMyInstitutionBalance:input_type -> institution.v1.GetMyInstitutionBalanceRequest
+	7,  // 8: institution.v1.InstitutionBalanceService.ListMyInstitutionBalanceLogs:input_type -> institution.v1.ListInstitutionBalanceLogsRequest
+	6,  // 9: institution.v1.InstitutionBalanceService.ListInstitutionBalances:input_type -> institution.v1.ListInstitutionBalancesRequest
+	4,  // 10: institution.v1.InstitutionBalanceService.GetInstitutionBalance:input_type -> institution.v1.GetInstitutionBalanceRequest
+	7,  // 11: institution.v1.InstitutionBalanceService.ListInstitutionBalanceLogs:input_type -> institution.v1.ListInstitutionBalanceLogsRequest
+	8,  // 12: institution.v1.InstitutionBalanceService.AdjustInstitutionBalance:input_type -> institution.v1.AdjustInstitutionBalanceRequest
+	0,  // 13: institution.v1.InstitutionBalanceService.GetMyInstitutionBalance:output_type -> institution.v1.InstitutionBalance
+	3,  // 14: institution.v1.InstitutionBalanceService.ListMyInstitutionBalanceLogs:output_type -> institution.v1.InstitutionBalanceLogSet
+	1,  // 15: institution.v1.InstitutionBalanceService.ListInstitutionBalances:output_type -> institution.v1.InstitutionBalanceSet
+	0,  // 16: institution.v1.InstitutionBalanceService.GetInstitutionBalance:output_type -> institution.v1.InstitutionBalance
+	3,  // 17: institution.v1.InstitutionBalanceService.ListInstitutionBalanceLogs:output_type -> institution.v1.InstitutionBalanceLogSet
+	9,  // 18: institution.v1.InstitutionBalanceService.AdjustInstitutionBalance:output_type -> institution.v1.AdjustInstitutionBalanceResponse
+	13, // [13:19] is the sub-list for method output_type
+	7,  // [7:13] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
 	7,  // [7:7] is the sub-list for extension extendee
 	0,  // [0:7] is the sub-list for field type_name
@@ -900,7 +944,7 @@ func file_institution_v1_institution_balance_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_institution_v1_institution_balance_proto_rawDesc), len(file_institution_v1_institution_balance_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

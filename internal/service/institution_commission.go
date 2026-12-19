@@ -48,26 +48,28 @@ func parseInstitutionCommissionID(raw string) (uuid.UUID, error) {
 	return conv.ParseUUIDOrErr(raw, institutionbiz.ErrInvalidInstitutionCommissionID)
 }
 
-// InstitutionCommissionService 是返点佣金后台查询的传输层适配器。
+// InstitutionCommissionService 是返点佣金（机构端与后台）的传输层适配器。
 type InstitutionCommissionService struct {
 	adminv1.UnimplementedInstitutionCommissionServiceServer
 
-	uc *institutionbiz.CommissionUsecase
+	uc       *institutionbiz.CommissionUsecase
+	accounts *institutionbiz.InstitutionAccountUsecase
 }
 
-// NewInstitutionCommissionService 构造返点佣金后台服务。
-func NewInstitutionCommissionService(uc *institutionbiz.CommissionUsecase) *InstitutionCommissionService {
-	return &InstitutionCommissionService{uc: uc}
+// NewInstitutionCommissionService 构造返点佣金服务。
+func NewInstitutionCommissionService(
+	uc *institutionbiz.CommissionUsecase,
+	accounts *institutionbiz.InstitutionAccountUsecase,
+) *InstitutionCommissionService {
+	return &InstitutionCommissionService{uc: uc, accounts: accounts}
 }
 
-// ListInstitutionCommissions 查询返点佣金列表，支持 AIP 过滤/排序/分页与便捷筛选参数。
-func (s *InstitutionCommissionService) ListInstitutionCommissions(
-	ctx context.Context,
+// parseCommissionListOptions 解析佣金列表 AIP 过滤/排序/分页参数；
+// forcedInstitutionID 非空时强制限定该机构（机构端 token 隔离）。
+func parseCommissionListOptions(
 	req *institutionv1.ListInstitutionCommissionsRequest,
-) (*institutionv1.InstitutionCommissionSet, error) {
-	if err := requireAdmin(ctx); err != nil {
-		return nil, err
-	}
+	forcedInstitutionID *uuid.UUID,
+) ([]biz.ListOption, pagination.PageToken, int, error) {
 	declarations, err := filtering.NewDeclarations(
 		filtering.DeclareStandardFunctions(),
 		filtering.DeclareIdent("institution_id", filtering.TypeString),
@@ -80,75 +82,157 @@ func (s *InstitutionCommissionService) ListInstitutionCommissions(
 		filtering.DeclareIdent("updated_at", filtering.TypeTimestamp),
 	)
 	if err != nil {
-		return nil, err
+		return nil, pagination.PageToken{}, 0, err
 	}
 	clauses := make([]string, 0, 5)
 	if f := strings.TrimSpace(req.Filter); f != "" {
 		clauses = append(clauses, "("+f+")")
 	}
-	if raw := strings.TrimSpace(req.InstitutionId); raw != "" {
+	if forcedInstitutionID != nil {
+		clauses = append(clauses, `institution_id = "`+forcedInstitutionID.String()+`"`)
+	} else if raw := strings.TrimSpace(req.InstitutionId); raw != "" {
 		id, err := parseInstitutionID(raw)
 		if err != nil {
-			return nil, err
+			return nil, pagination.PageToken{}, 0, err
 		}
 		clauses = append(clauses, `institution_id = "`+id.String()+`"`)
 	}
 	if raw := strings.TrimSpace(req.EventId); raw != "" {
 		id, err := parseEventID(raw)
 		if err != nil {
-			return nil, err
+			return nil, pagination.PageToken{}, 0, err
 		}
 		clauses = append(clauses, `event_id = "`+id.String()+`"`)
 	}
 	if raw := strings.TrimSpace(req.OrderId); raw != "" {
 		id, err := parseOrderID(raw)
 		if err != nil {
-			return nil, err
+			return nil, pagination.PageToken{}, 0, err
 		}
 		clauses = append(clauses, `order_id = "`+id.String()+`"`)
 	}
 	if status := strings.TrimSpace(req.Status); status != "" {
 		if !institutionbiz.ValidCommissionStatus(status) {
-			return nil, institutionbiz.ErrInvalidInstitutionCommissionParameter
+			return nil, pagination.PageToken{}, 0, institutionbiz.ErrInvalidInstitutionCommissionParameter
 		}
 		clauses = append(clauses, `status = "`+status+`"`)
 	}
-	filter, err := filtering.ParseFilterString(strings.Join(clauses, " AND "), declarations)
-	if err != nil {
-		return nil, institutionbiz.ErrInvalidInstitutionCommissionParameter
+	var filter filtering.Filter
+	if filterStr := strings.Join(clauses, " AND "); filterStr != "" {
+		filter, err = filtering.ParseFilterString(filterStr, declarations)
+		if err != nil {
+			return nil, pagination.PageToken{}, 0, institutionbiz.ErrInvalidInstitutionCommissionParameter
+		}
 	}
 	pageToken, err := pagination.ParsePageToken(req)
 	if err != nil {
-		return nil, err
+		return nil, pagination.PageToken{}, 0, err
 	}
 	orderBy, err := ordering.ParseOrderBy(req)
 	if err != nil {
-		return nil, err
+		return nil, pagination.PageToken{}, 0, err
 	}
-	pageSize := req.PageSize
+	pageSize := int(req.PageSize)
 	if pageSize <= 0 {
 		pageSize = 20
 	}
 	opts := []biz.ListOption{
 		biz.ListFilter(filter),
 		biz.ListOrderBy(orderBy),
-		biz.ListLimit(int(pageSize) + 1),
+		biz.ListLimit(pageSize + 1),
 		biz.ListOffset(int(pageToken.Offset)),
 	}
-	list, err := s.uc.ListCommissions(ctx, opts...)
-	if err != nil {
-		return nil, err
-	}
-	hasMore := len(list) > int(pageSize)
-	if hasMore {
-		list = list[:pageSize]
-	}
+	return opts, pageToken, pageSize, nil
+}
+
+func buildCommissionSet(list []*institutionbiz.InstitutionCommission) *institutionv1.InstitutionCommissionSet {
 	set := &institutionv1.InstitutionCommissionSet{
 		Commissions: make([]*institutionv1.InstitutionCommission, 0, len(list)),
 	}
 	for _, c := range list {
 		set.Commissions = append(set.Commissions, convertInstitutionCommission(c))
 	}
+	return set
+}
+
+// ListMyInstitutionCommissions 机构端查询本机构佣金列表（强制按 token 机构隔离）。
+func (s *InstitutionCommissionService) ListMyInstitutionCommissions(
+	ctx context.Context,
+	req *institutionv1.ListInstitutionCommissionsRequest,
+) (*institutionv1.InstitutionCommissionSet, error) {
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if _, _, err := s.accounts.Current(ctx, ia.AccountID, ia.InstitutionID); err != nil {
+		return nil, err
+	}
+	opts, pageToken, pageSize, err := parseCommissionListOptions(req, &ia.InstitutionID)
+	if err != nil {
+		return nil, err
+	}
+	list, err := s.uc.ListCommissions(ctx, opts...)
+	if err != nil {
+		return nil, err
+	}
+	hasMore := len(list) > pageSize
+	if hasMore {
+		list = list[:pageSize]
+	}
+	set := buildCommissionSet(list)
+	if hasMore {
+		set.NextPageToken = pageToken.Next(req).String()
+	}
+	return set, nil
+}
+
+// GetMyInstitutionCommission 机构端查询本机构佣金详情；跨机构统一返回 NotFound。
+func (s *InstitutionCommissionService) GetMyInstitutionCommission(
+	ctx context.Context,
+	req *institutionv1.GetInstitutionCommissionRequest,
+) (*institutionv1.InstitutionCommission, error) {
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if _, _, err := s.accounts.Current(ctx, ia.AccountID, ia.InstitutionID); err != nil {
+		return nil, err
+	}
+	id, err := parseInstitutionCommissionID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	commission, err := s.uc.GetCommission(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if commission.InstitutionID != ia.InstitutionID {
+		return nil, institutionbiz.ErrInstitutionCommissionNotFound
+	}
+	return convertInstitutionCommission(commission), nil
+}
+
+// ListInstitutionCommissions 查询返点佣金列表，支持 AIP 过滤/排序/分页与便捷筛选参数。
+func (s *InstitutionCommissionService) ListInstitutionCommissions(
+	ctx context.Context,
+	req *institutionv1.ListInstitutionCommissionsRequest,
+) (*institutionv1.InstitutionCommissionSet, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	opts, pageToken, pageSize, err := parseCommissionListOptions(req, nil)
+	if err != nil {
+		return nil, err
+	}
+	list, err := s.uc.ListCommissions(ctx, opts...)
+	if err != nil {
+		return nil, err
+	}
+	hasMore := len(list) > pageSize
+	if hasMore {
+		list = list[:pageSize]
+	}
+	set := buildCommissionSet(list)
 	if hasMore {
 		set.NextPageToken = pageToken.Next(req).String()
 	}

@@ -26,8 +26,10 @@ var File_admin_v1_i_institution_attribution_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_institution_attribution_proto_rawDesc = "" +
 	"\n" +
-	"(admin/v1/i_institution_attribution.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a,institution/v1/institution_attribution.proto2\x93\t\n" +
-	"\x1dInstitutionAttributionService\x12\xa5\x01\n" +
+	"(admin/v1/i_institution_attribution.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a,institution/v1/institution_attribution.proto2\xe3\v\n" +
+	"\x1dInstitutionAttributionService\x12\xa6\x01\n" +
+	"\x1dListMyInstitutionAttributions\x123.institution.v1.ListEventStudentInstitutionsRequest\x1a*.institution.v1.EventStudentInstitutionSet\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/institution/attributions\x12\xa4\x01\n" +
+	"\x1bGetMyInstitutionAttribution\x121.institution.v1.GetEventStudentInstitutionRequest\x1a'.institution.v1.EventStudentInstitution\")\x82\xd3\xe4\x93\x02#\x12!/v1/institution/attributions/{id}\x12\xa5\x01\n" +
 	"\x1cListEventStudentInstitutions\x123.institution.v1.ListEventStudentInstitutionsRequest\x1a*.institution.v1.EventStudentInstitutionSet\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/institution-attributions\x12\xa3\x01\n" +
 	"\x1aGetEventStudentInstitution\x121.institution.v1.GetEventStudentInstitutionRequest\x1a'.institution.v1.EventStudentInstitution\")\x82\xd3\xe4\x93\x02#\x12!/v1/institution-attributions/{id}\x12\xcf\x01\n" +
 	" GetActiveEventStudentInstitution\x127.institution.v1.GetActiveEventStudentInstitutionRequest\x1a'.institution.v1.EventStudentInstitution\"I\x82\xd3\xe4\x93\x02C\x12A/v1/events/{event_id}/players/{player_id}/institution-attribution\x12\xcc\x01\n" +
@@ -47,20 +49,24 @@ var file_admin_v1_i_institution_attribution_proto_goTypes = []any{
 	(*v1.EventStudentInstitution)(nil),                 // 7: institution.v1.EventStudentInstitution
 }
 var file_admin_v1_i_institution_attribution_proto_depIdxs = []int32{
-	0, // 0: admin.v1.InstitutionAttributionService.ListEventStudentInstitutions:input_type -> institution.v1.ListEventStudentInstitutionsRequest
-	1, // 1: admin.v1.InstitutionAttributionService.GetEventStudentInstitution:input_type -> institution.v1.GetEventStudentInstitutionRequest
-	2, // 2: admin.v1.InstitutionAttributionService.GetActiveEventStudentInstitution:input_type -> institution.v1.GetActiveEventStudentInstitutionRequest
-	3, // 3: admin.v1.InstitutionAttributionService.AssignEventStudentInstitution:input_type -> institution.v1.AssignEventStudentInstitutionRequest
-	4, // 4: admin.v1.InstitutionAttributionService.RevokeEventStudentInstitution:input_type -> institution.v1.RevokeEventStudentInstitutionRequest
-	5, // 5: admin.v1.InstitutionAttributionService.ChangeEventStudentInstitution:input_type -> institution.v1.ChangeEventStudentInstitutionRequest
-	6, // 6: admin.v1.InstitutionAttributionService.ListEventStudentInstitutions:output_type -> institution.v1.EventStudentInstitutionSet
-	7, // 7: admin.v1.InstitutionAttributionService.GetEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
-	7, // 8: admin.v1.InstitutionAttributionService.GetActiveEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
-	7, // 9: admin.v1.InstitutionAttributionService.AssignEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
-	7, // 10: admin.v1.InstitutionAttributionService.RevokeEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
-	7, // 11: admin.v1.InstitutionAttributionService.ChangeEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
-	6, // [6:12] is the sub-list for method output_type
-	0, // [0:6] is the sub-list for method input_type
+	0, // 0: admin.v1.InstitutionAttributionService.ListMyInstitutionAttributions:input_type -> institution.v1.ListEventStudentInstitutionsRequest
+	1, // 1: admin.v1.InstitutionAttributionService.GetMyInstitutionAttribution:input_type -> institution.v1.GetEventStudentInstitutionRequest
+	0, // 2: admin.v1.InstitutionAttributionService.ListEventStudentInstitutions:input_type -> institution.v1.ListEventStudentInstitutionsRequest
+	1, // 3: admin.v1.InstitutionAttributionService.GetEventStudentInstitution:input_type -> institution.v1.GetEventStudentInstitutionRequest
+	2, // 4: admin.v1.InstitutionAttributionService.GetActiveEventStudentInstitution:input_type -> institution.v1.GetActiveEventStudentInstitutionRequest
+	3, // 5: admin.v1.InstitutionAttributionService.AssignEventStudentInstitution:input_type -> institution.v1.AssignEventStudentInstitutionRequest
+	4, // 6: admin.v1.InstitutionAttributionService.RevokeEventStudentInstitution:input_type -> institution.v1.RevokeEventStudentInstitutionRequest
+	5, // 7: admin.v1.InstitutionAttributionService.ChangeEventStudentInstitution:input_type -> institution.v1.ChangeEventStudentInstitutionRequest
+	6, // 8: admin.v1.InstitutionAttributionService.ListMyInstitutionAttributions:output_type -> institution.v1.EventStudentInstitutionSet
+	7, // 9: admin.v1.InstitutionAttributionService.GetMyInstitutionAttribution:output_type -> institution.v1.EventStudentInstitution
+	6, // 10: admin.v1.InstitutionAttributionService.ListEventStudentInstitutions:output_type -> institution.v1.EventStudentInstitutionSet
+	7, // 11: admin.v1.InstitutionAttributionService.GetEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
+	7, // 12: admin.v1.InstitutionAttributionService.GetActiveEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
+	7, // 13: admin.v1.InstitutionAttributionService.AssignEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
+	7, // 14: admin.v1.InstitutionAttributionService.RevokeEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
+	7, // 15: admin.v1.InstitutionAttributionService.ChangeEventStudentInstitution:output_type -> institution.v1.EventStudentInstitution
+	8, // [8:16] is the sub-list for method output_type
+	0, // [0:8] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

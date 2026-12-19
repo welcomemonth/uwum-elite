@@ -89,6 +89,10 @@ message AdjustInstitutionCommissionRequest {
 
 // InstitutionCommissionService 是机构返点佣金领域契约，不带 HTTP 注解。
 service InstitutionCommissionService {
+  // 机构端：查询本机构佣金列表（强制按 token 机构隔离）
+  rpc ListMyInstitutionCommissions(ListInstitutionCommissionsRequest) returns (InstitutionCommissionSet) {}
+  // 机构端：查询本机构佣金详情
+  rpc GetMyInstitutionCommission(GetInstitutionCommissionRequest) returns (InstitutionCommission) {}
   rpc ListInstitutionCommissions(ListInstitutionCommissionsRequest) returns (InstitutionCommissionSet) {}
   rpc GetInstitutionCommission(GetInstitutionCommissionRequest) returns (InstitutionCommission) {}
   rpc SettleInstitutionCommissions(SettleInstitutionCommissionsRequest) returns (SettleInstitutionCommissionsResponse) {}

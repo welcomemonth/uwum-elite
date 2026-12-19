@@ -20,25 +20,72 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationInstitutionCommissionServiceAdjustInstitutionCommission = "/admin.v1.InstitutionCommissionService/AdjustInstitutionCommission"
 const OperationInstitutionCommissionServiceGetInstitutionCommission = "/admin.v1.InstitutionCommissionService/GetInstitutionCommission"
+const OperationInstitutionCommissionServiceGetMyInstitutionCommission = "/admin.v1.InstitutionCommissionService/GetMyInstitutionCommission"
 const OperationInstitutionCommissionServiceListInstitutionCommissions = "/admin.v1.InstitutionCommissionService/ListInstitutionCommissions"
+const OperationInstitutionCommissionServiceListMyInstitutionCommissions = "/admin.v1.InstitutionCommissionService/ListMyInstitutionCommissions"
 const OperationInstitutionCommissionServiceReverseInstitutionCommission = "/admin.v1.InstitutionCommissionService/ReverseInstitutionCommission"
 const OperationInstitutionCommissionServiceSettleInstitutionCommissions = "/admin.v1.InstitutionCommissionService/SettleInstitutionCommissions"
 
 type InstitutionCommissionServiceHTTPServer interface {
 	AdjustInstitutionCommission(context.Context, *v1.AdjustInstitutionCommissionRequest) (*v1.InstitutionCommission, error)
 	GetInstitutionCommission(context.Context, *v1.GetInstitutionCommissionRequest) (*v1.InstitutionCommission, error)
+	GetMyInstitutionCommission(context.Context, *v1.GetInstitutionCommissionRequest) (*v1.InstitutionCommission, error)
 	ListInstitutionCommissions(context.Context, *v1.ListInstitutionCommissionsRequest) (*v1.InstitutionCommissionSet, error)
+	ListMyInstitutionCommissions(context.Context, *v1.ListInstitutionCommissionsRequest) (*v1.InstitutionCommissionSet, error)
 	ReverseInstitutionCommission(context.Context, *v1.ReverseInstitutionCommissionRequest) (*v1.InstitutionCommission, error)
 	SettleInstitutionCommissions(context.Context, *v1.SettleInstitutionCommissionsRequest) (*v1.SettleInstitutionCommissionsResponse, error)
 }
 
 func RegisterInstitutionCommissionServiceHTTPServer(s *http.Server, srv InstitutionCommissionServiceHTTPServer) {
 	r := s.Route("/")
+	r.Handle("GET", "/v1/institution/commissions", _InstitutionCommissionService_ListMyInstitutionCommissions0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/institution/commissions/{id}", _InstitutionCommissionService_GetMyInstitutionCommission0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-commissions", _InstitutionCommissionService_ListInstitutionCommissions0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-commissions/{id}", _InstitutionCommissionService_GetInstitutionCommission0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/institution-commissions/settle", _InstitutionCommissionService_SettleInstitutionCommissions0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/institution-commissions/{id}/reverse", _InstitutionCommissionService_ReverseInstitutionCommission0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/institution-commissions/{id}/adjust", _InstitutionCommissionService_AdjustInstitutionCommission0_HTTP_Handler(srv))
+}
+
+func _InstitutionCommissionService_ListMyInstitutionCommissions0_HTTP_Handler(srv InstitutionCommissionServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListInstitutionCommissionsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionCommissionServiceListMyInstitutionCommissions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListMyInstitutionCommissions(ctx, req.(*v1.ListInstitutionCommissionsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionCommissionSet)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionCommissionService_GetMyInstitutionCommission0_HTTP_Handler(srv InstitutionCommissionServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GetInstitutionCommissionRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionCommissionServiceGetMyInstitutionCommission)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetMyInstitutionCommission(ctx, req.(*v1.GetInstitutionCommissionRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionCommission)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _InstitutionCommissionService_ListInstitutionCommissions0_HTTP_Handler(srv InstitutionCommissionServiceHTTPServer) func(ctx http.Context) error {
@@ -148,7 +195,9 @@ func _InstitutionCommissionService_AdjustInstitutionCommission0_HTTP_Handler(srv
 type InstitutionCommissionServiceHTTPClient interface {
 	AdjustInstitutionCommission(ctx context.Context, req *v1.AdjustInstitutionCommissionRequest, opts ...http.CallOption) (rsp *v1.InstitutionCommission, err error)
 	GetInstitutionCommission(ctx context.Context, req *v1.GetInstitutionCommissionRequest, opts ...http.CallOption) (rsp *v1.InstitutionCommission, err error)
+	GetMyInstitutionCommission(ctx context.Context, req *v1.GetInstitutionCommissionRequest, opts ...http.CallOption) (rsp *v1.InstitutionCommission, err error)
 	ListInstitutionCommissions(ctx context.Context, req *v1.ListInstitutionCommissionsRequest, opts ...http.CallOption) (rsp *v1.InstitutionCommissionSet, err error)
+	ListMyInstitutionCommissions(ctx context.Context, req *v1.ListInstitutionCommissionsRequest, opts ...http.CallOption) (rsp *v1.InstitutionCommissionSet, err error)
 	ReverseInstitutionCommission(ctx context.Context, req *v1.ReverseInstitutionCommissionRequest, opts ...http.CallOption) (rsp *v1.InstitutionCommission, err error)
 	SettleInstitutionCommissions(ctx context.Context, req *v1.SettleInstitutionCommissionsRequest, opts ...http.CallOption) (rsp *v1.SettleInstitutionCommissionsResponse, err error)
 }
@@ -194,6 +243,22 @@ func (c *InstitutionCommissionServiceHTTPClientImpl) GetInstitutionCommission(ct
 	return &out, nil
 }
 
+func (c *InstitutionCommissionServiceHTTPClientImpl) GetMyInstitutionCommission(ctx context.Context, in *v1.GetInstitutionCommissionRequest, opts ...http.CallOption) (*v1.InstitutionCommission, error) {
+	var out v1.InstitutionCommission
+	pattern := "/v1/institution/commissions/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionCommissionServiceGetMyInstitutionCommission),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *InstitutionCommissionServiceHTTPClientImpl) ListInstitutionCommissions(ctx context.Context, in *v1.ListInstitutionCommissionsRequest, opts ...http.CallOption) (*v1.InstitutionCommissionSet, error) {
 	var out v1.InstitutionCommissionSet
 	pattern := "/v1/institution-commissions"
@@ -201,6 +266,22 @@ func (c *InstitutionCommissionServiceHTTPClientImpl) ListInstitutionCommissions(
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationInstitutionCommissionServiceListInstitutionCommissions),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *InstitutionCommissionServiceHTTPClientImpl) ListMyInstitutionCommissions(ctx context.Context, in *v1.ListInstitutionCommissionsRequest, opts ...http.CallOption) (*v1.InstitutionCommissionSet, error) {
+	var out v1.InstitutionCommissionSet
+	pattern := "/v1/institution/commissions"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionCommissionServiceListMyInstitutionCommissions),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
