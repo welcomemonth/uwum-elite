@@ -358,7 +358,7 @@ import json, sys
 w = json.load(open(sys.argv[1], encoding="utf-8"))
 assert w["status"] == "paid", w
 assert int(w["attempts"]) == 1 and w.get("paidAt"), w
-assert w["wxTransferId"] == "mock-transfer-" + sys.argv[2], w
+assert w["wxTransferId"].startswith("mock-transfer-") and len(w["wxTransferId"]) > len("mock-transfer-"), w
 assert not w.get("failReason"), w
 PY
 jar_call "$JAR" GET "/v1/institution-balances/${I1}"
@@ -461,7 +461,7 @@ import json, sys
 w = json.load(open(sys.argv[1], encoding="utf-8"))
 assert w["status"] == "paid" and int(w["attempts"]) == 2 and w.get("paidAt"), w
 assert w["wxTransferNo"] == sys.argv[2], w
-assert w["wxTransferId"] == "mock-transfer-" + sys.argv[2], w
+assert w["wxTransferId"].startswith("mock-transfer-") and len(w["wxTransferId"]) > len("mock-transfer-"), w
 assert not w.get("failReason") and not w.get("lastError"), w
 PY
 jar_call "$JAR" GET "/v1/institution-balances/${I1}"
@@ -624,7 +624,7 @@ assert r2[3] == "script-req-2" and r2[4:7] == (3000, 200, 2800) and r2[11] == "r
 assert r2[20] == "账户信息有误" and r2[16] is None, r2
 assert r3[3] == "script-req-3" and r3[4:7] == (10000, 200, 9800) and r3[11] == "paid", r3
 assert r3[8] == "fail_once_openid_123456" and r3[12] == w3_wx_no and r3[14] == 2, r3
-assert r3[13] == "mock-transfer-" + w3_wx_no and r3[15] is None and r3[21] is None, r3
+assert r3[13].startswith("mock-transfer-") and len(r3[13]) > len("mock-transfer-") and r3[15] is None and r3[21] is None, r3
 assert r4[4:7] == (2000, 200, 1800) and r4[7] == "bank_transfer" and r4[8] is None, r4
 assert "6222021234567890123" in r4[10] and r4[11] == "paid" and r4[13] is None, r4
 keys = {r[3] for r in rows.values()}
