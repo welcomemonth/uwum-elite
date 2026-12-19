@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+package event.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/event/v1;eventv1";
+option java_multiple_files = true;
+option java_package = "api.event.v1";
+
+// Event 是赛事领域模型，不携带 HTTP 路由，路由由各端 BFF proto 声明。
+message Event {
+  string id = 1;
+  // season_id 是所属赛季的 UUID
+  string season_id = 2;
+  string name = 3;
+  // level 取值：grade_a / super / final
+  string level = 4;
+  string city = 5;
+  string venue = 6;
+  // event_date 是比赛日期
+  google.protobuf.Timestamp event_date = 7;
+  // fee 是报名费，单位为分
+  int64 fee = 8;
+  string cover_path = 9;
+
+  // 时间线 5 节点；非空时须按以下顺序：
+  // reg_start_at <= reg_end_at <= lottery_at <= material_check_at <= start_at
+  google.protobuf.Timestamp reg_start_at = 10;
+  google.protobuf.Timestamp reg_end_at = 11;
+  google.protobuf.Timestamp lottery_at = 12;
+  google.protobuf.Timestamp material_check_at = 13;
+  google.protobuf.Timestamp start_at = 14;
+
+  // status 取值：draft / unpublished / registering / reg_closed / ongoing /
+  // finished / offline
+  string status = 15;
+
+  // 规则 JSON 文档（每个 JSON 内含 schema_version 字段）
+  string score_rules = 16;
+  string prize_rules = 17;
+
+  string refund_policy = 18;
+  string work_duration_limit = 19;
+  string process_desc = 20;
+  string honor_desc = 21;
+  // exclude_from_prize 为 true 时不自动核算奖金
+  bool exclude_from_prize = 22;
+  google.protobuf.Timestamp materials_cleaned_at = 23;
+
+  google.protobuf.Timestamp created_at = 24;
+  google.protobuf.Timestamp updated_at = 25;
+}
+
+// EventSet 是赛事分页列表。
+message EventSet {
+  repeated Event events = 1;
+  string next_page_token = 2;
+}
+
+message ListEventsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：name、level、status、city、event_date、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：name、event_date、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetEventRequest {
+  string id = 1;
+}
+
+message CreateEventRequest {
+  Event event = 1;
+}
+
+message UpdateEventRequest {
+  string id = 1;
+  Event event = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}
+
+message DeleteEventRequest {
+  string id = 1;
+}
+
+// PublishEvent 将 draft / unpublished 赛事置为 registering。
+message PublishEventRequest {
+  string id = 1;
+}
+
+// OfflineEvent 将 registering / reg_closed 赛事下架为 offline。
+message OfflineEventRequest {
+  string id = 1;
+}
+
+// EventService 是赛事领域契约，不带 HTTP 注解。
+service EventService {
+  rpc ListEvents(ListEventsRequest) returns (EventSet) {}
+  rpc GetEvent(GetEventRequest) returns (Event) {}
+  rpc CreateEvent(CreateEventRequest) returns (Event) {}
+  rpc UpdateEvent(UpdateEventRequest) returns (Event) {}
+  rpc DeleteEvent(DeleteEventRequest) returns (google.protobuf.Empty) {}
+  rpc PublishEvent(PublishEventRequest) returns (Event) {}
+  rpc OfflineEvent(OfflineEventRequest) returns (Event) {}
+}

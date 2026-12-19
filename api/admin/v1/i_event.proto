@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "event/v1/event.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
+service EventService {
+  rpc ListEvents (event.v1.ListEventsRequest) returns (event.v1.EventSet) {
+    option (google.api.http) = {
+      get: "/v1/events"
+    };
+  }
+
+  rpc GetEvent (event.v1.GetEventRequest) returns (event.v1.Event) {
+    option (google.api.http) = {
+      get: "/v1/events/{id}"
+    };
+  }
+
+  rpc CreateEvent (event.v1.CreateEventRequest) returns (event.v1.Event) {
+    option (google.api.http) = {
+      post: "/v1/events"
+      body: "*"
+    };
+  }
+
+  rpc UpdateEvent (event.v1.UpdateEventRequest) returns (event.v1.Event) {
+    option (google.api.http) = {
+      put: "/v1/events/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteEvent (event.v1.DeleteEventRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/events/{id}"
+    };
+  }
+
+  rpc PublishEvent (event.v1.PublishEventRequest) returns (event.v1.Event) {
+    option (google.api.http) = {
+      post: "/v1/events/{id}/publish"
+      body: "*"
+    };
+  }
+
+  rpc OfflineEvent (event.v1.OfflineEventRequest) returns (event.v1.Event) {
+    option (google.api.http) = {
+      post: "/v1/events/{id}/offline"
+      body: "*"
+    };
+  }
+}

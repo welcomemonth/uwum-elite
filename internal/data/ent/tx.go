@@ -16,6 +16,8 @@ type Tx struct {
 	config
 	// Admin is the client for interacting with the Admin builders.
 	Admin *AdminClient
+	// Event is the client for interacting with the Event builders.
+	Event *EventClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
 
@@ -150,6 +152,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Admin = NewAdminClient(tx.config)
+	tx.Event = NewEventClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)
 }
 

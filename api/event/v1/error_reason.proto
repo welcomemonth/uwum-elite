@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package event.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/event/v1;eventv1";
+option java_multiple_files = true;
+option java_package = "api.event.v1";
+
+// ErrorReason 是赛事域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 赛事不存在
+  EVENT_NOT_FOUND = 1;
+  // 赛事 ID 不是合法 UUID
+  INVALID_EVENT_ID = 2;
+  // 字段校验失败（名称、级别、报名费、时间线顺序等）
+  INVALID_EVENT_PARAMETER = 3;
+  // 当前状态不允许执行该操作
+  INVALID_EVENT_STATUS = 4;
+}

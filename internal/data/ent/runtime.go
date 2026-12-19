@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 )
@@ -60,6 +61,85 @@ func init() {
 	adminDescID := adminMixinFields0[0].Descriptor()
 	// admin.DefaultID holds the default value on creation for the id field.
 	admin.DefaultID = adminDescID.Default.(func() uuid.UUID)
+	eventMixin := schema.Event{}.Mixin()
+	eventMixinFields0 := eventMixin[0].Fields()
+	_ = eventMixinFields0
+	eventMixinFields1 := eventMixin[1].Fields()
+	_ = eventMixinFields1
+	eventFields := schema.Event{}.Fields()
+	_ = eventFields
+	// eventDescCreatedAt is the schema descriptor for created_at field.
+	eventDescCreatedAt := eventMixinFields1[0].Descriptor()
+	// event.DefaultCreatedAt holds the default value on creation for the created_at field.
+	event.DefaultCreatedAt = eventDescCreatedAt.Default.(func() time.Time)
+	// eventDescUpdatedAt is the schema descriptor for updated_at field.
+	eventDescUpdatedAt := eventMixinFields1[1].Descriptor()
+	// event.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	event.DefaultUpdatedAt = eventDescUpdatedAt.Default.(func() time.Time)
+	// event.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	event.UpdateDefaultUpdatedAt = eventDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// eventDescName is the schema descriptor for name field.
+	eventDescName := eventFields[1].Descriptor()
+	// event.DefaultName holds the default value on creation for the name field.
+	event.DefaultName = eventDescName.Default.(string)
+	// eventDescLevel is the schema descriptor for level field.
+	eventDescLevel := eventFields[2].Descriptor()
+	// event.DefaultLevel holds the default value on creation for the level field.
+	event.DefaultLevel = eventDescLevel.Default.(string)
+	// eventDescCity is the schema descriptor for city field.
+	eventDescCity := eventFields[3].Descriptor()
+	// event.DefaultCity holds the default value on creation for the city field.
+	event.DefaultCity = eventDescCity.Default.(string)
+	// eventDescVenue is the schema descriptor for venue field.
+	eventDescVenue := eventFields[4].Descriptor()
+	// event.DefaultVenue holds the default value on creation for the venue field.
+	event.DefaultVenue = eventDescVenue.Default.(string)
+	// eventDescFee is the schema descriptor for fee field.
+	eventDescFee := eventFields[6].Descriptor()
+	// event.DefaultFee holds the default value on creation for the fee field.
+	event.DefaultFee = eventDescFee.Default.(int64)
+	// event.FeeValidator is a validator for the "fee" field. It is called by the builders before save.
+	event.FeeValidator = eventDescFee.Validators[0].(func(int64) error)
+	// eventDescCoverPath is the schema descriptor for cover_path field.
+	eventDescCoverPath := eventFields[7].Descriptor()
+	// event.DefaultCoverPath holds the default value on creation for the cover_path field.
+	event.DefaultCoverPath = eventDescCoverPath.Default.(string)
+	// eventDescStatus is the schema descriptor for status field.
+	eventDescStatus := eventFields[13].Descriptor()
+	// event.DefaultStatus holds the default value on creation for the status field.
+	event.DefaultStatus = eventDescStatus.Default.(string)
+	// eventDescScoreRules is the schema descriptor for score_rules field.
+	eventDescScoreRules := eventFields[14].Descriptor()
+	// event.DefaultScoreRules holds the default value on creation for the score_rules field.
+	event.DefaultScoreRules = eventDescScoreRules.Default.(string)
+	// eventDescPrizeRules is the schema descriptor for prize_rules field.
+	eventDescPrizeRules := eventFields[15].Descriptor()
+	// event.DefaultPrizeRules holds the default value on creation for the prize_rules field.
+	event.DefaultPrizeRules = eventDescPrizeRules.Default.(string)
+	// eventDescRefundPolicy is the schema descriptor for refund_policy field.
+	eventDescRefundPolicy := eventFields[16].Descriptor()
+	// event.DefaultRefundPolicy holds the default value on creation for the refund_policy field.
+	event.DefaultRefundPolicy = eventDescRefundPolicy.Default.(string)
+	// eventDescWorkDurationLimit is the schema descriptor for work_duration_limit field.
+	eventDescWorkDurationLimit := eventFields[17].Descriptor()
+	// event.DefaultWorkDurationLimit holds the default value on creation for the work_duration_limit field.
+	event.DefaultWorkDurationLimit = eventDescWorkDurationLimit.Default.(string)
+	// eventDescProcessDesc is the schema descriptor for process_desc field.
+	eventDescProcessDesc := eventFields[18].Descriptor()
+	// event.DefaultProcessDesc holds the default value on creation for the process_desc field.
+	event.DefaultProcessDesc = eventDescProcessDesc.Default.(string)
+	// eventDescHonorDesc is the schema descriptor for honor_desc field.
+	eventDescHonorDesc := eventFields[19].Descriptor()
+	// event.DefaultHonorDesc holds the default value on creation for the honor_desc field.
+	event.DefaultHonorDesc = eventDescHonorDesc.Default.(string)
+	// eventDescExcludeFromPrize is the schema descriptor for exclude_from_prize field.
+	eventDescExcludeFromPrize := eventFields[20].Descriptor()
+	// event.DefaultExcludeFromPrize holds the default value on creation for the exclude_from_prize field.
+	event.DefaultExcludeFromPrize = eventDescExcludeFromPrize.Default.(bool)
+	// eventDescID is the schema descriptor for id field.
+	eventDescID := eventMixinFields0[0].Descriptor()
+	// event.DefaultID holds the default value on creation for the id field.
+	event.DefaultID = eventDescID.Default.(func() uuid.UUID)
 	seasonMixin := schema.Season{}.Mixin()
 	seasonMixinFields0 := seasonMixin[0].Fields()
 	_ = seasonMixinFields0

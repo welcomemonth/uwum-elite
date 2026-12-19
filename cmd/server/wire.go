@@ -9,6 +9,7 @@ import (
 	"log/slog"
 
 	adminbiz "github.com/welcomemonth/uwum-elite/internal/biz/admin"
+	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	seasonbiz "github.com/welcomemonth/uwum-elite/internal/biz/season"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/data"
@@ -21,5 +22,5 @@ import (
 
 // wireApp init kratos application.
 func wireApp(*conf.Server, *conf.Data, *slog.Logger) (*kratos.App, func(), error) {
-	panic(wire.Build(server.ProviderSet, data.ProviderSet, adminbiz.ProviderSet, seasonbiz.ProviderSet, service.ProviderSet, newApp))
+	panic(wire.Build(server.ProviderSet, data.ProviderSet, adminbiz.ProviderSet, seasonbiz.ProviderSet, eventbiz.ProviderSet, service.ProviderSet, newApp))
 }

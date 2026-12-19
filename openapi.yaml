@@ -3,7 +3,7 @@
 
 openapi: 3.0.3
 info:
-    title: "优舞盟接口文档"
+    title: ""
     version: 0.0.1
 paths:
     /v1/admins/create:
@@ -185,6 +185,158 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/events:
+        get:
+            tags:
+                - EventService
+            operationId: EventService_ListEvents
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：name、level、status、city、event_date、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：name、event_date、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.EventSet'
+        post:
+            tags:
+                - EventService
+            operationId: EventService_CreateEvent
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/event.v1.CreateEventRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.Event'
+    /v1/events/{id}:
+        get:
+            tags:
+                - EventService
+            operationId: EventService_GetEvent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.Event'
+        put:
+            tags:
+                - EventService
+            operationId: EventService_UpdateEvent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/event.v1.UpdateEventRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.Event'
+        delete:
+            tags:
+                - EventService
+            operationId: EventService_DeleteEvent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/events/{id}/offline:
+        post:
+            tags:
+                - EventService
+            operationId: EventService_OfflineEvent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/event.v1.OfflineEventRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.Event'
+    /v1/events/{id}/publish:
+        post:
+            tags:
+                - EventService
+            operationId: EventService_PublishEvent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/event.v1.PublishEventRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.Event'
     /v1/seasons:
         get:
             tags:
@@ -400,6 +552,118 @@ components:
                 email:
                     type: string
             description: LoginRequest is the request message for the Login method.
+        event.v1.CreateEventRequest:
+            type: object
+            properties:
+                event:
+                    $ref: '#/components/schemas/event.v1.Event'
+        event.v1.Event:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                    description: season_id 是所属赛季的 UUID
+                name:
+                    type: string
+                level:
+                    type: string
+                    description: level 取值：grade_a / super / final
+                city:
+                    type: string
+                venue:
+                    type: string
+                eventDate:
+                    type: string
+                    description: event_date 是比赛日期
+                    format: date-time
+                fee:
+                    type: string
+                    description: fee 是报名费，单位为分
+                coverPath:
+                    type: string
+                regStartAt:
+                    type: string
+                    description: |-
+                        时间线 5 节点；非空时须按以下顺序：
+                         reg_start_at <= reg_end_at <= lottery_at <= material_check_at <= start_at
+                    format: date-time
+                regEndAt:
+                    type: string
+                    format: date-time
+                lotteryAt:
+                    type: string
+                    format: date-time
+                materialCheckAt:
+                    type: string
+                    format: date-time
+                startAt:
+                    type: string
+                    format: date-time
+                status:
+                    type: string
+                    description: |-
+                        status 取值：draft / unpublished / registering / reg_closed / ongoing /
+                         finished / offline
+                scoreRules:
+                    type: string
+                    description: 规则 JSON 文档（每个 JSON 内含 schema_version 字段）
+                prizeRules:
+                    type: string
+                refundPolicy:
+                    type: string
+                workDurationLimit:
+                    type: string
+                processDesc:
+                    type: string
+                honorDesc:
+                    type: string
+                excludeFromPrize:
+                    type: boolean
+                    description: exclude_from_prize 为 true 时不自动核算奖金
+                materialsCleanedAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Event 是赛事领域模型，不携带 HTTP 路由，路由由各端 BFF proto 声明。
+        event.v1.EventSet:
+            type: object
+            properties:
+                events:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/event.v1.Event'
+                nextPageToken:
+                    type: string
+            description: EventSet 是赛事分页列表。
+        event.v1.OfflineEventRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+            description: OfflineEvent 将 registering / reg_closed 赛事下架为 offline。
+        event.v1.PublishEventRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+            description: PublishEvent 将 draft / unpublished 赛事置为 registering。
+        event.v1.UpdateEventRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                event:
+                    $ref: '#/components/schemas/event.v1.Event'
+                updateMask:
+                    type: string
+                    format: field-mask
         season.v1.ActivateSeasonRequest:
             type: object
             properties:
@@ -468,5 +732,7 @@ components:
 tags:
     - name: AdminService
       description: AdminService is the admin service definition.
+    - name: EventService
+      description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
     - name: SeasonService
       description: SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。

@@ -34,6 +34,57 @@ var (
 			},
 		},
 	}
+	// EventsColumns holds the columns for the "events" table.
+	EventsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "season_id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString, Default: ""},
+		{Name: "level", Type: field.TypeString, Default: ""},
+		{Name: "city", Type: field.TypeString, Default: ""},
+		{Name: "venue", Type: field.TypeString, Default: ""},
+		{Name: "event_date", Type: field.TypeTime, Nullable: true},
+		{Name: "fee", Type: field.TypeInt64, Default: 0},
+		{Name: "cover_path", Type: field.TypeString, Default: ""},
+		{Name: "reg_start_at", Type: field.TypeTime, Nullable: true},
+		{Name: "reg_end_at", Type: field.TypeTime, Nullable: true},
+		{Name: "lottery_at", Type: field.TypeTime, Nullable: true},
+		{Name: "material_check_at", Type: field.TypeTime, Nullable: true},
+		{Name: "start_at", Type: field.TypeTime, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "draft"},
+		{Name: "score_rules", Type: field.TypeString, Default: ""},
+		{Name: "prize_rules", Type: field.TypeString, Default: ""},
+		{Name: "refund_policy", Type: field.TypeString, Default: ""},
+		{Name: "work_duration_limit", Type: field.TypeString, Default: ""},
+		{Name: "process_desc", Type: field.TypeString, Default: ""},
+		{Name: "honor_desc", Type: field.TypeString, Default: ""},
+		{Name: "exclude_from_prize", Type: field.TypeBool, Default: false},
+		{Name: "materials_cleaned_at", Type: field.TypeTime, Nullable: true},
+	}
+	// EventsTable holds the schema information for the "events" table.
+	EventsTable = &schema.Table{
+		Name:       "events",
+		Columns:    EventsColumns,
+		PrimaryKey: []*schema.Column{EventsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "event_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[2]},
+			},
+			{
+				Name:    "idx_events_season",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[3]},
+			},
+			{
+				Name:    "idx_events_status",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[16]},
+			},
+		},
+	}
 	// SeasonsColumns holds the columns for the "seasons" table.
 	SeasonsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -70,6 +121,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AdminsTable,
+		EventsTable,
 		SeasonsTable,
 	}
 )

@@ -9,5 +9,8 @@ import (
 // Admin is the predicate function for admin builders.
 type Admin func(*sql.Selector)
 
+// Event is the predicate function for event builders.
+type Event func(*sql.Selector)
+
 // Season is the predicate function for season builders.
 type Season func(*sql.Selector)

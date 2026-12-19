@@ -361,6 +361,251 @@ export type ErrorReason =
   | "PERMISSION_DENIED"
   // The request carried an admin ID that is not a valid UUID.
   | "INVALID_ADMIN_ID";
+// EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
+export interface EventService {
+  ListEvents(request: eventv1_ListEventsRequest): Promise<eventv1_EventSet>;
+  GetEvent(request: eventv1_GetEventRequest): Promise<eventv1_Event>;
+  CreateEvent(request: eventv1_CreateEventRequest): Promise<eventv1_Event>;
+  UpdateEvent(request: eventv1_UpdateEventRequest): Promise<eventv1_Event>;
+  DeleteEvent(request: eventv1_DeleteEventRequest): Promise<wellKnownEmpty>;
+  PublishEvent(request: eventv1_PublishEventRequest): Promise<eventv1_Event>;
+  OfflineEvent(request: eventv1_OfflineEventRequest): Promise<eventv1_Event>;
+}
+
+export function createEventServiceClient(
+  handler: RequestHandler
+): EventService {
+  return {
+    ListEvents(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/events`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "EventService",
+        method: "ListEvents",
+      }) as Promise<eventv1_EventSet>;
+    },
+    GetEvent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "EventService",
+        method: "GetEvent",
+      }) as Promise<eventv1_Event>;
+    },
+    CreateEvent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/events`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "EventService",
+        method: "CreateEvent",
+      }) as Promise<eventv1_Event>;
+    },
+    UpdateEvent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "EventService",
+        method: "UpdateEvent",
+      }) as Promise<eventv1_Event>;
+    },
+    DeleteEvent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "DELETE",
+        body,
+      }, {
+        service: "EventService",
+        method: "DeleteEvent",
+      }) as Promise<wellKnownEmpty>;
+    },
+    PublishEvent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.id}/publish`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "EventService",
+        method: "PublishEvent",
+      }) as Promise<eventv1_Event>;
+    },
+    OfflineEvent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.id}/offline`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "EventService",
+        method: "OfflineEvent",
+      }) as Promise<eventv1_Event>;
+    },
+  };
+}
+export type eventv1_ListEventsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：name、level、status、city、event_date、created_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：name、event_date、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+// EventSet 是赛事分页列表。
+export type eventv1_EventSet = {
+  events: eventv1_Event[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// Event 是赛事领域模型，不携带 HTTP 路由，路由由各端 BFF proto 声明。
+export type eventv1_Event = {
+  id: string | undefined;
+  // season_id 是所属赛季的 UUID
+  seasonId: string | undefined;
+  name: string | undefined;
+  // level 取值：grade_a / super / final
+  level: string | undefined;
+  city: string | undefined;
+  venue: string | undefined;
+  // event_date 是比赛日期
+  eventDate: wellKnownTimestamp | undefined;
+  // fee 是报名费，单位为分
+  fee: number | undefined;
+  coverPath: string | undefined;
+  // 时间线 5 节点；非空时须按以下顺序：
+  // reg_start_at <= reg_end_at <= lottery_at <= material_check_at <= start_at
+  regStartAt: wellKnownTimestamp | undefined;
+  regEndAt: wellKnownTimestamp | undefined;
+  lotteryAt: wellKnownTimestamp | undefined;
+  materialCheckAt: wellKnownTimestamp | undefined;
+  startAt: wellKnownTimestamp | undefined;
+  // status 取值：draft / unpublished / registering / reg_closed / ongoing /
+  // finished / offline
+  status: string | undefined;
+  // 规则 JSON 文档（每个 JSON 内含 schema_version 字段）
+  scoreRules: string | undefined;
+  prizeRules: string | undefined;
+  refundPolicy: string | undefined;
+  workDurationLimit: string | undefined;
+  processDesc: string | undefined;
+  honorDesc: string | undefined;
+  // exclude_from_prize 为 true 时不自动核算奖金
+  excludeFromPrize: boolean | undefined;
+  materialsCleanedAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type eventv1_GetEventRequest = {
+  id: string | undefined;
+};
+
+export type eventv1_CreateEventRequest = {
+  event: eventv1_Event | undefined;
+};
+
+export type eventv1_UpdateEventRequest = {
+  id: string | undefined;
+  event: eventv1_Event | undefined;
+  updateMask: wellKnownFieldMask | undefined;
+};
+
+export type eventv1_DeleteEventRequest = {
+  id: string | undefined;
+};
+
+// PublishEvent 将 draft / unpublished 赛事置为 registering。
+export type eventv1_PublishEventRequest = {
+  id: string | undefined;
+};
+
+// OfflineEvent 将 registering / reg_closed 赛事下架为 offline。
+export type eventv1_OfflineEventRequest = {
+  id: string | undefined;
+};
+
 // SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
 export interface SeasonService {
   ListSeasons(request: seasonv1_ListSeasonsRequest): Promise<seasonv1_SeasonSet>;
