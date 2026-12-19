@@ -25,8 +25,10 @@ const (
 var (
 	// noAuthPaths defines the paths that do not require authentication.
 	noAuthPaths = map[string]struct{}{
-		"/v1/admins/login":  {},
-		"/v1/auth/wx-login": {},
+		"/v1/admins/login":        {},
+		"/v1/auth/wx-login":       {},
+		"/v1/ranking":             {},
+		"/v1/institution/ranking": {},
 	}
 	// userAuthPaths 使用 Authorization: Bearer 小程序用户 token 鉴权的路径。
 	userAuthPaths = map[string]struct{}{
@@ -51,7 +53,7 @@ func Middleware() httpm.FilterFunc {
 				return
 			}
 			// 静态资源（资料文件、头像副本）与 H5 免登录页通过不可枚举路径公开访问
-			if strings.HasPrefix(r.URL.Path, "/static/") || strings.HasPrefix(r.URL.Path, "/h5/") {
+			if strings.HasPrefix(r.URL.Path, "/static/") || strings.HasPrefix(r.URL.Path, "/h5/") || strings.HasPrefix(r.URL.Path, "/v1/dancers/") {
 				next.ServeHTTP(w, r)
 				return
 			}

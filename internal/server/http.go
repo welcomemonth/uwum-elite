@@ -12,7 +12,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService) *http.Server {
+func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService) *http.Server {
 	var opts = []http.ServerOption{
 		http.Filter(servermw.HTTPFilters()...),
 		http.Middleware(servermw.Default(logger)...),
@@ -43,6 +43,7 @@ func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminServ
 	v1.RegisterMaterialServiceHTTPServer(srv, material)
 	v1.RegisterAudioReviewServiceHTTPServer(srv, audioReview)
 	v1.RegisterUserServiceHTTPServer(srv, user)
+	v1.RegisterRankingServiceHTTPServer(srv, ranking)
 	// 资料上传使用 multipart/form-data，由原始路由承接；PUT 规范方法与 POST（小程序上传通道）行为一致
 	materialRouter := srv.Route("/")
 	for _, kind := range []string{"photo", "audio"} {

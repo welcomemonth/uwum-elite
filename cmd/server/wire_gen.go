@@ -18,6 +18,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	"github.com/welcomemonth/uwum-elite/internal/biz/player"
 	"github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
+	"github.com/welcomemonth/uwum-elite/internal/biz/ranking"
 	"github.com/welcomemonth/uwum-elite/internal/biz/refund"
 	"github.com/welcomemonth/uwum-elite/internal/biz/registration"
 	"github.com/welcomemonth/uwum-elite/internal/biz/season"
@@ -91,8 +92,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	wechatProvider := data.NewWechatProvider()
 	userUsecase := user.NewUserUsecase(userRepo, wechatProvider)
 	userService := service.NewUserService(userUsecase)
-	grpcServer := server.NewGRPCServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService)
-	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService)
+	rankingRepo := data.NewRankingRepo(dataData)
+	rankingUsecase := ranking.NewRankingUsecase(rankingRepo, seasonRepo, eventRepo, playerRepo)
+	rankingService := service.NewRankingService(rankingUsecase)
+	grpcServer := server.NewGRPCServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService)
+	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
