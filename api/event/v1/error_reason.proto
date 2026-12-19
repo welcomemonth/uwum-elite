@@ -17,4 +17,16 @@ enum ErrorReason {
   INVALID_EVENT_PARAMETER = 3;
   // 当前状态不允许执行该操作
   INVALID_EVENT_STATUS = 4;
+  // 赛事组别不存在
+  EVENT_GROUP_NOT_FOUND = 5;
+  // 赛事组别 ID 不是合法 UUID
+  INVALID_EVENT_GROUP_ID = 6;
+  // 组别字段校验失败（组别、舞种、出生年份范围、名额等）
+  INVALID_EVENT_GROUP_PARAMETER = 7;
+  // 同一赛事下相同组别×舞种已存在
+  EVENT_GROUP_ALREADY_EXISTS = 8;
+  // 组别名额已满
+  EVENT_GROUP_FULL = 9;
+  // 组别已关闭
+  EVENT_GROUP_DISABLED = 10;
 }

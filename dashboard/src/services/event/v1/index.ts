@@ -12,7 +12,19 @@ export type ErrorReason =
   // 字段校验失败（名称、级别、报名费、时间线顺序等）
   | "INVALID_EVENT_PARAMETER"
   // 当前状态不允许执行该操作
-  | "INVALID_EVENT_STATUS";
+  | "INVALID_EVENT_STATUS"
+  // 赛事组别不存在
+  | "EVENT_GROUP_NOT_FOUND"
+  // 赛事组别 ID 不是合法 UUID
+  | "INVALID_EVENT_GROUP_ID"
+  // 组别字段校验失败（组别、舞种、出生年份范围、名额等）
+  | "INVALID_EVENT_GROUP_PARAMETER"
+  // 同一赛事下相同组别×舞种已存在
+  | "EVENT_GROUP_ALREADY_EXISTS"
+  // 组别名额已满
+  | "EVENT_GROUP_FULL"
+  // 组别已关闭
+  | "EVENT_GROUP_DISABLED";
 // Event 是赛事领域模型，不携带 HTTP 路由，路由由各端 BFF proto 声明。
 export type Event = {
   id: string | undefined;
@@ -149,5 +161,87 @@ export function createEventServiceClient(
 // An empty JSON object
 type wellKnownEmpty = Record<never, never>;
 
+// EventGroup 是赛事组别×舞种配置。
+export type EventGroup = {
+  id: string | undefined;
+  eventId: string | undefined;
+  // level 取值：U11 / U13 / U15
+  level: string | undefined;
+  // dance_type 取值：classical / folk
+  danceType: string | undefined;
+  birthYearFrom: number | undefined;
+  birthYearTo: number | undefined;
+  // quota 是名额上限
+  quota: number | undefined;
+  // taken 是已占名额
+  taken: number | undefined;
+  // remaining 是剩余名额，由服务端计算（quota - taken）
+  remaining: number | undefined;
+  enabled: boolean | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type EventGroupSet = {
+  groups: EventGroup[] | undefined;
+};
+
+export type ListEventGroupsRequest = {
+  eventId: string | undefined;
+};
+
+export type GetEventGroupRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+};
+
+export type CreateEventGroupRequest = {
+  eventId: string | undefined;
+  group: EventGroup | undefined;
+};
+
+export type DeleteEventGroupRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+};
+
+export type UpdateEventGroupQuotaRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+  quota: number | undefined;
+};
+
+export type UpdateEventGroupQuotaResponse = {
+  groupId: string | undefined;
+  quota: number | undefined;
+  registered: number | undefined;
+  remaining: number | undefined;
+};
+
+export type CloseEventGroupRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+};
+
+export type ReopenEventGroupRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+};
+
+export type EventGroupEnabledResponse = {
+  groupId: string | undefined;
+  enabled: boolean | undefined;
+};
+
+// EventGroupService 是赛事组别领域契约，不带 HTTP 注解。
+export interface EventGroupService {
+}
+
+export function createEventGroupServiceClient(
+  handler: RequestHandler
+): EventGroupService {
+  return {
+  };
+}
 
 // @@protoc_insertion_point(typescript-http-eof)

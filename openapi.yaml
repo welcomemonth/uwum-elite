@@ -234,6 +234,176 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/event.v1.Event'
+    /v1/events/{eventId}/groups:
+        get:
+            tags:
+                - EventGroupService
+            operationId: EventGroupService_ListEventGroups
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.EventGroupSet'
+        post:
+            tags:
+                - EventGroupService
+            operationId: EventGroupService_CreateEventGroup
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/event.v1.EventGroup'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.EventGroup'
+    /v1/events/{eventId}/groups/{id}:
+        get:
+            tags:
+                - EventGroupService
+            operationId: EventGroupService_GetEventGroup
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.EventGroup'
+        delete:
+            tags:
+                - EventGroupService
+            operationId: EventGroupService_DeleteEventGroup
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/events/{eventId}/groups/{id}/close:
+        post:
+            tags:
+                - EventGroupService
+            operationId: EventGroupService_CloseEventGroup
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/event.v1.CloseEventGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.EventGroupEnabledResponse'
+    /v1/events/{eventId}/groups/{id}/quota:
+        put:
+            tags:
+                - EventGroupService
+            operationId: EventGroupService_UpdateEventGroupQuota
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/event.v1.UpdateEventGroupQuotaRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.UpdateEventGroupQuotaResponse'
+    /v1/events/{eventId}/groups/{id}/reopen:
+        post:
+            tags:
+                - EventGroupService
+            operationId: EventGroupService_ReopenEventGroup
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/event.v1.ReopenEventGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/event.v1.EventGroupEnabledResponse'
     /v1/events/{id}:
         get:
             tags:
@@ -552,6 +722,13 @@ components:
                 email:
                     type: string
             description: LoginRequest is the request message for the Login method.
+        event.v1.CloseEventGroupRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                id:
+                    type: string
         event.v1.CreateEventRequest:
             type: object
             properties:
@@ -632,6 +809,60 @@ components:
                     type: string
                     format: date-time
             description: Event 是赛事领域模型，不携带 HTTP 路由，路由由各端 BFF proto 声明。
+        event.v1.EventGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                level:
+                    type: string
+                    description: level 取值：U11 / U13 / U15
+                danceType:
+                    type: string
+                    description: dance_type 取值：classical / folk
+                birthYearFrom:
+                    type: integer
+                    format: int32
+                birthYearTo:
+                    type: integer
+                    format: int32
+                quota:
+                    type: integer
+                    description: quota 是名额上限
+                    format: int32
+                taken:
+                    type: integer
+                    description: taken 是已占名额
+                    format: int32
+                remaining:
+                    type: integer
+                    description: remaining 是剩余名额，由服务端计算（quota - taken）
+                    format: int32
+                enabled:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: EventGroup 是赛事组别×舞种配置。
+        event.v1.EventGroupEnabledResponse:
+            type: object
+            properties:
+                groupId:
+                    type: string
+                enabled:
+                    type: boolean
+        event.v1.EventGroupSet:
+            type: object
+            properties:
+                groups:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/event.v1.EventGroup'
         event.v1.EventSet:
             type: object
             properties:
@@ -654,6 +885,37 @@ components:
                 id:
                     type: string
             description: PublishEvent 将 draft / unpublished 赛事置为 registering。
+        event.v1.ReopenEventGroupRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                id:
+                    type: string
+        event.v1.UpdateEventGroupQuotaRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                id:
+                    type: string
+                quota:
+                    type: integer
+                    format: int32
+        event.v1.UpdateEventGroupQuotaResponse:
+            type: object
+            properties:
+                groupId:
+                    type: string
+                quota:
+                    type: integer
+                    format: int32
+                registered:
+                    type: integer
+                    format: int32
+                remaining:
+                    type: integer
+                    format: int32
         event.v1.UpdateEventRequest:
             type: object
             properties:
@@ -732,6 +994,8 @@ components:
 tags:
     - name: AdminService
       description: AdminService is the admin service definition.
+    - name: EventGroupService
+      description: EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
     - name: EventService
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
     - name: SeasonService

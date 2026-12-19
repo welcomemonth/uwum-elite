@@ -34,23 +34,47 @@ const (
 	ErrorReason_INVALID_EVENT_PARAMETER ErrorReason = 3
 	// 当前状态不允许执行该操作
 	ErrorReason_INVALID_EVENT_STATUS ErrorReason = 4
+	// 赛事组别不存在
+	ErrorReason_EVENT_GROUP_NOT_FOUND ErrorReason = 5
+	// 赛事组别 ID 不是合法 UUID
+	ErrorReason_INVALID_EVENT_GROUP_ID ErrorReason = 6
+	// 组别字段校验失败（组别、舞种、出生年份范围、名额等）
+	ErrorReason_INVALID_EVENT_GROUP_PARAMETER ErrorReason = 7
+	// 同一赛事下相同组别×舞种已存在
+	ErrorReason_EVENT_GROUP_ALREADY_EXISTS ErrorReason = 8
+	// 组别名额已满
+	ErrorReason_EVENT_GROUP_FULL ErrorReason = 9
+	// 组别已关闭
+	ErrorReason_EVENT_GROUP_DISABLED ErrorReason = 10
 )
 
 // Enum value maps for ErrorReason.
 var (
 	ErrorReason_name = map[int32]string{
-		0: "ERROR_REASON_UNSPECIFIED",
-		1: "EVENT_NOT_FOUND",
-		2: "INVALID_EVENT_ID",
-		3: "INVALID_EVENT_PARAMETER",
-		4: "INVALID_EVENT_STATUS",
+		0:  "ERROR_REASON_UNSPECIFIED",
+		1:  "EVENT_NOT_FOUND",
+		2:  "INVALID_EVENT_ID",
+		3:  "INVALID_EVENT_PARAMETER",
+		4:  "INVALID_EVENT_STATUS",
+		5:  "EVENT_GROUP_NOT_FOUND",
+		6:  "INVALID_EVENT_GROUP_ID",
+		7:  "INVALID_EVENT_GROUP_PARAMETER",
+		8:  "EVENT_GROUP_ALREADY_EXISTS",
+		9:  "EVENT_GROUP_FULL",
+		10: "EVENT_GROUP_DISABLED",
 	}
 	ErrorReason_value = map[string]int32{
-		"ERROR_REASON_UNSPECIFIED": 0,
-		"EVENT_NOT_FOUND":          1,
-		"INVALID_EVENT_ID":         2,
-		"INVALID_EVENT_PARAMETER":  3,
-		"INVALID_EVENT_STATUS":     4,
+		"ERROR_REASON_UNSPECIFIED":      0,
+		"EVENT_NOT_FOUND":               1,
+		"INVALID_EVENT_ID":              2,
+		"INVALID_EVENT_PARAMETER":       3,
+		"INVALID_EVENT_STATUS":          4,
+		"EVENT_GROUP_NOT_FOUND":         5,
+		"INVALID_EVENT_GROUP_ID":        6,
+		"INVALID_EVENT_GROUP_PARAMETER": 7,
+		"EVENT_GROUP_ALREADY_EXISTS":    8,
+		"EVENT_GROUP_FULL":              9,
+		"EVENT_GROUP_DISABLED":          10,
 	}
 )
 
@@ -85,13 +109,20 @@ var File_event_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_event_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"\x1bevent/v1/error_reason.proto\x12\bevent.v1*\x8d\x01\n" +
+	"\x1bevent/v1/error_reason.proto\x12\bevent.v1*\xb7\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fEVENT_NOT_FOUND\x10\x01\x12\x14\n" +
 	"\x10INVALID_EVENT_ID\x10\x02\x12\x1b\n" +
 	"\x17INVALID_EVENT_PARAMETER\x10\x03\x12\x18\n" +
-	"\x14INVALID_EVENT_STATUS\x10\x04BI\n" +
+	"\x14INVALID_EVENT_STATUS\x10\x04\x12\x19\n" +
+	"\x15EVENT_GROUP_NOT_FOUND\x10\x05\x12\x1a\n" +
+	"\x16INVALID_EVENT_GROUP_ID\x10\x06\x12!\n" +
+	"\x1dINVALID_EVENT_GROUP_PARAMETER\x10\a\x12\x1e\n" +
+	"\x1aEVENT_GROUP_ALREADY_EXISTS\x10\b\x12\x14\n" +
+	"\x10EVENT_GROUP_FULL\x10\t\x12\x18\n" +
+	"\x14EVENT_GROUP_DISABLED\x10\n" +
+	"BI\n" +
 	"\fapi.event.v1P\x01Z7github.com/welcomemonth/uwum-elite/api/event/v1;eventv1b\x06proto3"
 
 var (

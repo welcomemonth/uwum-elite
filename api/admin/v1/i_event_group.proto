@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "event/v1/event_group.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
+service EventGroupService {
+  rpc ListEventGroups (event.v1.ListEventGroupsRequest) returns (event.v1.EventGroupSet) {
+    option (google.api.http) = {
+      get: "/v1/events/{event_id}/groups"
+    };
+  }
+
+  rpc GetEventGroup (event.v1.GetEventGroupRequest) returns (event.v1.EventGroup) {
+    option (google.api.http) = {
+      get: "/v1/events/{event_id}/groups/{id}"
+    };
+  }
+
+  rpc CreateEventGroup (event.v1.CreateEventGroupRequest) returns (event.v1.EventGroup) {
+    option (google.api.http) = {
+      post: "/v1/events/{event_id}/groups"
+      body: "group"
+    };
+  }
+
+  rpc DeleteEventGroup (event.v1.DeleteEventGroupRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/events/{event_id}/groups/{id}"
+    };
+  }
+
+  rpc UpdateEventGroupQuota (event.v1.UpdateEventGroupQuotaRequest) returns (event.v1.UpdateEventGroupQuotaResponse) {
+    option (google.api.http) = {
+      put: "/v1/events/{event_id}/groups/{id}/quota"
+      body: "*"
+    };
+  }
+
+  rpc CloseEventGroup (event.v1.CloseEventGroupRequest) returns (event.v1.EventGroupEnabledResponse) {
+    option (google.api.http) = {
+      post: "/v1/events/{event_id}/groups/{id}/close"
+      body: "*"
+    };
+  }
+
+  rpc ReopenEventGroup (event.v1.ReopenEventGroupRequest) returns (event.v1.EventGroupEnabledResponse) {
+    option (google.api.http) = {
+      post: "/v1/events/{event_id}/groups/{id}/reopen"
+      body: "*"
+    };
+  }
+}

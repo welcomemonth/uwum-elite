@@ -606,6 +606,250 @@ export type eventv1_OfflineEventRequest = {
   id: string | undefined;
 };
 
+// EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
+export interface EventGroupService {
+  ListEventGroups(request: eventv1_ListEventGroupsRequest): Promise<eventv1_EventGroupSet>;
+  GetEventGroup(request: eventv1_GetEventGroupRequest): Promise<eventv1_EventGroup>;
+  CreateEventGroup(request: eventv1_CreateEventGroupRequest): Promise<eventv1_EventGroup>;
+  DeleteEventGroup(request: eventv1_DeleteEventGroupRequest): Promise<wellKnownEmpty>;
+  UpdateEventGroupQuota(request: eventv1_UpdateEventGroupQuotaRequest): Promise<eventv1_UpdateEventGroupQuotaResponse>;
+  CloseEventGroup(request: eventv1_CloseEventGroupRequest): Promise<eventv1_EventGroupEnabledResponse>;
+  ReopenEventGroup(request: eventv1_ReopenEventGroupRequest): Promise<eventv1_EventGroupEnabledResponse>;
+}
+
+export function createEventGroupServiceClient(
+  handler: RequestHandler
+): EventGroupService {
+  return {
+    ListEventGroups(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      const path = `v1/events/${request.eventId}/groups`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "EventGroupService",
+        method: "ListEventGroups",
+      }) as Promise<eventv1_EventGroupSet>;
+    },
+    GetEventGroup(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.eventId}/groups/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "EventGroupService",
+        method: "GetEventGroup",
+      }) as Promise<eventv1_EventGroup>;
+    },
+    CreateEventGroup(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      const path = `v1/events/${request.eventId}/groups`; // eslint-disable-line quotes
+      const body = JSON.stringify(request?.group ?? {});
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "EventGroupService",
+        method: "CreateEventGroup",
+      }) as Promise<eventv1_EventGroup>;
+    },
+    DeleteEventGroup(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.eventId}/groups/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "DELETE",
+        body,
+      }, {
+        service: "EventGroupService",
+        method: "DeleteEventGroup",
+      }) as Promise<wellKnownEmpty>;
+    },
+    UpdateEventGroupQuota(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.eventId}/groups/${request.id}/quota`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "EventGroupService",
+        method: "UpdateEventGroupQuota",
+      }) as Promise<eventv1_UpdateEventGroupQuotaResponse>;
+    },
+    CloseEventGroup(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.eventId}/groups/${request.id}/close`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "EventGroupService",
+        method: "CloseEventGroup",
+      }) as Promise<eventv1_EventGroupEnabledResponse>;
+    },
+    ReopenEventGroup(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/events/${request.eventId}/groups/${request.id}/reopen`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "EventGroupService",
+        method: "ReopenEventGroup",
+      }) as Promise<eventv1_EventGroupEnabledResponse>;
+    },
+  };
+}
+export type eventv1_ListEventGroupsRequest = {
+  eventId: string | undefined;
+};
+
+export type eventv1_EventGroupSet = {
+  groups: eventv1_EventGroup[] | undefined;
+};
+
+// EventGroup 是赛事组别×舞种配置。
+export type eventv1_EventGroup = {
+  id: string | undefined;
+  eventId: string | undefined;
+  // level 取值：U11 / U13 / U15
+  level: string | undefined;
+  // dance_type 取值：classical / folk
+  danceType: string | undefined;
+  birthYearFrom: number | undefined;
+  birthYearTo: number | undefined;
+  // quota 是名额上限
+  quota: number | undefined;
+  // taken 是已占名额
+  taken: number | undefined;
+  // remaining 是剩余名额，由服务端计算（quota - taken）
+  remaining: number | undefined;
+  enabled: boolean | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type eventv1_GetEventGroupRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+};
+
+export type eventv1_CreateEventGroupRequest = {
+  eventId: string | undefined;
+  group: eventv1_EventGroup | undefined;
+};
+
+export type eventv1_DeleteEventGroupRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+};
+
+export type eventv1_UpdateEventGroupQuotaRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+  quota: number | undefined;
+};
+
+export type eventv1_UpdateEventGroupQuotaResponse = {
+  groupId: string | undefined;
+  quota: number | undefined;
+  registered: number | undefined;
+  remaining: number | undefined;
+};
+
+export type eventv1_CloseEventGroupRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+};
+
+export type eventv1_EventGroupEnabledResponse = {
+  groupId: string | undefined;
+  enabled: boolean | undefined;
+};
+
+export type eventv1_ReopenEventGroupRequest = {
+  eventId: string | undefined;
+  id: string | undefined;
+};
+
 // SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
 export interface SeasonService {
   ListSeasons(request: seasonv1_ListSeasonsRequest): Promise<seasonv1_SeasonSet>;
