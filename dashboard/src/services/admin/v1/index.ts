@@ -3191,6 +3191,325 @@ export type institutionv1_ListInstitutionEventRatesByInstitutionRequest = {
   institutionId: string | undefined;
 };
 
+// InstitutionWithdrawalService 是机构提现的 BFF，只声明 HTTP 绑定。
+// 机构端使用机构 Bearer（/v1/institution/withdrawals*）；
+// 后台使用管理员 cookie（/v1/institution-withdrawals*，仅 admin / super_admin）。
+export interface InstitutionWithdrawalService {
+  CreateMyInstitutionWithdrawal(request: institutionv1_CreateInstitutionWithdrawalRequest): Promise<institutionv1_InstitutionWithdrawal>;
+  ListMyInstitutionWithdrawals(request: institutionv1_ListInstitutionWithdrawalsRequest): Promise<institutionv1_InstitutionWithdrawalSet>;
+  GetMyInstitutionWithdrawal(request: institutionv1_GetInstitutionWithdrawalRequest): Promise<institutionv1_InstitutionWithdrawal>;
+  ListInstitutionWithdrawals(request: institutionv1_ListInstitutionWithdrawalsRequest): Promise<institutionv1_InstitutionWithdrawalSet>;
+  GetInstitutionWithdrawal(request: institutionv1_GetInstitutionWithdrawalRequest): Promise<institutionv1_InstitutionWithdrawal>;
+  ApproveInstitutionWithdrawal(request: institutionv1_ApproveInstitutionWithdrawalRequest): Promise<institutionv1_InstitutionWithdrawal>;
+  RejectInstitutionWithdrawal(request: institutionv1_RejectInstitutionWithdrawalRequest): Promise<institutionv1_InstitutionWithdrawal>;
+  PayInstitutionWithdrawal(request: institutionv1_PayInstitutionWithdrawalRequest): Promise<institutionv1_InstitutionWithdrawal>;
+  RetryInstitutionWithdrawal(request: institutionv1_RetryInstitutionWithdrawalRequest): Promise<institutionv1_InstitutionWithdrawal>;
+}
+
+export function createInstitutionWithdrawalServiceClient(
+  handler: RequestHandler
+): InstitutionWithdrawalService {
+  return {
+    CreateMyInstitutionWithdrawal(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/withdrawals`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "CreateMyInstitutionWithdrawal",
+      }) as Promise<institutionv1_InstitutionWithdrawal>;
+    },
+    ListMyInstitutionWithdrawals(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/withdrawals`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      if (request.institutionId) {
+        queryParams.push(`institutionId=${encodeURIComponent(request.institutionId.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "ListMyInstitutionWithdrawals",
+      }) as Promise<institutionv1_InstitutionWithdrawalSet>;
+    },
+    GetMyInstitutionWithdrawal(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution/withdrawals/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "GetMyInstitutionWithdrawal",
+      }) as Promise<institutionv1_InstitutionWithdrawal>;
+    },
+    ListInstitutionWithdrawals(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-withdrawals`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      if (request.institutionId) {
+        queryParams.push(`institutionId=${encodeURIComponent(request.institutionId.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "ListInstitutionWithdrawals",
+      }) as Promise<institutionv1_InstitutionWithdrawalSet>;
+    },
+    GetInstitutionWithdrawal(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-withdrawals/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "GetInstitutionWithdrawal",
+      }) as Promise<institutionv1_InstitutionWithdrawal>;
+    },
+    ApproveInstitutionWithdrawal(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-withdrawals/${request.id}/approve`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "ApproveInstitutionWithdrawal",
+      }) as Promise<institutionv1_InstitutionWithdrawal>;
+    },
+    RejectInstitutionWithdrawal(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-withdrawals/${request.id}/reject`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "RejectInstitutionWithdrawal",
+      }) as Promise<institutionv1_InstitutionWithdrawal>;
+    },
+    PayInstitutionWithdrawal(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-withdrawals/${request.id}/pay`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "PayInstitutionWithdrawal",
+      }) as Promise<institutionv1_InstitutionWithdrawal>;
+    },
+    RetryInstitutionWithdrawal(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-withdrawals/${request.id}/retry`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionWithdrawalService",
+        method: "RetryInstitutionWithdrawal",
+      }) as Promise<institutionv1_InstitutionWithdrawal>;
+    },
+  };
+}
+export type institutionv1_CreateInstitutionWithdrawalRequest = {
+  // amount 申请提现金额（分），必须大于手续费
+  amount: number | undefined;
+  // request_id 客户端幂等键（可选，同机构内唯一）
+  requestId: string | undefined;
+  // payout_account_id 指定收款账户；为空时使用本机构默认 active 收款账户
+  payoutAccountId: string | undefined;
+  remark: string | undefined;
+};
+
+// InstitutionWithdrawal 是机构提现申请单（对应数据库文档 3.11 节 institution_withdrawals 表）。
+// 收款目标字段为提交时快照；敏感字段响应统一脱敏。
+export type institutionv1_InstitutionWithdrawal = {
+  id: string | undefined;
+  withdrawalNo: string | undefined;
+  institutionId: string | undefined;
+  // account_id 是提交申请的机构账号 ID
+  accountId: string | undefined;
+  // request_id 是客户端幂等键（可为空）
+  requestId: string | undefined;
+  // amount 申请提现金额（分）
+  amount: number | undefined;
+  // fee 手续费（分）
+  fee: number | undefined;
+  // actual_amount 实际到账金额 = amount - fee（分）
+  actualAmount: number | undefined;
+  // payout_channel 收款渠道：wx_transfer / bank_transfer
+  payoutChannel: string | undefined;
+  // payout_openid_masked 脱敏后的微信收款 openid
+  payoutOpenidMasked: string | undefined;
+  // payout_name_masked 脱敏后的收款人姓名
+  payoutNameMasked: string | undefined;
+  // payout_info 脱敏后的收款信息快照（JSON）
+  payoutInfo: string | undefined;
+  // status 取值：pending / approved / paying / paid / failed / rejected
+  status: string | undefined;
+  // wx_transfer_no 商户转账单号（对微信幂等键，重试复用）
+  wxTransferNo: string | undefined;
+  // wx_transfer_id 微信返回转账单号
+  wxTransferId: string | undefined;
+  // attempts 转账尝试次数
+  attempts: number | undefined;
+  lastError: string | undefined;
+  approvedByAdminId: string | undefined;
+  approvedAt: wellKnownTimestamp | undefined;
+  paidAt: wellKnownTimestamp | undefined;
+  failedAt: wellKnownTimestamp | undefined;
+  rejectReason: string | undefined;
+  failReason: string | undefined;
+  remark: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_ListInstitutionWithdrawalsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：withdrawal_no、institution_id、account_id、request_id、amount、fee、actual_amount、payout_channel、status、wx_transfer_no、wx_transfer_id、attempts、approved_by_admin_id、paid_at、failed_at、created_at、updated_at
+  filter: string | undefined;
+  orderBy: string | undefined;
+  // 便捷筛选参数（与 filter 取交集；机构端强制使用 token 中的机构）
+  institutionId: string | undefined;
+  status: string | undefined;
+};
+
+export type institutionv1_InstitutionWithdrawalSet = {
+  withdrawals: institutionv1_InstitutionWithdrawal[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type institutionv1_GetInstitutionWithdrawalRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_ApproveInstitutionWithdrawalRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_RejectInstitutionWithdrawalRequest = {
+  id: string | undefined;
+  rejectReason: string | undefined;
+};
+
+export type institutionv1_PayInstitutionWithdrawalRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_RetryInstitutionWithdrawalRequest = {
+  id: string | undefined;
+};
+
 // LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
 export interface LotterySessionService {
   ListLotterySessions(request: lotteryv1_ListLotterySessionsRequest): Promise<lotteryv1_LotterySessionSet>;

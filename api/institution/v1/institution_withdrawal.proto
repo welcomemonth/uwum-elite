@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package institution.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// InstitutionWithdrawal 是机构提现申请单（对应数据库文档 3.11 节 institution_withdrawals 表）。
+// 收款目标字段为提交时快照；敏感字段响应统一脱敏。
+message InstitutionWithdrawal {
+  string id = 1;
+  string withdrawal_no = 2;
+  string institution_id = 3;
+  // account_id 是提交申请的机构账号 ID
+  string account_id = 4;
+  // request_id 是客户端幂等键（可为空）
+  string request_id = 5;
+  // amount 申请提现金额（分）
+  int64 amount = 6;
+  // fee 手续费（分）
+  int64 fee = 7;
+  // actual_amount 实际到账金额 = amount - fee（分）
+  int64 actual_amount = 8;
+  // payout_channel 收款渠道：wx_transfer / bank_transfer
+  string payout_channel = 9;
+  // payout_openid_masked 脱敏后的微信收款 openid
+  string payout_openid_masked = 10;
+  // payout_name_masked 脱敏后的收款人姓名
+  string payout_name_masked = 11;
+  // payout_info 脱敏后的收款信息快照（JSON）
+  string payout_info = 12;
+  // status 取值：pending / approved / paying / paid / failed / rejected
+  string status = 13;
+  // wx_transfer_no 商户转账单号（对微信幂等键，重试复用）
+  string wx_transfer_no = 14;
+  // wx_transfer_id 微信返回转账单号
+  string wx_transfer_id = 15;
+  // attempts 转账尝试次数
+  int32 attempts = 16;
+  string last_error = 17;
+  string approved_by_admin_id = 18;
+  google.protobuf.Timestamp approved_at = 19;
+  google.protobuf.Timestamp paid_at = 20;
+  google.protobuf.Timestamp failed_at = 21;
+  string reject_reason = 22;
+  string fail_reason = 23;
+  string remark = 24;
+  google.protobuf.Timestamp created_at = 25;
+  google.protobuf.Timestamp updated_at = 26;
+}
+
+message InstitutionWithdrawalSet {
+  repeated InstitutionWithdrawal withdrawals = 1;
+  string next_page_token = 2;
+}
+
+message ListInstitutionWithdrawalsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：withdrawal_no、institution_id、account_id、request_id、amount、fee、actual_amount、payout_channel、status、wx_transfer_no、wx_transfer_id、attempts、approved_by_admin_id、paid_at、failed_at、created_at、updated_at
+  string filter = 3;
+  string order_by = 4;
+  // 便捷筛选参数（与 filter 取交集；机构端强制使用 token 中的机构）
+  string institution_id = 5;
+  string status = 6;
+}
+
+message GetInstitutionWithdrawalRequest {
+  string id = 1;
+}
+
+message CreateInstitutionWithdrawalRequest {
+  // amount 申请提现金额（分），必须大于手续费
+  int64 amount = 1;
+  // request_id 客户端幂等键（可选，同机构内唯一）
+  string request_id = 2;
+  // payout_account_id 指定收款账户；为空时使用本机构默认 active 收款账户
+  string payout_account_id = 3;
+  string remark = 4;
+}
+
+message ApproveInstitutionWithdrawalRequest {
+  string id = 1;
+}
+
+message RejectInstitutionWithdrawalRequest {
+  string id = 1;
+  string reject_reason = 2;
+}
+
+message PayInstitutionWithdrawalRequest {
+  string id = 1;
+}
+
+message RetryInstitutionWithdrawalRequest {
+  string id = 1;
+}
+
+// InstitutionWithdrawalService 是机构提现领域契约，不带 HTTP 注解。
+// 机构端接口使用机构 Bearer token；后台审核/打款/重试使用管理员身份。
+service InstitutionWithdrawalService {
+  rpc CreateMyInstitutionWithdrawal(CreateInstitutionWithdrawalRequest) returns (InstitutionWithdrawal) {}
+  rpc ListMyInstitutionWithdrawals(ListInstitutionWithdrawalsRequest) returns (InstitutionWithdrawalSet) {}
+  rpc GetMyInstitutionWithdrawal(GetInstitutionWithdrawalRequest) returns (InstitutionWithdrawal) {}
+  rpc ListInstitutionWithdrawals(ListInstitutionWithdrawalsRequest) returns (InstitutionWithdrawalSet) {}
+  rpc GetInstitutionWithdrawal(GetInstitutionWithdrawalRequest) returns (InstitutionWithdrawal) {}
+  rpc ApproveInstitutionWithdrawal(ApproveInstitutionWithdrawalRequest) returns (InstitutionWithdrawal) {}
+  rpc RejectInstitutionWithdrawal(RejectInstitutionWithdrawalRequest) returns (InstitutionWithdrawal) {}
+  rpc PayInstitutionWithdrawal(PayInstitutionWithdrawalRequest) returns (InstitutionWithdrawal) {}
+  rpc RetryInstitutionWithdrawal(RetryInstitutionWithdrawalRequest) returns (InstitutionWithdrawal) {}
+}

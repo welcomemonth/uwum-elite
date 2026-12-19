@@ -102,7 +102,23 @@ export type ErrorReason =
   // 返点佣金当前状态不允许冲正
   | "INSTITUTION_COMMISSION_NOT_REVERSIBLE"
   // 返点佣金当前状态不允许调整金额
-  | "INSTITUTION_COMMISSION_NOT_ADJUSTABLE";
+  | "INSTITUTION_COMMISSION_NOT_ADJUSTABLE"
+  // 机构提现单不存在
+  | "INSTITUTION_WITHDRAWAL_NOT_FOUND"
+  // 机构提现单 ID 不是合法 UUID
+  | "INVALID_INSTITUTION_WITHDRAWAL_ID"
+  // 机构提现参数校验失败（金额、备注、原因等）
+  | "INVALID_INSTITUTION_WITHDRAWAL_PARAMETER"
+  // 机构提现单当前状态不允许该操作
+  | "INVALID_INSTITUTION_WITHDRAWAL_STATUS"
+  // 提现单号/微信转账单号生成冲突
+  | "INSTITUTION_WITHDRAWAL_NO_CONFLICT"
+  // 收款账户尚未通过后台核验，不能发起提现
+  | "INSTITUTION_PAYOUT_ACCOUNT_NOT_VERIFIED"
+  // 微信转账单号重复
+  | "INSTITUTION_WITHDRAWAL_TRANSFER_ID_CONFLICT"
+  // 同机构同 request_id 提现申请冲突
+  | "INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT";
 // Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
 export type Institution = {
   id: string | undefined;
@@ -811,6 +827,108 @@ export interface InstitutionRateService {
 export function createInstitutionRateServiceClient(
   handler: RequestHandler
 ): InstitutionRateService {
+  return {
+  };
+}
+// InstitutionWithdrawal 是机构提现申请单（对应数据库文档 3.11 节 institution_withdrawals 表）。
+// 收款目标字段为提交时快照；敏感字段响应统一脱敏。
+export type InstitutionWithdrawal = {
+  id: string | undefined;
+  withdrawalNo: string | undefined;
+  institutionId: string | undefined;
+  // account_id 是提交申请的机构账号 ID
+  accountId: string | undefined;
+  // request_id 是客户端幂等键（可为空）
+  requestId: string | undefined;
+  // amount 申请提现金额（分）
+  amount: number | undefined;
+  // fee 手续费（分）
+  fee: number | undefined;
+  // actual_amount 实际到账金额 = amount - fee（分）
+  actualAmount: number | undefined;
+  // payout_channel 收款渠道：wx_transfer / bank_transfer
+  payoutChannel: string | undefined;
+  // payout_openid_masked 脱敏后的微信收款 openid
+  payoutOpenidMasked: string | undefined;
+  // payout_name_masked 脱敏后的收款人姓名
+  payoutNameMasked: string | undefined;
+  // payout_info 脱敏后的收款信息快照（JSON）
+  payoutInfo: string | undefined;
+  // status 取值：pending / approved / paying / paid / failed / rejected
+  status: string | undefined;
+  // wx_transfer_no 商户转账单号（对微信幂等键，重试复用）
+  wxTransferNo: string | undefined;
+  // wx_transfer_id 微信返回转账单号
+  wxTransferId: string | undefined;
+  // attempts 转账尝试次数
+  attempts: number | undefined;
+  lastError: string | undefined;
+  approvedByAdminId: string | undefined;
+  approvedAt: wellKnownTimestamp | undefined;
+  paidAt: wellKnownTimestamp | undefined;
+  failedAt: wellKnownTimestamp | undefined;
+  rejectReason: string | undefined;
+  failReason: string | undefined;
+  remark: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionWithdrawalSet = {
+  withdrawals: InstitutionWithdrawal[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type ListInstitutionWithdrawalsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：withdrawal_no、institution_id、account_id、request_id、amount、fee、actual_amount、payout_channel、status、wx_transfer_no、wx_transfer_id、attempts、approved_by_admin_id、paid_at、failed_at、created_at、updated_at
+  filter: string | undefined;
+  orderBy: string | undefined;
+  // 便捷筛选参数（与 filter 取交集；机构端强制使用 token 中的机构）
+  institutionId: string | undefined;
+  status: string | undefined;
+};
+
+export type GetInstitutionWithdrawalRequest = {
+  id: string | undefined;
+};
+
+export type CreateInstitutionWithdrawalRequest = {
+  // amount 申请提现金额（分），必须大于手续费
+  amount: number | undefined;
+  // request_id 客户端幂等键（可选，同机构内唯一）
+  requestId: string | undefined;
+  // payout_account_id 指定收款账户；为空时使用本机构默认 active 收款账户
+  payoutAccountId: string | undefined;
+  remark: string | undefined;
+};
+
+export type ApproveInstitutionWithdrawalRequest = {
+  id: string | undefined;
+};
+
+export type RejectInstitutionWithdrawalRequest = {
+  id: string | undefined;
+  rejectReason: string | undefined;
+};
+
+export type PayInstitutionWithdrawalRequest = {
+  id: string | undefined;
+};
+
+export type RetryInstitutionWithdrawalRequest = {
+  id: string | undefined;
+};
+
+// InstitutionWithdrawalService 是机构提现领域契约，不带 HTTP 注解。
+// 机构端接口使用机构 Bearer token；后台审核/打款/重试使用管理员身份。
+export interface InstitutionWithdrawalService {
+}
+
+export function createInstitutionWithdrawalServiceClient(
+  handler: RequestHandler
+): InstitutionWithdrawalService {
   return {
   };
 }

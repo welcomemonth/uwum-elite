@@ -12,5 +12,6 @@ var ProviderSet = wire.NewSet(
 	NewInstitutionStudentClaimUsecase,
 	NewCommissionUsecase,
 	NewBalanceUsecase,
+	NewInstitutionWithdrawalUsecase,
 	NewCommissionBackfiller,
 )

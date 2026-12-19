@@ -149,6 +149,13 @@ const (
 	ActionInstitutionCommissionReverse = "admin.institution_commission.reverse"
 	ActionInstitutionCommissionAdjust  = "admin.institution_commission.adjust"
 
+	// 机构提现提交与后台审核/打款/重试。
+	ActionInstitutionWithdrawalCreate  = "institution.withdrawal.create"
+	ActionInstitutionWithdrawalApprove = "admin.institution_withdrawal.approve"
+	ActionInstitutionWithdrawalReject  = "admin.institution_withdrawal.reject"
+	ActionInstitutionWithdrawalPay     = "admin.institution_withdrawal.pay"
+	ActionInstitutionWithdrawalRetry   = "admin.institution_withdrawal.retry"
+
 	// 机构账号管理与机构端登录/登出。
 	ActionInstitutionAccountCreate        = "admin.institution_account.create"
 	ActionInstitutionAccountUpdate        = "admin.institution_account.update"

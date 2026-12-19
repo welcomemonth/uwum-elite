@@ -32,6 +32,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -87,6 +88,7 @@ const (
 	TypeInstitutionPayoutAccount = "InstitutionPayoutAccount"
 	TypeInstitutionPoint         = "InstitutionPoint"
 	TypeInstitutionStudentClaim  = "InstitutionStudentClaim"
+	TypeInstitutionWithdrawal    = "InstitutionWithdrawal"
 	TypeLotteryEntry             = "LotteryEntry"
 	TypeLotteryGroup             = "LotteryGroup"
 	TypeLotterySession           = "LotterySession"
@@ -18759,6 +18761,2000 @@ func (m *InstitutionStudentClaimMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *InstitutionStudentClaimMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown InstitutionStudentClaim edge %s", name)
+}
+
+// InstitutionWithdrawalMutation represents an operation that mutates the InstitutionWithdrawal nodes in the graph.
+type InstitutionWithdrawalMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *uuid.UUID
+	created_at           *time.Time
+	updated_at           *time.Time
+	withdrawal_no        *string
+	institution_id       *uuid.UUID
+	account_id           *uuid.UUID
+	request_id           *string
+	amount               *int64
+	addamount            *int64
+	fee                  *int64
+	addfee               *int64
+	actual_amount        *int64
+	addactual_amount     *int64
+	payout_channel       *string
+	payout_openid        *string
+	payout_name          *string
+	payout_info          *string
+	status               *string
+	wx_transfer_no       *string
+	wx_transfer_id       *string
+	attempts             *int
+	addattempts          *int
+	last_error           *string
+	approved_by_admin_id *uuid.UUID
+	approved_at          *time.Time
+	paid_at              *time.Time
+	failed_at            *time.Time
+	reject_reason        *string
+	fail_reason          *string
+	remark               *string
+	clearedFields        map[string]struct{}
+	done                 bool
+	oldValue             func(context.Context) (*InstitutionWithdrawal, error)
+	predicates           []predicate.InstitutionWithdrawal
+}
+
+var _ ent.Mutation = (*InstitutionWithdrawalMutation)(nil)
+
+// institutionwithdrawalOption allows management of the mutation configuration using functional options.
+type institutionwithdrawalOption func(*InstitutionWithdrawalMutation)
+
+// newInstitutionWithdrawalMutation creates new mutation for the InstitutionWithdrawal entity.
+func newInstitutionWithdrawalMutation(c config, op Op, opts ...institutionwithdrawalOption) *InstitutionWithdrawalMutation {
+	m := &InstitutionWithdrawalMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInstitutionWithdrawal,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInstitutionWithdrawalID sets the ID field of the mutation.
+func withInstitutionWithdrawalID(id uuid.UUID) institutionwithdrawalOption {
+	return func(m *InstitutionWithdrawalMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InstitutionWithdrawal
+		)
+		m.oldValue = func(ctx context.Context) (*InstitutionWithdrawal, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InstitutionWithdrawal.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInstitutionWithdrawal sets the old InstitutionWithdrawal of the mutation.
+func withInstitutionWithdrawal(node *InstitutionWithdrawal) institutionwithdrawalOption {
+	return func(m *InstitutionWithdrawalMutation) {
+		m.oldValue = func(context.Context) (*InstitutionWithdrawal, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InstitutionWithdrawalMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InstitutionWithdrawalMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of InstitutionWithdrawal entities.
+func (m *InstitutionWithdrawalMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InstitutionWithdrawalMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InstitutionWithdrawalMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().InstitutionWithdrawal.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *InstitutionWithdrawalMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *InstitutionWithdrawalMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *InstitutionWithdrawalMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *InstitutionWithdrawalMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *InstitutionWithdrawalMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *InstitutionWithdrawalMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWithdrawalNo sets the "withdrawal_no" field.
+func (m *InstitutionWithdrawalMutation) SetWithdrawalNo(s string) {
+	m.withdrawal_no = &s
+}
+
+// WithdrawalNo returns the value of the "withdrawal_no" field in the mutation.
+func (m *InstitutionWithdrawalMutation) WithdrawalNo() (r string, exists bool) {
+	v := m.withdrawal_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWithdrawalNo returns the old "withdrawal_no" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldWithdrawalNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWithdrawalNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWithdrawalNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWithdrawalNo: %w", err)
+	}
+	return oldValue.WithdrawalNo, nil
+}
+
+// ResetWithdrawalNo resets all changes to the "withdrawal_no" field.
+func (m *InstitutionWithdrawalMutation) ResetWithdrawalNo() {
+	m.withdrawal_no = nil
+}
+
+// SetInstitutionID sets the "institution_id" field.
+func (m *InstitutionWithdrawalMutation) SetInstitutionID(u uuid.UUID) {
+	m.institution_id = &u
+}
+
+// InstitutionID returns the value of the "institution_id" field in the mutation.
+func (m *InstitutionWithdrawalMutation) InstitutionID() (r uuid.UUID, exists bool) {
+	v := m.institution_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstitutionID returns the old "institution_id" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldInstitutionID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstitutionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstitutionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstitutionID: %w", err)
+	}
+	return oldValue.InstitutionID, nil
+}
+
+// ResetInstitutionID resets all changes to the "institution_id" field.
+func (m *InstitutionWithdrawalMutation) ResetInstitutionID() {
+	m.institution_id = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *InstitutionWithdrawalMutation) SetAccountID(u uuid.UUID) {
+	m.account_id = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *InstitutionWithdrawalMutation) AccountID() (r uuid.UUID, exists bool) {
+	v := m.account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldAccountID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *InstitutionWithdrawalMutation) ResetAccountID() {
+	m.account_id = nil
+}
+
+// SetRequestID sets the "request_id" field.
+func (m *InstitutionWithdrawalMutation) SetRequestID(s string) {
+	m.request_id = &s
+}
+
+// RequestID returns the value of the "request_id" field in the mutation.
+func (m *InstitutionWithdrawalMutation) RequestID() (r string, exists bool) {
+	v := m.request_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestID returns the old "request_id" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldRequestID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestID: %w", err)
+	}
+	return oldValue.RequestID, nil
+}
+
+// ClearRequestID clears the value of the "request_id" field.
+func (m *InstitutionWithdrawalMutation) ClearRequestID() {
+	m.request_id = nil
+	m.clearedFields[institutionwithdrawal.FieldRequestID] = struct{}{}
+}
+
+// RequestIDCleared returns if the "request_id" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) RequestIDCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldRequestID]
+	return ok
+}
+
+// ResetRequestID resets all changes to the "request_id" field.
+func (m *InstitutionWithdrawalMutation) ResetRequestID() {
+	m.request_id = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldRequestID)
+}
+
+// SetAmount sets the "amount" field.
+func (m *InstitutionWithdrawalMutation) SetAmount(i int64) {
+	m.amount = &i
+	m.addamount = nil
+}
+
+// Amount returns the value of the "amount" field in the mutation.
+func (m *InstitutionWithdrawalMutation) Amount() (r int64, exists bool) {
+	v := m.amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAmount returns the old "amount" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
+	}
+	return oldValue.Amount, nil
+}
+
+// AddAmount adds i to the "amount" field.
+func (m *InstitutionWithdrawalMutation) AddAmount(i int64) {
+	if m.addamount != nil {
+		*m.addamount += i
+	} else {
+		m.addamount = &i
+	}
+}
+
+// AddedAmount returns the value that was added to the "amount" field in this mutation.
+func (m *InstitutionWithdrawalMutation) AddedAmount() (r int64, exists bool) {
+	v := m.addamount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAmount resets all changes to the "amount" field.
+func (m *InstitutionWithdrawalMutation) ResetAmount() {
+	m.amount = nil
+	m.addamount = nil
+}
+
+// SetFee sets the "fee" field.
+func (m *InstitutionWithdrawalMutation) SetFee(i int64) {
+	m.fee = &i
+	m.addfee = nil
+}
+
+// Fee returns the value of the "fee" field in the mutation.
+func (m *InstitutionWithdrawalMutation) Fee() (r int64, exists bool) {
+	v := m.fee
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFee returns the old "fee" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldFee(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFee is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFee requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFee: %w", err)
+	}
+	return oldValue.Fee, nil
+}
+
+// AddFee adds i to the "fee" field.
+func (m *InstitutionWithdrawalMutation) AddFee(i int64) {
+	if m.addfee != nil {
+		*m.addfee += i
+	} else {
+		m.addfee = &i
+	}
+}
+
+// AddedFee returns the value that was added to the "fee" field in this mutation.
+func (m *InstitutionWithdrawalMutation) AddedFee() (r int64, exists bool) {
+	v := m.addfee
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFee resets all changes to the "fee" field.
+func (m *InstitutionWithdrawalMutation) ResetFee() {
+	m.fee = nil
+	m.addfee = nil
+}
+
+// SetActualAmount sets the "actual_amount" field.
+func (m *InstitutionWithdrawalMutation) SetActualAmount(i int64) {
+	m.actual_amount = &i
+	m.addactual_amount = nil
+}
+
+// ActualAmount returns the value of the "actual_amount" field in the mutation.
+func (m *InstitutionWithdrawalMutation) ActualAmount() (r int64, exists bool) {
+	v := m.actual_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActualAmount returns the old "actual_amount" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldActualAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActualAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActualAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActualAmount: %w", err)
+	}
+	return oldValue.ActualAmount, nil
+}
+
+// AddActualAmount adds i to the "actual_amount" field.
+func (m *InstitutionWithdrawalMutation) AddActualAmount(i int64) {
+	if m.addactual_amount != nil {
+		*m.addactual_amount += i
+	} else {
+		m.addactual_amount = &i
+	}
+}
+
+// AddedActualAmount returns the value that was added to the "actual_amount" field in this mutation.
+func (m *InstitutionWithdrawalMutation) AddedActualAmount() (r int64, exists bool) {
+	v := m.addactual_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetActualAmount resets all changes to the "actual_amount" field.
+func (m *InstitutionWithdrawalMutation) ResetActualAmount() {
+	m.actual_amount = nil
+	m.addactual_amount = nil
+}
+
+// SetPayoutChannel sets the "payout_channel" field.
+func (m *InstitutionWithdrawalMutation) SetPayoutChannel(s string) {
+	m.payout_channel = &s
+}
+
+// PayoutChannel returns the value of the "payout_channel" field in the mutation.
+func (m *InstitutionWithdrawalMutation) PayoutChannel() (r string, exists bool) {
+	v := m.payout_channel
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayoutChannel returns the old "payout_channel" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldPayoutChannel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayoutChannel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayoutChannel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayoutChannel: %w", err)
+	}
+	return oldValue.PayoutChannel, nil
+}
+
+// ResetPayoutChannel resets all changes to the "payout_channel" field.
+func (m *InstitutionWithdrawalMutation) ResetPayoutChannel() {
+	m.payout_channel = nil
+}
+
+// SetPayoutOpenid sets the "payout_openid" field.
+func (m *InstitutionWithdrawalMutation) SetPayoutOpenid(s string) {
+	m.payout_openid = &s
+}
+
+// PayoutOpenid returns the value of the "payout_openid" field in the mutation.
+func (m *InstitutionWithdrawalMutation) PayoutOpenid() (r string, exists bool) {
+	v := m.payout_openid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayoutOpenid returns the old "payout_openid" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldPayoutOpenid(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayoutOpenid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayoutOpenid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayoutOpenid: %w", err)
+	}
+	return oldValue.PayoutOpenid, nil
+}
+
+// ClearPayoutOpenid clears the value of the "payout_openid" field.
+func (m *InstitutionWithdrawalMutation) ClearPayoutOpenid() {
+	m.payout_openid = nil
+	m.clearedFields[institutionwithdrawal.FieldPayoutOpenid] = struct{}{}
+}
+
+// PayoutOpenidCleared returns if the "payout_openid" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) PayoutOpenidCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldPayoutOpenid]
+	return ok
+}
+
+// ResetPayoutOpenid resets all changes to the "payout_openid" field.
+func (m *InstitutionWithdrawalMutation) ResetPayoutOpenid() {
+	m.payout_openid = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldPayoutOpenid)
+}
+
+// SetPayoutName sets the "payout_name" field.
+func (m *InstitutionWithdrawalMutation) SetPayoutName(s string) {
+	m.payout_name = &s
+}
+
+// PayoutName returns the value of the "payout_name" field in the mutation.
+func (m *InstitutionWithdrawalMutation) PayoutName() (r string, exists bool) {
+	v := m.payout_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayoutName returns the old "payout_name" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldPayoutName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayoutName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayoutName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayoutName: %w", err)
+	}
+	return oldValue.PayoutName, nil
+}
+
+// ResetPayoutName resets all changes to the "payout_name" field.
+func (m *InstitutionWithdrawalMutation) ResetPayoutName() {
+	m.payout_name = nil
+}
+
+// SetPayoutInfo sets the "payout_info" field.
+func (m *InstitutionWithdrawalMutation) SetPayoutInfo(s string) {
+	m.payout_info = &s
+}
+
+// PayoutInfo returns the value of the "payout_info" field in the mutation.
+func (m *InstitutionWithdrawalMutation) PayoutInfo() (r string, exists bool) {
+	v := m.payout_info
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayoutInfo returns the old "payout_info" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldPayoutInfo(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayoutInfo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayoutInfo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayoutInfo: %w", err)
+	}
+	return oldValue.PayoutInfo, nil
+}
+
+// ClearPayoutInfo clears the value of the "payout_info" field.
+func (m *InstitutionWithdrawalMutation) ClearPayoutInfo() {
+	m.payout_info = nil
+	m.clearedFields[institutionwithdrawal.FieldPayoutInfo] = struct{}{}
+}
+
+// PayoutInfoCleared returns if the "payout_info" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) PayoutInfoCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldPayoutInfo]
+	return ok
+}
+
+// ResetPayoutInfo resets all changes to the "payout_info" field.
+func (m *InstitutionWithdrawalMutation) ResetPayoutInfo() {
+	m.payout_info = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldPayoutInfo)
+}
+
+// SetStatus sets the "status" field.
+func (m *InstitutionWithdrawalMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *InstitutionWithdrawalMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *InstitutionWithdrawalMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetWxTransferNo sets the "wx_transfer_no" field.
+func (m *InstitutionWithdrawalMutation) SetWxTransferNo(s string) {
+	m.wx_transfer_no = &s
+}
+
+// WxTransferNo returns the value of the "wx_transfer_no" field in the mutation.
+func (m *InstitutionWithdrawalMutation) WxTransferNo() (r string, exists bool) {
+	v := m.wx_transfer_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWxTransferNo returns the old "wx_transfer_no" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldWxTransferNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWxTransferNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWxTransferNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWxTransferNo: %w", err)
+	}
+	return oldValue.WxTransferNo, nil
+}
+
+// ResetWxTransferNo resets all changes to the "wx_transfer_no" field.
+func (m *InstitutionWithdrawalMutation) ResetWxTransferNo() {
+	m.wx_transfer_no = nil
+}
+
+// SetWxTransferID sets the "wx_transfer_id" field.
+func (m *InstitutionWithdrawalMutation) SetWxTransferID(s string) {
+	m.wx_transfer_id = &s
+}
+
+// WxTransferID returns the value of the "wx_transfer_id" field in the mutation.
+func (m *InstitutionWithdrawalMutation) WxTransferID() (r string, exists bool) {
+	v := m.wx_transfer_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWxTransferID returns the old "wx_transfer_id" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldWxTransferID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWxTransferID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWxTransferID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWxTransferID: %w", err)
+	}
+	return oldValue.WxTransferID, nil
+}
+
+// ClearWxTransferID clears the value of the "wx_transfer_id" field.
+func (m *InstitutionWithdrawalMutation) ClearWxTransferID() {
+	m.wx_transfer_id = nil
+	m.clearedFields[institutionwithdrawal.FieldWxTransferID] = struct{}{}
+}
+
+// WxTransferIDCleared returns if the "wx_transfer_id" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) WxTransferIDCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldWxTransferID]
+	return ok
+}
+
+// ResetWxTransferID resets all changes to the "wx_transfer_id" field.
+func (m *InstitutionWithdrawalMutation) ResetWxTransferID() {
+	m.wx_transfer_id = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldWxTransferID)
+}
+
+// SetAttempts sets the "attempts" field.
+func (m *InstitutionWithdrawalMutation) SetAttempts(i int) {
+	m.attempts = &i
+	m.addattempts = nil
+}
+
+// Attempts returns the value of the "attempts" field in the mutation.
+func (m *InstitutionWithdrawalMutation) Attempts() (r int, exists bool) {
+	v := m.attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttempts returns the old "attempts" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldAttempts(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttempts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttempts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttempts: %w", err)
+	}
+	return oldValue.Attempts, nil
+}
+
+// AddAttempts adds i to the "attempts" field.
+func (m *InstitutionWithdrawalMutation) AddAttempts(i int) {
+	if m.addattempts != nil {
+		*m.addattempts += i
+	} else {
+		m.addattempts = &i
+	}
+}
+
+// AddedAttempts returns the value that was added to the "attempts" field in this mutation.
+func (m *InstitutionWithdrawalMutation) AddedAttempts() (r int, exists bool) {
+	v := m.addattempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAttempts resets all changes to the "attempts" field.
+func (m *InstitutionWithdrawalMutation) ResetAttempts() {
+	m.attempts = nil
+	m.addattempts = nil
+}
+
+// SetLastError sets the "last_error" field.
+func (m *InstitutionWithdrawalMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *InstitutionWithdrawalMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldLastError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ClearLastError clears the value of the "last_error" field.
+func (m *InstitutionWithdrawalMutation) ClearLastError() {
+	m.last_error = nil
+	m.clearedFields[institutionwithdrawal.FieldLastError] = struct{}{}
+}
+
+// LastErrorCleared returns if the "last_error" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) LastErrorCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldLastError]
+	return ok
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *InstitutionWithdrawalMutation) ResetLastError() {
+	m.last_error = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldLastError)
+}
+
+// SetApprovedByAdminID sets the "approved_by_admin_id" field.
+func (m *InstitutionWithdrawalMutation) SetApprovedByAdminID(u uuid.UUID) {
+	m.approved_by_admin_id = &u
+}
+
+// ApprovedByAdminID returns the value of the "approved_by_admin_id" field in the mutation.
+func (m *InstitutionWithdrawalMutation) ApprovedByAdminID() (r uuid.UUID, exists bool) {
+	v := m.approved_by_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedByAdminID returns the old "approved_by_admin_id" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldApprovedByAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedByAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedByAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedByAdminID: %w", err)
+	}
+	return oldValue.ApprovedByAdminID, nil
+}
+
+// ClearApprovedByAdminID clears the value of the "approved_by_admin_id" field.
+func (m *InstitutionWithdrawalMutation) ClearApprovedByAdminID() {
+	m.approved_by_admin_id = nil
+	m.clearedFields[institutionwithdrawal.FieldApprovedByAdminID] = struct{}{}
+}
+
+// ApprovedByAdminIDCleared returns if the "approved_by_admin_id" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) ApprovedByAdminIDCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldApprovedByAdminID]
+	return ok
+}
+
+// ResetApprovedByAdminID resets all changes to the "approved_by_admin_id" field.
+func (m *InstitutionWithdrawalMutation) ResetApprovedByAdminID() {
+	m.approved_by_admin_id = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldApprovedByAdminID)
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (m *InstitutionWithdrawalMutation) SetApprovedAt(t time.Time) {
+	m.approved_at = &t
+}
+
+// ApprovedAt returns the value of the "approved_at" field in the mutation.
+func (m *InstitutionWithdrawalMutation) ApprovedAt() (r time.Time, exists bool) {
+	v := m.approved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (m *InstitutionWithdrawalMutation) ClearApprovedAt() {
+	m.approved_at = nil
+	m.clearedFields[institutionwithdrawal.FieldApprovedAt] = struct{}{}
+}
+
+// ApprovedAtCleared returns if the "approved_at" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) ApprovedAtCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldApprovedAt]
+	return ok
+}
+
+// ResetApprovedAt resets all changes to the "approved_at" field.
+func (m *InstitutionWithdrawalMutation) ResetApprovedAt() {
+	m.approved_at = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldApprovedAt)
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (m *InstitutionWithdrawalMutation) SetPaidAt(t time.Time) {
+	m.paid_at = &t
+}
+
+// PaidAt returns the value of the "paid_at" field in the mutation.
+func (m *InstitutionWithdrawalMutation) PaidAt() (r time.Time, exists bool) {
+	v := m.paid_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaidAt returns the old "paid_at" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldPaidAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaidAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaidAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaidAt: %w", err)
+	}
+	return oldValue.PaidAt, nil
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (m *InstitutionWithdrawalMutation) ClearPaidAt() {
+	m.paid_at = nil
+	m.clearedFields[institutionwithdrawal.FieldPaidAt] = struct{}{}
+}
+
+// PaidAtCleared returns if the "paid_at" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) PaidAtCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldPaidAt]
+	return ok
+}
+
+// ResetPaidAt resets all changes to the "paid_at" field.
+func (m *InstitutionWithdrawalMutation) ResetPaidAt() {
+	m.paid_at = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldPaidAt)
+}
+
+// SetFailedAt sets the "failed_at" field.
+func (m *InstitutionWithdrawalMutation) SetFailedAt(t time.Time) {
+	m.failed_at = &t
+}
+
+// FailedAt returns the value of the "failed_at" field in the mutation.
+func (m *InstitutionWithdrawalMutation) FailedAt() (r time.Time, exists bool) {
+	v := m.failed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFailedAt returns the old "failed_at" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldFailedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFailedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFailedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailedAt: %w", err)
+	}
+	return oldValue.FailedAt, nil
+}
+
+// ClearFailedAt clears the value of the "failed_at" field.
+func (m *InstitutionWithdrawalMutation) ClearFailedAt() {
+	m.failed_at = nil
+	m.clearedFields[institutionwithdrawal.FieldFailedAt] = struct{}{}
+}
+
+// FailedAtCleared returns if the "failed_at" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) FailedAtCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldFailedAt]
+	return ok
+}
+
+// ResetFailedAt resets all changes to the "failed_at" field.
+func (m *InstitutionWithdrawalMutation) ResetFailedAt() {
+	m.failed_at = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldFailedAt)
+}
+
+// SetRejectReason sets the "reject_reason" field.
+func (m *InstitutionWithdrawalMutation) SetRejectReason(s string) {
+	m.reject_reason = &s
+}
+
+// RejectReason returns the value of the "reject_reason" field in the mutation.
+func (m *InstitutionWithdrawalMutation) RejectReason() (r string, exists bool) {
+	v := m.reject_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRejectReason returns the old "reject_reason" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldRejectReason(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRejectReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRejectReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRejectReason: %w", err)
+	}
+	return oldValue.RejectReason, nil
+}
+
+// ClearRejectReason clears the value of the "reject_reason" field.
+func (m *InstitutionWithdrawalMutation) ClearRejectReason() {
+	m.reject_reason = nil
+	m.clearedFields[institutionwithdrawal.FieldRejectReason] = struct{}{}
+}
+
+// RejectReasonCleared returns if the "reject_reason" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) RejectReasonCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldRejectReason]
+	return ok
+}
+
+// ResetRejectReason resets all changes to the "reject_reason" field.
+func (m *InstitutionWithdrawalMutation) ResetRejectReason() {
+	m.reject_reason = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldRejectReason)
+}
+
+// SetFailReason sets the "fail_reason" field.
+func (m *InstitutionWithdrawalMutation) SetFailReason(s string) {
+	m.fail_reason = &s
+}
+
+// FailReason returns the value of the "fail_reason" field in the mutation.
+func (m *InstitutionWithdrawalMutation) FailReason() (r string, exists bool) {
+	v := m.fail_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFailReason returns the old "fail_reason" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldFailReason(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFailReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFailReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailReason: %w", err)
+	}
+	return oldValue.FailReason, nil
+}
+
+// ClearFailReason clears the value of the "fail_reason" field.
+func (m *InstitutionWithdrawalMutation) ClearFailReason() {
+	m.fail_reason = nil
+	m.clearedFields[institutionwithdrawal.FieldFailReason] = struct{}{}
+}
+
+// FailReasonCleared returns if the "fail_reason" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) FailReasonCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldFailReason]
+	return ok
+}
+
+// ResetFailReason resets all changes to the "fail_reason" field.
+func (m *InstitutionWithdrawalMutation) ResetFailReason() {
+	m.fail_reason = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldFailReason)
+}
+
+// SetRemark sets the "remark" field.
+func (m *InstitutionWithdrawalMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *InstitutionWithdrawalMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the InstitutionWithdrawal entity.
+// If the InstitutionWithdrawal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWithdrawalMutation) OldRemark(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ClearRemark clears the value of the "remark" field.
+func (m *InstitutionWithdrawalMutation) ClearRemark() {
+	m.remark = nil
+	m.clearedFields[institutionwithdrawal.FieldRemark] = struct{}{}
+}
+
+// RemarkCleared returns if the "remark" field was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) RemarkCleared() bool {
+	_, ok := m.clearedFields[institutionwithdrawal.FieldRemark]
+	return ok
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *InstitutionWithdrawalMutation) ResetRemark() {
+	m.remark = nil
+	delete(m.clearedFields, institutionwithdrawal.FieldRemark)
+}
+
+// Where appends a list predicates to the InstitutionWithdrawalMutation builder.
+func (m *InstitutionWithdrawalMutation) Where(ps ...predicate.InstitutionWithdrawal) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InstitutionWithdrawalMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InstitutionWithdrawalMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.InstitutionWithdrawal, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InstitutionWithdrawalMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InstitutionWithdrawalMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (InstitutionWithdrawal).
+func (m *InstitutionWithdrawalMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InstitutionWithdrawalMutation) Fields() []string {
+	fields := make([]string, 0, 25)
+	if m.created_at != nil {
+		fields = append(fields, institutionwithdrawal.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, institutionwithdrawal.FieldUpdatedAt)
+	}
+	if m.withdrawal_no != nil {
+		fields = append(fields, institutionwithdrawal.FieldWithdrawalNo)
+	}
+	if m.institution_id != nil {
+		fields = append(fields, institutionwithdrawal.FieldInstitutionID)
+	}
+	if m.account_id != nil {
+		fields = append(fields, institutionwithdrawal.FieldAccountID)
+	}
+	if m.request_id != nil {
+		fields = append(fields, institutionwithdrawal.FieldRequestID)
+	}
+	if m.amount != nil {
+		fields = append(fields, institutionwithdrawal.FieldAmount)
+	}
+	if m.fee != nil {
+		fields = append(fields, institutionwithdrawal.FieldFee)
+	}
+	if m.actual_amount != nil {
+		fields = append(fields, institutionwithdrawal.FieldActualAmount)
+	}
+	if m.payout_channel != nil {
+		fields = append(fields, institutionwithdrawal.FieldPayoutChannel)
+	}
+	if m.payout_openid != nil {
+		fields = append(fields, institutionwithdrawal.FieldPayoutOpenid)
+	}
+	if m.payout_name != nil {
+		fields = append(fields, institutionwithdrawal.FieldPayoutName)
+	}
+	if m.payout_info != nil {
+		fields = append(fields, institutionwithdrawal.FieldPayoutInfo)
+	}
+	if m.status != nil {
+		fields = append(fields, institutionwithdrawal.FieldStatus)
+	}
+	if m.wx_transfer_no != nil {
+		fields = append(fields, institutionwithdrawal.FieldWxTransferNo)
+	}
+	if m.wx_transfer_id != nil {
+		fields = append(fields, institutionwithdrawal.FieldWxTransferID)
+	}
+	if m.attempts != nil {
+		fields = append(fields, institutionwithdrawal.FieldAttempts)
+	}
+	if m.last_error != nil {
+		fields = append(fields, institutionwithdrawal.FieldLastError)
+	}
+	if m.approved_by_admin_id != nil {
+		fields = append(fields, institutionwithdrawal.FieldApprovedByAdminID)
+	}
+	if m.approved_at != nil {
+		fields = append(fields, institutionwithdrawal.FieldApprovedAt)
+	}
+	if m.paid_at != nil {
+		fields = append(fields, institutionwithdrawal.FieldPaidAt)
+	}
+	if m.failed_at != nil {
+		fields = append(fields, institutionwithdrawal.FieldFailedAt)
+	}
+	if m.reject_reason != nil {
+		fields = append(fields, institutionwithdrawal.FieldRejectReason)
+	}
+	if m.fail_reason != nil {
+		fields = append(fields, institutionwithdrawal.FieldFailReason)
+	}
+	if m.remark != nil {
+		fields = append(fields, institutionwithdrawal.FieldRemark)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InstitutionWithdrawalMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case institutionwithdrawal.FieldCreatedAt:
+		return m.CreatedAt()
+	case institutionwithdrawal.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case institutionwithdrawal.FieldWithdrawalNo:
+		return m.WithdrawalNo()
+	case institutionwithdrawal.FieldInstitutionID:
+		return m.InstitutionID()
+	case institutionwithdrawal.FieldAccountID:
+		return m.AccountID()
+	case institutionwithdrawal.FieldRequestID:
+		return m.RequestID()
+	case institutionwithdrawal.FieldAmount:
+		return m.Amount()
+	case institutionwithdrawal.FieldFee:
+		return m.Fee()
+	case institutionwithdrawal.FieldActualAmount:
+		return m.ActualAmount()
+	case institutionwithdrawal.FieldPayoutChannel:
+		return m.PayoutChannel()
+	case institutionwithdrawal.FieldPayoutOpenid:
+		return m.PayoutOpenid()
+	case institutionwithdrawal.FieldPayoutName:
+		return m.PayoutName()
+	case institutionwithdrawal.FieldPayoutInfo:
+		return m.PayoutInfo()
+	case institutionwithdrawal.FieldStatus:
+		return m.Status()
+	case institutionwithdrawal.FieldWxTransferNo:
+		return m.WxTransferNo()
+	case institutionwithdrawal.FieldWxTransferID:
+		return m.WxTransferID()
+	case institutionwithdrawal.FieldAttempts:
+		return m.Attempts()
+	case institutionwithdrawal.FieldLastError:
+		return m.LastError()
+	case institutionwithdrawal.FieldApprovedByAdminID:
+		return m.ApprovedByAdminID()
+	case institutionwithdrawal.FieldApprovedAt:
+		return m.ApprovedAt()
+	case institutionwithdrawal.FieldPaidAt:
+		return m.PaidAt()
+	case institutionwithdrawal.FieldFailedAt:
+		return m.FailedAt()
+	case institutionwithdrawal.FieldRejectReason:
+		return m.RejectReason()
+	case institutionwithdrawal.FieldFailReason:
+		return m.FailReason()
+	case institutionwithdrawal.FieldRemark:
+		return m.Remark()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InstitutionWithdrawalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case institutionwithdrawal.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case institutionwithdrawal.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case institutionwithdrawal.FieldWithdrawalNo:
+		return m.OldWithdrawalNo(ctx)
+	case institutionwithdrawal.FieldInstitutionID:
+		return m.OldInstitutionID(ctx)
+	case institutionwithdrawal.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case institutionwithdrawal.FieldRequestID:
+		return m.OldRequestID(ctx)
+	case institutionwithdrawal.FieldAmount:
+		return m.OldAmount(ctx)
+	case institutionwithdrawal.FieldFee:
+		return m.OldFee(ctx)
+	case institutionwithdrawal.FieldActualAmount:
+		return m.OldActualAmount(ctx)
+	case institutionwithdrawal.FieldPayoutChannel:
+		return m.OldPayoutChannel(ctx)
+	case institutionwithdrawal.FieldPayoutOpenid:
+		return m.OldPayoutOpenid(ctx)
+	case institutionwithdrawal.FieldPayoutName:
+		return m.OldPayoutName(ctx)
+	case institutionwithdrawal.FieldPayoutInfo:
+		return m.OldPayoutInfo(ctx)
+	case institutionwithdrawal.FieldStatus:
+		return m.OldStatus(ctx)
+	case institutionwithdrawal.FieldWxTransferNo:
+		return m.OldWxTransferNo(ctx)
+	case institutionwithdrawal.FieldWxTransferID:
+		return m.OldWxTransferID(ctx)
+	case institutionwithdrawal.FieldAttempts:
+		return m.OldAttempts(ctx)
+	case institutionwithdrawal.FieldLastError:
+		return m.OldLastError(ctx)
+	case institutionwithdrawal.FieldApprovedByAdminID:
+		return m.OldApprovedByAdminID(ctx)
+	case institutionwithdrawal.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	case institutionwithdrawal.FieldPaidAt:
+		return m.OldPaidAt(ctx)
+	case institutionwithdrawal.FieldFailedAt:
+		return m.OldFailedAt(ctx)
+	case institutionwithdrawal.FieldRejectReason:
+		return m.OldRejectReason(ctx)
+	case institutionwithdrawal.FieldFailReason:
+		return m.OldFailReason(ctx)
+	case institutionwithdrawal.FieldRemark:
+		return m.OldRemark(ctx)
+	}
+	return nil, fmt.Errorf("unknown InstitutionWithdrawal field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InstitutionWithdrawalMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case institutionwithdrawal.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case institutionwithdrawal.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case institutionwithdrawal.FieldWithdrawalNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWithdrawalNo(v)
+		return nil
+	case institutionwithdrawal.FieldInstitutionID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstitutionID(v)
+		return nil
+	case institutionwithdrawal.FieldAccountID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case institutionwithdrawal.FieldRequestID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestID(v)
+		return nil
+	case institutionwithdrawal.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAmount(v)
+		return nil
+	case institutionwithdrawal.FieldFee:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFee(v)
+		return nil
+	case institutionwithdrawal.FieldActualAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActualAmount(v)
+		return nil
+	case institutionwithdrawal.FieldPayoutChannel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayoutChannel(v)
+		return nil
+	case institutionwithdrawal.FieldPayoutOpenid:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayoutOpenid(v)
+		return nil
+	case institutionwithdrawal.FieldPayoutName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayoutName(v)
+		return nil
+	case institutionwithdrawal.FieldPayoutInfo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayoutInfo(v)
+		return nil
+	case institutionwithdrawal.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case institutionwithdrawal.FieldWxTransferNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWxTransferNo(v)
+		return nil
+	case institutionwithdrawal.FieldWxTransferID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWxTransferID(v)
+		return nil
+	case institutionwithdrawal.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttempts(v)
+		return nil
+	case institutionwithdrawal.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case institutionwithdrawal.FieldApprovedByAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedByAdminID(v)
+		return nil
+	case institutionwithdrawal.FieldApprovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedAt(v)
+		return nil
+	case institutionwithdrawal.FieldPaidAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaidAt(v)
+		return nil
+	case institutionwithdrawal.FieldFailedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFailedAt(v)
+		return nil
+	case institutionwithdrawal.FieldRejectReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRejectReason(v)
+		return nil
+	case institutionwithdrawal.FieldFailReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFailReason(v)
+		return nil
+	case institutionwithdrawal.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionWithdrawal field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InstitutionWithdrawalMutation) AddedFields() []string {
+	var fields []string
+	if m.addamount != nil {
+		fields = append(fields, institutionwithdrawal.FieldAmount)
+	}
+	if m.addfee != nil {
+		fields = append(fields, institutionwithdrawal.FieldFee)
+	}
+	if m.addactual_amount != nil {
+		fields = append(fields, institutionwithdrawal.FieldActualAmount)
+	}
+	if m.addattempts != nil {
+		fields = append(fields, institutionwithdrawal.FieldAttempts)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InstitutionWithdrawalMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case institutionwithdrawal.FieldAmount:
+		return m.AddedAmount()
+	case institutionwithdrawal.FieldFee:
+		return m.AddedFee()
+	case institutionwithdrawal.FieldActualAmount:
+		return m.AddedActualAmount()
+	case institutionwithdrawal.FieldAttempts:
+		return m.AddedAttempts()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InstitutionWithdrawalMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case institutionwithdrawal.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAmount(v)
+		return nil
+	case institutionwithdrawal.FieldFee:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFee(v)
+		return nil
+	case institutionwithdrawal.FieldActualAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActualAmount(v)
+		return nil
+	case institutionwithdrawal.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAttempts(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionWithdrawal numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InstitutionWithdrawalMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(institutionwithdrawal.FieldRequestID) {
+		fields = append(fields, institutionwithdrawal.FieldRequestID)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldPayoutOpenid) {
+		fields = append(fields, institutionwithdrawal.FieldPayoutOpenid)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldPayoutInfo) {
+		fields = append(fields, institutionwithdrawal.FieldPayoutInfo)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldWxTransferID) {
+		fields = append(fields, institutionwithdrawal.FieldWxTransferID)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldLastError) {
+		fields = append(fields, institutionwithdrawal.FieldLastError)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldApprovedByAdminID) {
+		fields = append(fields, institutionwithdrawal.FieldApprovedByAdminID)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldApprovedAt) {
+		fields = append(fields, institutionwithdrawal.FieldApprovedAt)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldPaidAt) {
+		fields = append(fields, institutionwithdrawal.FieldPaidAt)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldFailedAt) {
+		fields = append(fields, institutionwithdrawal.FieldFailedAt)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldRejectReason) {
+		fields = append(fields, institutionwithdrawal.FieldRejectReason)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldFailReason) {
+		fields = append(fields, institutionwithdrawal.FieldFailReason)
+	}
+	if m.FieldCleared(institutionwithdrawal.FieldRemark) {
+		fields = append(fields, institutionwithdrawal.FieldRemark)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InstitutionWithdrawalMutation) ClearField(name string) error {
+	switch name {
+	case institutionwithdrawal.FieldRequestID:
+		m.ClearRequestID()
+		return nil
+	case institutionwithdrawal.FieldPayoutOpenid:
+		m.ClearPayoutOpenid()
+		return nil
+	case institutionwithdrawal.FieldPayoutInfo:
+		m.ClearPayoutInfo()
+		return nil
+	case institutionwithdrawal.FieldWxTransferID:
+		m.ClearWxTransferID()
+		return nil
+	case institutionwithdrawal.FieldLastError:
+		m.ClearLastError()
+		return nil
+	case institutionwithdrawal.FieldApprovedByAdminID:
+		m.ClearApprovedByAdminID()
+		return nil
+	case institutionwithdrawal.FieldApprovedAt:
+		m.ClearApprovedAt()
+		return nil
+	case institutionwithdrawal.FieldPaidAt:
+		m.ClearPaidAt()
+		return nil
+	case institutionwithdrawal.FieldFailedAt:
+		m.ClearFailedAt()
+		return nil
+	case institutionwithdrawal.FieldRejectReason:
+		m.ClearRejectReason()
+		return nil
+	case institutionwithdrawal.FieldFailReason:
+		m.ClearFailReason()
+		return nil
+	case institutionwithdrawal.FieldRemark:
+		m.ClearRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionWithdrawal nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InstitutionWithdrawalMutation) ResetField(name string) error {
+	switch name {
+	case institutionwithdrawal.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case institutionwithdrawal.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case institutionwithdrawal.FieldWithdrawalNo:
+		m.ResetWithdrawalNo()
+		return nil
+	case institutionwithdrawal.FieldInstitutionID:
+		m.ResetInstitutionID()
+		return nil
+	case institutionwithdrawal.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case institutionwithdrawal.FieldRequestID:
+		m.ResetRequestID()
+		return nil
+	case institutionwithdrawal.FieldAmount:
+		m.ResetAmount()
+		return nil
+	case institutionwithdrawal.FieldFee:
+		m.ResetFee()
+		return nil
+	case institutionwithdrawal.FieldActualAmount:
+		m.ResetActualAmount()
+		return nil
+	case institutionwithdrawal.FieldPayoutChannel:
+		m.ResetPayoutChannel()
+		return nil
+	case institutionwithdrawal.FieldPayoutOpenid:
+		m.ResetPayoutOpenid()
+		return nil
+	case institutionwithdrawal.FieldPayoutName:
+		m.ResetPayoutName()
+		return nil
+	case institutionwithdrawal.FieldPayoutInfo:
+		m.ResetPayoutInfo()
+		return nil
+	case institutionwithdrawal.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case institutionwithdrawal.FieldWxTransferNo:
+		m.ResetWxTransferNo()
+		return nil
+	case institutionwithdrawal.FieldWxTransferID:
+		m.ResetWxTransferID()
+		return nil
+	case institutionwithdrawal.FieldAttempts:
+		m.ResetAttempts()
+		return nil
+	case institutionwithdrawal.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case institutionwithdrawal.FieldApprovedByAdminID:
+		m.ResetApprovedByAdminID()
+		return nil
+	case institutionwithdrawal.FieldApprovedAt:
+		m.ResetApprovedAt()
+		return nil
+	case institutionwithdrawal.FieldPaidAt:
+		m.ResetPaidAt()
+		return nil
+	case institutionwithdrawal.FieldFailedAt:
+		m.ResetFailedAt()
+		return nil
+	case institutionwithdrawal.FieldRejectReason:
+		m.ResetRejectReason()
+		return nil
+	case institutionwithdrawal.FieldFailReason:
+		m.ResetFailReason()
+		return nil
+	case institutionwithdrawal.FieldRemark:
+		m.ResetRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionWithdrawal field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InstitutionWithdrawalMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InstitutionWithdrawalMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InstitutionWithdrawalMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InstitutionWithdrawalMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InstitutionWithdrawalMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InstitutionWithdrawalMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown InstitutionWithdrawal unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InstitutionWithdrawalMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown InstitutionWithdrawal edge %s", name)
 }
 
 // LotteryEntryMutation represents an operation that mutates the LotteryEntry nodes in the graph.

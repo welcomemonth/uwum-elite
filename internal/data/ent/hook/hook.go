@@ -249,6 +249,18 @@ func (f InstitutionStudentClaimFunc) Mutate(ctx context.Context, m ent.Mutation)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionStudentClaimMutation", m)
 }
 
+// The InstitutionWithdrawalFunc type is an adapter to allow the use of ordinary
+// function as InstitutionWithdrawal mutator.
+type InstitutionWithdrawalFunc func(context.Context, *ent.InstitutionWithdrawalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InstitutionWithdrawalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InstitutionWithdrawalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionWithdrawalMutation", m)
+}
+
 // The LotteryEntryFunc type is an adapter to allow the use of ordinary
 // function as LotteryEntry mutator.
 type LotteryEntryFunc func(context.Context, *ent.LotteryEntryMutation) (ent.Value, error)

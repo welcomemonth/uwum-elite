@@ -1919,6 +1919,160 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/institution.v1.InstitutionCommission'
+    /v1/institution-withdrawals:
+        get:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_ListInstitutionWithdrawals
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：withdrawal_no、institution_id、account_id、request_id、amount、fee、actual_amount、payout_channel、status、wx_transfer_no、wx_transfer_id、attempts、approved_by_admin_id、paid_at、failed_at、created_at、updated_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: query
+                  description: 便捷筛选参数（与 filter 取交集；机构端强制使用 token 中的机构）
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawalSet'
+    /v1/institution-withdrawals/{id}:
+        get:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_GetInstitutionWithdrawal
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
+    /v1/institution-withdrawals/{id}/approve:
+        post:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_ApproveInstitutionWithdrawal
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.ApproveInstitutionWithdrawalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
+    /v1/institution-withdrawals/{id}/pay:
+        post:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_PayInstitutionWithdrawal
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.PayInstitutionWithdrawalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
+    /v1/institution-withdrawals/{id}/reject:
+        post:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_RejectInstitutionWithdrawal
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.RejectInstitutionWithdrawalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
+    /v1/institution-withdrawals/{id}/retry:
+        post:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_RetryInstitutionWithdrawal
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.RetryInstitutionWithdrawalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
     /v1/institution/auth/current:
         get:
             tags:
@@ -2208,6 +2362,81 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ranking.v1.PublicInstitutionRankingResponse'
+    /v1/institution/withdrawals:
+        get:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_ListMyInstitutionWithdrawals
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：withdrawal_no、institution_id、account_id、request_id、amount、fee、actual_amount、payout_channel、status、wx_transfer_no、wx_transfer_id、attempts、approved_by_admin_id、paid_at、failed_at、created_at、updated_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: query
+                  description: 便捷筛选参数（与 filter 取交集；机构端强制使用 token 中的机构）
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawalSet'
+        post:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_CreateMyInstitutionWithdrawal
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.CreateInstitutionWithdrawalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
+    /v1/institution/withdrawals/{id}:
+        get:
+            tags:
+                - InstitutionWithdrawalService
+            operationId: InstitutionWithdrawalService_GetMyInstitutionWithdrawal
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
     /v1/institutions:
         get:
             tags:
@@ -5152,6 +5381,11 @@ components:
             properties:
                 id:
                     type: string
+        institution.v1.ApproveInstitutionWithdrawalRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         institution.v1.AssignEventStudentInstitutionRequest:
             type: object
             properties:
@@ -5207,6 +5441,20 @@ components:
                     type: integer
                     description: commission_rate 省略时默认 1000；显式 0 表示 0%
                     format: int32
+        institution.v1.CreateInstitutionWithdrawalRequest:
+            type: object
+            properties:
+                amount:
+                    type: string
+                    description: amount 申请提现金额（分），必须大于手续费
+                requestId:
+                    type: string
+                    description: request_id 客户端幂等键（可选，同机构内唯一）
+                payoutAccountId:
+                    type: string
+                    description: payout_account_id 指定收款账户；为空时使用本机构默认 active 收款账户
+                remark:
+                    type: string
         institution.v1.DisableInstitutionAccountRequest:
             type: object
             properties:
@@ -5673,6 +5921,97 @@ components:
                         $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
                 nextPageToken:
                     type: string
+        institution.v1.InstitutionWithdrawal:
+            type: object
+            properties:
+                id:
+                    type: string
+                withdrawalNo:
+                    type: string
+                institutionId:
+                    type: string
+                accountId:
+                    type: string
+                    description: account_id 是提交申请的机构账号 ID
+                requestId:
+                    type: string
+                    description: request_id 是客户端幂等键（可为空）
+                amount:
+                    type: string
+                    description: amount 申请提现金额（分）
+                fee:
+                    type: string
+                    description: fee 手续费（分）
+                actualAmount:
+                    type: string
+                    description: actual_amount 实际到账金额 = amount - fee（分）
+                payoutChannel:
+                    type: string
+                    description: payout_channel 收款渠道：wx_transfer / bank_transfer
+                payoutOpenidMasked:
+                    type: string
+                    description: payout_openid_masked 脱敏后的微信收款 openid
+                payoutNameMasked:
+                    type: string
+                    description: payout_name_masked 脱敏后的收款人姓名
+                payoutInfo:
+                    type: string
+                    description: payout_info 脱敏后的收款信息快照（JSON）
+                status:
+                    type: string
+                    description: status 取值：pending / approved / paying / paid / failed / rejected
+                wxTransferNo:
+                    type: string
+                    description: wx_transfer_no 商户转账单号（对微信幂等键，重试复用）
+                wxTransferId:
+                    type: string
+                    description: wx_transfer_id 微信返回转账单号
+                attempts:
+                    type: integer
+                    description: attempts 转账尝试次数
+                    format: int32
+                lastError:
+                    type: string
+                approvedByAdminId:
+                    type: string
+                approvedAt:
+                    type: string
+                    format: date-time
+                paidAt:
+                    type: string
+                    format: date-time
+                failedAt:
+                    type: string
+                    format: date-time
+                rejectReason:
+                    type: string
+                failReason:
+                    type: string
+                remark:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: |-
+                InstitutionWithdrawal 是机构提现申请单（对应数据库文档 3.11 节 institution_withdrawals 表）。
+                 收款目标字段为提交时快照；敏感字段响应统一脱敏。
+        institution.v1.InstitutionWithdrawalSet:
+            type: object
+            properties:
+                withdrawals:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionWithdrawal'
+                nextPageToken:
+                    type: string
+        institution.v1.PayInstitutionWithdrawalRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         institution.v1.RejectInstitutionStudentClaimRequest:
             type: object
             properties:
@@ -5681,6 +6020,13 @@ components:
                 rejectReason:
                     type: string
                     description: reject_reason 驳回原因（必填）
+        institution.v1.RejectInstitutionWithdrawalRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                rejectReason:
+                    type: string
         institution.v1.ResetInstitutionAccountPasswordRequest:
             type: object
             properties:
@@ -5689,6 +6035,11 @@ components:
                 password:
                     type: string
                     description: password 新明文密码，仅用于写入，不落库
+        institution.v1.RetryInstitutionWithdrawalRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         institution.v1.ReverseInstitutionCommissionRequest:
             type: object
             properties:
@@ -8549,6 +8900,11 @@ tags:
       description: InstitutionRateService 是赛事专属返点比例后台管理的 BFF，只声明 HTTP 绑定。
     - name: InstitutionService
       description: InstitutionService 是机构后台管理的 BFF，只声明 HTTP 绑定。
+    - name: InstitutionWithdrawalService
+      description: |-
+        InstitutionWithdrawalService 是机构提现的 BFF，只声明 HTTP 绑定。
+         机构端使用机构 Bearer（/v1/institution/withdrawals*）；
+         后台使用管理员 cookie（/v1/institution-withdrawals*，仅 admin / super_admin）。
     - name: LotterySessionService
       description: LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
     - name: MaterialService

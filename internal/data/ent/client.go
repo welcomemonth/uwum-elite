@@ -35,6 +35,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -107,6 +108,8 @@ type Client struct {
 	InstitutionPoint *InstitutionPointClient
 	// InstitutionStudentClaim is the client for interacting with the InstitutionStudentClaim builders.
 	InstitutionStudentClaim *InstitutionStudentClaimClient
+	// InstitutionWithdrawal is the client for interacting with the InstitutionWithdrawal builders.
+	InstitutionWithdrawal *InstitutionWithdrawalClient
 	// LotteryEntry is the client for interacting with the LotteryEntry builders.
 	LotteryEntry *LotteryEntryClient
 	// LotteryGroup is the client for interacting with the LotteryGroup builders.
@@ -184,6 +187,7 @@ func (c *Client) init() {
 	c.InstitutionPayoutAccount = NewInstitutionPayoutAccountClient(c.config)
 	c.InstitutionPoint = NewInstitutionPointClient(c.config)
 	c.InstitutionStudentClaim = NewInstitutionStudentClaimClient(c.config)
+	c.InstitutionWithdrawal = NewInstitutionWithdrawalClient(c.config)
 	c.LotteryEntry = NewLotteryEntryClient(c.config)
 	c.LotteryGroup = NewLotteryGroupClient(c.config)
 	c.LotterySession = NewLotterySessionClient(c.config)
@@ -319,6 +323,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		InstitutionPayoutAccount: NewInstitutionPayoutAccountClient(cfg),
 		InstitutionPoint:         NewInstitutionPointClient(cfg),
 		InstitutionStudentClaim:  NewInstitutionStudentClaimClient(cfg),
+		InstitutionWithdrawal:    NewInstitutionWithdrawalClient(cfg),
 		LotteryEntry:             NewLotteryEntryClient(cfg),
 		LotteryGroup:             NewLotteryGroupClient(cfg),
 		LotterySession:           NewLotterySessionClient(cfg),
@@ -381,6 +386,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		InstitutionPayoutAccount: NewInstitutionPayoutAccountClient(cfg),
 		InstitutionPoint:         NewInstitutionPointClient(cfg),
 		InstitutionStudentClaim:  NewInstitutionStudentClaimClient(cfg),
+		InstitutionWithdrawal:    NewInstitutionWithdrawalClient(cfg),
 		LotteryEntry:             NewLotteryEntryClient(cfg),
 		LotteryGroup:             NewLotteryGroupClient(cfg),
 		LotterySession:           NewLotterySessionClient(cfg),
@@ -438,11 +444,12 @@ func (c *Client) Use(hooks ...Hook) {
 		c.FinalQualification, c.Institution, c.InstitutionAccount,
 		c.InstitutionBalance, c.InstitutionBalanceLog, c.InstitutionCommission,
 		c.InstitutionEventRate, c.InstitutionPayoutAccount, c.InstitutionPoint,
-		c.InstitutionStudentClaim, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
-		c.MaterialContact, c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player,
-		c.PlayerPoint, c.Prize, c.PublicLink, c.RefundTicket, c.Registration,
-		c.RegistrationForm, c.RegistrationMaterial, c.Result, c.ResultScore, c.Season,
-		c.Settings, c.User, c.UserWechatIdentity, c.Waitlist,
+		c.InstitutionStudentClaim, c.InstitutionWithdrawal, c.LotteryEntry,
+		c.LotteryGroup, c.LotterySession, c.MaterialContact, c.MessageLog, c.Order,
+		c.OrderItem, c.Payment, c.Player, c.PlayerPoint, c.Prize, c.PublicLink,
+		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
+		c.Result, c.ResultScore, c.Season, c.Settings, c.User, c.UserWechatIdentity,
+		c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -457,11 +464,12 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.FinalQualification, c.Institution, c.InstitutionAccount,
 		c.InstitutionBalance, c.InstitutionBalanceLog, c.InstitutionCommission,
 		c.InstitutionEventRate, c.InstitutionPayoutAccount, c.InstitutionPoint,
-		c.InstitutionStudentClaim, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
-		c.MaterialContact, c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player,
-		c.PlayerPoint, c.Prize, c.PublicLink, c.RefundTicket, c.Registration,
-		c.RegistrationForm, c.RegistrationMaterial, c.Result, c.ResultScore, c.Season,
-		c.Settings, c.User, c.UserWechatIdentity, c.Waitlist,
+		c.InstitutionStudentClaim, c.InstitutionWithdrawal, c.LotteryEntry,
+		c.LotteryGroup, c.LotterySession, c.MaterialContact, c.MessageLog, c.Order,
+		c.OrderItem, c.Payment, c.Player, c.PlayerPoint, c.Prize, c.PublicLink,
+		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
+		c.Result, c.ResultScore, c.Season, c.Settings, c.User, c.UserWechatIdentity,
+		c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -510,6 +518,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.InstitutionPoint.mutate(ctx, m)
 	case *InstitutionStudentClaimMutation:
 		return c.InstitutionStudentClaim.mutate(ctx, m)
+	case *InstitutionWithdrawalMutation:
+		return c.InstitutionWithdrawal.mutate(ctx, m)
 	case *LotteryEntryMutation:
 		return c.LotteryEntry.mutate(ctx, m)
 	case *LotteryGroupMutation:
@@ -3218,6 +3228,139 @@ func (c *InstitutionStudentClaimClient) mutate(ctx context.Context, m *Instituti
 		return (&InstitutionStudentClaimDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown InstitutionStudentClaim mutation op: %q", m.Op())
+	}
+}
+
+// InstitutionWithdrawalClient is a client for the InstitutionWithdrawal schema.
+type InstitutionWithdrawalClient struct {
+	config
+}
+
+// NewInstitutionWithdrawalClient returns a client for the InstitutionWithdrawal from the given config.
+func NewInstitutionWithdrawalClient(c config) *InstitutionWithdrawalClient {
+	return &InstitutionWithdrawalClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `institutionwithdrawal.Hooks(f(g(h())))`.
+func (c *InstitutionWithdrawalClient) Use(hooks ...Hook) {
+	c.hooks.InstitutionWithdrawal = append(c.hooks.InstitutionWithdrawal, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `institutionwithdrawal.Intercept(f(g(h())))`.
+func (c *InstitutionWithdrawalClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InstitutionWithdrawal = append(c.inters.InstitutionWithdrawal, interceptors...)
+}
+
+// Create returns a builder for creating a InstitutionWithdrawal entity.
+func (c *InstitutionWithdrawalClient) Create() *InstitutionWithdrawalCreate {
+	mutation := newInstitutionWithdrawalMutation(c.config, OpCreate)
+	return &InstitutionWithdrawalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InstitutionWithdrawal entities.
+func (c *InstitutionWithdrawalClient) CreateBulk(builders ...*InstitutionWithdrawalCreate) *InstitutionWithdrawalCreateBulk {
+	return &InstitutionWithdrawalCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InstitutionWithdrawalClient) MapCreateBulk(slice any, setFunc func(*InstitutionWithdrawalCreate, int)) *InstitutionWithdrawalCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InstitutionWithdrawalCreateBulk{err: fmt.Errorf("calling to InstitutionWithdrawalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InstitutionWithdrawalCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InstitutionWithdrawalCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InstitutionWithdrawal.
+func (c *InstitutionWithdrawalClient) Update() *InstitutionWithdrawalUpdate {
+	mutation := newInstitutionWithdrawalMutation(c.config, OpUpdate)
+	return &InstitutionWithdrawalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InstitutionWithdrawalClient) UpdateOne(_m *InstitutionWithdrawal) *InstitutionWithdrawalUpdateOne {
+	mutation := newInstitutionWithdrawalMutation(c.config, OpUpdateOne, withInstitutionWithdrawal(_m))
+	return &InstitutionWithdrawalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InstitutionWithdrawalClient) UpdateOneID(id uuid.UUID) *InstitutionWithdrawalUpdateOne {
+	mutation := newInstitutionWithdrawalMutation(c.config, OpUpdateOne, withInstitutionWithdrawalID(id))
+	return &InstitutionWithdrawalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InstitutionWithdrawal.
+func (c *InstitutionWithdrawalClient) Delete() *InstitutionWithdrawalDelete {
+	mutation := newInstitutionWithdrawalMutation(c.config, OpDelete)
+	return &InstitutionWithdrawalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InstitutionWithdrawalClient) DeleteOne(_m *InstitutionWithdrawal) *InstitutionWithdrawalDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InstitutionWithdrawalClient) DeleteOneID(id uuid.UUID) *InstitutionWithdrawalDeleteOne {
+	builder := c.Delete().Where(institutionwithdrawal.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InstitutionWithdrawalDeleteOne{builder}
+}
+
+// Query returns a query builder for InstitutionWithdrawal.
+func (c *InstitutionWithdrawalClient) Query() *InstitutionWithdrawalQuery {
+	return &InstitutionWithdrawalQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInstitutionWithdrawal},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InstitutionWithdrawal entity by its id.
+func (c *InstitutionWithdrawalClient) Get(ctx context.Context, id uuid.UUID) (*InstitutionWithdrawal, error) {
+	return c.Query().Where(institutionwithdrawal.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InstitutionWithdrawalClient) GetX(ctx context.Context, id uuid.UUID) *InstitutionWithdrawal {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *InstitutionWithdrawalClient) Hooks() []Hook {
+	return c.hooks.InstitutionWithdrawal
+}
+
+// Interceptors returns the client interceptors.
+func (c *InstitutionWithdrawalClient) Interceptors() []Interceptor {
+	return c.inters.InstitutionWithdrawal
+}
+
+func (c *InstitutionWithdrawalClient) mutate(ctx context.Context, m *InstitutionWithdrawalMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InstitutionWithdrawalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InstitutionWithdrawalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InstitutionWithdrawalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InstitutionWithdrawalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InstitutionWithdrawal mutation op: %q", m.Op())
 	}
 }
 
@@ -6287,22 +6430,22 @@ type (
 		CSTicket, Event, EventGroup, EventStudentInstitution, FinalQualification,
 		Institution, InstitutionAccount, InstitutionBalance, InstitutionBalanceLog,
 		InstitutionCommission, InstitutionEventRate, InstitutionPayoutAccount,
-		InstitutionPoint, InstitutionStudentClaim, LotteryEntry, LotteryGroup,
-		LotterySession, MaterialContact, MessageLog, Order, OrderItem, Payment, Player,
-		PlayerPoint, Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
-		RegistrationMaterial, Result, ResultScore, Season, Settings, User,
-		UserWechatIdentity, Waitlist []ent.Hook
+		InstitutionPoint, InstitutionStudentClaim, InstitutionWithdrawal, LotteryEntry,
+		LotteryGroup, LotterySession, MaterialContact, MessageLog, Order, OrderItem,
+		Payment, Player, PlayerPoint, Prize, PublicLink, RefundTicket, Registration,
+		RegistrationForm, RegistrationMaterial, Result, ResultScore, Season, Settings,
+		User, UserWechatIdentity, Waitlist []ent.Hook
 	}
 	inters struct {
 		AddOnService, Admin, AdminLog, AudioReviewItem, AudioReviewSession, Board,
 		CSTicket, Event, EventGroup, EventStudentInstitution, FinalQualification,
 		Institution, InstitutionAccount, InstitutionBalance, InstitutionBalanceLog,
 		InstitutionCommission, InstitutionEventRate, InstitutionPayoutAccount,
-		InstitutionPoint, InstitutionStudentClaim, LotteryEntry, LotteryGroup,
-		LotterySession, MaterialContact, MessageLog, Order, OrderItem, Payment, Player,
-		PlayerPoint, Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
-		RegistrationMaterial, Result, ResultScore, Season, Settings, User,
-		UserWechatIdentity, Waitlist []ent.Interceptor
+		InstitutionPoint, InstitutionStudentClaim, InstitutionWithdrawal, LotteryEntry,
+		LotteryGroup, LotterySession, MaterialContact, MessageLog, Order, OrderItem,
+		Payment, Player, PlayerPoint, Prize, PublicLink, RefundTicket, Registration,
+		RegistrationForm, RegistrationMaterial, Result, ResultScore, Season, Settings,
+		User, UserWechatIdentity, Waitlist []ent.Interceptor
 	}
 )
 

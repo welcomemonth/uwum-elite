@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "institution/v1/institution_withdrawal.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// InstitutionWithdrawalService 是机构提现的 BFF，只声明 HTTP 绑定。
+// 机构端使用机构 Bearer（/v1/institution/withdrawals*）；
+// 后台使用管理员 cookie（/v1/institution-withdrawals*，仅 admin / super_admin）。
+service InstitutionWithdrawalService {
+  rpc CreateMyInstitutionWithdrawal (institution.v1.CreateInstitutionWithdrawalRequest) returns (institution.v1.InstitutionWithdrawal) {
+    option (google.api.http) = {
+      post: "/v1/institution/withdrawals"
+      body: "*"
+    };
+  }
+
+  rpc ListMyInstitutionWithdrawals (institution.v1.ListInstitutionWithdrawalsRequest) returns (institution.v1.InstitutionWithdrawalSet) {
+    option (google.api.http) = {
+      get: "/v1/institution/withdrawals"
+    };
+  }
+
+  rpc GetMyInstitutionWithdrawal (institution.v1.GetInstitutionWithdrawalRequest) returns (institution.v1.InstitutionWithdrawal) {
+    option (google.api.http) = {
+      get: "/v1/institution/withdrawals/{id}"
+    };
+  }
+
+  rpc ListInstitutionWithdrawals (institution.v1.ListInstitutionWithdrawalsRequest) returns (institution.v1.InstitutionWithdrawalSet) {
+    option (google.api.http) = {
+      get: "/v1/institution-withdrawals"
+    };
+  }
+
+  rpc GetInstitutionWithdrawal (institution.v1.GetInstitutionWithdrawalRequest) returns (institution.v1.InstitutionWithdrawal) {
+    option (google.api.http) = {
+      get: "/v1/institution-withdrawals/{id}"
+    };
+  }
+
+  rpc ApproveInstitutionWithdrawal (institution.v1.ApproveInstitutionWithdrawalRequest) returns (institution.v1.InstitutionWithdrawal) {
+    option (google.api.http) = {
+      post: "/v1/institution-withdrawals/{id}/approve"
+      body: "*"
+    };
+  }
+
+  rpc RejectInstitutionWithdrawal (institution.v1.RejectInstitutionWithdrawalRequest) returns (institution.v1.InstitutionWithdrawal) {
+    option (google.api.http) = {
+      post: "/v1/institution-withdrawals/{id}/reject"
+      body: "*"
+    };
+  }
+
+  rpc PayInstitutionWithdrawal (institution.v1.PayInstitutionWithdrawalRequest) returns (institution.v1.InstitutionWithdrawal) {
+    option (google.api.http) = {
+      post: "/v1/institution-withdrawals/{id}/pay"
+      body: "*"
+    };
+  }
+
+  rpc RetryInstitutionWithdrawal (institution.v1.RetryInstitutionWithdrawalRequest) returns (institution.v1.InstitutionWithdrawal) {
+    option (google.api.http) = {
+      post: "/v1/institution-withdrawals/{id}/retry"
+      body: "*"
+    };
+  }
+}

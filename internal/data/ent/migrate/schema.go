@@ -727,6 +727,84 @@ var (
 			},
 		},
 	}
+	// InstitutionWithdrawalsColumns holds the columns for the "institution_withdrawals" table.
+	InstitutionWithdrawalsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "withdrawal_no", Type: field.TypeString},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "account_id", Type: field.TypeUUID},
+		{Name: "request_id", Type: field.TypeString, Nullable: true},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "fee", Type: field.TypeInt64, Default: 0},
+		{Name: "actual_amount", Type: field.TypeInt64},
+		{Name: "payout_channel", Type: field.TypeString},
+		{Name: "payout_openid", Type: field.TypeString, Nullable: true},
+		{Name: "payout_name", Type: field.TypeString},
+		{Name: "payout_info", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "wx_transfer_no", Type: field.TypeString},
+		{Name: "wx_transfer_id", Type: field.TypeString, Nullable: true},
+		{Name: "attempts", Type: field.TypeInt, Default: 0},
+		{Name: "last_error", Type: field.TypeString, Nullable: true},
+		{Name: "approved_by_admin_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "paid_at", Type: field.TypeTime, Nullable: true},
+		{Name: "failed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "reject_reason", Type: field.TypeString, Nullable: true},
+		{Name: "fail_reason", Type: field.TypeString, Nullable: true},
+		{Name: "remark", Type: field.TypeString, Nullable: true},
+	}
+	// InstitutionWithdrawalsTable holds the schema information for the "institution_withdrawals" table.
+	InstitutionWithdrawalsTable = &schema.Table{
+		Name:       "institution_withdrawals",
+		Columns:    InstitutionWithdrawalsColumns,
+		PrimaryKey: []*schema.Column{InstitutionWithdrawalsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institutionwithdrawal_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionWithdrawalsColumns[2]},
+			},
+			{
+				Name:    "uq_institution_withdrawals_withdrawal_no",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionWithdrawalsColumns[3]},
+			},
+			{
+				Name:    "uq_institution_withdrawals_wx_transfer_no",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionWithdrawalsColumns[15]},
+			},
+			{
+				Name:    "uq_institution_withdrawals_wx_transfer_id",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionWithdrawalsColumns[16]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "wx_transfer_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "uq_institution_withdrawals_request",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionWithdrawalsColumns[4], InstitutionWithdrawalsColumns[6]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "request_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "idx_institution_withdrawals_institution_status",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionWithdrawalsColumns[4], InstitutionWithdrawalsColumns[14]},
+			},
+			{
+				Name:    "idx_institution_withdrawals_status_created",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionWithdrawalsColumns[14], InstitutionWithdrawalsColumns[1]},
+			},
+		},
+	}
 	// LotteryEntriesColumns holds the columns for the "lottery_entries" table.
 	LotteryEntriesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -1709,6 +1787,7 @@ var (
 		InstitutionPayoutAccountsTable,
 		InstitutionPointsTable,
 		InstitutionStudentClaimsTable,
+		InstitutionWithdrawalsTable,
 		LotteryEntriesTable,
 		LotteryGroupsTable,
 		LotterySessionsTable,
@@ -1833,6 +1912,21 @@ func init() {
 	}
 	InstitutionStudentClaimsTable.Annotation.Checks = map[string]string{
 		"claim_status_valid": "status IN ('pending', 'approved', 'rejected', 'canceled')",
+	}
+	InstitutionWithdrawalsTable.Annotation = &entsql.Annotation{
+		Table: "institution_withdrawals",
+	}
+	InstitutionWithdrawalsTable.Annotation.Checks = map[string]string{
+		"withdrawal_actual_equals_amount":  "actual_amount = amount - fee",
+		"withdrawal_actual_non_negative":   "actual_amount >= 0",
+		"withdrawal_amount_positive":       "amount > 0",
+		"withdrawal_attempts_non_negative": "attempts >= 0",
+		"withdrawal_bank_info_required":    "payout_channel <> 'bank_transfer' OR (payout_info IS NOT NULL AND payout_info <> '')",
+		"withdrawal_channel_valid":         "payout_channel IN ('wx_transfer', 'bank_transfer')",
+		"withdrawal_fee_non_negative":      "fee >= 0",
+		"withdrawal_payout_name_required":  "payout_name IS NOT NULL AND payout_name <> ''",
+		"withdrawal_status_valid":          "status IN ('pending', 'approved', 'paying', 'paid', 'failed', 'rejected')",
+		"withdrawal_wx_fields_required":    "payout_channel <> 'wx_transfer' OR (payout_openid IS NOT NULL AND payout_openid <> '')",
 	}
 	LotteryEntriesTable.Annotation = &entsql.Annotation{
 		Table: "lottery_entries",

@@ -66,6 +66,9 @@ type InstitutionPoint func(*sql.Selector)
 // InstitutionStudentClaim is the predicate function for institutionstudentclaim builders.
 type InstitutionStudentClaim func(*sql.Selector)
 
+// InstitutionWithdrawal is the predicate function for institutionwithdrawal builders.
+type InstitutionWithdrawal func(*sql.Selector)
+
 // LotteryEntry is the predicate function for lotteryentry builders.
 type LotteryEntry func(*sql.Selector)
 

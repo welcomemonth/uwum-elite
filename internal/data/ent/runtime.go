@@ -26,6 +26,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -811,6 +812,57 @@ func init() {
 	institutionstudentclaimDescID := institutionstudentclaimMixinFields0[0].Descriptor()
 	// institutionstudentclaim.DefaultID holds the default value on creation for the id field.
 	institutionstudentclaim.DefaultID = institutionstudentclaimDescID.Default.(func() uuid.UUID)
+	institutionwithdrawalMixin := schema.InstitutionWithdrawal{}.Mixin()
+	institutionwithdrawalMixinFields0 := institutionwithdrawalMixin[0].Fields()
+	_ = institutionwithdrawalMixinFields0
+	institutionwithdrawalMixinFields1 := institutionwithdrawalMixin[1].Fields()
+	_ = institutionwithdrawalMixinFields1
+	institutionwithdrawalFields := schema.InstitutionWithdrawal{}.Fields()
+	_ = institutionwithdrawalFields
+	// institutionwithdrawalDescCreatedAt is the schema descriptor for created_at field.
+	institutionwithdrawalDescCreatedAt := institutionwithdrawalMixinFields1[0].Descriptor()
+	// institutionwithdrawal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutionwithdrawal.DefaultCreatedAt = institutionwithdrawalDescCreatedAt.Default.(func() time.Time)
+	// institutionwithdrawalDescUpdatedAt is the schema descriptor for updated_at field.
+	institutionwithdrawalDescUpdatedAt := institutionwithdrawalMixinFields1[1].Descriptor()
+	// institutionwithdrawal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutionwithdrawal.DefaultUpdatedAt = institutionwithdrawalDescUpdatedAt.Default.(func() time.Time)
+	// institutionwithdrawal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutionwithdrawal.UpdateDefaultUpdatedAt = institutionwithdrawalDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutionwithdrawalDescWithdrawalNo is the schema descriptor for withdrawal_no field.
+	institutionwithdrawalDescWithdrawalNo := institutionwithdrawalFields[0].Descriptor()
+	// institutionwithdrawal.WithdrawalNoValidator is a validator for the "withdrawal_no" field. It is called by the builders before save.
+	institutionwithdrawal.WithdrawalNoValidator = institutionwithdrawalDescWithdrawalNo.Validators[0].(func(string) error)
+	// institutionwithdrawalDescFee is the schema descriptor for fee field.
+	institutionwithdrawalDescFee := institutionwithdrawalFields[5].Descriptor()
+	// institutionwithdrawal.DefaultFee holds the default value on creation for the fee field.
+	institutionwithdrawal.DefaultFee = institutionwithdrawalDescFee.Default.(int64)
+	// institutionwithdrawalDescPayoutChannel is the schema descriptor for payout_channel field.
+	institutionwithdrawalDescPayoutChannel := institutionwithdrawalFields[7].Descriptor()
+	// institutionwithdrawal.PayoutChannelValidator is a validator for the "payout_channel" field. It is called by the builders before save.
+	institutionwithdrawal.PayoutChannelValidator = institutionwithdrawalDescPayoutChannel.Validators[0].(func(string) error)
+	// institutionwithdrawalDescPayoutName is the schema descriptor for payout_name field.
+	institutionwithdrawalDescPayoutName := institutionwithdrawalFields[9].Descriptor()
+	// institutionwithdrawal.PayoutNameValidator is a validator for the "payout_name" field. It is called by the builders before save.
+	institutionwithdrawal.PayoutNameValidator = institutionwithdrawalDescPayoutName.Validators[0].(func(string) error)
+	// institutionwithdrawalDescStatus is the schema descriptor for status field.
+	institutionwithdrawalDescStatus := institutionwithdrawalFields[11].Descriptor()
+	// institutionwithdrawal.DefaultStatus holds the default value on creation for the status field.
+	institutionwithdrawal.DefaultStatus = institutionwithdrawalDescStatus.Default.(string)
+	// institutionwithdrawal.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	institutionwithdrawal.StatusValidator = institutionwithdrawalDescStatus.Validators[0].(func(string) error)
+	// institutionwithdrawalDescWxTransferNo is the schema descriptor for wx_transfer_no field.
+	institutionwithdrawalDescWxTransferNo := institutionwithdrawalFields[12].Descriptor()
+	// institutionwithdrawal.WxTransferNoValidator is a validator for the "wx_transfer_no" field. It is called by the builders before save.
+	institutionwithdrawal.WxTransferNoValidator = institutionwithdrawalDescWxTransferNo.Validators[0].(func(string) error)
+	// institutionwithdrawalDescAttempts is the schema descriptor for attempts field.
+	institutionwithdrawalDescAttempts := institutionwithdrawalFields[14].Descriptor()
+	// institutionwithdrawal.DefaultAttempts holds the default value on creation for the attempts field.
+	institutionwithdrawal.DefaultAttempts = institutionwithdrawalDescAttempts.Default.(int)
+	// institutionwithdrawalDescID is the schema descriptor for id field.
+	institutionwithdrawalDescID := institutionwithdrawalMixinFields0[0].Descriptor()
+	// institutionwithdrawal.DefaultID holds the default value on creation for the id field.
+	institutionwithdrawal.DefaultID = institutionwithdrawalDescID.Default.(func() uuid.UUID)
 	lotteryentryMixin := schema.LotteryEntry{}.Mixin()
 	lotteryentryMixinFields0 := lotteryentryMixin[0].Fields()
 	_ = lotteryentryMixinFields0

@@ -14,6 +14,8 @@ const (
 	SettingCommissionSettleEventStatus = "commission_settle_event_status"
 	// SettingCommissionRefundWindowHours 是赛事结束（finished）后的退款窗口小时数，默认 168（7 天），0 表示立即结算。
 	SettingCommissionRefundWindowHours = "commission_refund_window_hours"
+	// SettingWithdrawalFee 是单笔提现手续费（分），默认 0；实际到账 actual_amount = amount - fee。
+	SettingWithdrawalFee = "withdrawal_fee"
 )
 
 // SeasonScoreRulesKey 返回赛季级积分规则在 settings 中的键：season:{season_id}:score_rules。
