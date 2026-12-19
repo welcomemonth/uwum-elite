@@ -15,7 +15,7 @@ import (
 )
 
 // ProviderSet is data providers.
-var ProviderSet = wire.NewSet(NewData, NewAdminRepo, NewSeasonRepo, NewEventRepo, NewEventGroupRepo, NewPlayerRepo, NewRegistrationRepo, NewWaitlistRepo, NewAddOnServiceRepo, NewOrderRepo, NewPaymentRepo, NewRefundTicketRepo, NewPublicLinkRepo, NewLotterySessionRepo, NewMaterialRepo, NewAudioReviewRepo, NewUserRepo, NewWechatProvider, NewRankingRepo, NewMessageLogRepo, NewNotificationSender)
+var ProviderSet = wire.NewSet(NewData, NewAdminRepo, NewSeasonRepo, NewEventRepo, NewEventGroupRepo, NewPlayerRepo, NewRegistrationRepo, NewWaitlistRepo, NewAddOnServiceRepo, NewOrderRepo, NewPaymentRepo, NewRefundTicketRepo, NewPublicLinkRepo, NewLotterySessionRepo, NewMaterialRepo, NewAudioReviewRepo, NewUserRepo, NewWechatProvider, NewRankingRepo, NewMessageLogRepo, NewNotificationSender, NewAuditRepo, NewSettingRepo, NewCSTicketRepo)
 
 // Data is a struct that contains the database client.
 type Data struct {

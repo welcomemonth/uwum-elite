@@ -19,19 +19,18 @@ import (
 )
 
 const seed = `
-INSERT INTO admins (id, created_at, updated_at, name, email, avatar, access, password, status)
+INSERT INTO admins (id, created_at, updated_at, username, name, password_hash, role, status)
 SELECT
   '01920000-0000-7000-8000-000000000001',
   CURRENT_TIMESTAMP,
   CURRENT_TIMESTAMP,
   'admin',
-  'admin@go-kratos.dev',
-  '',
   'admin',
   '$2a$10$HVdqJaqApfGNMIn0SzInd.2l7AH4lg7.OrU1vRFlWqmOazgtTwZKW',
-  1
+  'super_admin',
+  'active'
 WHERE NOT EXISTS (
-  SELECT 1 FROM admins WHERE name = 'admin' AND status <> 3
+  SELECT 1 FROM admins WHERE username = 'admin'
 );
 `
 

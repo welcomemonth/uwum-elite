@@ -18,12 +18,16 @@ type Tx struct {
 	AddOnService *AddOnServiceClient
 	// Admin is the client for interacting with the Admin builders.
 	Admin *AdminClient
+	// AdminLog is the client for interacting with the AdminLog builders.
+	AdminLog *AdminLogClient
 	// AudioReviewItem is the client for interacting with the AudioReviewItem builders.
 	AudioReviewItem *AudioReviewItemClient
 	// AudioReviewSession is the client for interacting with the AudioReviewSession builders.
 	AudioReviewSession *AudioReviewSessionClient
 	// Board is the client for interacting with the Board builders.
 	Board *BoardClient
+	// CSTicket is the client for interacting with the CSTicket builders.
+	CSTicket *CSTicketClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
@@ -70,6 +74,8 @@ type Tx struct {
 	ResultScore *ResultScoreClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
+	// Settings is the client for interacting with the Settings builders.
+	Settings *SettingsClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserWechatIdentity is the client for interacting with the UserWechatIdentity builders.
@@ -209,9 +215,11 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.AddOnService = NewAddOnServiceClient(tx.config)
 	tx.Admin = NewAdminClient(tx.config)
+	tx.AdminLog = NewAdminLogClient(tx.config)
 	tx.AudioReviewItem = NewAudioReviewItemClient(tx.config)
 	tx.AudioReviewSession = NewAudioReviewSessionClient(tx.config)
 	tx.Board = NewBoardClient(tx.config)
+	tx.CSTicket = NewCSTicketClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.EventGroup = NewEventGroupClient(tx.config)
 	tx.FinalQualification = NewFinalQualificationClient(tx.config)
@@ -235,6 +243,7 @@ func (tx *Tx) init() {
 	tx.Result = NewResultClient(tx.config)
 	tx.ResultScore = NewResultScoreClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)
+	tx.Settings = NewSettingsClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserWechatIdentity = NewUserWechatIdentityClient(tx.config)
 	tx.Waitlist = NewWaitlistClient(tx.config)

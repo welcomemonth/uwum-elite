@@ -2,49 +2,50 @@ package data
 
 import (
 	"context"
+	"strings"
+	"time"
 
 	"github.com/go-kratos/aip-go/ents"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	adminbiz "github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
-	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
-	"github.com/welcomemonth/uwum-elite/internal/data/ent/predicate"
+	entadmin "github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 )
 
 func convertAdmin(po *ent.Admin) *adminbiz.Admin {
+	if po == nil {
+		return nil
+	}
+	name := ""
+	if po.Name != nil {
+		name = *po.Name
+	}
 	return &adminbiz.Admin{
-		ID:        po.ID,
-		Name:      po.Name,
-		Email:     po.Email,
-		Avatar:    po.Avatar,
-		Access:    po.Access,
-		Password:  po.Password,
-		Status:    adminbiz.AdminStatus(po.Status),
-		CreatedAt: po.CreatedAt,
-		UpdatedAt: po.UpdatedAt,
+		ID: po.ID, Username: po.Username, Name: name, PasswordHash: po.PasswordHash,
+		Role: po.Role, Status: po.Status, LastLoginAt: po.LastLoginAt,
+		CreatedAt: po.CreatedAt, UpdatedAt: po.UpdatedAt,
 	}
 }
 
-// notDeleted excludes soft-deleted rows. Every read goes through it, so a
-// deleted admin is invisible above `data` without the caller opting in.
-func notDeleted() predicate.Admin {
-	return admin.StatusNEQ(int32(adminbiz.AdminStatusDeleted))
+func mapAdminConstraintError(err error) error {
+	if ent.IsConstraintError(err) && strings.Contains(err.Error(), "username") {
+		return adminbiz.ErrAdminUsernameExists
+	}
+	return err
 }
 
 type adminRepo struct {
 	data *Data
 }
 
-// NewAdminRepo creates a new AdminRepo instance.
+// NewAdminRepo 创建管理员仓储。
 func NewAdminRepo(data *Data) adminbiz.AdminRepo {
-	return &adminRepo{
-		data: data,
-	}
+	return &adminRepo{data: data}
 }
 
 func (r *adminRepo) FindByID(ctx context.Context, id uuid.UUID) (*adminbiz.Admin, error) {
-	po, err := r.data.db.Admin.Query().Where(admin.IDEQ(id), notDeleted()).Only(ctx)
+	po, err := r.data.db.Admin.Query().Where(entadmin.IDEQ(id)).Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, adminbiz.ErrAdminNotFound
@@ -54,19 +55,8 @@ func (r *adminRepo) FindByID(ctx context.Context, id uuid.UUID) (*adminbiz.Admin
 	return convertAdmin(po), nil
 }
 
-func (r *adminRepo) FindByName(ctx context.Context, name string) (*adminbiz.Admin, error) {
-	po, err := r.data.db.Admin.Query().Where(admin.NameEQ(name), notDeleted()).Only(ctx)
-	if err != nil {
-		if ent.IsNotFound(err) {
-			return nil, adminbiz.ErrAdminNotFound
-		}
-		return nil, err
-	}
-	return convertAdmin(po), nil
-}
-
-func (r *adminRepo) FindByEmail(ctx context.Context, email string) (*adminbiz.Admin, error) {
-	po, err := r.data.db.Admin.Query().Where(admin.EmailEQ(email), notDeleted()).Only(ctx)
+func (r *adminRepo) FindByUsername(ctx context.Context, username string) (*adminbiz.Admin, error) {
+	po, err := r.data.db.Admin.Query().Where(entadmin.UsernameEQ(username)).Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, adminbiz.ErrAdminNotFound
@@ -82,7 +72,7 @@ func (r *adminRepo) ListAdmins(ctx context.Context, opts ...biz.ListOption) ([]*
 		opt(&o)
 	}
 	pos, err := r.data.db.Admin.Query().
-		Where(notDeleted(), ents.ApplyFilter(o.Filter)).
+		Where(ents.ApplyFilter(o.Filter)).
 		Order(ents.ApplyOrderBy(o.OrderBy)).
 		Offset(o.Offset).
 		Limit(o.Limit).
@@ -90,62 +80,71 @@ func (r *adminRepo) ListAdmins(ctx context.Context, opts ...biz.ListOption) ([]*
 	if err != nil {
 		return nil, err
 	}
-	var admins []*adminbiz.Admin
+	out := make([]*adminbiz.Admin, 0, len(pos))
 	for _, po := range pos {
-		admins = append(admins, convertAdmin(po))
+		out = append(out, convertAdmin(po))
 	}
-	return admins, nil
+	return out, nil
 }
 
-func (r *adminRepo) CreateAdmin(ctx context.Context, admin *adminbiz.Admin) (*adminbiz.Admin, error) {
+func (r *adminRepo) CreateAdmin(ctx context.Context, a *adminbiz.Admin) (*adminbiz.Admin, error) {
 	create := r.data.db.Admin.Create().
-		SetName(admin.Name).
-		SetEmail(admin.Email).
-		SetAvatar(admin.Avatar).
-		SetAccess(admin.Access).
-		SetPassword(admin.Password)
-	// An unspecified status falls through to the column default.
-	if admin.Status != adminbiz.AdminStatusUnspecified {
-		create.SetStatus(int32(admin.Status))
+		SetUsername(a.Username).
+		SetPasswordHash(a.PasswordHash).
+		SetRole(a.Role).
+		SetStatus(a.Status)
+	if a.Name != "" {
+		create.SetName(a.Name)
 	}
 	po, err := create.Save(ctx)
 	if err != nil {
-		return nil, err
+		return nil, mapAdminConstraintError(err)
 	}
 	return convertAdmin(po), nil
 }
 
-func (r *adminRepo) UpdateAdmin(ctx context.Context, admin *adminbiz.Admin) (*adminbiz.Admin, error) {
-	update := r.data.db.Admin.UpdateOneID(admin.ID).
-		Where(notDeleted()).
-		SetName(admin.Name).
-		SetEmail(admin.Email).
-		SetAccess(admin.Access).
-		SetAvatar(admin.Avatar)
-	// Only update the password if it's not empty
-	if admin.Password != "" {
-		update.SetPassword(admin.Password)
+func (r *adminRepo) UpdateAdmin(ctx context.Context, a *adminbiz.Admin) (*adminbiz.Admin, error) {
+	update := r.data.db.Admin.UpdateOneID(a.ID)
+	if a.Username != "" {
+		update.SetUsername(a.Username)
 	}
-	// An unspecified status leaves the stored one unchanged.
-	if admin.Status != adminbiz.AdminStatusUnspecified {
-		update.SetStatus(int32(admin.Status))
+	if a.Name != "" {
+		update.SetName(a.Name)
+	} else {
+		update.ClearName()
+	}
+	if a.Role != "" {
+		update.SetRole(a.Role)
+	}
+	if a.Status != "" {
+		update.SetStatus(a.Status)
+	}
+	if a.PasswordHash != "" {
+		update.SetPasswordHash(a.PasswordHash)
 	}
 	po, err := update.Save(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, adminbiz.ErrAdminNotFound
 		}
-		return nil, err
+		return nil, mapAdminConstraintError(err)
 	}
 	return convertAdmin(po), nil
 }
 
-// DeleteAdmin soft-deletes the row: the record stays in storage with a
-// DELETED status, which every read in this repo filters out.
 func (r *adminRepo) DeleteAdmin(ctx context.Context, id uuid.UUID) error {
 	err := r.data.db.Admin.UpdateOneID(id).
-		Where(notDeleted()).
-		SetStatus(int32(adminbiz.AdminStatusDeleted)).
+		SetStatus(adminbiz.StatusDisabled).
+		Exec(ctx)
+	if ent.IsNotFound(err) {
+		return adminbiz.ErrAdminNotFound
+	}
+	return err
+}
+
+func (r *adminRepo) UpdateLastLogin(ctx context.Context, id uuid.UUID, now time.Time) error {
+	err := r.data.db.Admin.UpdateOneID(id).
+		SetLastLoginAt(now).
 		Exec(ctx)
 	if ent.IsNotFound(err) {
 		return adminbiz.ErrAdminNotFound

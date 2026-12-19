@@ -14,9 +14,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/adminlog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/board"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/csticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
@@ -40,6 +42,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/result"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/resultscore"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/settings"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/user"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
@@ -105,9 +108,11 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			addonservice.Table:         addonservice.ValidColumn,
 			admin.Table:                admin.ValidColumn,
+			adminlog.Table:             adminlog.ValidColumn,
 			audioreviewitem.Table:      audioreviewitem.ValidColumn,
 			audioreviewsession.Table:   audioreviewsession.ValidColumn,
 			board.Table:                board.ValidColumn,
+			csticket.Table:             csticket.ValidColumn,
 			event.Table:                event.ValidColumn,
 			eventgroup.Table:           eventgroup.ValidColumn,
 			finalqualification.Table:   finalqualification.ValidColumn,
@@ -131,6 +136,7 @@ func checkColumn(t, c string) error {
 			result.Table:               result.ValidColumn,
 			resultscore.Table:          resultscore.ValidColumn,
 			season.Table:               season.ValidColumn,
+			settings.Table:             settings.ValidColumn,
 			user.Table:                 user.ValidColumn,
 			userwechatidentity.Table:   userwechatidentity.ValidColumn,
 			waitlist.Table:             waitlist.ValidColumn,

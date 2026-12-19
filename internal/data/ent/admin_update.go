@@ -34,6 +34,20 @@ func (_u *AdminUpdate) SetUpdatedAt(v time.Time) *AdminUpdate {
 	return _u
 }
 
+// SetUsername sets the "username" field.
+func (_u *AdminUpdate) SetUsername(v string) *AdminUpdate {
+	_u.mutation.SetUsername(v)
+	return _u
+}
+
+// SetNillableUsername sets the "username" field if the given value is not nil.
+func (_u *AdminUpdate) SetNillableUsername(v *string) *AdminUpdate {
+	if v != nil {
+		_u.SetUsername(*v)
+	}
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *AdminUpdate) SetName(v string) *AdminUpdate {
 	_u.mutation.SetName(v)
@@ -48,80 +62,71 @@ func (_u *AdminUpdate) SetNillableName(v *string) *AdminUpdate {
 	return _u
 }
 
-// SetEmail sets the "email" field.
-func (_u *AdminUpdate) SetEmail(v string) *AdminUpdate {
-	_u.mutation.SetEmail(v)
+// ClearName clears the value of the "name" field.
+func (_u *AdminUpdate) ClearName() *AdminUpdate {
+	_u.mutation.ClearName()
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *AdminUpdate) SetNillableEmail(v *string) *AdminUpdate {
+// SetPasswordHash sets the "password_hash" field.
+func (_u *AdminUpdate) SetPasswordHash(v string) *AdminUpdate {
+	_u.mutation.SetPasswordHash(v)
+	return _u
+}
+
+// SetNillablePasswordHash sets the "password_hash" field if the given value is not nil.
+func (_u *AdminUpdate) SetNillablePasswordHash(v *string) *AdminUpdate {
 	if v != nil {
-		_u.SetEmail(*v)
+		_u.SetPasswordHash(*v)
 	}
 	return _u
 }
 
-// SetAvatar sets the "avatar" field.
-func (_u *AdminUpdate) SetAvatar(v string) *AdminUpdate {
-	_u.mutation.SetAvatar(v)
+// SetRole sets the "role" field.
+func (_u *AdminUpdate) SetRole(v string) *AdminUpdate {
+	_u.mutation.SetRole(v)
 	return _u
 }
 
-// SetNillableAvatar sets the "avatar" field if the given value is not nil.
-func (_u *AdminUpdate) SetNillableAvatar(v *string) *AdminUpdate {
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (_u *AdminUpdate) SetNillableRole(v *string) *AdminUpdate {
 	if v != nil {
-		_u.SetAvatar(*v)
-	}
-	return _u
-}
-
-// SetAccess sets the "access" field.
-func (_u *AdminUpdate) SetAccess(v string) *AdminUpdate {
-	_u.mutation.SetAccess(v)
-	return _u
-}
-
-// SetNillableAccess sets the "access" field if the given value is not nil.
-func (_u *AdminUpdate) SetNillableAccess(v *string) *AdminUpdate {
-	if v != nil {
-		_u.SetAccess(*v)
-	}
-	return _u
-}
-
-// SetPassword sets the "password" field.
-func (_u *AdminUpdate) SetPassword(v string) *AdminUpdate {
-	_u.mutation.SetPassword(v)
-	return _u
-}
-
-// SetNillablePassword sets the "password" field if the given value is not nil.
-func (_u *AdminUpdate) SetNillablePassword(v *string) *AdminUpdate {
-	if v != nil {
-		_u.SetPassword(*v)
+		_u.SetRole(*v)
 	}
 	return _u
 }
 
 // SetStatus sets the "status" field.
-func (_u *AdminUpdate) SetStatus(v int32) *AdminUpdate {
-	_u.mutation.ResetStatus()
+func (_u *AdminUpdate) SetStatus(v string) *AdminUpdate {
 	_u.mutation.SetStatus(v)
 	return _u
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *AdminUpdate) SetNillableStatus(v *int32) *AdminUpdate {
+func (_u *AdminUpdate) SetNillableStatus(v *string) *AdminUpdate {
 	if v != nil {
 		_u.SetStatus(*v)
 	}
 	return _u
 }
 
-// AddStatus adds value to the "status" field.
-func (_u *AdminUpdate) AddStatus(v int32) *AdminUpdate {
-	_u.mutation.AddStatus(v)
+// SetLastLoginAt sets the "last_login_at" field.
+func (_u *AdminUpdate) SetLastLoginAt(v time.Time) *AdminUpdate {
+	_u.mutation.SetLastLoginAt(v)
+	return _u
+}
+
+// SetNillableLastLoginAt sets the "last_login_at" field if the given value is not nil.
+func (_u *AdminUpdate) SetNillableLastLoginAt(v *time.Time) *AdminUpdate {
+	if v != nil {
+		_u.SetLastLoginAt(*v)
+	}
+	return _u
+}
+
+// ClearLastLoginAt clears the value of the "last_login_at" field.
+func (_u *AdminUpdate) ClearLastLoginAt() *AdminUpdate {
+	_u.mutation.ClearLastLoginAt()
 	return _u
 }
 
@@ -166,7 +171,35 @@ func (_u *AdminUpdate) defaults() {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *AdminUpdate) check() error {
+	if v, ok := _u.mutation.Username(); ok {
+		if err := admin.UsernameValidator(v); err != nil {
+			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "Admin.username": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PasswordHash(); ok {
+		if err := admin.PasswordHashValidator(v); err != nil {
+			return &ValidationError{Name: "password_hash", err: fmt.Errorf(`ent: validator failed for field "Admin.password_hash": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Role(); ok {
+		if err := admin.RoleValidator(v); err != nil {
+			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "Admin.role": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Status(); ok {
+		if err := admin.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Admin.status": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *AdminUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(admin.Table, admin.Columns, sqlgraph.NewFieldSpec(admin.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -178,26 +211,29 @@ func (_u *AdminUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(admin.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.Username(); ok {
+		_spec.SetField(admin.FieldUsername, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(admin.FieldName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Email(); ok {
-		_spec.SetField(admin.FieldEmail, field.TypeString, value)
+	if _u.mutation.NameCleared() {
+		_spec.ClearField(admin.FieldName, field.TypeString)
 	}
-	if value, ok := _u.mutation.Avatar(); ok {
-		_spec.SetField(admin.FieldAvatar, field.TypeString, value)
+	if value, ok := _u.mutation.PasswordHash(); ok {
+		_spec.SetField(admin.FieldPasswordHash, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Access(); ok {
-		_spec.SetField(admin.FieldAccess, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Password(); ok {
-		_spec.SetField(admin.FieldPassword, field.TypeString, value)
+	if value, ok := _u.mutation.Role(); ok {
+		_spec.SetField(admin.FieldRole, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(admin.FieldStatus, field.TypeInt32, value)
+		_spec.SetField(admin.FieldStatus, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.AddedStatus(); ok {
-		_spec.AddField(admin.FieldStatus, field.TypeInt32, value)
+	if value, ok := _u.mutation.LastLoginAt(); ok {
+		_spec.SetField(admin.FieldLastLoginAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastLoginAtCleared() {
+		_spec.ClearField(admin.FieldLastLoginAt, field.TypeTime)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -225,6 +261,20 @@ func (_u *AdminUpdateOne) SetUpdatedAt(v time.Time) *AdminUpdateOne {
 	return _u
 }
 
+// SetUsername sets the "username" field.
+func (_u *AdminUpdateOne) SetUsername(v string) *AdminUpdateOne {
+	_u.mutation.SetUsername(v)
+	return _u
+}
+
+// SetNillableUsername sets the "username" field if the given value is not nil.
+func (_u *AdminUpdateOne) SetNillableUsername(v *string) *AdminUpdateOne {
+	if v != nil {
+		_u.SetUsername(*v)
+	}
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *AdminUpdateOne) SetName(v string) *AdminUpdateOne {
 	_u.mutation.SetName(v)
@@ -239,80 +289,71 @@ func (_u *AdminUpdateOne) SetNillableName(v *string) *AdminUpdateOne {
 	return _u
 }
 
-// SetEmail sets the "email" field.
-func (_u *AdminUpdateOne) SetEmail(v string) *AdminUpdateOne {
-	_u.mutation.SetEmail(v)
+// ClearName clears the value of the "name" field.
+func (_u *AdminUpdateOne) ClearName() *AdminUpdateOne {
+	_u.mutation.ClearName()
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *AdminUpdateOne) SetNillableEmail(v *string) *AdminUpdateOne {
+// SetPasswordHash sets the "password_hash" field.
+func (_u *AdminUpdateOne) SetPasswordHash(v string) *AdminUpdateOne {
+	_u.mutation.SetPasswordHash(v)
+	return _u
+}
+
+// SetNillablePasswordHash sets the "password_hash" field if the given value is not nil.
+func (_u *AdminUpdateOne) SetNillablePasswordHash(v *string) *AdminUpdateOne {
 	if v != nil {
-		_u.SetEmail(*v)
+		_u.SetPasswordHash(*v)
 	}
 	return _u
 }
 
-// SetAvatar sets the "avatar" field.
-func (_u *AdminUpdateOne) SetAvatar(v string) *AdminUpdateOne {
-	_u.mutation.SetAvatar(v)
+// SetRole sets the "role" field.
+func (_u *AdminUpdateOne) SetRole(v string) *AdminUpdateOne {
+	_u.mutation.SetRole(v)
 	return _u
 }
 
-// SetNillableAvatar sets the "avatar" field if the given value is not nil.
-func (_u *AdminUpdateOne) SetNillableAvatar(v *string) *AdminUpdateOne {
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (_u *AdminUpdateOne) SetNillableRole(v *string) *AdminUpdateOne {
 	if v != nil {
-		_u.SetAvatar(*v)
-	}
-	return _u
-}
-
-// SetAccess sets the "access" field.
-func (_u *AdminUpdateOne) SetAccess(v string) *AdminUpdateOne {
-	_u.mutation.SetAccess(v)
-	return _u
-}
-
-// SetNillableAccess sets the "access" field if the given value is not nil.
-func (_u *AdminUpdateOne) SetNillableAccess(v *string) *AdminUpdateOne {
-	if v != nil {
-		_u.SetAccess(*v)
-	}
-	return _u
-}
-
-// SetPassword sets the "password" field.
-func (_u *AdminUpdateOne) SetPassword(v string) *AdminUpdateOne {
-	_u.mutation.SetPassword(v)
-	return _u
-}
-
-// SetNillablePassword sets the "password" field if the given value is not nil.
-func (_u *AdminUpdateOne) SetNillablePassword(v *string) *AdminUpdateOne {
-	if v != nil {
-		_u.SetPassword(*v)
+		_u.SetRole(*v)
 	}
 	return _u
 }
 
 // SetStatus sets the "status" field.
-func (_u *AdminUpdateOne) SetStatus(v int32) *AdminUpdateOne {
-	_u.mutation.ResetStatus()
+func (_u *AdminUpdateOne) SetStatus(v string) *AdminUpdateOne {
 	_u.mutation.SetStatus(v)
 	return _u
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *AdminUpdateOne) SetNillableStatus(v *int32) *AdminUpdateOne {
+func (_u *AdminUpdateOne) SetNillableStatus(v *string) *AdminUpdateOne {
 	if v != nil {
 		_u.SetStatus(*v)
 	}
 	return _u
 }
 
-// AddStatus adds value to the "status" field.
-func (_u *AdminUpdateOne) AddStatus(v int32) *AdminUpdateOne {
-	_u.mutation.AddStatus(v)
+// SetLastLoginAt sets the "last_login_at" field.
+func (_u *AdminUpdateOne) SetLastLoginAt(v time.Time) *AdminUpdateOne {
+	_u.mutation.SetLastLoginAt(v)
+	return _u
+}
+
+// SetNillableLastLoginAt sets the "last_login_at" field if the given value is not nil.
+func (_u *AdminUpdateOne) SetNillableLastLoginAt(v *time.Time) *AdminUpdateOne {
+	if v != nil {
+		_u.SetLastLoginAt(*v)
+	}
+	return _u
+}
+
+// ClearLastLoginAt clears the value of the "last_login_at" field.
+func (_u *AdminUpdateOne) ClearLastLoginAt() *AdminUpdateOne {
+	_u.mutation.ClearLastLoginAt()
 	return _u
 }
 
@@ -370,7 +411,35 @@ func (_u *AdminUpdateOne) defaults() {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *AdminUpdateOne) check() error {
+	if v, ok := _u.mutation.Username(); ok {
+		if err := admin.UsernameValidator(v); err != nil {
+			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "Admin.username": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PasswordHash(); ok {
+		if err := admin.PasswordHashValidator(v); err != nil {
+			return &ValidationError{Name: "password_hash", err: fmt.Errorf(`ent: validator failed for field "Admin.password_hash": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Role(); ok {
+		if err := admin.RoleValidator(v); err != nil {
+			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "Admin.role": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Status(); ok {
+		if err := admin.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Admin.status": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *AdminUpdateOne) sqlSave(ctx context.Context) (_node *Admin, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(admin.Table, admin.Columns, sqlgraph.NewFieldSpec(admin.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -399,26 +468,29 @@ func (_u *AdminUpdateOne) sqlSave(ctx context.Context) (_node *Admin, err error)
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(admin.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.Username(); ok {
+		_spec.SetField(admin.FieldUsername, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(admin.FieldName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Email(); ok {
-		_spec.SetField(admin.FieldEmail, field.TypeString, value)
+	if _u.mutation.NameCleared() {
+		_spec.ClearField(admin.FieldName, field.TypeString)
 	}
-	if value, ok := _u.mutation.Avatar(); ok {
-		_spec.SetField(admin.FieldAvatar, field.TypeString, value)
+	if value, ok := _u.mutation.PasswordHash(); ok {
+		_spec.SetField(admin.FieldPasswordHash, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Access(); ok {
-		_spec.SetField(admin.FieldAccess, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Password(); ok {
-		_spec.SetField(admin.FieldPassword, field.TypeString, value)
+	if value, ok := _u.mutation.Role(); ok {
+		_spec.SetField(admin.FieldRole, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(admin.FieldStatus, field.TypeInt32, value)
+		_spec.SetField(admin.FieldStatus, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.AddedStatus(); ok {
-		_spec.AddField(admin.FieldStatus, field.TypeInt32, value)
+	if value, ok := _u.mutation.LastLoginAt(); ok {
+		_spec.SetField(admin.FieldLastLoginAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastLoginAtCleared() {
+		_spec.ClearField(admin.FieldLastLoginAt, field.TypeTime)
 	}
 	_node = &Admin{config: _u.config}
 	_spec.Assign = _node.assignValues

@@ -12,6 +12,9 @@ type AddOnService func(*sql.Selector)
 // Admin is the predicate function for admin builders.
 type Admin func(*sql.Selector)
 
+// AdminLog is the predicate function for adminlog builders.
+type AdminLog func(*sql.Selector)
+
 // AudioReviewItem is the predicate function for audioreviewitem builders.
 type AudioReviewItem func(*sql.Selector)
 
@@ -20,6 +23,9 @@ type AudioReviewSession func(*sql.Selector)
 
 // Board is the predicate function for board builders.
 type Board func(*sql.Selector)
+
+// CSTicket is the predicate function for csticket builders.
+type CSTicket func(*sql.Selector)
 
 // Event is the predicate function for event builders.
 type Event func(*sql.Selector)
@@ -89,6 +95,9 @@ type ResultScore func(*sql.Selector)
 
 // Season is the predicate function for season builders.
 type Season func(*sql.Selector)
+
+// Settings is the predicate function for settings builders.
+type Settings func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

@@ -17,9 +17,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/adminlog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/board"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/csticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
@@ -43,6 +45,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/result"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/resultscore"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/settings"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/user"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
@@ -59,12 +62,16 @@ type Client struct {
 	AddOnService *AddOnServiceClient
 	// Admin is the client for interacting with the Admin builders.
 	Admin *AdminClient
+	// AdminLog is the client for interacting with the AdminLog builders.
+	AdminLog *AdminLogClient
 	// AudioReviewItem is the client for interacting with the AudioReviewItem builders.
 	AudioReviewItem *AudioReviewItemClient
 	// AudioReviewSession is the client for interacting with the AudioReviewSession builders.
 	AudioReviewSession *AudioReviewSessionClient
 	// Board is the client for interacting with the Board builders.
 	Board *BoardClient
+	// CSTicket is the client for interacting with the CSTicket builders.
+	CSTicket *CSTicketClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
@@ -111,6 +118,8 @@ type Client struct {
 	ResultScore *ResultScoreClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
+	// Settings is the client for interacting with the Settings builders.
+	Settings *SettingsClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserWechatIdentity is the client for interacting with the UserWechatIdentity builders.
@@ -130,9 +139,11 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AddOnService = NewAddOnServiceClient(c.config)
 	c.Admin = NewAdminClient(c.config)
+	c.AdminLog = NewAdminLogClient(c.config)
 	c.AudioReviewItem = NewAudioReviewItemClient(c.config)
 	c.AudioReviewSession = NewAudioReviewSessionClient(c.config)
 	c.Board = NewBoardClient(c.config)
+	c.CSTicket = NewCSTicketClient(c.config)
 	c.Event = NewEventClient(c.config)
 	c.EventGroup = NewEventGroupClient(c.config)
 	c.FinalQualification = NewFinalQualificationClient(c.config)
@@ -156,6 +167,7 @@ func (c *Client) init() {
 	c.Result = NewResultClient(c.config)
 	c.ResultScore = NewResultScoreClient(c.config)
 	c.Season = NewSeasonClient(c.config)
+	c.Settings = NewSettingsClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserWechatIdentity = NewUserWechatIdentityClient(c.config)
 	c.Waitlist = NewWaitlistClient(c.config)
@@ -253,9 +265,11 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:               cfg,
 		AddOnService:         NewAddOnServiceClient(cfg),
 		Admin:                NewAdminClient(cfg),
+		AdminLog:             NewAdminLogClient(cfg),
 		AudioReviewItem:      NewAudioReviewItemClient(cfg),
 		AudioReviewSession:   NewAudioReviewSessionClient(cfg),
 		Board:                NewBoardClient(cfg),
+		CSTicket:             NewCSTicketClient(cfg),
 		Event:                NewEventClient(cfg),
 		EventGroup:           NewEventGroupClient(cfg),
 		FinalQualification:   NewFinalQualificationClient(cfg),
@@ -279,6 +293,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Result:               NewResultClient(cfg),
 		ResultScore:          NewResultScoreClient(cfg),
 		Season:               NewSeasonClient(cfg),
+		Settings:             NewSettingsClient(cfg),
 		User:                 NewUserClient(cfg),
 		UserWechatIdentity:   NewUserWechatIdentityClient(cfg),
 		Waitlist:             NewWaitlistClient(cfg),
@@ -303,9 +318,11 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:               cfg,
 		AddOnService:         NewAddOnServiceClient(cfg),
 		Admin:                NewAdminClient(cfg),
+		AdminLog:             NewAdminLogClient(cfg),
 		AudioReviewItem:      NewAudioReviewItemClient(cfg),
 		AudioReviewSession:   NewAudioReviewSessionClient(cfg),
 		Board:                NewBoardClient(cfg),
+		CSTicket:             NewCSTicketClient(cfg),
 		Event:                NewEventClient(cfg),
 		EventGroup:           NewEventGroupClient(cfg),
 		FinalQualification:   NewFinalQualificationClient(cfg),
@@ -329,6 +346,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Result:               NewResultClient(cfg),
 		ResultScore:          NewResultScoreClient(cfg),
 		Season:               NewSeasonClient(cfg),
+		Settings:             NewSettingsClient(cfg),
 		User:                 NewUserClient(cfg),
 		UserWechatIdentity:   NewUserWechatIdentityClient(cfg),
 		Waitlist:             NewWaitlistClient(cfg),
@@ -361,13 +379,13 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AddOnService, c.Admin, c.AudioReviewItem, c.AudioReviewSession, c.Board,
-		c.Event, c.EventGroup, c.FinalQualification, c.InstitutionPoint,
-		c.LotteryEntry, c.LotteryGroup, c.LotterySession, c.MaterialContact,
-		c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player, c.PlayerPoint,
-		c.Prize, c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
-		c.RegistrationMaterial, c.Result, c.ResultScore, c.Season, c.User,
-		c.UserWechatIdentity, c.Waitlist,
+		c.AddOnService, c.Admin, c.AdminLog, c.AudioReviewItem, c.AudioReviewSession,
+		c.Board, c.CSTicket, c.Event, c.EventGroup, c.FinalQualification,
+		c.InstitutionPoint, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
+		c.MaterialContact, c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player,
+		c.PlayerPoint, c.Prize, c.PublicLink, c.RefundTicket, c.Registration,
+		c.RegistrationForm, c.RegistrationMaterial, c.Result, c.ResultScore, c.Season,
+		c.Settings, c.User, c.UserWechatIdentity, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -377,13 +395,13 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AddOnService, c.Admin, c.AudioReviewItem, c.AudioReviewSession, c.Board,
-		c.Event, c.EventGroup, c.FinalQualification, c.InstitutionPoint,
-		c.LotteryEntry, c.LotteryGroup, c.LotterySession, c.MaterialContact,
-		c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player, c.PlayerPoint,
-		c.Prize, c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
-		c.RegistrationMaterial, c.Result, c.ResultScore, c.Season, c.User,
-		c.UserWechatIdentity, c.Waitlist,
+		c.AddOnService, c.Admin, c.AdminLog, c.AudioReviewItem, c.AudioReviewSession,
+		c.Board, c.CSTicket, c.Event, c.EventGroup, c.FinalQualification,
+		c.InstitutionPoint, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
+		c.MaterialContact, c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player,
+		c.PlayerPoint, c.Prize, c.PublicLink, c.RefundTicket, c.Registration,
+		c.RegistrationForm, c.RegistrationMaterial, c.Result, c.ResultScore, c.Season,
+		c.Settings, c.User, c.UserWechatIdentity, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -396,12 +414,16 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AddOnService.mutate(ctx, m)
 	case *AdminMutation:
 		return c.Admin.mutate(ctx, m)
+	case *AdminLogMutation:
+		return c.AdminLog.mutate(ctx, m)
 	case *AudioReviewItemMutation:
 		return c.AudioReviewItem.mutate(ctx, m)
 	case *AudioReviewSessionMutation:
 		return c.AudioReviewSession.mutate(ctx, m)
 	case *BoardMutation:
 		return c.Board.mutate(ctx, m)
+	case *CSTicketMutation:
+		return c.CSTicket.mutate(ctx, m)
 	case *EventMutation:
 		return c.Event.mutate(ctx, m)
 	case *EventGroupMutation:
@@ -448,6 +470,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ResultScore.mutate(ctx, m)
 	case *SeasonMutation:
 		return c.Season.mutate(ctx, m)
+	case *SettingsMutation:
+		return c.Settings.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	case *UserWechatIdentityMutation:
@@ -722,6 +746,139 @@ func (c *AdminClient) mutate(ctx context.Context, m *AdminMutation) (Value, erro
 		return (&AdminDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Admin mutation op: %q", m.Op())
+	}
+}
+
+// AdminLogClient is a client for the AdminLog schema.
+type AdminLogClient struct {
+	config
+}
+
+// NewAdminLogClient returns a client for the AdminLog from the given config.
+func NewAdminLogClient(c config) *AdminLogClient {
+	return &AdminLogClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adminlog.Hooks(f(g(h())))`.
+func (c *AdminLogClient) Use(hooks ...Hook) {
+	c.hooks.AdminLog = append(c.hooks.AdminLog, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adminlog.Intercept(f(g(h())))`.
+func (c *AdminLogClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdminLog = append(c.inters.AdminLog, interceptors...)
+}
+
+// Create returns a builder for creating a AdminLog entity.
+func (c *AdminLogClient) Create() *AdminLogCreate {
+	mutation := newAdminLogMutation(c.config, OpCreate)
+	return &AdminLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdminLog entities.
+func (c *AdminLogClient) CreateBulk(builders ...*AdminLogCreate) *AdminLogCreateBulk {
+	return &AdminLogCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdminLogClient) MapCreateBulk(slice any, setFunc func(*AdminLogCreate, int)) *AdminLogCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdminLogCreateBulk{err: fmt.Errorf("calling to AdminLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdminLogCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdminLogCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdminLog.
+func (c *AdminLogClient) Update() *AdminLogUpdate {
+	mutation := newAdminLogMutation(c.config, OpUpdate)
+	return &AdminLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdminLogClient) UpdateOne(_m *AdminLog) *AdminLogUpdateOne {
+	mutation := newAdminLogMutation(c.config, OpUpdateOne, withAdminLog(_m))
+	return &AdminLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdminLogClient) UpdateOneID(id uuid.UUID) *AdminLogUpdateOne {
+	mutation := newAdminLogMutation(c.config, OpUpdateOne, withAdminLogID(id))
+	return &AdminLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdminLog.
+func (c *AdminLogClient) Delete() *AdminLogDelete {
+	mutation := newAdminLogMutation(c.config, OpDelete)
+	return &AdminLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdminLogClient) DeleteOne(_m *AdminLog) *AdminLogDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdminLogClient) DeleteOneID(id uuid.UUID) *AdminLogDeleteOne {
+	builder := c.Delete().Where(adminlog.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AdminLogDeleteOne{builder}
+}
+
+// Query returns a query builder for AdminLog.
+func (c *AdminLogClient) Query() *AdminLogQuery {
+	return &AdminLogQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdminLog},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdminLog entity by its id.
+func (c *AdminLogClient) Get(ctx context.Context, id uuid.UUID) (*AdminLog, error) {
+	return c.Query().Where(adminlog.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdminLogClient) GetX(ctx context.Context, id uuid.UUID) *AdminLog {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AdminLogClient) Hooks() []Hook {
+	return c.hooks.AdminLog
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdminLogClient) Interceptors() []Interceptor {
+	return c.inters.AdminLog
+}
+
+func (c *AdminLogClient) mutate(ctx context.Context, m *AdminLogMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdminLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdminLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdminLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdminLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdminLog mutation op: %q", m.Op())
 	}
 }
 
@@ -1121,6 +1278,139 @@ func (c *BoardClient) mutate(ctx context.Context, m *BoardMutation) (Value, erro
 		return (&BoardDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Board mutation op: %q", m.Op())
+	}
+}
+
+// CSTicketClient is a client for the CSTicket schema.
+type CSTicketClient struct {
+	config
+}
+
+// NewCSTicketClient returns a client for the CSTicket from the given config.
+func NewCSTicketClient(c config) *CSTicketClient {
+	return &CSTicketClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `csticket.Hooks(f(g(h())))`.
+func (c *CSTicketClient) Use(hooks ...Hook) {
+	c.hooks.CSTicket = append(c.hooks.CSTicket, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `csticket.Intercept(f(g(h())))`.
+func (c *CSTicketClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CSTicket = append(c.inters.CSTicket, interceptors...)
+}
+
+// Create returns a builder for creating a CSTicket entity.
+func (c *CSTicketClient) Create() *CSTicketCreate {
+	mutation := newCSTicketMutation(c.config, OpCreate)
+	return &CSTicketCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CSTicket entities.
+func (c *CSTicketClient) CreateBulk(builders ...*CSTicketCreate) *CSTicketCreateBulk {
+	return &CSTicketCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CSTicketClient) MapCreateBulk(slice any, setFunc func(*CSTicketCreate, int)) *CSTicketCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CSTicketCreateBulk{err: fmt.Errorf("calling to CSTicketClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CSTicketCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CSTicketCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CSTicket.
+func (c *CSTicketClient) Update() *CSTicketUpdate {
+	mutation := newCSTicketMutation(c.config, OpUpdate)
+	return &CSTicketUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CSTicketClient) UpdateOne(_m *CSTicket) *CSTicketUpdateOne {
+	mutation := newCSTicketMutation(c.config, OpUpdateOne, withCSTicket(_m))
+	return &CSTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CSTicketClient) UpdateOneID(id uuid.UUID) *CSTicketUpdateOne {
+	mutation := newCSTicketMutation(c.config, OpUpdateOne, withCSTicketID(id))
+	return &CSTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CSTicket.
+func (c *CSTicketClient) Delete() *CSTicketDelete {
+	mutation := newCSTicketMutation(c.config, OpDelete)
+	return &CSTicketDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CSTicketClient) DeleteOne(_m *CSTicket) *CSTicketDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CSTicketClient) DeleteOneID(id uuid.UUID) *CSTicketDeleteOne {
+	builder := c.Delete().Where(csticket.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CSTicketDeleteOne{builder}
+}
+
+// Query returns a query builder for CSTicket.
+func (c *CSTicketClient) Query() *CSTicketQuery {
+	return &CSTicketQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCSTicket},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CSTicket entity by its id.
+func (c *CSTicketClient) Get(ctx context.Context, id uuid.UUID) (*CSTicket, error) {
+	return c.Query().Where(csticket.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CSTicketClient) GetX(ctx context.Context, id uuid.UUID) *CSTicket {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CSTicketClient) Hooks() []Hook {
+	return c.hooks.CSTicket
+}
+
+// Interceptors returns the client interceptors.
+func (c *CSTicketClient) Interceptors() []Interceptor {
+	return c.inters.CSTicket
+}
+
+func (c *CSTicketClient) mutate(ctx context.Context, m *CSTicketMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CSTicketCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CSTicketUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CSTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CSTicketDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CSTicket mutation op: %q", m.Op())
 	}
 }
 
@@ -4183,6 +4473,139 @@ func (c *SeasonClient) mutate(ctx context.Context, m *SeasonMutation) (Value, er
 	}
 }
 
+// SettingsClient is a client for the Settings schema.
+type SettingsClient struct {
+	config
+}
+
+// NewSettingsClient returns a client for the Settings from the given config.
+func NewSettingsClient(c config) *SettingsClient {
+	return &SettingsClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `settings.Hooks(f(g(h())))`.
+func (c *SettingsClient) Use(hooks ...Hook) {
+	c.hooks.Settings = append(c.hooks.Settings, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `settings.Intercept(f(g(h())))`.
+func (c *SettingsClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Settings = append(c.inters.Settings, interceptors...)
+}
+
+// Create returns a builder for creating a Settings entity.
+func (c *SettingsClient) Create() *SettingsCreate {
+	mutation := newSettingsMutation(c.config, OpCreate)
+	return &SettingsCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Settings entities.
+func (c *SettingsClient) CreateBulk(builders ...*SettingsCreate) *SettingsCreateBulk {
+	return &SettingsCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SettingsClient) MapCreateBulk(slice any, setFunc func(*SettingsCreate, int)) *SettingsCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SettingsCreateBulk{err: fmt.Errorf("calling to SettingsClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SettingsCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SettingsCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Settings.
+func (c *SettingsClient) Update() *SettingsUpdate {
+	mutation := newSettingsMutation(c.config, OpUpdate)
+	return &SettingsUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SettingsClient) UpdateOne(_m *Settings) *SettingsUpdateOne {
+	mutation := newSettingsMutation(c.config, OpUpdateOne, withSettings(_m))
+	return &SettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SettingsClient) UpdateOneID(id string) *SettingsUpdateOne {
+	mutation := newSettingsMutation(c.config, OpUpdateOne, withSettingsID(id))
+	return &SettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Settings.
+func (c *SettingsClient) Delete() *SettingsDelete {
+	mutation := newSettingsMutation(c.config, OpDelete)
+	return &SettingsDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SettingsClient) DeleteOne(_m *Settings) *SettingsDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SettingsClient) DeleteOneID(id string) *SettingsDeleteOne {
+	builder := c.Delete().Where(settings.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SettingsDeleteOne{builder}
+}
+
+// Query returns a query builder for Settings.
+func (c *SettingsClient) Query() *SettingsQuery {
+	return &SettingsQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSettings},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Settings entity by its id.
+func (c *SettingsClient) Get(ctx context.Context, id string) (*Settings, error) {
+	return c.Query().Where(settings.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SettingsClient) GetX(ctx context.Context, id string) *Settings {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SettingsClient) Hooks() []Hook {
+	return c.hooks.Settings
+}
+
+// Interceptors returns the client interceptors.
+func (c *SettingsClient) Interceptors() []Interceptor {
+	return c.inters.Settings
+}
+
+func (c *SettingsClient) mutate(ctx context.Context, m *SettingsMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SettingsCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SettingsUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SettingsDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Settings mutation op: %q", m.Op())
+	}
+}
+
 // UserClient is a client for the User schema.
 type UserClient struct {
 	config
@@ -4585,20 +5008,20 @@ func (c *WaitlistClient) mutate(ctx context.Context, m *WaitlistMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AddOnService, Admin, AudioReviewItem, AudioReviewSession, Board, Event,
-		EventGroup, FinalQualification, InstitutionPoint, LotteryEntry, LotteryGroup,
-		LotterySession, MaterialContact, MessageLog, Order, OrderItem, Payment, Player,
-		PlayerPoint, Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
-		RegistrationMaterial, Result, ResultScore, Season, User, UserWechatIdentity,
-		Waitlist []ent.Hook
+		AddOnService, Admin, AdminLog, AudioReviewItem, AudioReviewSession, Board,
+		CSTicket, Event, EventGroup, FinalQualification, InstitutionPoint,
+		LotteryEntry, LotteryGroup, LotterySession, MaterialContact, MessageLog, Order,
+		OrderItem, Payment, Player, PlayerPoint, Prize, PublicLink, RefundTicket,
+		Registration, RegistrationForm, RegistrationMaterial, Result, ResultScore,
+		Season, Settings, User, UserWechatIdentity, Waitlist []ent.Hook
 	}
 	inters struct {
-		AddOnService, Admin, AudioReviewItem, AudioReviewSession, Board, Event,
-		EventGroup, FinalQualification, InstitutionPoint, LotteryEntry, LotteryGroup,
-		LotterySession, MaterialContact, MessageLog, Order, OrderItem, Payment, Player,
-		PlayerPoint, Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
-		RegistrationMaterial, Result, ResultScore, Season, User, UserWechatIdentity,
-		Waitlist []ent.Interceptor
+		AddOnService, Admin, AdminLog, AudioReviewItem, AudioReviewSession, Board,
+		CSTicket, Event, EventGroup, FinalQualification, InstitutionPoint,
+		LotteryEntry, LotteryGroup, LotterySession, MaterialContact, MessageLog, Order,
+		OrderItem, Payment, Player, PlayerPoint, Prize, PublicLink, RefundTicket,
+		Registration, RegistrationForm, RegistrationMaterial, Result, ResultScore,
+		Season, Settings, User, UserWechatIdentity, Waitlist []ent.Interceptor
 	}
 )
 

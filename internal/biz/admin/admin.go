@@ -2,157 +2,185 @@ package admin
 
 import (
 	"context"
+	"strings"
 	"time"
+	"unicode/utf8"
 
-	"github.com/go-kratos/kratos/v3/errors"
-	"github.com/go-kratos/kratos/v3/log"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	"golang.org/x/crypto/bcrypt"
 )
 
-// AdminStatus is the lifecycle status of an admin. The values match the
-// kratos.admin.v1.Admin_Status enum numbers, so `service` and `data` convert
-// with a cast instead of a lookup table.
-type AdminStatus int32
-
+// 管理员角色枚举（与数据库文档 v6 保持一致）。
 const (
-	// AdminStatusUnspecified means the caller did not state a status: create
-	// stores AdminStatusActive, update leaves the stored status unchanged.
-	AdminStatusUnspecified AdminStatus = 0
-	// AdminStatusActive means the admin can log in.
-	AdminStatusActive AdminStatus = 1
-	// AdminStatusInactive means the admin exists but cannot log in.
-	AdminStatusInactive AdminStatus = 2
-	// AdminStatusDeleted marks a soft-deleted admin; reads exclude it.
-	AdminStatusDeleted AdminStatus = 3
+	RoleSuperAdmin = "super_admin"
+	RoleAdmin      = "admin"
+	RoleCS         = "cs"
 )
 
-// Admin is a Admin model.
+// 管理员状态枚举。
+const (
+	StatusActive   = "active"
+	StatusDisabled = "disabled"
+)
+
+// 密码最短长度。
+const minPasswordLength = 8
+
+// Admin 是后台管理员账号领域模型。
 type Admin struct {
-	ID        uuid.UUID
-	Name      string
-	Email     string
-	Password  string
-	Access    string
-	Avatar    string
-	Status    AdminStatus
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID           uuid.UUID
+	Username     string
+	Name         string
+	PasswordHash string
+	// Password 仅在创建/重置密码时承载明文输入，不落库。
+	Password    string
+	Role        string
+	Status      string
+	LastLoginAt *time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
-// AdminRepo is a Greater repo.
+// AdminRepo 是管理员账号的持久化接口，由 data 层实现。
 type AdminRepo interface {
 	FindByID(context.Context, uuid.UUID) (*Admin, error)
-	FindByName(context.Context, string) (*Admin, error)
-	FindByEmail(context.Context, string) (*Admin, error)
+	FindByUsername(context.Context, string) (*Admin, error)
 	ListAdmins(context.Context, ...biz.ListOption) ([]*Admin, error)
 	CreateAdmin(context.Context, *Admin) (*Admin, error)
 	UpdateAdmin(context.Context, *Admin) (*Admin, error)
-	// DeleteAdmin soft-deletes an admin by setting its status to
-	// AdminStatusDeleted.
+	// DeleteAdmin 停用账号。
 	DeleteAdmin(context.Context, uuid.UUID) error
+	UpdateLastLogin(context.Context, uuid.UUID, time.Time) error
 }
 
-// AdminUsecase is a Admin usecase.
+// AdminUsecase 负责管理员登录、账号管理与角色校验。
 type AdminUsecase struct {
 	admin AdminRepo
 }
 
-// NewAdminUsecase new a Admin usecase.
+// NewAdminUsecase 创建管理员用例。
 func NewAdminUsecase(repo AdminRepo) *AdminUsecase {
 	return &AdminUsecase{admin: repo}
 }
 
-// LoginByUsername logs in a user by username and password.
+// LoginByUsername 使用账号密码登录，校验停用状态并更新最近登录时间。
 func (uc *AdminUsecase) LoginByUsername(ctx context.Context, username, password string) (*Admin, error) {
-	user, err := uc.admin.FindByName(ctx, username)
-	if err != nil {
-		if errors.Is(err, ErrAdminNotFound) {
-			return nil, ErrInvalidCredentials
-		}
-		return nil, err
-	}
-	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
+	username = strings.TrimSpace(username)
+	if username == "" || password == "" {
 		return nil, ErrInvalidCredentials
+	}
+	user, err := uc.admin.FindByUsername(ctx, username)
+	if err != nil {
+		return nil, ErrInvalidCredentials
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
+		return nil, ErrInvalidCredentials
+	}
+	if user.Status != StatusActive {
+		return nil, ErrAdminDisabled
+	}
+	now := time.Now().UTC()
+	if err := uc.admin.UpdateLastLogin(ctx, user.ID, now); err == nil {
+		user.LastLoginAt = &now
+		user.UpdatedAt = now
 	}
 	return user, nil
 }
 
-// LoginByEmail logs in a user by email and password.
-func (uc *AdminUsecase) LoginByEmail(ctx context.Context, email, password string) (*Admin, error) {
-	user, err := uc.admin.FindByEmail(ctx, email)
-	if err != nil {
-		if errors.Is(err, ErrAdminNotFound) {
-			return nil, ErrInvalidCredentials
-		}
-		return nil, err
-	}
-	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
-		return nil, ErrInvalidCredentials
-	}
-	return user, nil
-}
-
-// Logout logs out the current user.
+// Logout 记录登出。
 func (uc *AdminUsecase) Logout(ctx context.Context, adminID uuid.UUID) error {
-	admin, err := uc.admin.FindByID(ctx, adminID)
-	if err != nil {
+	if _, err := uc.admin.FindByID(ctx, adminID); err != nil {
 		return err
 	}
-	log.InfoContext(ctx, "admin logged out", "name", admin.Name)
 	return nil
 }
 
-// Current returns the current logged in user.
+// GetAdmin 按 ID 查询管理员。
 func (uc *AdminUsecase) GetAdmin(ctx context.Context, id uuid.UUID) (*Admin, error) {
 	return uc.admin.FindByID(ctx, id)
 }
 
-// ListAdmins lists admin users with pagination.
+// ListAdmins 分页查询管理员列表。
 func (uc *AdminUsecase) ListAdmins(ctx context.Context, opts ...biz.ListOption) ([]*Admin, error) {
-	admins, err := uc.admin.ListAdmins(ctx, opts...)
+	return uc.admin.ListAdmins(ctx, opts...)
+}
+
+// CreateAdmin 创建管理员账号：校验账号/密码/角色并哈希密码。
+func (uc *AdminUsecase) CreateAdmin(ctx context.Context, a *Admin) (*Admin, error) {
+	if a == nil {
+		return nil, ErrInvalidAdminParameter
+	}
+	a.Username = strings.TrimSpace(a.Username)
+	a.Name = strings.TrimSpace(a.Name)
+	a.Role = strings.TrimSpace(a.Role)
+	if a.Username == "" {
+		return nil, ErrInvalidAdminParameter
+	}
+	if utf8.RuneCountInString(a.Password) < minPasswordLength {
+		return nil, ErrInvalidAdminParameter
+	}
+	if !validRole(a.Role) {
+		return nil, ErrInvalidAdminParameter
+	}
+	hashed, err := hashPassword(a.Password)
 	if err != nil {
 		return nil, err
 	}
-	return admins, nil
+	a.PasswordHash = hashed
+	a.Password = ""
+	a.Status = StatusActive
+	a.LastLoginAt = nil
+	return uc.admin.CreateAdmin(ctx, a)
 }
 
-// CreateAdmin creates a new admin user.
-func (uc *AdminUsecase) CreateAdmin(ctx context.Context, admin *Admin) (*Admin, error) {
-	if admin.Password != "" {
-		hashed, err := hashPassword(admin.Password)
+// UpdateAdmin 更新管理员姓名/角色/状态/密码（空密码表示不修改）。
+func (uc *AdminUsecase) UpdateAdmin(ctx context.Context, a *Admin) (*Admin, error) {
+	if a == nil {
+		return nil, ErrInvalidAdminParameter
+	}
+	a.Username = strings.TrimSpace(a.Username)
+	a.Name = strings.TrimSpace(a.Name)
+	a.Role = strings.TrimSpace(a.Role)
+	a.Status = strings.TrimSpace(a.Status)
+	if a.Role != "" && !validRole(a.Role) {
+		return nil, ErrInvalidAdminParameter
+	}
+	if a.Status != "" && a.Status != StatusActive && a.Status != StatusDisabled {
+		return nil, ErrInvalidAdminParameter
+	}
+	if a.Password != "" {
+		if utf8.RuneCountInString(a.Password) < minPasswordLength {
+			return nil, ErrInvalidAdminParameter
+		}
+		hashed, err := hashPassword(a.Password)
 		if err != nil {
 			return nil, err
 		}
-		admin.Password = hashed
+		a.PasswordHash = hashed
+		a.Password = ""
 	}
-	return uc.admin.CreateAdmin(ctx, admin)
+	return uc.admin.UpdateAdmin(ctx, a)
 }
 
-// UpdateAdmin updates an existing admin user.
-func (uc *AdminUsecase) UpdateAdmin(ctx context.Context, admin *Admin) (*Admin, error) {
-	// Empty password means "leave unchanged"; only hash when a new one is set.
-	if admin.Password != "" {
-		hashed, err := hashPassword(admin.Password)
-		if err != nil {
-			return nil, err
-		}
-		admin.Password = hashed
-	}
-	return uc.admin.UpdateAdmin(ctx, admin)
+// DeleteAdmin 停用管理员账号。
+func (uc *AdminUsecase) DeleteAdmin(ctx context.Context, id uuid.UUID) error {
+	return uc.admin.DeleteAdmin(ctx, id)
 }
 
-// hashPassword hashes a plaintext password using bcrypt.
+func validRole(role string) bool {
+	switch role {
+	case RoleSuperAdmin, RoleAdmin, RoleCS:
+		return true
+	default:
+		return false
+	}
+}
+
 func hashPassword(password string) (string, error) {
 	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return "", err
 	}
 	return string(hashed), nil
-}
-
-// DeleteAdmin soft-deletes an admin user by ID.
-func (uc *AdminUsecase) DeleteAdmin(ctx context.Context, id uuid.UUID) error {
-	return uc.admin.DeleteAdmin(ctx, id)
 }

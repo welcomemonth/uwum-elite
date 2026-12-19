@@ -43,12 +43,12 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "name", Type: field.TypeString, Default: ""},
-		{Name: "email", Type: field.TypeString, Default: ""},
-		{Name: "avatar", Type: field.TypeString, Default: ""},
-		{Name: "access", Type: field.TypeString, Default: ""},
-		{Name: "password", Type: field.TypeString, Default: ""},
-		{Name: "status", Type: field.TypeInt32, Default: 1},
+		{Name: "username", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString, Nullable: true},
+		{Name: "password_hash", Type: field.TypeString},
+		{Name: "role", Type: field.TypeString, Default: "admin"},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+		{Name: "last_login_at", Type: field.TypeTime, Nullable: true},
 	}
 	// AdminsTable holds the schema information for the "admins" table.
 	AdminsTable = &schema.Table{
@@ -60,6 +60,39 @@ var (
 				Name:    "admin_updated_at",
 				Unique:  false,
 				Columns: []*schema.Column{AdminsColumns[2]},
+			},
+			{
+				Name:    "uq_admins_username",
+				Unique:  true,
+				Columns: []*schema.Column{AdminsColumns[3]},
+			},
+		},
+	}
+	// AdminLogsColumns holds the columns for the "admin_logs" table.
+	AdminLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "admin_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "action", Type: field.TypeString},
+		{Name: "target_type", Type: field.TypeString, Nullable: true},
+		{Name: "target_id", Type: field.TypeString, Nullable: true},
+		{Name: "detail", Type: field.TypeString, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// AdminLogsTable holds the schema information for the "admin_logs" table.
+	AdminLogsTable = &schema.Table{
+		Name:       "admin_logs",
+		Columns:    AdminLogsColumns,
+		PrimaryKey: []*schema.Column{AdminLogsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_admin_logs_admin",
+				Unique:  false,
+				Columns: []*schema.Column{AdminLogsColumns[1]},
+			},
+			{
+				Name:    "idx_admin_logs_target",
+				Unique:  false,
+				Columns: []*schema.Column{AdminLogsColumns[3], AdminLogsColumns[4]},
 			},
 		},
 	}
@@ -143,6 +176,49 @@ var (
 				Name:    "uq_boards_season_level_dance",
 				Unique:  true,
 				Columns: []*schema.Column{BoardsColumns[3], BoardsColumns[4], BoardsColumns[5]},
+			},
+		},
+	}
+	// CsTicketsColumns holds the columns for the "cs_tickets" table.
+	CsTicketsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "type", Type: field.TypeString},
+		{Name: "user_name", Type: field.TypeString, Nullable: true},
+		{Name: "phone", Type: field.TypeString},
+		{Name: "content", Type: field.TypeString},
+		{Name: "related_order_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "related_registration_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "remark", Type: field.TypeString, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// CsTicketsTable holds the schema information for the "cs_tickets" table.
+	CsTicketsTable = &schema.Table{
+		Name:       "cs_tickets",
+		Columns:    CsTicketsColumns,
+		PrimaryKey: []*schema.Column{CsTicketsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "csticket_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{CsTicketsColumns[2]},
+			},
+			{
+				Name:    "idx_cs_tickets_status",
+				Unique:  false,
+				Columns: []*schema.Column{CsTicketsColumns[9]},
+			},
+			{
+				Name:    "idx_cs_tickets_order",
+				Unique:  false,
+				Columns: []*schema.Column{CsTicketsColumns[7]},
+			},
+			{
+				Name:    "idx_cs_tickets_registration",
+				Unique:  false,
+				Columns: []*schema.Column{CsTicketsColumns[8]},
 			},
 		},
 	}
@@ -1107,6 +1183,26 @@ var (
 			},
 		},
 	}
+	// SettingsColumns holds the columns for the "settings" table.
+	SettingsColumns = []*schema.Column{
+		{Name: "key", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "value", Type: field.TypeString},
+	}
+	// SettingsTable holds the schema information for the "settings" table.
+	SettingsTable = &schema.Table{
+		Name:       "settings",
+		Columns:    SettingsColumns,
+		PrimaryKey: []*schema.Column{SettingsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "settings_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{SettingsColumns[2]},
+			},
+		},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -1238,9 +1334,11 @@ var (
 	Tables = []*schema.Table{
 		AddOnServicesTable,
 		AdminsTable,
+		AdminLogsTable,
 		AudioReviewItemsTable,
 		AudioReviewSessionsTable,
 		BoardsTable,
+		CsTicketsTable,
 		EventsTable,
 		EventGroupsTable,
 		FinalQualificationsTable,
@@ -1264,6 +1362,7 @@ var (
 		ResultsTable,
 		ResultScoresTable,
 		SeasonsTable,
+		SettingsTable,
 		UsersTable,
 		UserWechatIdentitiesTable,
 		WaitlistsTable,
@@ -1277,6 +1376,12 @@ func init() {
 	AddOnServicesTable.Annotation.Checks = map[string]string{
 		"price_non_negative": "price >= 0",
 	}
+	AdminsTable.Annotation = &entsql.Annotation{
+		Table: "admins",
+	}
+	AdminLogsTable.Annotation = &entsql.Annotation{
+		Table: "admin_logs",
+	}
 	AudioReviewItemsTable.Annotation = &entsql.Annotation{
 		Table: "audio_review_items",
 	}
@@ -1285,6 +1390,9 @@ func init() {
 	}
 	BoardsTable.Annotation = &entsql.Annotation{
 		Table: "boards",
+	}
+	CsTicketsTable.Annotation = &entsql.Annotation{
+		Table: "cs_tickets",
 	}
 	EventGroupsTable.Annotation = &entsql.Annotation{}
 	EventGroupsTable.Annotation.Checks = map[string]string{
@@ -1385,6 +1493,9 @@ func init() {
 	}
 	ResultScoresTable.Annotation.Checks = map[string]string{
 		"judge_no_positive": "judge_no > 0",
+	}
+	SettingsTable.Annotation = &entsql.Annotation{
+		Table: "settings",
 	}
 	UsersTable.Annotation = &entsql.Annotation{
 		Table: "users",

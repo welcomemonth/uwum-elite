@@ -8,9 +8,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/adminlog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/board"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/csticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
@@ -35,6 +37,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/resultscore"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/settings"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/user"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
@@ -104,34 +107,47 @@ func init() {
 	admin.DefaultUpdatedAt = adminDescUpdatedAt.Default.(func() time.Time)
 	// admin.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	admin.UpdateDefaultUpdatedAt = adminDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// adminDescName is the schema descriptor for name field.
-	adminDescName := adminFields[0].Descriptor()
-	// admin.DefaultName holds the default value on creation for the name field.
-	admin.DefaultName = adminDescName.Default.(string)
-	// adminDescEmail is the schema descriptor for email field.
-	adminDescEmail := adminFields[1].Descriptor()
-	// admin.DefaultEmail holds the default value on creation for the email field.
-	admin.DefaultEmail = adminDescEmail.Default.(string)
-	// adminDescAvatar is the schema descriptor for avatar field.
-	adminDescAvatar := adminFields[2].Descriptor()
-	// admin.DefaultAvatar holds the default value on creation for the avatar field.
-	admin.DefaultAvatar = adminDescAvatar.Default.(string)
-	// adminDescAccess is the schema descriptor for access field.
-	adminDescAccess := adminFields[3].Descriptor()
-	// admin.DefaultAccess holds the default value on creation for the access field.
-	admin.DefaultAccess = adminDescAccess.Default.(string)
-	// adminDescPassword is the schema descriptor for password field.
-	adminDescPassword := adminFields[4].Descriptor()
-	// admin.DefaultPassword holds the default value on creation for the password field.
-	admin.DefaultPassword = adminDescPassword.Default.(string)
+	// adminDescUsername is the schema descriptor for username field.
+	adminDescUsername := adminFields[0].Descriptor()
+	// admin.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
+	admin.UsernameValidator = adminDescUsername.Validators[0].(func(string) error)
+	// adminDescPasswordHash is the schema descriptor for password_hash field.
+	adminDescPasswordHash := adminFields[2].Descriptor()
+	// admin.PasswordHashValidator is a validator for the "password_hash" field. It is called by the builders before save.
+	admin.PasswordHashValidator = adminDescPasswordHash.Validators[0].(func(string) error)
+	// adminDescRole is the schema descriptor for role field.
+	adminDescRole := adminFields[3].Descriptor()
+	// admin.DefaultRole holds the default value on creation for the role field.
+	admin.DefaultRole = adminDescRole.Default.(string)
+	// admin.RoleValidator is a validator for the "role" field. It is called by the builders before save.
+	admin.RoleValidator = adminDescRole.Validators[0].(func(string) error)
 	// adminDescStatus is the schema descriptor for status field.
-	adminDescStatus := adminFields[5].Descriptor()
+	adminDescStatus := adminFields[4].Descriptor()
 	// admin.DefaultStatus holds the default value on creation for the status field.
-	admin.DefaultStatus = adminDescStatus.Default.(int32)
+	admin.DefaultStatus = adminDescStatus.Default.(string)
+	// admin.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	admin.StatusValidator = adminDescStatus.Validators[0].(func(string) error)
 	// adminDescID is the schema descriptor for id field.
 	adminDescID := adminMixinFields0[0].Descriptor()
 	// admin.DefaultID holds the default value on creation for the id field.
 	admin.DefaultID = adminDescID.Default.(func() uuid.UUID)
+	adminlogMixin := schema.AdminLog{}.Mixin()
+	adminlogMixinFields0 := adminlogMixin[0].Fields()
+	_ = adminlogMixinFields0
+	adminlogFields := schema.AdminLog{}.Fields()
+	_ = adminlogFields
+	// adminlogDescAction is the schema descriptor for action field.
+	adminlogDescAction := adminlogFields[1].Descriptor()
+	// adminlog.ActionValidator is a validator for the "action" field. It is called by the builders before save.
+	adminlog.ActionValidator = adminlogDescAction.Validators[0].(func(string) error)
+	// adminlogDescCreatedAt is the schema descriptor for created_at field.
+	adminlogDescCreatedAt := adminlogFields[5].Descriptor()
+	// adminlog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adminlog.DefaultCreatedAt = adminlogDescCreatedAt.Default.(func() time.Time)
+	// adminlogDescID is the schema descriptor for id field.
+	adminlogDescID := adminlogMixinFields0[0].Descriptor()
+	// adminlog.DefaultID holds the default value on creation for the id field.
+	adminlog.DefaultID = adminlogDescID.Default.(func() uuid.UUID)
 	audioreviewitemMixin := schema.AudioReviewItem{}.Mixin()
 	audioreviewitemMixinFields0 := audioreviewitemMixin[0].Fields()
 	_ = audioreviewitemMixinFields0
@@ -207,6 +223,45 @@ func init() {
 	boardDescID := boardMixinFields0[0].Descriptor()
 	// board.DefaultID holds the default value on creation for the id field.
 	board.DefaultID = boardDescID.Default.(func() uuid.UUID)
+	csticketMixin := schema.CSTicket{}.Mixin()
+	csticketMixinFields0 := csticketMixin[0].Fields()
+	_ = csticketMixinFields0
+	csticketMixinFields1 := csticketMixin[1].Fields()
+	_ = csticketMixinFields1
+	csticketFields := schema.CSTicket{}.Fields()
+	_ = csticketFields
+	// csticketDescCreatedAt is the schema descriptor for created_at field.
+	csticketDescCreatedAt := csticketMixinFields1[0].Descriptor()
+	// csticket.DefaultCreatedAt holds the default value on creation for the created_at field.
+	csticket.DefaultCreatedAt = csticketDescCreatedAt.Default.(func() time.Time)
+	// csticketDescUpdatedAt is the schema descriptor for updated_at field.
+	csticketDescUpdatedAt := csticketMixinFields1[1].Descriptor()
+	// csticket.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	csticket.DefaultUpdatedAt = csticketDescUpdatedAt.Default.(func() time.Time)
+	// csticket.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	csticket.UpdateDefaultUpdatedAt = csticketDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// csticketDescType is the schema descriptor for type field.
+	csticketDescType := csticketFields[0].Descriptor()
+	// csticket.TypeValidator is a validator for the "type" field. It is called by the builders before save.
+	csticket.TypeValidator = csticketDescType.Validators[0].(func(string) error)
+	// csticketDescPhone is the schema descriptor for phone field.
+	csticketDescPhone := csticketFields[2].Descriptor()
+	// csticket.PhoneValidator is a validator for the "phone" field. It is called by the builders before save.
+	csticket.PhoneValidator = csticketDescPhone.Validators[0].(func(string) error)
+	// csticketDescContent is the schema descriptor for content field.
+	csticketDescContent := csticketFields[3].Descriptor()
+	// csticket.ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	csticket.ContentValidator = csticketDescContent.Validators[0].(func(string) error)
+	// csticketDescStatus is the schema descriptor for status field.
+	csticketDescStatus := csticketFields[6].Descriptor()
+	// csticket.DefaultStatus holds the default value on creation for the status field.
+	csticket.DefaultStatus = csticketDescStatus.Default.(string)
+	// csticket.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	csticket.StatusValidator = csticketDescStatus.Validators[0].(func(string) error)
+	// csticketDescID is the schema descriptor for id field.
+	csticketDescID := csticketMixinFields0[0].Descriptor()
+	// csticket.DefaultID holds the default value on creation for the id field.
+	csticket.DefaultID = csticketDescID.Default.(func() uuid.UUID)
 	eventMixin := schema.Event{}.Mixin()
 	eventMixinFields0 := eventMixin[0].Fields()
 	_ = eventMixinFields0
@@ -1075,6 +1130,29 @@ func init() {
 	seasonDescID := seasonMixinFields0[0].Descriptor()
 	// season.DefaultID holds the default value on creation for the id field.
 	season.DefaultID = seasonDescID.Default.(func() uuid.UUID)
+	settingsMixin := schema.Settings{}.Mixin()
+	settingsMixinFields0 := settingsMixin[0].Fields()
+	_ = settingsMixinFields0
+	settingsFields := schema.Settings{}.Fields()
+	_ = settingsFields
+	// settingsDescCreatedAt is the schema descriptor for created_at field.
+	settingsDescCreatedAt := settingsMixinFields0[0].Descriptor()
+	// settings.DefaultCreatedAt holds the default value on creation for the created_at field.
+	settings.DefaultCreatedAt = settingsDescCreatedAt.Default.(func() time.Time)
+	// settingsDescUpdatedAt is the schema descriptor for updated_at field.
+	settingsDescUpdatedAt := settingsMixinFields0[1].Descriptor()
+	// settings.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	settings.DefaultUpdatedAt = settingsDescUpdatedAt.Default.(func() time.Time)
+	// settings.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	settings.UpdateDefaultUpdatedAt = settingsDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// settingsDescValue is the schema descriptor for value field.
+	settingsDescValue := settingsFields[1].Descriptor()
+	// settings.ValueValidator is a validator for the "value" field. It is called by the builders before save.
+	settings.ValueValidator = settingsDescValue.Validators[0].(func(string) error)
+	// settingsDescID is the schema descriptor for id field.
+	settingsDescID := settingsFields[0].Descriptor()
+	// settings.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	settings.IDValidator = settingsDescID.Validators[0].(func(string) error)
 	userMixin := schema.User{}.Mixin()
 	userMixinFields0 := userMixin[0].Fields()
 	_ = userMixinFields0

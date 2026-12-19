@@ -65,34 +65,34 @@ func UpdatedAt(v time.Time) predicate.Admin {
 	return predicate.Admin(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
+// Username applies equality check predicate on the "username" field. It's identical to UsernameEQ.
+func Username(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEQ(FieldUsername, v))
+}
+
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
 func Name(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldEQ(FieldName, v))
 }
 
-// Email applies equality check predicate on the "email" field. It's identical to EmailEQ.
-func Email(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEQ(FieldEmail, v))
+// PasswordHash applies equality check predicate on the "password_hash" field. It's identical to PasswordHashEQ.
+func PasswordHash(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEQ(FieldPasswordHash, v))
 }
 
-// Avatar applies equality check predicate on the "avatar" field. It's identical to AvatarEQ.
-func Avatar(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEQ(FieldAvatar, v))
-}
-
-// Access applies equality check predicate on the "access" field. It's identical to AccessEQ.
-func Access(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEQ(FieldAccess, v))
-}
-
-// Password applies equality check predicate on the "password" field. It's identical to PasswordEQ.
-func Password(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEQ(FieldPassword, v))
+// Role applies equality check predicate on the "role" field. It's identical to RoleEQ.
+func Role(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEQ(FieldRole, v))
 }
 
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
-func Status(v int32) predicate.Admin {
+func Status(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldEQ(FieldStatus, v))
+}
+
+// LastLoginAt applies equality check predicate on the "last_login_at" field. It's identical to LastLoginAtEQ.
+func LastLoginAt(v time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldEQ(FieldLastLoginAt, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -175,6 +175,71 @@ func UpdatedAtLTE(v time.Time) predicate.Admin {
 	return predicate.Admin(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
+// UsernameEQ applies the EQ predicate on the "username" field.
+func UsernameEQ(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEQ(FieldUsername, v))
+}
+
+// UsernameNEQ applies the NEQ predicate on the "username" field.
+func UsernameNEQ(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldNEQ(FieldUsername, v))
+}
+
+// UsernameIn applies the In predicate on the "username" field.
+func UsernameIn(vs ...string) predicate.Admin {
+	return predicate.Admin(sql.FieldIn(FieldUsername, vs...))
+}
+
+// UsernameNotIn applies the NotIn predicate on the "username" field.
+func UsernameNotIn(vs ...string) predicate.Admin {
+	return predicate.Admin(sql.FieldNotIn(FieldUsername, vs...))
+}
+
+// UsernameGT applies the GT predicate on the "username" field.
+func UsernameGT(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldGT(FieldUsername, v))
+}
+
+// UsernameGTE applies the GTE predicate on the "username" field.
+func UsernameGTE(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldGTE(FieldUsername, v))
+}
+
+// UsernameLT applies the LT predicate on the "username" field.
+func UsernameLT(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldLT(FieldUsername, v))
+}
+
+// UsernameLTE applies the LTE predicate on the "username" field.
+func UsernameLTE(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldLTE(FieldUsername, v))
+}
+
+// UsernameContains applies the Contains predicate on the "username" field.
+func UsernameContains(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldContains(FieldUsername, v))
+}
+
+// UsernameHasPrefix applies the HasPrefix predicate on the "username" field.
+func UsernameHasPrefix(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldHasPrefix(FieldUsername, v))
+}
+
+// UsernameHasSuffix applies the HasSuffix predicate on the "username" field.
+func UsernameHasSuffix(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldHasSuffix(FieldUsername, v))
+}
+
+// UsernameEqualFold applies the EqualFold predicate on the "username" field.
+func UsernameEqualFold(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEqualFold(FieldUsername, v))
+}
+
+// UsernameContainsFold applies the ContainsFold predicate on the "username" field.
+func UsernameContainsFold(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldContainsFold(FieldUsername, v))
+}
+
 // NameEQ applies the EQ predicate on the "name" field.
 func NameEQ(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldEQ(FieldName, v))
@@ -230,6 +295,16 @@ func NameHasSuffix(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldHasSuffix(FieldName, v))
 }
 
+// NameIsNil applies the IsNil predicate on the "name" field.
+func NameIsNil() predicate.Admin {
+	return predicate.Admin(sql.FieldIsNull(FieldName))
+}
+
+// NameNotNil applies the NotNil predicate on the "name" field.
+func NameNotNil() predicate.Admin {
+	return predicate.Admin(sql.FieldNotNull(FieldName))
+}
+
 // NameEqualFold applies the EqualFold predicate on the "name" field.
 func NameEqualFold(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldEqualFold(FieldName, v))
@@ -240,304 +315,249 @@ func NameContainsFold(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldContainsFold(FieldName, v))
 }
 
-// EmailEQ applies the EQ predicate on the "email" field.
-func EmailEQ(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEQ(FieldEmail, v))
+// PasswordHashEQ applies the EQ predicate on the "password_hash" field.
+func PasswordHashEQ(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEQ(FieldPasswordHash, v))
 }
 
-// EmailNEQ applies the NEQ predicate on the "email" field.
-func EmailNEQ(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldNEQ(FieldEmail, v))
+// PasswordHashNEQ applies the NEQ predicate on the "password_hash" field.
+func PasswordHashNEQ(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldNEQ(FieldPasswordHash, v))
 }
 
-// EmailIn applies the In predicate on the "email" field.
-func EmailIn(vs ...string) predicate.Admin {
-	return predicate.Admin(sql.FieldIn(FieldEmail, vs...))
+// PasswordHashIn applies the In predicate on the "password_hash" field.
+func PasswordHashIn(vs ...string) predicate.Admin {
+	return predicate.Admin(sql.FieldIn(FieldPasswordHash, vs...))
 }
 
-// EmailNotIn applies the NotIn predicate on the "email" field.
-func EmailNotIn(vs ...string) predicate.Admin {
-	return predicate.Admin(sql.FieldNotIn(FieldEmail, vs...))
+// PasswordHashNotIn applies the NotIn predicate on the "password_hash" field.
+func PasswordHashNotIn(vs ...string) predicate.Admin {
+	return predicate.Admin(sql.FieldNotIn(FieldPasswordHash, vs...))
 }
 
-// EmailGT applies the GT predicate on the "email" field.
-func EmailGT(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldGT(FieldEmail, v))
+// PasswordHashGT applies the GT predicate on the "password_hash" field.
+func PasswordHashGT(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldGT(FieldPasswordHash, v))
 }
 
-// EmailGTE applies the GTE predicate on the "email" field.
-func EmailGTE(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldGTE(FieldEmail, v))
+// PasswordHashGTE applies the GTE predicate on the "password_hash" field.
+func PasswordHashGTE(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldGTE(FieldPasswordHash, v))
 }
 
-// EmailLT applies the LT predicate on the "email" field.
-func EmailLT(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldLT(FieldEmail, v))
+// PasswordHashLT applies the LT predicate on the "password_hash" field.
+func PasswordHashLT(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldLT(FieldPasswordHash, v))
 }
 
-// EmailLTE applies the LTE predicate on the "email" field.
-func EmailLTE(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldLTE(FieldEmail, v))
+// PasswordHashLTE applies the LTE predicate on the "password_hash" field.
+func PasswordHashLTE(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldLTE(FieldPasswordHash, v))
 }
 
-// EmailContains applies the Contains predicate on the "email" field.
-func EmailContains(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldContains(FieldEmail, v))
+// PasswordHashContains applies the Contains predicate on the "password_hash" field.
+func PasswordHashContains(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldContains(FieldPasswordHash, v))
 }
 
-// EmailHasPrefix applies the HasPrefix predicate on the "email" field.
-func EmailHasPrefix(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldHasPrefix(FieldEmail, v))
+// PasswordHashHasPrefix applies the HasPrefix predicate on the "password_hash" field.
+func PasswordHashHasPrefix(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldHasPrefix(FieldPasswordHash, v))
 }
 
-// EmailHasSuffix applies the HasSuffix predicate on the "email" field.
-func EmailHasSuffix(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldHasSuffix(FieldEmail, v))
+// PasswordHashHasSuffix applies the HasSuffix predicate on the "password_hash" field.
+func PasswordHashHasSuffix(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldHasSuffix(FieldPasswordHash, v))
 }
 
-// EmailEqualFold applies the EqualFold predicate on the "email" field.
-func EmailEqualFold(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEqualFold(FieldEmail, v))
+// PasswordHashEqualFold applies the EqualFold predicate on the "password_hash" field.
+func PasswordHashEqualFold(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEqualFold(FieldPasswordHash, v))
 }
 
-// EmailContainsFold applies the ContainsFold predicate on the "email" field.
-func EmailContainsFold(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldContainsFold(FieldEmail, v))
+// PasswordHashContainsFold applies the ContainsFold predicate on the "password_hash" field.
+func PasswordHashContainsFold(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldContainsFold(FieldPasswordHash, v))
 }
 
-// AvatarEQ applies the EQ predicate on the "avatar" field.
-func AvatarEQ(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEQ(FieldAvatar, v))
+// RoleEQ applies the EQ predicate on the "role" field.
+func RoleEQ(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEQ(FieldRole, v))
 }
 
-// AvatarNEQ applies the NEQ predicate on the "avatar" field.
-func AvatarNEQ(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldNEQ(FieldAvatar, v))
+// RoleNEQ applies the NEQ predicate on the "role" field.
+func RoleNEQ(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldNEQ(FieldRole, v))
 }
 
-// AvatarIn applies the In predicate on the "avatar" field.
-func AvatarIn(vs ...string) predicate.Admin {
-	return predicate.Admin(sql.FieldIn(FieldAvatar, vs...))
+// RoleIn applies the In predicate on the "role" field.
+func RoleIn(vs ...string) predicate.Admin {
+	return predicate.Admin(sql.FieldIn(FieldRole, vs...))
 }
 
-// AvatarNotIn applies the NotIn predicate on the "avatar" field.
-func AvatarNotIn(vs ...string) predicate.Admin {
-	return predicate.Admin(sql.FieldNotIn(FieldAvatar, vs...))
+// RoleNotIn applies the NotIn predicate on the "role" field.
+func RoleNotIn(vs ...string) predicate.Admin {
+	return predicate.Admin(sql.FieldNotIn(FieldRole, vs...))
 }
 
-// AvatarGT applies the GT predicate on the "avatar" field.
-func AvatarGT(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldGT(FieldAvatar, v))
+// RoleGT applies the GT predicate on the "role" field.
+func RoleGT(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldGT(FieldRole, v))
 }
 
-// AvatarGTE applies the GTE predicate on the "avatar" field.
-func AvatarGTE(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldGTE(FieldAvatar, v))
+// RoleGTE applies the GTE predicate on the "role" field.
+func RoleGTE(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldGTE(FieldRole, v))
 }
 
-// AvatarLT applies the LT predicate on the "avatar" field.
-func AvatarLT(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldLT(FieldAvatar, v))
+// RoleLT applies the LT predicate on the "role" field.
+func RoleLT(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldLT(FieldRole, v))
 }
 
-// AvatarLTE applies the LTE predicate on the "avatar" field.
-func AvatarLTE(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldLTE(FieldAvatar, v))
+// RoleLTE applies the LTE predicate on the "role" field.
+func RoleLTE(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldLTE(FieldRole, v))
 }
 
-// AvatarContains applies the Contains predicate on the "avatar" field.
-func AvatarContains(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldContains(FieldAvatar, v))
+// RoleContains applies the Contains predicate on the "role" field.
+func RoleContains(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldContains(FieldRole, v))
 }
 
-// AvatarHasPrefix applies the HasPrefix predicate on the "avatar" field.
-func AvatarHasPrefix(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldHasPrefix(FieldAvatar, v))
+// RoleHasPrefix applies the HasPrefix predicate on the "role" field.
+func RoleHasPrefix(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldHasPrefix(FieldRole, v))
 }
 
-// AvatarHasSuffix applies the HasSuffix predicate on the "avatar" field.
-func AvatarHasSuffix(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldHasSuffix(FieldAvatar, v))
+// RoleHasSuffix applies the HasSuffix predicate on the "role" field.
+func RoleHasSuffix(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldHasSuffix(FieldRole, v))
 }
 
-// AvatarEqualFold applies the EqualFold predicate on the "avatar" field.
-func AvatarEqualFold(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEqualFold(FieldAvatar, v))
+// RoleEqualFold applies the EqualFold predicate on the "role" field.
+func RoleEqualFold(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEqualFold(FieldRole, v))
 }
 
-// AvatarContainsFold applies the ContainsFold predicate on the "avatar" field.
-func AvatarContainsFold(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldContainsFold(FieldAvatar, v))
-}
-
-// AccessEQ applies the EQ predicate on the "access" field.
-func AccessEQ(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEQ(FieldAccess, v))
-}
-
-// AccessNEQ applies the NEQ predicate on the "access" field.
-func AccessNEQ(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldNEQ(FieldAccess, v))
-}
-
-// AccessIn applies the In predicate on the "access" field.
-func AccessIn(vs ...string) predicate.Admin {
-	return predicate.Admin(sql.FieldIn(FieldAccess, vs...))
-}
-
-// AccessNotIn applies the NotIn predicate on the "access" field.
-func AccessNotIn(vs ...string) predicate.Admin {
-	return predicate.Admin(sql.FieldNotIn(FieldAccess, vs...))
-}
-
-// AccessGT applies the GT predicate on the "access" field.
-func AccessGT(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldGT(FieldAccess, v))
-}
-
-// AccessGTE applies the GTE predicate on the "access" field.
-func AccessGTE(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldGTE(FieldAccess, v))
-}
-
-// AccessLT applies the LT predicate on the "access" field.
-func AccessLT(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldLT(FieldAccess, v))
-}
-
-// AccessLTE applies the LTE predicate on the "access" field.
-func AccessLTE(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldLTE(FieldAccess, v))
-}
-
-// AccessContains applies the Contains predicate on the "access" field.
-func AccessContains(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldContains(FieldAccess, v))
-}
-
-// AccessHasPrefix applies the HasPrefix predicate on the "access" field.
-func AccessHasPrefix(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldHasPrefix(FieldAccess, v))
-}
-
-// AccessHasSuffix applies the HasSuffix predicate on the "access" field.
-func AccessHasSuffix(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldHasSuffix(FieldAccess, v))
-}
-
-// AccessEqualFold applies the EqualFold predicate on the "access" field.
-func AccessEqualFold(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEqualFold(FieldAccess, v))
-}
-
-// AccessContainsFold applies the ContainsFold predicate on the "access" field.
-func AccessContainsFold(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldContainsFold(FieldAccess, v))
-}
-
-// PasswordEQ applies the EQ predicate on the "password" field.
-func PasswordEQ(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEQ(FieldPassword, v))
-}
-
-// PasswordNEQ applies the NEQ predicate on the "password" field.
-func PasswordNEQ(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldNEQ(FieldPassword, v))
-}
-
-// PasswordIn applies the In predicate on the "password" field.
-func PasswordIn(vs ...string) predicate.Admin {
-	return predicate.Admin(sql.FieldIn(FieldPassword, vs...))
-}
-
-// PasswordNotIn applies the NotIn predicate on the "password" field.
-func PasswordNotIn(vs ...string) predicate.Admin {
-	return predicate.Admin(sql.FieldNotIn(FieldPassword, vs...))
-}
-
-// PasswordGT applies the GT predicate on the "password" field.
-func PasswordGT(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldGT(FieldPassword, v))
-}
-
-// PasswordGTE applies the GTE predicate on the "password" field.
-func PasswordGTE(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldGTE(FieldPassword, v))
-}
-
-// PasswordLT applies the LT predicate on the "password" field.
-func PasswordLT(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldLT(FieldPassword, v))
-}
-
-// PasswordLTE applies the LTE predicate on the "password" field.
-func PasswordLTE(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldLTE(FieldPassword, v))
-}
-
-// PasswordContains applies the Contains predicate on the "password" field.
-func PasswordContains(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldContains(FieldPassword, v))
-}
-
-// PasswordHasPrefix applies the HasPrefix predicate on the "password" field.
-func PasswordHasPrefix(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldHasPrefix(FieldPassword, v))
-}
-
-// PasswordHasSuffix applies the HasSuffix predicate on the "password" field.
-func PasswordHasSuffix(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldHasSuffix(FieldPassword, v))
-}
-
-// PasswordEqualFold applies the EqualFold predicate on the "password" field.
-func PasswordEqualFold(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldEqualFold(FieldPassword, v))
-}
-
-// PasswordContainsFold applies the ContainsFold predicate on the "password" field.
-func PasswordContainsFold(v string) predicate.Admin {
-	return predicate.Admin(sql.FieldContainsFold(FieldPassword, v))
+// RoleContainsFold applies the ContainsFold predicate on the "role" field.
+func RoleContainsFold(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldContainsFold(FieldRole, v))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v int32) predicate.Admin {
+func StatusEQ(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldEQ(FieldStatus, v))
 }
 
 // StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v int32) predicate.Admin {
+func StatusNEQ(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldNEQ(FieldStatus, v))
 }
 
 // StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...int32) predicate.Admin {
+func StatusIn(vs ...string) predicate.Admin {
 	return predicate.Admin(sql.FieldIn(FieldStatus, vs...))
 }
 
 // StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...int32) predicate.Admin {
+func StatusNotIn(vs ...string) predicate.Admin {
 	return predicate.Admin(sql.FieldNotIn(FieldStatus, vs...))
 }
 
 // StatusGT applies the GT predicate on the "status" field.
-func StatusGT(v int32) predicate.Admin {
+func StatusGT(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldGT(FieldStatus, v))
 }
 
 // StatusGTE applies the GTE predicate on the "status" field.
-func StatusGTE(v int32) predicate.Admin {
+func StatusGTE(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldGTE(FieldStatus, v))
 }
 
 // StatusLT applies the LT predicate on the "status" field.
-func StatusLT(v int32) predicate.Admin {
+func StatusLT(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldLT(FieldStatus, v))
 }
 
 // StatusLTE applies the LTE predicate on the "status" field.
-func StatusLTE(v int32) predicate.Admin {
+func StatusLTE(v string) predicate.Admin {
 	return predicate.Admin(sql.FieldLTE(FieldStatus, v))
+}
+
+// StatusContains applies the Contains predicate on the "status" field.
+func StatusContains(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldContains(FieldStatus, v))
+}
+
+// StatusHasPrefix applies the HasPrefix predicate on the "status" field.
+func StatusHasPrefix(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldHasPrefix(FieldStatus, v))
+}
+
+// StatusHasSuffix applies the HasSuffix predicate on the "status" field.
+func StatusHasSuffix(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldHasSuffix(FieldStatus, v))
+}
+
+// StatusEqualFold applies the EqualFold predicate on the "status" field.
+func StatusEqualFold(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldEqualFold(FieldStatus, v))
+}
+
+// StatusContainsFold applies the ContainsFold predicate on the "status" field.
+func StatusContainsFold(v string) predicate.Admin {
+	return predicate.Admin(sql.FieldContainsFold(FieldStatus, v))
+}
+
+// LastLoginAtEQ applies the EQ predicate on the "last_login_at" field.
+func LastLoginAtEQ(v time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldEQ(FieldLastLoginAt, v))
+}
+
+// LastLoginAtNEQ applies the NEQ predicate on the "last_login_at" field.
+func LastLoginAtNEQ(v time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldNEQ(FieldLastLoginAt, v))
+}
+
+// LastLoginAtIn applies the In predicate on the "last_login_at" field.
+func LastLoginAtIn(vs ...time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldIn(FieldLastLoginAt, vs...))
+}
+
+// LastLoginAtNotIn applies the NotIn predicate on the "last_login_at" field.
+func LastLoginAtNotIn(vs ...time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldNotIn(FieldLastLoginAt, vs...))
+}
+
+// LastLoginAtGT applies the GT predicate on the "last_login_at" field.
+func LastLoginAtGT(v time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldGT(FieldLastLoginAt, v))
+}
+
+// LastLoginAtGTE applies the GTE predicate on the "last_login_at" field.
+func LastLoginAtGTE(v time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldGTE(FieldLastLoginAt, v))
+}
+
+// LastLoginAtLT applies the LT predicate on the "last_login_at" field.
+func LastLoginAtLT(v time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldLT(FieldLastLoginAt, v))
+}
+
+// LastLoginAtLTE applies the LTE predicate on the "last_login_at" field.
+func LastLoginAtLTE(v time.Time) predicate.Admin {
+	return predicate.Admin(sql.FieldLTE(FieldLastLoginAt, v))
+}
+
+// LastLoginAtIsNil applies the IsNil predicate on the "last_login_at" field.
+func LastLoginAtIsNil() predicate.Admin {
+	return predicate.Admin(sql.FieldIsNull(FieldLastLoginAt))
+}
+
+// LastLoginAtNotNil applies the NotNil predicate on the "last_login_at" field.
+func LastLoginAtNotNil() predicate.Admin {
+	return predicate.Admin(sql.FieldNotNull(FieldLastLoginAt))
 }
 
 // And groups predicates with the AND operator between them.

@@ -52,6 +52,12 @@ func (_c *AdminCreate) SetNillableUpdatedAt(v *time.Time) *AdminCreate {
 	return _c
 }
 
+// SetUsername sets the "username" field.
+func (_c *AdminCreate) SetUsername(v string) *AdminCreate {
+	_c.mutation.SetUsername(v)
+	return _c
+}
+
 // SetName sets the "name" field.
 func (_c *AdminCreate) SetName(v string) *AdminCreate {
 	_c.mutation.SetName(v)
@@ -66,72 +72,50 @@ func (_c *AdminCreate) SetNillableName(v *string) *AdminCreate {
 	return _c
 }
 
-// SetEmail sets the "email" field.
-func (_c *AdminCreate) SetEmail(v string) *AdminCreate {
-	_c.mutation.SetEmail(v)
+// SetPasswordHash sets the "password_hash" field.
+func (_c *AdminCreate) SetPasswordHash(v string) *AdminCreate {
+	_c.mutation.SetPasswordHash(v)
 	return _c
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_c *AdminCreate) SetNillableEmail(v *string) *AdminCreate {
+// SetRole sets the "role" field.
+func (_c *AdminCreate) SetRole(v string) *AdminCreate {
+	_c.mutation.SetRole(v)
+	return _c
+}
+
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (_c *AdminCreate) SetNillableRole(v *string) *AdminCreate {
 	if v != nil {
-		_c.SetEmail(*v)
-	}
-	return _c
-}
-
-// SetAvatar sets the "avatar" field.
-func (_c *AdminCreate) SetAvatar(v string) *AdminCreate {
-	_c.mutation.SetAvatar(v)
-	return _c
-}
-
-// SetNillableAvatar sets the "avatar" field if the given value is not nil.
-func (_c *AdminCreate) SetNillableAvatar(v *string) *AdminCreate {
-	if v != nil {
-		_c.SetAvatar(*v)
-	}
-	return _c
-}
-
-// SetAccess sets the "access" field.
-func (_c *AdminCreate) SetAccess(v string) *AdminCreate {
-	_c.mutation.SetAccess(v)
-	return _c
-}
-
-// SetNillableAccess sets the "access" field if the given value is not nil.
-func (_c *AdminCreate) SetNillableAccess(v *string) *AdminCreate {
-	if v != nil {
-		_c.SetAccess(*v)
-	}
-	return _c
-}
-
-// SetPassword sets the "password" field.
-func (_c *AdminCreate) SetPassword(v string) *AdminCreate {
-	_c.mutation.SetPassword(v)
-	return _c
-}
-
-// SetNillablePassword sets the "password" field if the given value is not nil.
-func (_c *AdminCreate) SetNillablePassword(v *string) *AdminCreate {
-	if v != nil {
-		_c.SetPassword(*v)
+		_c.SetRole(*v)
 	}
 	return _c
 }
 
 // SetStatus sets the "status" field.
-func (_c *AdminCreate) SetStatus(v int32) *AdminCreate {
+func (_c *AdminCreate) SetStatus(v string) *AdminCreate {
 	_c.mutation.SetStatus(v)
 	return _c
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *AdminCreate) SetNillableStatus(v *int32) *AdminCreate {
+func (_c *AdminCreate) SetNillableStatus(v *string) *AdminCreate {
 	if v != nil {
 		_c.SetStatus(*v)
+	}
+	return _c
+}
+
+// SetLastLoginAt sets the "last_login_at" field.
+func (_c *AdminCreate) SetLastLoginAt(v time.Time) *AdminCreate {
+	_c.mutation.SetLastLoginAt(v)
+	return _c
+}
+
+// SetNillableLastLoginAt sets the "last_login_at" field if the given value is not nil.
+func (_c *AdminCreate) SetNillableLastLoginAt(v *time.Time) *AdminCreate {
+	if v != nil {
+		_c.SetLastLoginAt(*v)
 	}
 	return _c
 }
@@ -193,25 +177,9 @@ func (_c *AdminCreate) defaults() {
 		v := admin.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.Name(); !ok {
-		v := admin.DefaultName
-		_c.mutation.SetName(v)
-	}
-	if _, ok := _c.mutation.Email(); !ok {
-		v := admin.DefaultEmail
-		_c.mutation.SetEmail(v)
-	}
-	if _, ok := _c.mutation.Avatar(); !ok {
-		v := admin.DefaultAvatar
-		_c.mutation.SetAvatar(v)
-	}
-	if _, ok := _c.mutation.Access(); !ok {
-		v := admin.DefaultAccess
-		_c.mutation.SetAccess(v)
-	}
-	if _, ok := _c.mutation.Password(); !ok {
-		v := admin.DefaultPassword
-		_c.mutation.SetPassword(v)
+	if _, ok := _c.mutation.Role(); !ok {
+		v := admin.DefaultRole
+		_c.mutation.SetRole(v)
 	}
 	if _, ok := _c.mutation.Status(); !ok {
 		v := admin.DefaultStatus
@@ -231,23 +199,37 @@ func (_c *AdminCreate) check() error {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Admin.updated_at"`)}
 	}
-	if _, ok := _c.mutation.Name(); !ok {
-		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Admin.name"`)}
+	if _, ok := _c.mutation.Username(); !ok {
+		return &ValidationError{Name: "username", err: errors.New(`ent: missing required field "Admin.username"`)}
 	}
-	if _, ok := _c.mutation.Email(); !ok {
-		return &ValidationError{Name: "email", err: errors.New(`ent: missing required field "Admin.email"`)}
+	if v, ok := _c.mutation.Username(); ok {
+		if err := admin.UsernameValidator(v); err != nil {
+			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "Admin.username": %w`, err)}
+		}
 	}
-	if _, ok := _c.mutation.Avatar(); !ok {
-		return &ValidationError{Name: "avatar", err: errors.New(`ent: missing required field "Admin.avatar"`)}
+	if _, ok := _c.mutation.PasswordHash(); !ok {
+		return &ValidationError{Name: "password_hash", err: errors.New(`ent: missing required field "Admin.password_hash"`)}
 	}
-	if _, ok := _c.mutation.Access(); !ok {
-		return &ValidationError{Name: "access", err: errors.New(`ent: missing required field "Admin.access"`)}
+	if v, ok := _c.mutation.PasswordHash(); ok {
+		if err := admin.PasswordHashValidator(v); err != nil {
+			return &ValidationError{Name: "password_hash", err: fmt.Errorf(`ent: validator failed for field "Admin.password_hash": %w`, err)}
+		}
 	}
-	if _, ok := _c.mutation.Password(); !ok {
-		return &ValidationError{Name: "password", err: errors.New(`ent: missing required field "Admin.password"`)}
+	if _, ok := _c.mutation.Role(); !ok {
+		return &ValidationError{Name: "role", err: errors.New(`ent: missing required field "Admin.role"`)}
+	}
+	if v, ok := _c.mutation.Role(); ok {
+		if err := admin.RoleValidator(v); err != nil {
+			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "Admin.role": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "Admin.status"`)}
+	}
+	if v, ok := _c.mutation.Status(); ok {
+		if err := admin.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Admin.status": %w`, err)}
+		}
 	}
 	return nil
 }
@@ -293,29 +275,29 @@ func (_c *AdminCreate) createSpec() (*Admin, *sqlgraph.CreateSpec) {
 		_spec.SetField(admin.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.Username(); ok {
+		_spec.SetField(admin.FieldUsername, field.TypeString, value)
+		_node.Username = value
+	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(admin.FieldName, field.TypeString, value)
-		_node.Name = value
+		_node.Name = &value
 	}
-	if value, ok := _c.mutation.Email(); ok {
-		_spec.SetField(admin.FieldEmail, field.TypeString, value)
-		_node.Email = value
+	if value, ok := _c.mutation.PasswordHash(); ok {
+		_spec.SetField(admin.FieldPasswordHash, field.TypeString, value)
+		_node.PasswordHash = value
 	}
-	if value, ok := _c.mutation.Avatar(); ok {
-		_spec.SetField(admin.FieldAvatar, field.TypeString, value)
-		_node.Avatar = value
-	}
-	if value, ok := _c.mutation.Access(); ok {
-		_spec.SetField(admin.FieldAccess, field.TypeString, value)
-		_node.Access = value
-	}
-	if value, ok := _c.mutation.Password(); ok {
-		_spec.SetField(admin.FieldPassword, field.TypeString, value)
-		_node.Password = value
+	if value, ok := _c.mutation.Role(); ok {
+		_spec.SetField(admin.FieldRole, field.TypeString, value)
+		_node.Role = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(admin.FieldStatus, field.TypeInt32, value)
+		_spec.SetField(admin.FieldStatus, field.TypeString, value)
 		_node.Status = value
+	}
+	if value, ok := _c.mutation.LastLoginAt(); ok {
+		_spec.SetField(admin.FieldLastLoginAt, field.TypeTime, value)
+		_node.LastLoginAt = &value
 	}
 	return _node, _spec
 }
@@ -381,6 +363,18 @@ func (u *AdminUpsert) UpdateUpdatedAt() *AdminUpsert {
 	return u
 }
 
+// SetUsername sets the "username" field.
+func (u *AdminUpsert) SetUsername(v string) *AdminUpsert {
+	u.Set(admin.FieldUsername, v)
+	return u
+}
+
+// UpdateUsername sets the "username" field to the value that was provided on create.
+func (u *AdminUpsert) UpdateUsername() *AdminUpsert {
+	u.SetExcluded(admin.FieldUsername)
+	return u
+}
+
 // SetName sets the "name" field.
 func (u *AdminUpsert) SetName(v string) *AdminUpsert {
 	u.Set(admin.FieldName, v)
@@ -393,56 +387,38 @@ func (u *AdminUpsert) UpdateName() *AdminUpsert {
 	return u
 }
 
-// SetEmail sets the "email" field.
-func (u *AdminUpsert) SetEmail(v string) *AdminUpsert {
-	u.Set(admin.FieldEmail, v)
+// ClearName clears the value of the "name" field.
+func (u *AdminUpsert) ClearName() *AdminUpsert {
+	u.SetNull(admin.FieldName)
 	return u
 }
 
-// UpdateEmail sets the "email" field to the value that was provided on create.
-func (u *AdminUpsert) UpdateEmail() *AdminUpsert {
-	u.SetExcluded(admin.FieldEmail)
+// SetPasswordHash sets the "password_hash" field.
+func (u *AdminUpsert) SetPasswordHash(v string) *AdminUpsert {
+	u.Set(admin.FieldPasswordHash, v)
 	return u
 }
 
-// SetAvatar sets the "avatar" field.
-func (u *AdminUpsert) SetAvatar(v string) *AdminUpsert {
-	u.Set(admin.FieldAvatar, v)
+// UpdatePasswordHash sets the "password_hash" field to the value that was provided on create.
+func (u *AdminUpsert) UpdatePasswordHash() *AdminUpsert {
+	u.SetExcluded(admin.FieldPasswordHash)
 	return u
 }
 
-// UpdateAvatar sets the "avatar" field to the value that was provided on create.
-func (u *AdminUpsert) UpdateAvatar() *AdminUpsert {
-	u.SetExcluded(admin.FieldAvatar)
+// SetRole sets the "role" field.
+func (u *AdminUpsert) SetRole(v string) *AdminUpsert {
+	u.Set(admin.FieldRole, v)
 	return u
 }
 
-// SetAccess sets the "access" field.
-func (u *AdminUpsert) SetAccess(v string) *AdminUpsert {
-	u.Set(admin.FieldAccess, v)
-	return u
-}
-
-// UpdateAccess sets the "access" field to the value that was provided on create.
-func (u *AdminUpsert) UpdateAccess() *AdminUpsert {
-	u.SetExcluded(admin.FieldAccess)
-	return u
-}
-
-// SetPassword sets the "password" field.
-func (u *AdminUpsert) SetPassword(v string) *AdminUpsert {
-	u.Set(admin.FieldPassword, v)
-	return u
-}
-
-// UpdatePassword sets the "password" field to the value that was provided on create.
-func (u *AdminUpsert) UpdatePassword() *AdminUpsert {
-	u.SetExcluded(admin.FieldPassword)
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *AdminUpsert) UpdateRole() *AdminUpsert {
+	u.SetExcluded(admin.FieldRole)
 	return u
 }
 
 // SetStatus sets the "status" field.
-func (u *AdminUpsert) SetStatus(v int32) *AdminUpsert {
+func (u *AdminUpsert) SetStatus(v string) *AdminUpsert {
 	u.Set(admin.FieldStatus, v)
 	return u
 }
@@ -453,9 +429,21 @@ func (u *AdminUpsert) UpdateStatus() *AdminUpsert {
 	return u
 }
 
-// AddStatus adds v to the "status" field.
-func (u *AdminUpsert) AddStatus(v int32) *AdminUpsert {
-	u.Add(admin.FieldStatus, v)
+// SetLastLoginAt sets the "last_login_at" field.
+func (u *AdminUpsert) SetLastLoginAt(v time.Time) *AdminUpsert {
+	u.Set(admin.FieldLastLoginAt, v)
+	return u
+}
+
+// UpdateLastLoginAt sets the "last_login_at" field to the value that was provided on create.
+func (u *AdminUpsert) UpdateLastLoginAt() *AdminUpsert {
+	u.SetExcluded(admin.FieldLastLoginAt)
+	return u
+}
+
+// ClearLastLoginAt clears the value of the "last_login_at" field.
+func (u *AdminUpsert) ClearLastLoginAt() *AdminUpsert {
+	u.SetNull(admin.FieldLastLoginAt)
 	return u
 }
 
@@ -524,6 +512,20 @@ func (u *AdminUpsertOne) UpdateUpdatedAt() *AdminUpsertOne {
 	})
 }
 
+// SetUsername sets the "username" field.
+func (u *AdminUpsertOne) SetUsername(v string) *AdminUpsertOne {
+	return u.Update(func(s *AdminUpsert) {
+		s.SetUsername(v)
+	})
+}
+
+// UpdateUsername sets the "username" field to the value that was provided on create.
+func (u *AdminUpsertOne) UpdateUsername() *AdminUpsertOne {
+	return u.Update(func(s *AdminUpsert) {
+		s.UpdateUsername()
+	})
+}
+
 // SetName sets the "name" field.
 func (u *AdminUpsertOne) SetName(v string) *AdminUpsertOne {
 	return u.Update(func(s *AdminUpsert) {
@@ -538,73 +540,45 @@ func (u *AdminUpsertOne) UpdateName() *AdminUpsertOne {
 	})
 }
 
-// SetEmail sets the "email" field.
-func (u *AdminUpsertOne) SetEmail(v string) *AdminUpsertOne {
+// ClearName clears the value of the "name" field.
+func (u *AdminUpsertOne) ClearName() *AdminUpsertOne {
 	return u.Update(func(s *AdminUpsert) {
-		s.SetEmail(v)
+		s.ClearName()
 	})
 }
 
-// UpdateEmail sets the "email" field to the value that was provided on create.
-func (u *AdminUpsertOne) UpdateEmail() *AdminUpsertOne {
+// SetPasswordHash sets the "password_hash" field.
+func (u *AdminUpsertOne) SetPasswordHash(v string) *AdminUpsertOne {
 	return u.Update(func(s *AdminUpsert) {
-		s.UpdateEmail()
+		s.SetPasswordHash(v)
 	})
 }
 
-// SetAvatar sets the "avatar" field.
-func (u *AdminUpsertOne) SetAvatar(v string) *AdminUpsertOne {
+// UpdatePasswordHash sets the "password_hash" field to the value that was provided on create.
+func (u *AdminUpsertOne) UpdatePasswordHash() *AdminUpsertOne {
 	return u.Update(func(s *AdminUpsert) {
-		s.SetAvatar(v)
+		s.UpdatePasswordHash()
 	})
 }
 
-// UpdateAvatar sets the "avatar" field to the value that was provided on create.
-func (u *AdminUpsertOne) UpdateAvatar() *AdminUpsertOne {
+// SetRole sets the "role" field.
+func (u *AdminUpsertOne) SetRole(v string) *AdminUpsertOne {
 	return u.Update(func(s *AdminUpsert) {
-		s.UpdateAvatar()
+		s.SetRole(v)
 	})
 }
 
-// SetAccess sets the "access" field.
-func (u *AdminUpsertOne) SetAccess(v string) *AdminUpsertOne {
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *AdminUpsertOne) UpdateRole() *AdminUpsertOne {
 	return u.Update(func(s *AdminUpsert) {
-		s.SetAccess(v)
-	})
-}
-
-// UpdateAccess sets the "access" field to the value that was provided on create.
-func (u *AdminUpsertOne) UpdateAccess() *AdminUpsertOne {
-	return u.Update(func(s *AdminUpsert) {
-		s.UpdateAccess()
-	})
-}
-
-// SetPassword sets the "password" field.
-func (u *AdminUpsertOne) SetPassword(v string) *AdminUpsertOne {
-	return u.Update(func(s *AdminUpsert) {
-		s.SetPassword(v)
-	})
-}
-
-// UpdatePassword sets the "password" field to the value that was provided on create.
-func (u *AdminUpsertOne) UpdatePassword() *AdminUpsertOne {
-	return u.Update(func(s *AdminUpsert) {
-		s.UpdatePassword()
+		s.UpdateRole()
 	})
 }
 
 // SetStatus sets the "status" field.
-func (u *AdminUpsertOne) SetStatus(v int32) *AdminUpsertOne {
+func (u *AdminUpsertOne) SetStatus(v string) *AdminUpsertOne {
 	return u.Update(func(s *AdminUpsert) {
 		s.SetStatus(v)
-	})
-}
-
-// AddStatus adds v to the "status" field.
-func (u *AdminUpsertOne) AddStatus(v int32) *AdminUpsertOne {
-	return u.Update(func(s *AdminUpsert) {
-		s.AddStatus(v)
 	})
 }
 
@@ -612,6 +586,27 @@ func (u *AdminUpsertOne) AddStatus(v int32) *AdminUpsertOne {
 func (u *AdminUpsertOne) UpdateStatus() *AdminUpsertOne {
 	return u.Update(func(s *AdminUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetLastLoginAt sets the "last_login_at" field.
+func (u *AdminUpsertOne) SetLastLoginAt(v time.Time) *AdminUpsertOne {
+	return u.Update(func(s *AdminUpsert) {
+		s.SetLastLoginAt(v)
+	})
+}
+
+// UpdateLastLoginAt sets the "last_login_at" field to the value that was provided on create.
+func (u *AdminUpsertOne) UpdateLastLoginAt() *AdminUpsertOne {
+	return u.Update(func(s *AdminUpsert) {
+		s.UpdateLastLoginAt()
+	})
+}
+
+// ClearLastLoginAt clears the value of the "last_login_at" field.
+func (u *AdminUpsertOne) ClearLastLoginAt() *AdminUpsertOne {
+	return u.Update(func(s *AdminUpsert) {
+		s.ClearLastLoginAt()
 	})
 }
 
@@ -847,6 +842,20 @@ func (u *AdminUpsertBulk) UpdateUpdatedAt() *AdminUpsertBulk {
 	})
 }
 
+// SetUsername sets the "username" field.
+func (u *AdminUpsertBulk) SetUsername(v string) *AdminUpsertBulk {
+	return u.Update(func(s *AdminUpsert) {
+		s.SetUsername(v)
+	})
+}
+
+// UpdateUsername sets the "username" field to the value that was provided on create.
+func (u *AdminUpsertBulk) UpdateUsername() *AdminUpsertBulk {
+	return u.Update(func(s *AdminUpsert) {
+		s.UpdateUsername()
+	})
+}
+
 // SetName sets the "name" field.
 func (u *AdminUpsertBulk) SetName(v string) *AdminUpsertBulk {
 	return u.Update(func(s *AdminUpsert) {
@@ -861,73 +870,45 @@ func (u *AdminUpsertBulk) UpdateName() *AdminUpsertBulk {
 	})
 }
 
-// SetEmail sets the "email" field.
-func (u *AdminUpsertBulk) SetEmail(v string) *AdminUpsertBulk {
+// ClearName clears the value of the "name" field.
+func (u *AdminUpsertBulk) ClearName() *AdminUpsertBulk {
 	return u.Update(func(s *AdminUpsert) {
-		s.SetEmail(v)
+		s.ClearName()
 	})
 }
 
-// UpdateEmail sets the "email" field to the value that was provided on create.
-func (u *AdminUpsertBulk) UpdateEmail() *AdminUpsertBulk {
+// SetPasswordHash sets the "password_hash" field.
+func (u *AdminUpsertBulk) SetPasswordHash(v string) *AdminUpsertBulk {
 	return u.Update(func(s *AdminUpsert) {
-		s.UpdateEmail()
+		s.SetPasswordHash(v)
 	})
 }
 
-// SetAvatar sets the "avatar" field.
-func (u *AdminUpsertBulk) SetAvatar(v string) *AdminUpsertBulk {
+// UpdatePasswordHash sets the "password_hash" field to the value that was provided on create.
+func (u *AdminUpsertBulk) UpdatePasswordHash() *AdminUpsertBulk {
 	return u.Update(func(s *AdminUpsert) {
-		s.SetAvatar(v)
+		s.UpdatePasswordHash()
 	})
 }
 
-// UpdateAvatar sets the "avatar" field to the value that was provided on create.
-func (u *AdminUpsertBulk) UpdateAvatar() *AdminUpsertBulk {
+// SetRole sets the "role" field.
+func (u *AdminUpsertBulk) SetRole(v string) *AdminUpsertBulk {
 	return u.Update(func(s *AdminUpsert) {
-		s.UpdateAvatar()
+		s.SetRole(v)
 	})
 }
 
-// SetAccess sets the "access" field.
-func (u *AdminUpsertBulk) SetAccess(v string) *AdminUpsertBulk {
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *AdminUpsertBulk) UpdateRole() *AdminUpsertBulk {
 	return u.Update(func(s *AdminUpsert) {
-		s.SetAccess(v)
-	})
-}
-
-// UpdateAccess sets the "access" field to the value that was provided on create.
-func (u *AdminUpsertBulk) UpdateAccess() *AdminUpsertBulk {
-	return u.Update(func(s *AdminUpsert) {
-		s.UpdateAccess()
-	})
-}
-
-// SetPassword sets the "password" field.
-func (u *AdminUpsertBulk) SetPassword(v string) *AdminUpsertBulk {
-	return u.Update(func(s *AdminUpsert) {
-		s.SetPassword(v)
-	})
-}
-
-// UpdatePassword sets the "password" field to the value that was provided on create.
-func (u *AdminUpsertBulk) UpdatePassword() *AdminUpsertBulk {
-	return u.Update(func(s *AdminUpsert) {
-		s.UpdatePassword()
+		s.UpdateRole()
 	})
 }
 
 // SetStatus sets the "status" field.
-func (u *AdminUpsertBulk) SetStatus(v int32) *AdminUpsertBulk {
+func (u *AdminUpsertBulk) SetStatus(v string) *AdminUpsertBulk {
 	return u.Update(func(s *AdminUpsert) {
 		s.SetStatus(v)
-	})
-}
-
-// AddStatus adds v to the "status" field.
-func (u *AdminUpsertBulk) AddStatus(v int32) *AdminUpsertBulk {
-	return u.Update(func(s *AdminUpsert) {
-		s.AddStatus(v)
 	})
 }
 
@@ -935,6 +916,27 @@ func (u *AdminUpsertBulk) AddStatus(v int32) *AdminUpsertBulk {
 func (u *AdminUpsertBulk) UpdateStatus() *AdminUpsertBulk {
 	return u.Update(func(s *AdminUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetLastLoginAt sets the "last_login_at" field.
+func (u *AdminUpsertBulk) SetLastLoginAt(v time.Time) *AdminUpsertBulk {
+	return u.Update(func(s *AdminUpsert) {
+		s.SetLastLoginAt(v)
+	})
+}
+
+// UpdateLastLoginAt sets the "last_login_at" field to the value that was provided on create.
+func (u *AdminUpsertBulk) UpdateLastLoginAt() *AdminUpsertBulk {
+	return u.Update(func(s *AdminUpsert) {
+		s.UpdateLastLoginAt()
+	})
+}
+
+// ClearLastLoginAt clears the value of the "last_login_at" field.
+func (u *AdminUpsertBulk) ClearLastLoginAt() *AdminUpsertBulk {
+	return u.Update(func(s *AdminUpsert) {
+		s.ClearLastLoginAt()
 	})
 }
 

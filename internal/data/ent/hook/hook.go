@@ -33,6 +33,18 @@ func (f AdminFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdminMutation", m)
 }
 
+// The AdminLogFunc type is an adapter to allow the use of ordinary
+// function as AdminLog mutator.
+type AdminLogFunc func(context.Context, *ent.AdminLogMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdminLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdminLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdminLogMutation", m)
+}
+
 // The AudioReviewItemFunc type is an adapter to allow the use of ordinary
 // function as AudioReviewItem mutator.
 type AudioReviewItemFunc func(context.Context, *ent.AudioReviewItemMutation) (ent.Value, error)
@@ -67,6 +79,18 @@ func (f BoardFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BoardMutation", m)
+}
+
+// The CSTicketFunc type is an adapter to allow the use of ordinary
+// function as CSTicket mutator.
+type CSTicketFunc func(context.Context, *ent.CSTicketMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CSTicketFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CSTicketMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CSTicketMutation", m)
 }
 
 // The EventFunc type is an adapter to allow the use of ordinary
@@ -343,6 +367,18 @@ func (f SeasonFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SeasonMutation", m)
+}
+
+// The SettingsFunc type is an adapter to allow the use of ordinary
+// function as Settings mutator.
+type SettingsFunc func(context.Context, *ent.SettingsMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SettingsFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SettingsMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SettingsMutation", m)
 }
 
 // The UserFunc type is an adapter to allow the use of ordinary
