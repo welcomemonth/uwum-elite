@@ -267,6 +267,56 @@ var (
 			},
 		},
 	}
+	// WaitlistsColumns holds the columns for the "waitlists" table.
+	WaitlistsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "group_id", Type: field.TypeUUID},
+		{Name: "user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "player_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "dance_type", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString},
+		{Name: "institution", Type: field.TypeString, Nullable: true},
+		{Name: "phone", Type: field.TypeString},
+		{Name: "status", Type: field.TypeString, Default: "waiting"},
+		{Name: "position_no", Type: field.TypeInt},
+		{Name: "converted_registration_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "notified_at", Type: field.TypeTime, Nullable: true},
+		{Name: "handled_at", Type: field.TypeTime, Nullable: true},
+	}
+	// WaitlistsTable holds the schema information for the "waitlists" table.
+	WaitlistsTable = &schema.Table{
+		Name:       "waitlists",
+		Columns:    WaitlistsColumns,
+		PrimaryKey: []*schema.Column{WaitlistsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "waitlist_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{WaitlistsColumns[2]},
+			},
+			{
+				Name:    "uq_waitlists_waiting",
+				Unique:  true,
+				Columns: []*schema.Column{WaitlistsColumns[3], WaitlistsColumns[4], WaitlistsColumns[6]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status = 'waiting' AND player_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "idx_waitlists_queue",
+				Unique:  false,
+				Columns: []*schema.Column{WaitlistsColumns[3], WaitlistsColumns[4], WaitlistsColumns[11], WaitlistsColumns[12]},
+			},
+			{
+				Name:    "idx_waitlists_user",
+				Unique:  false,
+				Columns: []*schema.Column{WaitlistsColumns[5]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AdminsTable,
@@ -275,6 +325,7 @@ var (
 		PlayersTable,
 		RegistrationsTable,
 		SeasonsTable,
+		WaitlistsTable,
 	}
 )
 

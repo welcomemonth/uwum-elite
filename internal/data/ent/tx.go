@@ -26,6 +26,8 @@ type Tx struct {
 	Registration *RegistrationClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
+	// Waitlist is the client for interacting with the Waitlist builders.
+	Waitlist *WaitlistClient
 
 	// lazily loaded.
 	client     *Client
@@ -163,6 +165,7 @@ func (tx *Tx) init() {
 	tx.Player = NewPlayerClient(tx.config)
 	tx.Registration = NewRegistrationClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)
+	tx.Waitlist = NewWaitlistClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

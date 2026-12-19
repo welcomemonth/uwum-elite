@@ -18,6 +18,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -84,6 +85,7 @@ func checkColumn(t, c string) error {
 			player.Table:       player.ValidColumn,
 			registration.Table: registration.ValidColumn,
 			season.Table:       season.ValidColumn,
+			waitlist.Table:     waitlist.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

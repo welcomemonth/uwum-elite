@@ -13,6 +13,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -313,4 +314,47 @@ func init() {
 	seasonDescID := seasonMixinFields0[0].Descriptor()
 	// season.DefaultID holds the default value on creation for the id field.
 	season.DefaultID = seasonDescID.Default.(func() uuid.UUID)
+	waitlistMixin := schema.Waitlist{}.Mixin()
+	waitlistMixinFields0 := waitlistMixin[0].Fields()
+	_ = waitlistMixinFields0
+	waitlistMixinFields1 := waitlistMixin[1].Fields()
+	_ = waitlistMixinFields1
+	waitlistFields := schema.Waitlist{}.Fields()
+	_ = waitlistFields
+	// waitlistDescCreatedAt is the schema descriptor for created_at field.
+	waitlistDescCreatedAt := waitlistMixinFields1[0].Descriptor()
+	// waitlist.DefaultCreatedAt holds the default value on creation for the created_at field.
+	waitlist.DefaultCreatedAt = waitlistDescCreatedAt.Default.(func() time.Time)
+	// waitlistDescUpdatedAt is the schema descriptor for updated_at field.
+	waitlistDescUpdatedAt := waitlistMixinFields1[1].Descriptor()
+	// waitlist.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	waitlist.DefaultUpdatedAt = waitlistDescUpdatedAt.Default.(func() time.Time)
+	// waitlist.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	waitlist.UpdateDefaultUpdatedAt = waitlistDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// waitlistDescDanceType is the schema descriptor for dance_type field.
+	waitlistDescDanceType := waitlistFields[4].Descriptor()
+	// waitlist.DanceTypeValidator is a validator for the "dance_type" field. It is called by the builders before save.
+	waitlist.DanceTypeValidator = waitlistDescDanceType.Validators[0].(func(string) error)
+	// waitlistDescName is the schema descriptor for name field.
+	waitlistDescName := waitlistFields[5].Descriptor()
+	// waitlist.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	waitlist.NameValidator = waitlistDescName.Validators[0].(func(string) error)
+	// waitlistDescPhone is the schema descriptor for phone field.
+	waitlistDescPhone := waitlistFields[7].Descriptor()
+	// waitlist.PhoneValidator is a validator for the "phone" field. It is called by the builders before save.
+	waitlist.PhoneValidator = waitlistDescPhone.Validators[0].(func(string) error)
+	// waitlistDescStatus is the schema descriptor for status field.
+	waitlistDescStatus := waitlistFields[8].Descriptor()
+	// waitlist.DefaultStatus holds the default value on creation for the status field.
+	waitlist.DefaultStatus = waitlistDescStatus.Default.(string)
+	// waitlist.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	waitlist.StatusValidator = waitlistDescStatus.Validators[0].(func(string) error)
+	// waitlistDescPositionNo is the schema descriptor for position_no field.
+	waitlistDescPositionNo := waitlistFields[9].Descriptor()
+	// waitlist.PositionNoValidator is a validator for the "position_no" field. It is called by the builders before save.
+	waitlist.PositionNoValidator = waitlistDescPositionNo.Validators[0].(func(int) error)
+	// waitlistDescID is the schema descriptor for id field.
+	waitlistDescID := waitlistMixinFields0[0].Descriptor()
+	// waitlist.DefaultID holds the default value on creation for the id field.
+	waitlist.DefaultID = waitlistDescID.Default.(func() uuid.UUID)
 }

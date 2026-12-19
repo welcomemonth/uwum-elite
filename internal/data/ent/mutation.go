@@ -19,6 +19,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/predicate"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 )
 
 const (
@@ -36,6 +37,7 @@ const (
 	TypePlayer       = "Player"
 	TypeRegistration = "Registration"
 	TypeSeason       = "Season"
+	TypeWaitlist     = "Waitlist"
 )
 
 // AdminMutation represents an operation that mutates the Admin nodes in the graph.
@@ -6499,4 +6501,1245 @@ func (m *SeasonMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *SeasonMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Season edge %s", name)
+}
+
+// WaitlistMutation represents an operation that mutates the Waitlist nodes in the graph.
+type WaitlistMutation struct {
+	config
+	op                        Op
+	typ                       string
+	id                        *uuid.UUID
+	created_at                *time.Time
+	updated_at                *time.Time
+	event_id                  *uuid.UUID
+	group_id                  *uuid.UUID
+	user_id                   *uuid.UUID
+	player_id                 *uuid.UUID
+	dance_type                *string
+	name                      *string
+	institution               *string
+	phone                     *string
+	status                    *string
+	position_no               *int
+	addposition_no            *int
+	converted_registration_id *uuid.UUID
+	notified_at               *time.Time
+	handled_at                *time.Time
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*Waitlist, error)
+	predicates                []predicate.Waitlist
+}
+
+var _ ent.Mutation = (*WaitlistMutation)(nil)
+
+// waitlistOption allows management of the mutation configuration using functional options.
+type waitlistOption func(*WaitlistMutation)
+
+// newWaitlistMutation creates new mutation for the Waitlist entity.
+func newWaitlistMutation(c config, op Op, opts ...waitlistOption) *WaitlistMutation {
+	m := &WaitlistMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWaitlist,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWaitlistID sets the ID field of the mutation.
+func withWaitlistID(id uuid.UUID) waitlistOption {
+	return func(m *WaitlistMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Waitlist
+		)
+		m.oldValue = func(ctx context.Context) (*Waitlist, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Waitlist.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWaitlist sets the old Waitlist of the mutation.
+func withWaitlist(node *Waitlist) waitlistOption {
+	return func(m *WaitlistMutation) {
+		m.oldValue = func(context.Context) (*Waitlist, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WaitlistMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WaitlistMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Waitlist entities.
+func (m *WaitlistMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WaitlistMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WaitlistMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Waitlist.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *WaitlistMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *WaitlistMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *WaitlistMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *WaitlistMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *WaitlistMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *WaitlistMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetEventID sets the "event_id" field.
+func (m *WaitlistMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *WaitlistMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldEventID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *WaitlistMutation) ResetEventID() {
+	m.event_id = nil
+}
+
+// SetGroupID sets the "group_id" field.
+func (m *WaitlistMutation) SetGroupID(u uuid.UUID) {
+	m.group_id = &u
+}
+
+// GroupID returns the value of the "group_id" field in the mutation.
+func (m *WaitlistMutation) GroupID() (r uuid.UUID, exists bool) {
+	v := m.group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupID returns the old "group_id" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldGroupID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupID: %w", err)
+	}
+	return oldValue.GroupID, nil
+}
+
+// ResetGroupID resets all changes to the "group_id" field.
+func (m *WaitlistMutation) ResetGroupID() {
+	m.group_id = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *WaitlistMutation) SetUserID(u uuid.UUID) {
+	m.user_id = &u
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *WaitlistMutation) UserID() (r uuid.UUID, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldUserID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *WaitlistMutation) ClearUserID() {
+	m.user_id = nil
+	m.clearedFields[waitlist.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *WaitlistMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[waitlist.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *WaitlistMutation) ResetUserID() {
+	m.user_id = nil
+	delete(m.clearedFields, waitlist.FieldUserID)
+}
+
+// SetPlayerID sets the "player_id" field.
+func (m *WaitlistMutation) SetPlayerID(u uuid.UUID) {
+	m.player_id = &u
+}
+
+// PlayerID returns the value of the "player_id" field in the mutation.
+func (m *WaitlistMutation) PlayerID() (r uuid.UUID, exists bool) {
+	v := m.player_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlayerID returns the old "player_id" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldPlayerID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlayerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlayerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlayerID: %w", err)
+	}
+	return oldValue.PlayerID, nil
+}
+
+// ClearPlayerID clears the value of the "player_id" field.
+func (m *WaitlistMutation) ClearPlayerID() {
+	m.player_id = nil
+	m.clearedFields[waitlist.FieldPlayerID] = struct{}{}
+}
+
+// PlayerIDCleared returns if the "player_id" field was cleared in this mutation.
+func (m *WaitlistMutation) PlayerIDCleared() bool {
+	_, ok := m.clearedFields[waitlist.FieldPlayerID]
+	return ok
+}
+
+// ResetPlayerID resets all changes to the "player_id" field.
+func (m *WaitlistMutation) ResetPlayerID() {
+	m.player_id = nil
+	delete(m.clearedFields, waitlist.FieldPlayerID)
+}
+
+// SetDanceType sets the "dance_type" field.
+func (m *WaitlistMutation) SetDanceType(s string) {
+	m.dance_type = &s
+}
+
+// DanceType returns the value of the "dance_type" field in the mutation.
+func (m *WaitlistMutation) DanceType() (r string, exists bool) {
+	v := m.dance_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDanceType returns the old "dance_type" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldDanceType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDanceType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDanceType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDanceType: %w", err)
+	}
+	return oldValue.DanceType, nil
+}
+
+// ResetDanceType resets all changes to the "dance_type" field.
+func (m *WaitlistMutation) ResetDanceType() {
+	m.dance_type = nil
+}
+
+// SetName sets the "name" field.
+func (m *WaitlistMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *WaitlistMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *WaitlistMutation) ResetName() {
+	m.name = nil
+}
+
+// SetInstitution sets the "institution" field.
+func (m *WaitlistMutation) SetInstitution(s string) {
+	m.institution = &s
+}
+
+// Institution returns the value of the "institution" field in the mutation.
+func (m *WaitlistMutation) Institution() (r string, exists bool) {
+	v := m.institution
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstitution returns the old "institution" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldInstitution(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstitution is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstitution requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstitution: %w", err)
+	}
+	return oldValue.Institution, nil
+}
+
+// ClearInstitution clears the value of the "institution" field.
+func (m *WaitlistMutation) ClearInstitution() {
+	m.institution = nil
+	m.clearedFields[waitlist.FieldInstitution] = struct{}{}
+}
+
+// InstitutionCleared returns if the "institution" field was cleared in this mutation.
+func (m *WaitlistMutation) InstitutionCleared() bool {
+	_, ok := m.clearedFields[waitlist.FieldInstitution]
+	return ok
+}
+
+// ResetInstitution resets all changes to the "institution" field.
+func (m *WaitlistMutation) ResetInstitution() {
+	m.institution = nil
+	delete(m.clearedFields, waitlist.FieldInstitution)
+}
+
+// SetPhone sets the "phone" field.
+func (m *WaitlistMutation) SetPhone(s string) {
+	m.phone = &s
+}
+
+// Phone returns the value of the "phone" field in the mutation.
+func (m *WaitlistMutation) Phone() (r string, exists bool) {
+	v := m.phone
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPhone returns the old "phone" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldPhone(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPhone is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPhone requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPhone: %w", err)
+	}
+	return oldValue.Phone, nil
+}
+
+// ResetPhone resets all changes to the "phone" field.
+func (m *WaitlistMutation) ResetPhone() {
+	m.phone = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *WaitlistMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *WaitlistMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *WaitlistMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetPositionNo sets the "position_no" field.
+func (m *WaitlistMutation) SetPositionNo(i int) {
+	m.position_no = &i
+	m.addposition_no = nil
+}
+
+// PositionNo returns the value of the "position_no" field in the mutation.
+func (m *WaitlistMutation) PositionNo() (r int, exists bool) {
+	v := m.position_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPositionNo returns the old "position_no" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldPositionNo(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPositionNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPositionNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPositionNo: %w", err)
+	}
+	return oldValue.PositionNo, nil
+}
+
+// AddPositionNo adds i to the "position_no" field.
+func (m *WaitlistMutation) AddPositionNo(i int) {
+	if m.addposition_no != nil {
+		*m.addposition_no += i
+	} else {
+		m.addposition_no = &i
+	}
+}
+
+// AddedPositionNo returns the value that was added to the "position_no" field in this mutation.
+func (m *WaitlistMutation) AddedPositionNo() (r int, exists bool) {
+	v := m.addposition_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPositionNo resets all changes to the "position_no" field.
+func (m *WaitlistMutation) ResetPositionNo() {
+	m.position_no = nil
+	m.addposition_no = nil
+}
+
+// SetConvertedRegistrationID sets the "converted_registration_id" field.
+func (m *WaitlistMutation) SetConvertedRegistrationID(u uuid.UUID) {
+	m.converted_registration_id = &u
+}
+
+// ConvertedRegistrationID returns the value of the "converted_registration_id" field in the mutation.
+func (m *WaitlistMutation) ConvertedRegistrationID() (r uuid.UUID, exists bool) {
+	v := m.converted_registration_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConvertedRegistrationID returns the old "converted_registration_id" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldConvertedRegistrationID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConvertedRegistrationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConvertedRegistrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConvertedRegistrationID: %w", err)
+	}
+	return oldValue.ConvertedRegistrationID, nil
+}
+
+// ClearConvertedRegistrationID clears the value of the "converted_registration_id" field.
+func (m *WaitlistMutation) ClearConvertedRegistrationID() {
+	m.converted_registration_id = nil
+	m.clearedFields[waitlist.FieldConvertedRegistrationID] = struct{}{}
+}
+
+// ConvertedRegistrationIDCleared returns if the "converted_registration_id" field was cleared in this mutation.
+func (m *WaitlistMutation) ConvertedRegistrationIDCleared() bool {
+	_, ok := m.clearedFields[waitlist.FieldConvertedRegistrationID]
+	return ok
+}
+
+// ResetConvertedRegistrationID resets all changes to the "converted_registration_id" field.
+func (m *WaitlistMutation) ResetConvertedRegistrationID() {
+	m.converted_registration_id = nil
+	delete(m.clearedFields, waitlist.FieldConvertedRegistrationID)
+}
+
+// SetNotifiedAt sets the "notified_at" field.
+func (m *WaitlistMutation) SetNotifiedAt(t time.Time) {
+	m.notified_at = &t
+}
+
+// NotifiedAt returns the value of the "notified_at" field in the mutation.
+func (m *WaitlistMutation) NotifiedAt() (r time.Time, exists bool) {
+	v := m.notified_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNotifiedAt returns the old "notified_at" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldNotifiedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNotifiedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNotifiedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNotifiedAt: %w", err)
+	}
+	return oldValue.NotifiedAt, nil
+}
+
+// ClearNotifiedAt clears the value of the "notified_at" field.
+func (m *WaitlistMutation) ClearNotifiedAt() {
+	m.notified_at = nil
+	m.clearedFields[waitlist.FieldNotifiedAt] = struct{}{}
+}
+
+// NotifiedAtCleared returns if the "notified_at" field was cleared in this mutation.
+func (m *WaitlistMutation) NotifiedAtCleared() bool {
+	_, ok := m.clearedFields[waitlist.FieldNotifiedAt]
+	return ok
+}
+
+// ResetNotifiedAt resets all changes to the "notified_at" field.
+func (m *WaitlistMutation) ResetNotifiedAt() {
+	m.notified_at = nil
+	delete(m.clearedFields, waitlist.FieldNotifiedAt)
+}
+
+// SetHandledAt sets the "handled_at" field.
+func (m *WaitlistMutation) SetHandledAt(t time.Time) {
+	m.handled_at = &t
+}
+
+// HandledAt returns the value of the "handled_at" field in the mutation.
+func (m *WaitlistMutation) HandledAt() (r time.Time, exists bool) {
+	v := m.handled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHandledAt returns the old "handled_at" field's value of the Waitlist entity.
+// If the Waitlist object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WaitlistMutation) OldHandledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHandledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHandledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHandledAt: %w", err)
+	}
+	return oldValue.HandledAt, nil
+}
+
+// ClearHandledAt clears the value of the "handled_at" field.
+func (m *WaitlistMutation) ClearHandledAt() {
+	m.handled_at = nil
+	m.clearedFields[waitlist.FieldHandledAt] = struct{}{}
+}
+
+// HandledAtCleared returns if the "handled_at" field was cleared in this mutation.
+func (m *WaitlistMutation) HandledAtCleared() bool {
+	_, ok := m.clearedFields[waitlist.FieldHandledAt]
+	return ok
+}
+
+// ResetHandledAt resets all changes to the "handled_at" field.
+func (m *WaitlistMutation) ResetHandledAt() {
+	m.handled_at = nil
+	delete(m.clearedFields, waitlist.FieldHandledAt)
+}
+
+// Where appends a list predicates to the WaitlistMutation builder.
+func (m *WaitlistMutation) Where(ps ...predicate.Waitlist) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WaitlistMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WaitlistMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Waitlist, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WaitlistMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WaitlistMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Waitlist).
+func (m *WaitlistMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WaitlistMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.created_at != nil {
+		fields = append(fields, waitlist.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, waitlist.FieldUpdatedAt)
+	}
+	if m.event_id != nil {
+		fields = append(fields, waitlist.FieldEventID)
+	}
+	if m.group_id != nil {
+		fields = append(fields, waitlist.FieldGroupID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, waitlist.FieldUserID)
+	}
+	if m.player_id != nil {
+		fields = append(fields, waitlist.FieldPlayerID)
+	}
+	if m.dance_type != nil {
+		fields = append(fields, waitlist.FieldDanceType)
+	}
+	if m.name != nil {
+		fields = append(fields, waitlist.FieldName)
+	}
+	if m.institution != nil {
+		fields = append(fields, waitlist.FieldInstitution)
+	}
+	if m.phone != nil {
+		fields = append(fields, waitlist.FieldPhone)
+	}
+	if m.status != nil {
+		fields = append(fields, waitlist.FieldStatus)
+	}
+	if m.position_no != nil {
+		fields = append(fields, waitlist.FieldPositionNo)
+	}
+	if m.converted_registration_id != nil {
+		fields = append(fields, waitlist.FieldConvertedRegistrationID)
+	}
+	if m.notified_at != nil {
+		fields = append(fields, waitlist.FieldNotifiedAt)
+	}
+	if m.handled_at != nil {
+		fields = append(fields, waitlist.FieldHandledAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WaitlistMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case waitlist.FieldCreatedAt:
+		return m.CreatedAt()
+	case waitlist.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case waitlist.FieldEventID:
+		return m.EventID()
+	case waitlist.FieldGroupID:
+		return m.GroupID()
+	case waitlist.FieldUserID:
+		return m.UserID()
+	case waitlist.FieldPlayerID:
+		return m.PlayerID()
+	case waitlist.FieldDanceType:
+		return m.DanceType()
+	case waitlist.FieldName:
+		return m.Name()
+	case waitlist.FieldInstitution:
+		return m.Institution()
+	case waitlist.FieldPhone:
+		return m.Phone()
+	case waitlist.FieldStatus:
+		return m.Status()
+	case waitlist.FieldPositionNo:
+		return m.PositionNo()
+	case waitlist.FieldConvertedRegistrationID:
+		return m.ConvertedRegistrationID()
+	case waitlist.FieldNotifiedAt:
+		return m.NotifiedAt()
+	case waitlist.FieldHandledAt:
+		return m.HandledAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WaitlistMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case waitlist.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case waitlist.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case waitlist.FieldEventID:
+		return m.OldEventID(ctx)
+	case waitlist.FieldGroupID:
+		return m.OldGroupID(ctx)
+	case waitlist.FieldUserID:
+		return m.OldUserID(ctx)
+	case waitlist.FieldPlayerID:
+		return m.OldPlayerID(ctx)
+	case waitlist.FieldDanceType:
+		return m.OldDanceType(ctx)
+	case waitlist.FieldName:
+		return m.OldName(ctx)
+	case waitlist.FieldInstitution:
+		return m.OldInstitution(ctx)
+	case waitlist.FieldPhone:
+		return m.OldPhone(ctx)
+	case waitlist.FieldStatus:
+		return m.OldStatus(ctx)
+	case waitlist.FieldPositionNo:
+		return m.OldPositionNo(ctx)
+	case waitlist.FieldConvertedRegistrationID:
+		return m.OldConvertedRegistrationID(ctx)
+	case waitlist.FieldNotifiedAt:
+		return m.OldNotifiedAt(ctx)
+	case waitlist.FieldHandledAt:
+		return m.OldHandledAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Waitlist field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WaitlistMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case waitlist.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case waitlist.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case waitlist.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case waitlist.FieldGroupID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupID(v)
+		return nil
+	case waitlist.FieldUserID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case waitlist.FieldPlayerID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlayerID(v)
+		return nil
+	case waitlist.FieldDanceType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDanceType(v)
+		return nil
+	case waitlist.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case waitlist.FieldInstitution:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstitution(v)
+		return nil
+	case waitlist.FieldPhone:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPhone(v)
+		return nil
+	case waitlist.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case waitlist.FieldPositionNo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPositionNo(v)
+		return nil
+	case waitlist.FieldConvertedRegistrationID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConvertedRegistrationID(v)
+		return nil
+	case waitlist.FieldNotifiedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNotifiedAt(v)
+		return nil
+	case waitlist.FieldHandledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHandledAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Waitlist field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WaitlistMutation) AddedFields() []string {
+	var fields []string
+	if m.addposition_no != nil {
+		fields = append(fields, waitlist.FieldPositionNo)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WaitlistMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case waitlist.FieldPositionNo:
+		return m.AddedPositionNo()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WaitlistMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case waitlist.FieldPositionNo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPositionNo(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Waitlist numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WaitlistMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(waitlist.FieldUserID) {
+		fields = append(fields, waitlist.FieldUserID)
+	}
+	if m.FieldCleared(waitlist.FieldPlayerID) {
+		fields = append(fields, waitlist.FieldPlayerID)
+	}
+	if m.FieldCleared(waitlist.FieldInstitution) {
+		fields = append(fields, waitlist.FieldInstitution)
+	}
+	if m.FieldCleared(waitlist.FieldConvertedRegistrationID) {
+		fields = append(fields, waitlist.FieldConvertedRegistrationID)
+	}
+	if m.FieldCleared(waitlist.FieldNotifiedAt) {
+		fields = append(fields, waitlist.FieldNotifiedAt)
+	}
+	if m.FieldCleared(waitlist.FieldHandledAt) {
+		fields = append(fields, waitlist.FieldHandledAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WaitlistMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WaitlistMutation) ClearField(name string) error {
+	switch name {
+	case waitlist.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case waitlist.FieldPlayerID:
+		m.ClearPlayerID()
+		return nil
+	case waitlist.FieldInstitution:
+		m.ClearInstitution()
+		return nil
+	case waitlist.FieldConvertedRegistrationID:
+		m.ClearConvertedRegistrationID()
+		return nil
+	case waitlist.FieldNotifiedAt:
+		m.ClearNotifiedAt()
+		return nil
+	case waitlist.FieldHandledAt:
+		m.ClearHandledAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Waitlist nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WaitlistMutation) ResetField(name string) error {
+	switch name {
+	case waitlist.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case waitlist.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case waitlist.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case waitlist.FieldGroupID:
+		m.ResetGroupID()
+		return nil
+	case waitlist.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case waitlist.FieldPlayerID:
+		m.ResetPlayerID()
+		return nil
+	case waitlist.FieldDanceType:
+		m.ResetDanceType()
+		return nil
+	case waitlist.FieldName:
+		m.ResetName()
+		return nil
+	case waitlist.FieldInstitution:
+		m.ResetInstitution()
+		return nil
+	case waitlist.FieldPhone:
+		m.ResetPhone()
+		return nil
+	case waitlist.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case waitlist.FieldPositionNo:
+		m.ResetPositionNo()
+		return nil
+	case waitlist.FieldConvertedRegistrationID:
+		m.ResetConvertedRegistrationID()
+		return nil
+	case waitlist.FieldNotifiedAt:
+		m.ResetNotifiedAt()
+		return nil
+	case waitlist.FieldHandledAt:
+		m.ResetHandledAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Waitlist field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WaitlistMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WaitlistMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WaitlistMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WaitlistMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WaitlistMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WaitlistMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WaitlistMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown Waitlist unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WaitlistMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown Waitlist edge %s", name)
 }

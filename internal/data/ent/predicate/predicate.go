@@ -23,3 +23,6 @@ type Registration func(*sql.Selector)
 
 // Season is the predicate function for season builders.
 type Season func(*sql.Selector)
+
+// Waitlist is the predicate function for waitlist builders.
+type Waitlist func(*sql.Selector)

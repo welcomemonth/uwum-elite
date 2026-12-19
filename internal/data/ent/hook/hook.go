@@ -81,6 +81,18 @@ func (f SeasonFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SeasonMutation", m)
 }
 
+// The WaitlistFunc type is an adapter to allow the use of ordinary
+// function as Waitlist mutator.
+type WaitlistFunc func(context.Context, *ent.WaitlistMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WaitlistFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WaitlistMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WaitlistMutation", m)
+}
+
 // Condition is a hook condition function.
 type Condition func(context.Context, ent.Mutation) bool
 

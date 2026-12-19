@@ -21,6 +21,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 
 	stdsql "database/sql"
 )
@@ -42,6 +43,8 @@ type Client struct {
 	Registration *RegistrationClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
+	// Waitlist is the client for interacting with the Waitlist builders.
+	Waitlist *WaitlistClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -59,6 +62,7 @@ func (c *Client) init() {
 	c.Player = NewPlayerClient(c.config)
 	c.Registration = NewRegistrationClient(c.config)
 	c.Season = NewSeasonClient(c.config)
+	c.Waitlist = NewWaitlistClient(c.config)
 }
 
 type (
@@ -157,6 +161,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Player:       NewPlayerClient(cfg),
 		Registration: NewRegistrationClient(cfg),
 		Season:       NewSeasonClient(cfg),
+		Waitlist:     NewWaitlistClient(cfg),
 	}, nil
 }
 
@@ -182,6 +187,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Player:       NewPlayerClient(cfg),
 		Registration: NewRegistrationClient(cfg),
 		Season:       NewSeasonClient(cfg),
+		Waitlist:     NewWaitlistClient(cfg),
 	}, nil
 }
 
@@ -211,7 +217,7 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Admin, c.Event, c.EventGroup, c.Player, c.Registration, c.Season,
+		c.Admin, c.Event, c.EventGroup, c.Player, c.Registration, c.Season, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -221,7 +227,7 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Admin, c.Event, c.EventGroup, c.Player, c.Registration, c.Season,
+		c.Admin, c.Event, c.EventGroup, c.Player, c.Registration, c.Season, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -242,6 +248,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Registration.mutate(ctx, m)
 	case *SeasonMutation:
 		return c.Season.mutate(ctx, m)
+	case *WaitlistMutation:
+		return c.Waitlist.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -1045,13 +1053,147 @@ func (c *SeasonClient) mutate(ctx context.Context, m *SeasonMutation) (Value, er
 	}
 }
 
+// WaitlistClient is a client for the Waitlist schema.
+type WaitlistClient struct {
+	config
+}
+
+// NewWaitlistClient returns a client for the Waitlist from the given config.
+func NewWaitlistClient(c config) *WaitlistClient {
+	return &WaitlistClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `waitlist.Hooks(f(g(h())))`.
+func (c *WaitlistClient) Use(hooks ...Hook) {
+	c.hooks.Waitlist = append(c.hooks.Waitlist, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `waitlist.Intercept(f(g(h())))`.
+func (c *WaitlistClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Waitlist = append(c.inters.Waitlist, interceptors...)
+}
+
+// Create returns a builder for creating a Waitlist entity.
+func (c *WaitlistClient) Create() *WaitlistCreate {
+	mutation := newWaitlistMutation(c.config, OpCreate)
+	return &WaitlistCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Waitlist entities.
+func (c *WaitlistClient) CreateBulk(builders ...*WaitlistCreate) *WaitlistCreateBulk {
+	return &WaitlistCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WaitlistClient) MapCreateBulk(slice any, setFunc func(*WaitlistCreate, int)) *WaitlistCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WaitlistCreateBulk{err: fmt.Errorf("calling to WaitlistClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WaitlistCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WaitlistCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Waitlist.
+func (c *WaitlistClient) Update() *WaitlistUpdate {
+	mutation := newWaitlistMutation(c.config, OpUpdate)
+	return &WaitlistUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WaitlistClient) UpdateOne(_m *Waitlist) *WaitlistUpdateOne {
+	mutation := newWaitlistMutation(c.config, OpUpdateOne, withWaitlist(_m))
+	return &WaitlistUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WaitlistClient) UpdateOneID(id uuid.UUID) *WaitlistUpdateOne {
+	mutation := newWaitlistMutation(c.config, OpUpdateOne, withWaitlistID(id))
+	return &WaitlistUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Waitlist.
+func (c *WaitlistClient) Delete() *WaitlistDelete {
+	mutation := newWaitlistMutation(c.config, OpDelete)
+	return &WaitlistDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WaitlistClient) DeleteOne(_m *Waitlist) *WaitlistDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WaitlistClient) DeleteOneID(id uuid.UUID) *WaitlistDeleteOne {
+	builder := c.Delete().Where(waitlist.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WaitlistDeleteOne{builder}
+}
+
+// Query returns a query builder for Waitlist.
+func (c *WaitlistClient) Query() *WaitlistQuery {
+	return &WaitlistQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWaitlist},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Waitlist entity by its id.
+func (c *WaitlistClient) Get(ctx context.Context, id uuid.UUID) (*Waitlist, error) {
+	return c.Query().Where(waitlist.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WaitlistClient) GetX(ctx context.Context, id uuid.UUID) *Waitlist {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *WaitlistClient) Hooks() []Hook {
+	return c.hooks.Waitlist
+}
+
+// Interceptors returns the client interceptors.
+func (c *WaitlistClient) Interceptors() []Interceptor {
+	return c.inters.Waitlist
+}
+
+func (c *WaitlistClient) mutate(ctx context.Context, m *WaitlistMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WaitlistCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WaitlistUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WaitlistUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WaitlistDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Waitlist mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Admin, Event, EventGroup, Player, Registration, Season []ent.Hook
+		Admin, Event, EventGroup, Player, Registration, Season, Waitlist []ent.Hook
 	}
 	inters struct {
-		Admin, Event, EventGroup, Player, Registration, Season []ent.Interceptor
+		Admin, Event, EventGroup, Player, Registration, Season,
+		Waitlist []ent.Interceptor
 	}
 )
 
