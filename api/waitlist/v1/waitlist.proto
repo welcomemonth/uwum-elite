@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package waitlist.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/waitlist/v1;waitlistv1";
+option java_multiple_files = true;
+option java_package = "api.waitlist.v1";
+
+// Waitlist 是候补队列记录。
+message Waitlist {
+  string id = 1;
+  string event_id = 2;
+  string group_id = 3;
+  // user_id 为提交候补的微信用户，人工登记可为空
+  string user_id = 4;
+  // player_id 为空表示无证件号的极端登记
+  string player_id = 5;
+  // dance_type 是组别舞种快照
+  string dance_type = 6;
+  string name = 7;
+  string institution = 8;
+  string phone = 9;
+  // status 取值：waiting / notified / converted / given_up / removed
+  string status = 10;
+  // position_no 是队列序号（同赛事同报名单元内递增）
+  int32 position_no = 11;
+  string converted_registration_id = 12;
+  google.protobuf.Timestamp notified_at = 13;
+  google.protobuf.Timestamp handled_at = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+}
+
+message WaitlistSet {
+  repeated Waitlist waitlists = 1;
+  string next_page_token = 2;
+}
+
+message ListWaitlistsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：event_id、group_id、status、dance_type、player_id、user_id、created_at
+  string filter = 3;
+  // order_by 支持字段：position_no、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetWaitlistRequest {
+  string id = 1;
+}
+
+message CreateWaitlistRequest {
+  string event_id = 1;
+  string group_id = 2;
+  string user_id = 3;
+  string player_id = 4;
+  string name = 5;
+  string institution = 6;
+  string phone = 7;
+}
+
+message NotifyWaitlistRequest {
+  string id = 1;
+}
+
+message RemoveWaitlistRequest {
+  string id = 1;
+}
+
+message GiveUpWaitlistRequest {
+  string id = 1;
+}
+
+// ConvertWaitlistRequest 将候补转为正式报名（关联已创建的报名单）。
+message ConvertWaitlistRequest {
+  string id = 1;
+  string registration_id = 2;
+}
+
+// WaitlistService 是候补领域契约，不带 HTTP 注解。
+service WaitlistService {
+  rpc ListWaitlists(ListWaitlistsRequest) returns (WaitlistSet) {}
+  rpc GetWaitlist(GetWaitlistRequest) returns (Waitlist) {}
+  rpc CreateWaitlist(CreateWaitlistRequest) returns (Waitlist) {}
+  rpc NotifyWaitlist(NotifyWaitlistRequest) returns (Waitlist) {}
+  rpc RemoveWaitlist(RemoveWaitlistRequest) returns (Waitlist) {}
+  rpc GiveUpWaitlist(GiveUpWaitlistRequest) returns (Waitlist) {}
+  rpc ConvertWaitlist(ConvertWaitlistRequest) returns (Waitlist) {}
+}

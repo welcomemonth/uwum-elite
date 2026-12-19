@@ -1467,5 +1467,239 @@ export type seasonv1_ArchiveSeasonRequest = {
   id: string | undefined;
 };
 
+// WaitlistService 是后台候补管理的 BFF，只声明 HTTP 绑定。
+export interface WaitlistService {
+  ListWaitlists(request: waitlistv1_ListWaitlistsRequest): Promise<waitlistv1_WaitlistSet>;
+  GetWaitlist(request: waitlistv1_GetWaitlistRequest): Promise<waitlistv1_Waitlist>;
+  CreateWaitlist(request: waitlistv1_CreateWaitlistRequest): Promise<waitlistv1_Waitlist>;
+  NotifyWaitlist(request: waitlistv1_NotifyWaitlistRequest): Promise<waitlistv1_Waitlist>;
+  RemoveWaitlist(request: waitlistv1_RemoveWaitlistRequest): Promise<waitlistv1_Waitlist>;
+  GiveUpWaitlist(request: waitlistv1_GiveUpWaitlistRequest): Promise<waitlistv1_Waitlist>;
+  ConvertWaitlist(request: waitlistv1_ConvertWaitlistRequest): Promise<waitlistv1_Waitlist>;
+}
+
+export function createWaitlistServiceClient(
+  handler: RequestHandler
+): WaitlistService {
+  return {
+    ListWaitlists(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/waitlists`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "WaitlistService",
+        method: "ListWaitlists",
+      }) as Promise<waitlistv1_WaitlistSet>;
+    },
+    GetWaitlist(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/waitlists/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "WaitlistService",
+        method: "GetWaitlist",
+      }) as Promise<waitlistv1_Waitlist>;
+    },
+    CreateWaitlist(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/waitlists`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "WaitlistService",
+        method: "CreateWaitlist",
+      }) as Promise<waitlistv1_Waitlist>;
+    },
+    NotifyWaitlist(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/waitlists/${request.id}/notify`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "WaitlistService",
+        method: "NotifyWaitlist",
+      }) as Promise<waitlistv1_Waitlist>;
+    },
+    RemoveWaitlist(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/waitlists/${request.id}/remove`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "WaitlistService",
+        method: "RemoveWaitlist",
+      }) as Promise<waitlistv1_Waitlist>;
+    },
+    GiveUpWaitlist(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/waitlists/${request.id}/give-up`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "WaitlistService",
+        method: "GiveUpWaitlist",
+      }) as Promise<waitlistv1_Waitlist>;
+    },
+    ConvertWaitlist(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/waitlists/${request.id}/convert`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "WaitlistService",
+        method: "ConvertWaitlist",
+      }) as Promise<waitlistv1_Waitlist>;
+    },
+  };
+}
+export type waitlistv1_ListWaitlistsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：event_id、group_id、status、dance_type、player_id、user_id、created_at
+  filter: string | undefined;
+  // order_by 支持字段：position_no、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type waitlistv1_WaitlistSet = {
+  waitlists: waitlistv1_Waitlist[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// Waitlist 是候补队列记录。
+export type waitlistv1_Waitlist = {
+  id: string | undefined;
+  eventId: string | undefined;
+  groupId: string | undefined;
+  // user_id 为提交候补的微信用户，人工登记可为空
+  userId: string | undefined;
+  // player_id 为空表示无证件号的极端登记
+  playerId: string | undefined;
+  // dance_type 是组别舞种快照
+  danceType: string | undefined;
+  name: string | undefined;
+  institution: string | undefined;
+  phone: string | undefined;
+  // status 取值：waiting / notified / converted / given_up / removed
+  status: string | undefined;
+  // position_no 是队列序号（同赛事同报名单元内递增）
+  positionNo: number | undefined;
+  convertedRegistrationId: string | undefined;
+  notifiedAt: wellKnownTimestamp | undefined;
+  handledAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type waitlistv1_GetWaitlistRequest = {
+  id: string | undefined;
+};
+
+export type waitlistv1_CreateWaitlistRequest = {
+  eventId: string | undefined;
+  groupId: string | undefined;
+  userId: string | undefined;
+  playerId: string | undefined;
+  name: string | undefined;
+  institution: string | undefined;
+  phone: string | undefined;
+};
+
+export type waitlistv1_NotifyWaitlistRequest = {
+  id: string | undefined;
+};
+
+export type waitlistv1_RemoveWaitlistRequest = {
+  id: string | undefined;
+};
+
+export type waitlistv1_GiveUpWaitlistRequest = {
+  id: string | undefined;
+};
+
+// ConvertWaitlistRequest 将候补转为正式报名（关联已创建的报名单）。
+export type waitlistv1_ConvertWaitlistRequest = {
+  id: string | undefined;
+  registrationId: string | undefined;
+};
+
 
 // @@protoc_insertion_point(typescript-http-eof)

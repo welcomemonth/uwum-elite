@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "waitlist/v1/waitlist.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// WaitlistService 是后台候补管理的 BFF，只声明 HTTP 绑定。
+service WaitlistService {
+  rpc ListWaitlists (waitlist.v1.ListWaitlistsRequest) returns (waitlist.v1.WaitlistSet) {
+    option (google.api.http) = {
+      get: "/v1/waitlists"
+    };
+  }
+
+  rpc GetWaitlist (waitlist.v1.GetWaitlistRequest) returns (waitlist.v1.Waitlist) {
+    option (google.api.http) = {
+      get: "/v1/waitlists/{id}"
+    };
+  }
+
+  rpc CreateWaitlist (waitlist.v1.CreateWaitlistRequest) returns (waitlist.v1.Waitlist) {
+    option (google.api.http) = {
+      post: "/v1/waitlists"
+      body: "*"
+    };
+  }
+
+  rpc NotifyWaitlist (waitlist.v1.NotifyWaitlistRequest) returns (waitlist.v1.Waitlist) {
+    option (google.api.http) = {
+      post: "/v1/waitlists/{id}/notify"
+      body: "*"
+    };
+  }
+
+  rpc RemoveWaitlist (waitlist.v1.RemoveWaitlistRequest) returns (waitlist.v1.Waitlist) {
+    option (google.api.http) = {
+      post: "/v1/waitlists/{id}/remove"
+      body: "*"
+    };
+  }
+
+  rpc GiveUpWaitlist (waitlist.v1.GiveUpWaitlistRequest) returns (waitlist.v1.Waitlist) {
+    option (google.api.http) = {
+      post: "/v1/waitlists/{id}/give-up"
+      body: "*"
+    };
+  }
+
+  rpc ConvertWaitlist (waitlist.v1.ConvertWaitlistRequest) returns (waitlist.v1.Waitlist) {
+    option (google.api.http) = {
+      post: "/v1/waitlists/{id}/convert"
+      body: "*"
+    };
+  }
+}

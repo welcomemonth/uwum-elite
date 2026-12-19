@@ -912,6 +912,169 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/season.v1.Season'
+    /v1/waitlists:
+        get:
+            tags:
+                - WaitlistService
+            operationId: WaitlistService_ListWaitlists
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：event_id、group_id、status、dance_type、player_id、user_id、created_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：position_no、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/waitlist.v1.WaitlistSet'
+        post:
+            tags:
+                - WaitlistService
+            operationId: WaitlistService_CreateWaitlist
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/waitlist.v1.CreateWaitlistRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/waitlist.v1.Waitlist'
+    /v1/waitlists/{id}:
+        get:
+            tags:
+                - WaitlistService
+            operationId: WaitlistService_GetWaitlist
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/waitlist.v1.Waitlist'
+    /v1/waitlists/{id}/convert:
+        post:
+            tags:
+                - WaitlistService
+            operationId: WaitlistService_ConvertWaitlist
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/waitlist.v1.ConvertWaitlistRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/waitlist.v1.Waitlist'
+    /v1/waitlists/{id}/give-up:
+        post:
+            tags:
+                - WaitlistService
+            operationId: WaitlistService_GiveUpWaitlist
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/waitlist.v1.GiveUpWaitlistRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/waitlist.v1.Waitlist'
+    /v1/waitlists/{id}/notify:
+        post:
+            tags:
+                - WaitlistService
+            operationId: WaitlistService_NotifyWaitlist
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/waitlist.v1.NotifyWaitlistRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/waitlist.v1.Waitlist'
+    /v1/waitlists/{id}/remove:
+        post:
+            tags:
+                - WaitlistService
+            operationId: WaitlistService_RemoveWaitlist
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/waitlist.v1.RemoveWaitlistRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/waitlist.v1.Waitlist'
 components:
     schemas:
         admin.v1.Admin:
@@ -1420,6 +1583,101 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        waitlist.v1.ConvertWaitlistRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                registrationId:
+                    type: string
+            description: ConvertWaitlistRequest 将候补转为正式报名（关联已创建的报名单）。
+        waitlist.v1.CreateWaitlistRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                groupId:
+                    type: string
+                userId:
+                    type: string
+                playerId:
+                    type: string
+                name:
+                    type: string
+                institution:
+                    type: string
+                phone:
+                    type: string
+        waitlist.v1.GiveUpWaitlistRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        waitlist.v1.NotifyWaitlistRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        waitlist.v1.RemoveWaitlistRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        waitlist.v1.Waitlist:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                groupId:
+                    type: string
+                userId:
+                    type: string
+                    description: user_id 为提交候补的微信用户，人工登记可为空
+                playerId:
+                    type: string
+                    description: player_id 为空表示无证件号的极端登记
+                danceType:
+                    type: string
+                    description: dance_type 是组别舞种快照
+                name:
+                    type: string
+                institution:
+                    type: string
+                phone:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：waiting / notified / converted / given_up / removed
+                positionNo:
+                    type: integer
+                    description: position_no 是队列序号（同赛事同报名单元内递增）
+                    format: int32
+                convertedRegistrationId:
+                    type: string
+                notifiedAt:
+                    type: string
+                    format: date-time
+                handledAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Waitlist 是候补队列记录。
+        waitlist.v1.WaitlistSet:
+            type: object
+            properties:
+                waitlists:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/waitlist.v1.Waitlist'
+                nextPageToken:
+                    type: string
 tags:
     - name: AdminService
       description: AdminService is the admin service definition.
@@ -1433,3 +1691,5 @@ tags:
       description: RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
     - name: SeasonService
       description: SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
+    - name: WaitlistService
+      description: WaitlistService 是后台候补管理的 BFF，只声明 HTTP 绑定。

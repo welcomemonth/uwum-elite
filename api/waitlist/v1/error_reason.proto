@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package waitlist.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/waitlist/v1;waitlistv1";
+option java_multiple_files = true;
+option java_package = "api.waitlist.v1";
+
+// ErrorReason 是候补域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 候补记录不存在
+  WAITLIST_NOT_FOUND = 1;
+  // 候补 ID 不是合法 UUID
+  INVALID_WAITLIST_ID = 2;
+  // 候补字段校验失败
+  INVALID_WAITLIST_PARAMETER = 3;
+  // 同一选手在同一报名单元已有等待中的候补
+  WAITLIST_ALREADY_EXISTS = 4;
+  // 当前候补状态不允许执行该操作
+  INVALID_WAITLIST_STATUS = 5;
+}
