@@ -205,6 +205,17 @@ func (uc *UserUsecase) ResolveWechatIdentity(ctx context.Context, input *WechatI
 	return uc.repo.ResolveWechatIdentity(ctx, &normalized, time.Now().UTC())
 }
 
+// ResolveOfficialAccountIdentity 以公众号子身份（app_type=official_account）
+// 执行统一身份解析：按 (app_id, openid) 幂等复用，未命中时按 unionid 合并或新建主用户。
+func (uc *UserUsecase) ResolveOfficialAccountIdentity(ctx context.Context, input *WechatIdentityInput) (*ResolveResult, error) {
+	if input == nil {
+		return nil, invalidUserParam("微信身份信息不能为空")
+	}
+	normalized := *input
+	normalized.AppType = AppTypeOfficialAccount
+	return uc.ResolveWechatIdentity(ctx, &normalized)
+}
+
 // WechatLogin 小程序静默登录：用 code 换取微信会话并解析用户身份。
 func (uc *UserUsecase) WechatLogin(ctx context.Context, code string, nickname, avatarURL *string) (*ResolveResult, error) {
 	code = strings.TrimSpace(code)
