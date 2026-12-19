@@ -54,6 +54,10 @@ type Tx struct {
 	RegistrationMaterial *RegistrationMaterialClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
+	// User is the client for interacting with the User builders.
+	User *UserClient
+	// UserWechatIdentity is the client for interacting with the UserWechatIdentity builders.
+	UserWechatIdentity *UserWechatIdentityClient
 	// Waitlist is the client for interacting with the Waitlist builders.
 	Waitlist *WaitlistClient
 
@@ -207,6 +211,8 @@ func (tx *Tx) init() {
 	tx.RegistrationForm = NewRegistrationFormClient(tx.config)
 	tx.RegistrationMaterial = NewRegistrationMaterialClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)
+	tx.User = NewUserClient(tx.config)
+	tx.UserWechatIdentity = NewUserWechatIdentityClient(tx.config)
 	tx.Waitlist = NewWaitlistClient(tx.config)
 }
 

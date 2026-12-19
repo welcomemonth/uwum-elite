@@ -35,6 +35,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/user"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 
 	stdsql "database/sql"
@@ -85,6 +87,10 @@ type Client struct {
 	RegistrationMaterial *RegistrationMaterialClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
+	// User is the client for interacting with the User builders.
+	User *UserClient
+	// UserWechatIdentity is the client for interacting with the UserWechatIdentity builders.
+	UserWechatIdentity *UserWechatIdentityClient
 	// Waitlist is the client for interacting with the Waitlist builders.
 	Waitlist *WaitlistClient
 }
@@ -118,6 +124,8 @@ func (c *Client) init() {
 	c.RegistrationForm = NewRegistrationFormClient(c.config)
 	c.RegistrationMaterial = NewRegistrationMaterialClient(c.config)
 	c.Season = NewSeasonClient(c.config)
+	c.User = NewUserClient(c.config)
+	c.UserWechatIdentity = NewUserWechatIdentityClient(c.config)
 	c.Waitlist = NewWaitlistClient(c.config)
 }
 
@@ -231,6 +239,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RegistrationForm:     NewRegistrationFormClient(cfg),
 		RegistrationMaterial: NewRegistrationMaterialClient(cfg),
 		Season:               NewSeasonClient(cfg),
+		User:                 NewUserClient(cfg),
+		UserWechatIdentity:   NewUserWechatIdentityClient(cfg),
 		Waitlist:             NewWaitlistClient(cfg),
 	}, nil
 }
@@ -271,6 +281,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RegistrationForm:     NewRegistrationFormClient(cfg),
 		RegistrationMaterial: NewRegistrationMaterialClient(cfg),
 		Season:               NewSeasonClient(cfg),
+		User:                 NewUserClient(cfg),
+		UserWechatIdentity:   NewUserWechatIdentityClient(cfg),
 		Waitlist:             NewWaitlistClient(cfg),
 	}, nil
 }
@@ -305,7 +317,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.EventGroup, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
 		c.MaterialContact, c.Order, c.OrderItem, c.Payment, c.Player, c.PublicLink,
 		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
-		c.Season, c.Waitlist,
+		c.Season, c.User, c.UserWechatIdentity, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -319,7 +331,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.EventGroup, c.LotteryEntry, c.LotteryGroup, c.LotterySession,
 		c.MaterialContact, c.Order, c.OrderItem, c.Payment, c.Player, c.PublicLink,
 		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
-		c.Season, c.Waitlist,
+		c.Season, c.User, c.UserWechatIdentity, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -368,6 +380,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RegistrationMaterial.mutate(ctx, m)
 	case *SeasonMutation:
 		return c.Season.mutate(ctx, m)
+	case *UserMutation:
+		return c.User.mutate(ctx, m)
+	case *UserWechatIdentityMutation:
+		return c.UserWechatIdentity.mutate(ctx, m)
 	case *WaitlistMutation:
 		return c.Waitlist.mutate(ctx, m)
 	default:
@@ -3035,6 +3051,272 @@ func (c *SeasonClient) mutate(ctx context.Context, m *SeasonMutation) (Value, er
 	}
 }
 
+// UserClient is a client for the User schema.
+type UserClient struct {
+	config
+}
+
+// NewUserClient returns a client for the User from the given config.
+func NewUserClient(c config) *UserClient {
+	return &UserClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `user.Hooks(f(g(h())))`.
+func (c *UserClient) Use(hooks ...Hook) {
+	c.hooks.User = append(c.hooks.User, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `user.Intercept(f(g(h())))`.
+func (c *UserClient) Intercept(interceptors ...Interceptor) {
+	c.inters.User = append(c.inters.User, interceptors...)
+}
+
+// Create returns a builder for creating a User entity.
+func (c *UserClient) Create() *UserCreate {
+	mutation := newUserMutation(c.config, OpCreate)
+	return &UserCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of User entities.
+func (c *UserClient) CreateBulk(builders ...*UserCreate) *UserCreateBulk {
+	return &UserCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserClient) MapCreateBulk(slice any, setFunc func(*UserCreate, int)) *UserCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserCreateBulk{err: fmt.Errorf("calling to UserClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for User.
+func (c *UserClient) Update() *UserUpdate {
+	mutation := newUserMutation(c.config, OpUpdate)
+	return &UserUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserClient) UpdateOne(_m *User) *UserUpdateOne {
+	mutation := newUserMutation(c.config, OpUpdateOne, withUser(_m))
+	return &UserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserClient) UpdateOneID(id uuid.UUID) *UserUpdateOne {
+	mutation := newUserMutation(c.config, OpUpdateOne, withUserID(id))
+	return &UserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for User.
+func (c *UserClient) Delete() *UserDelete {
+	mutation := newUserMutation(c.config, OpDelete)
+	return &UserDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserClient) DeleteOne(_m *User) *UserDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserClient) DeleteOneID(id uuid.UUID) *UserDeleteOne {
+	builder := c.Delete().Where(user.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserDeleteOne{builder}
+}
+
+// Query returns a query builder for User.
+func (c *UserClient) Query() *UserQuery {
+	return &UserQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUser},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a User entity by its id.
+func (c *UserClient) Get(ctx context.Context, id uuid.UUID) (*User, error) {
+	return c.Query().Where(user.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserClient) GetX(ctx context.Context, id uuid.UUID) *User {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UserClient) Hooks() []Hook {
+	return c.hooks.User
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserClient) Interceptors() []Interceptor {
+	return c.inters.User
+}
+
+func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown User mutation op: %q", m.Op())
+	}
+}
+
+// UserWechatIdentityClient is a client for the UserWechatIdentity schema.
+type UserWechatIdentityClient struct {
+	config
+}
+
+// NewUserWechatIdentityClient returns a client for the UserWechatIdentity from the given config.
+func NewUserWechatIdentityClient(c config) *UserWechatIdentityClient {
+	return &UserWechatIdentityClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `userwechatidentity.Hooks(f(g(h())))`.
+func (c *UserWechatIdentityClient) Use(hooks ...Hook) {
+	c.hooks.UserWechatIdentity = append(c.hooks.UserWechatIdentity, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `userwechatidentity.Intercept(f(g(h())))`.
+func (c *UserWechatIdentityClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserWechatIdentity = append(c.inters.UserWechatIdentity, interceptors...)
+}
+
+// Create returns a builder for creating a UserWechatIdentity entity.
+func (c *UserWechatIdentityClient) Create() *UserWechatIdentityCreate {
+	mutation := newUserWechatIdentityMutation(c.config, OpCreate)
+	return &UserWechatIdentityCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserWechatIdentity entities.
+func (c *UserWechatIdentityClient) CreateBulk(builders ...*UserWechatIdentityCreate) *UserWechatIdentityCreateBulk {
+	return &UserWechatIdentityCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserWechatIdentityClient) MapCreateBulk(slice any, setFunc func(*UserWechatIdentityCreate, int)) *UserWechatIdentityCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserWechatIdentityCreateBulk{err: fmt.Errorf("calling to UserWechatIdentityClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserWechatIdentityCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserWechatIdentityCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserWechatIdentity.
+func (c *UserWechatIdentityClient) Update() *UserWechatIdentityUpdate {
+	mutation := newUserWechatIdentityMutation(c.config, OpUpdate)
+	return &UserWechatIdentityUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserWechatIdentityClient) UpdateOne(_m *UserWechatIdentity) *UserWechatIdentityUpdateOne {
+	mutation := newUserWechatIdentityMutation(c.config, OpUpdateOne, withUserWechatIdentity(_m))
+	return &UserWechatIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserWechatIdentityClient) UpdateOneID(id uuid.UUID) *UserWechatIdentityUpdateOne {
+	mutation := newUserWechatIdentityMutation(c.config, OpUpdateOne, withUserWechatIdentityID(id))
+	return &UserWechatIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserWechatIdentity.
+func (c *UserWechatIdentityClient) Delete() *UserWechatIdentityDelete {
+	mutation := newUserWechatIdentityMutation(c.config, OpDelete)
+	return &UserWechatIdentityDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserWechatIdentityClient) DeleteOne(_m *UserWechatIdentity) *UserWechatIdentityDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserWechatIdentityClient) DeleteOneID(id uuid.UUID) *UserWechatIdentityDeleteOne {
+	builder := c.Delete().Where(userwechatidentity.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserWechatIdentityDeleteOne{builder}
+}
+
+// Query returns a query builder for UserWechatIdentity.
+func (c *UserWechatIdentityClient) Query() *UserWechatIdentityQuery {
+	return &UserWechatIdentityQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserWechatIdentity},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserWechatIdentity entity by its id.
+func (c *UserWechatIdentityClient) Get(ctx context.Context, id uuid.UUID) (*UserWechatIdentity, error) {
+	return c.Query().Where(userwechatidentity.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserWechatIdentityClient) GetX(ctx context.Context, id uuid.UUID) *UserWechatIdentity {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UserWechatIdentityClient) Hooks() []Hook {
+	return c.hooks.UserWechatIdentity
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserWechatIdentityClient) Interceptors() []Interceptor {
+	return c.inters.UserWechatIdentity
+}
+
+func (c *UserWechatIdentityClient) mutate(ctx context.Context, m *UserWechatIdentityMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserWechatIdentityCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserWechatIdentityUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserWechatIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserWechatIdentityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserWechatIdentity mutation op: %q", m.Op())
+	}
+}
+
 // WaitlistClient is a client for the Waitlist schema.
 type WaitlistClient struct {
 	config
@@ -3174,13 +3456,14 @@ type (
 		AddOnService, Admin, AudioReviewItem, AudioReviewSession, Event, EventGroup,
 		LotteryEntry, LotteryGroup, LotterySession, MaterialContact, Order, OrderItem,
 		Payment, Player, PublicLink, RefundTicket, Registration, RegistrationForm,
-		RegistrationMaterial, Season, Waitlist []ent.Hook
+		RegistrationMaterial, Season, User, UserWechatIdentity, Waitlist []ent.Hook
 	}
 	inters struct {
 		AddOnService, Admin, AudioReviewItem, AudioReviewSession, Event, EventGroup,
 		LotteryEntry, LotteryGroup, LotterySession, MaterialContact, Order, OrderItem,
 		Payment, Player, PublicLink, RefundTicket, Registration, RegistrationForm,
-		RegistrationMaterial, Season, Waitlist []ent.Interceptor
+		RegistrationMaterial, Season, User, UserWechatIdentity,
+		Waitlist []ent.Interceptor
 	}
 )
 

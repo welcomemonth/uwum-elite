@@ -27,6 +27,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/user"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 )
 
@@ -783,6 +785,74 @@ func init() {
 	seasonDescID := seasonMixinFields0[0].Descriptor()
 	// season.DefaultID holds the default value on creation for the id field.
 	season.DefaultID = seasonDescID.Default.(func() uuid.UUID)
+	userMixin := schema.User{}.Mixin()
+	userMixinFields0 := userMixin[0].Fields()
+	_ = userMixinFields0
+	userMixinFields1 := userMixin[1].Fields()
+	_ = userMixinFields1
+	userFields := schema.User{}.Fields()
+	_ = userFields
+	// userDescCreatedAt is the schema descriptor for created_at field.
+	userDescCreatedAt := userMixinFields1[0].Descriptor()
+	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
+	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
+	// userDescUpdatedAt is the schema descriptor for updated_at field.
+	userDescUpdatedAt := userMixinFields1[1].Descriptor()
+	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
+	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	user.UpdateDefaultUpdatedAt = userDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// userDescNickname is the schema descriptor for nickname field.
+	userDescNickname := userFields[1].Descriptor()
+	// user.DefaultNickname holds the default value on creation for the nickname field.
+	user.DefaultNickname = userDescNickname.Default.(string)
+	// userDescAvatarURL is the schema descriptor for avatar_url field.
+	userDescAvatarURL := userFields[2].Descriptor()
+	// user.DefaultAvatarURL holds the default value on creation for the avatar_url field.
+	user.DefaultAvatarURL = userDescAvatarURL.Default.(string)
+	// userDescStatus is the schema descriptor for status field.
+	userDescStatus := userFields[4].Descriptor()
+	// user.DefaultStatus holds the default value on creation for the status field.
+	user.DefaultStatus = userDescStatus.Default.(string)
+	// user.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	user.StatusValidator = userDescStatus.Validators[0].(func(string) error)
+	// userDescID is the schema descriptor for id field.
+	userDescID := userMixinFields0[0].Descriptor()
+	// user.DefaultID holds the default value on creation for the id field.
+	user.DefaultID = userDescID.Default.(func() uuid.UUID)
+	userwechatidentityMixin := schema.UserWechatIdentity{}.Mixin()
+	userwechatidentityMixinFields0 := userwechatidentityMixin[0].Fields()
+	_ = userwechatidentityMixinFields0
+	userwechatidentityMixinFields1 := userwechatidentityMixin[1].Fields()
+	_ = userwechatidentityMixinFields1
+	userwechatidentityFields := schema.UserWechatIdentity{}.Fields()
+	_ = userwechatidentityFields
+	// userwechatidentityDescCreatedAt is the schema descriptor for created_at field.
+	userwechatidentityDescCreatedAt := userwechatidentityMixinFields1[0].Descriptor()
+	// userwechatidentity.DefaultCreatedAt holds the default value on creation for the created_at field.
+	userwechatidentity.DefaultCreatedAt = userwechatidentityDescCreatedAt.Default.(func() time.Time)
+	// userwechatidentityDescUpdatedAt is the schema descriptor for updated_at field.
+	userwechatidentityDescUpdatedAt := userwechatidentityMixinFields1[1].Descriptor()
+	// userwechatidentity.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	userwechatidentity.DefaultUpdatedAt = userwechatidentityDescUpdatedAt.Default.(func() time.Time)
+	// userwechatidentity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	userwechatidentity.UpdateDefaultUpdatedAt = userwechatidentityDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// userwechatidentityDescAppType is the schema descriptor for app_type field.
+	userwechatidentityDescAppType := userwechatidentityFields[1].Descriptor()
+	// userwechatidentity.AppTypeValidator is a validator for the "app_type" field. It is called by the builders before save.
+	userwechatidentity.AppTypeValidator = userwechatidentityDescAppType.Validators[0].(func(string) error)
+	// userwechatidentityDescAppID is the schema descriptor for app_id field.
+	userwechatidentityDescAppID := userwechatidentityFields[2].Descriptor()
+	// userwechatidentity.AppIDValidator is a validator for the "app_id" field. It is called by the builders before save.
+	userwechatidentity.AppIDValidator = userwechatidentityDescAppID.Validators[0].(func(string) error)
+	// userwechatidentityDescOpenid is the schema descriptor for openid field.
+	userwechatidentityDescOpenid := userwechatidentityFields[3].Descriptor()
+	// userwechatidentity.OpenidValidator is a validator for the "openid" field. It is called by the builders before save.
+	userwechatidentity.OpenidValidator = userwechatidentityDescOpenid.Validators[0].(func(string) error)
+	// userwechatidentityDescID is the schema descriptor for id field.
+	userwechatidentityDescID := userwechatidentityMixinFields0[0].Descriptor()
+	// userwechatidentity.DefaultID holds the default value on creation for the id field.
+	userwechatidentity.DefaultID = userwechatidentityDescID.Default.(func() uuid.UUID)
 	waitlistMixin := schema.Waitlist{}.Mixin()
 	waitlistMixinFields0 := waitlistMixin[0].Fields()
 	_ = waitlistMixinFields0

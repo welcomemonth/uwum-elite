@@ -66,5 +66,11 @@ type RegistrationMaterial func(*sql.Selector)
 // Season is the predicate function for season builders.
 type Season func(*sql.Selector)
 
+// User is the predicate function for user builders.
+type User func(*sql.Selector)
+
+// UserWechatIdentity is the predicate function for userwechatidentity builders.
+type UserWechatIdentity func(*sql.Selector)
+
 // Waitlist is the predicate function for waitlist builders.
 type Waitlist func(*sql.Selector)

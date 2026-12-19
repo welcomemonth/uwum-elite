@@ -32,6 +32,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/user"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
 )
 
@@ -113,6 +115,8 @@ func checkColumn(t, c string) error {
 			registrationform.Table:     registrationform.ValidColumn,
 			registrationmaterial.Table: registrationmaterial.ValidColumn,
 			season.Table:               season.ValidColumn,
+			user.Table:                 user.ValidColumn,
+			userwechatidentity.Table:   userwechatidentity.ValidColumn,
 			waitlist.Table:             waitlist.ValidColumn,
 		})
 	})

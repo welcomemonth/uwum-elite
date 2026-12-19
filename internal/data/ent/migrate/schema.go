@@ -802,6 +802,83 @@ var (
 			},
 		},
 	}
+	// UsersColumns holds the columns for the "users" table.
+	UsersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "union_id", Type: field.TypeString, Nullable: true},
+		{Name: "nickname", Type: field.TypeString, Default: ""},
+		{Name: "avatar_url", Type: field.TypeString, Default: ""},
+		{Name: "phone", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+		{Name: "last_login_at", Type: field.TypeTime, Nullable: true},
+	}
+	// UsersTable holds the schema information for the "users" table.
+	UsersTable = &schema.Table{
+		Name:       "users",
+		Columns:    UsersColumns,
+		PrimaryKey: []*schema.Column{UsersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "user_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{UsersColumns[2]},
+			},
+			{
+				Name:    "uq_users_union_id",
+				Unique:  true,
+				Columns: []*schema.Column{UsersColumns[3]},
+			},
+			{
+				Name:    "idx_users_phone",
+				Unique:  false,
+				Columns: []*schema.Column{UsersColumns[6]},
+			},
+		},
+	}
+	// UserWechatIdentitiesColumns holds the columns for the "user_wechat_identities" table.
+	UserWechatIdentitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "user_id", Type: field.TypeUUID},
+		{Name: "app_type", Type: field.TypeString},
+		{Name: "app_id", Type: field.TypeString},
+		{Name: "openid", Type: field.TypeString},
+		{Name: "union_id", Type: field.TypeString, Nullable: true},
+		{Name: "nickname", Type: field.TypeString, Nullable: true},
+		{Name: "avatar_url", Type: field.TypeString, Nullable: true},
+		{Name: "meta", Type: field.TypeString, Nullable: true},
+	}
+	// UserWechatIdentitiesTable holds the schema information for the "user_wechat_identities" table.
+	UserWechatIdentitiesTable = &schema.Table{
+		Name:       "user_wechat_identities",
+		Columns:    UserWechatIdentitiesColumns,
+		PrimaryKey: []*schema.Column{UserWechatIdentitiesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userwechatidentity_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{UserWechatIdentitiesColumns[2]},
+			},
+			{
+				Name:    "uq_user_wechat_identities_app_openid",
+				Unique:  true,
+				Columns: []*schema.Column{UserWechatIdentitiesColumns[5], UserWechatIdentitiesColumns[6]},
+			},
+			{
+				Name:    "idx_user_wechat_identities_user",
+				Unique:  false,
+				Columns: []*schema.Column{UserWechatIdentitiesColumns[3]},
+			},
+			{
+				Name:    "idx_user_wechat_identities_union_id",
+				Unique:  false,
+				Columns: []*schema.Column{UserWechatIdentitiesColumns[7]},
+			},
+		},
+	}
 	// WaitlistsColumns holds the columns for the "waitlists" table.
 	WaitlistsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -874,6 +951,8 @@ var (
 		RegistrationFormsTable,
 		RegistrationMaterialsTable,
 		SeasonsTable,
+		UsersTable,
+		UserWechatIdentitiesTable,
 		WaitlistsTable,
 	}
 )
@@ -952,5 +1031,11 @@ func init() {
 	}
 	RegistrationMaterialsTable.Annotation.Checks = map[string]string{
 		"size_bytes_non_negative": "size_bytes >= 0",
+	}
+	UsersTable.Annotation = &entsql.Annotation{
+		Table: "users",
+	}
+	UserWechatIdentitiesTable.Annotation = &entsql.Annotation{
+		Table: "user_wechat_identities",
 	}
 }
