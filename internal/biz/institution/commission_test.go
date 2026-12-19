@@ -3,6 +3,7 @@ package institution
 import (
 	"context"
 	"errors"
+	"sort"
 	"testing"
 	"time"
 
@@ -15,12 +16,25 @@ import (
 )
 
 // fakeCommissionRepo 是佣金仓储的内存替身，模拟 order_item_id 唯一约束。
+type fakeCommissionEvent struct {
+	Status    string
+	UpdatedAt time.Time
+}
+
 type fakeCommissionRepo struct {
 	items       map[uuid.UUID]*InstitutionCommission
 	byOrderItem map[uuid.UUID]uuid.UUID
 	orders      map[uuid.UUID]*CommissionOrder
+	events      map[uuid.UUID]*fakeCommissionEvent
 	createCalls int
 	createErr   error
+	settleCalls []fakeSettleCall
+}
+
+type fakeSettleCall struct {
+	EventStatus    string
+	FinishedBefore time.Time
+	EventID        *uuid.UUID
 }
 
 func newFakeCommissionRepo() *fakeCommissionRepo {
@@ -28,6 +42,7 @@ func newFakeCommissionRepo() *fakeCommissionRepo {
 		items:       make(map[uuid.UUID]*InstitutionCommission),
 		byOrderItem: make(map[uuid.UUID]uuid.UUID),
 		orders:      make(map[uuid.UUID]*CommissionOrder),
+		events:      make(map[uuid.UUID]*fakeCommissionEvent),
 	}
 }
 
@@ -172,6 +187,135 @@ func (r *fakeCommissionRepo) RunInTx(ctx context.Context, fn func(context.Contex
 	return fn(ctx)
 }
 
+func (r *fakeCommissionRepo) FindByOrderID(_ context.Context, orderID uuid.UUID) ([]*InstitutionCommission, error) {
+	out := make([]*InstitutionCommission, 0)
+	for _, it := range r.items {
+		if it.OrderID == orderID {
+			out = append(out, cloneCommission(it))
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.Before(out[j].CreatedAt) })
+	return out, nil
+}
+
+func (r *fakeCommissionRepo) FindSettleEligibleCommissions(
+	_ context.Context,
+	eventStatus string,
+	finishedBefore time.Time,
+	eventID *uuid.UUID,
+) ([]*InstitutionCommission, error) {
+	r.settleCalls = append(r.settleCalls, fakeSettleCall{
+		EventStatus: eventStatus, FinishedBefore: finishedBefore, EventID: eventID,
+	})
+	out := make([]*InstitutionCommission, 0)
+	for _, it := range r.items {
+		if it.Status != CommissionStatusPending {
+			continue
+		}
+		if eventID != nil && it.EventID != *eventID {
+			continue
+		}
+		ev, ok := r.events[it.EventID]
+		if !ok || ev.Status != eventStatus || ev.UpdatedAt.After(finishedBefore) {
+			continue
+		}
+		out = append(out, cloneCommission(it))
+	}
+	return out, nil
+}
+
+func (r *fakeCommissionRepo) SettleCommission(_ context.Context, id uuid.UUID, now time.Time) (*InstitutionCommission, bool, error) {
+	it, ok := r.items[id]
+	if !ok {
+		return nil, false, ErrInstitutionCommissionNotFound
+	}
+	if it.Status != CommissionStatusPending {
+		return cloneCommission(it), false, nil
+	}
+	updated := cloneCommission(it)
+	updated.Status = CommissionStatusSettled
+	settledAt := now
+	updated.SettledAt = &settledAt
+	updated.UpdatedAt = now
+	r.items[id] = updated
+	return cloneCommission(updated), true, nil
+}
+
+func (r *fakeCommissionRepo) UpdatePendingCommissionForRefund(
+	_ context.Context,
+	id uuid.UUID,
+	expectedCommissionAmount, newBaseAmount, newCommissionAmount int64,
+	cancel bool,
+	reason *string,
+	now time.Time,
+) (*InstitutionCommission, bool, error) {
+	it, ok := r.items[id]
+	if !ok {
+		return nil, false, ErrInstitutionCommissionNotFound
+	}
+	if it.Status != CommissionStatusPending || it.CommissionAmount != expectedCommissionAmount {
+		return cloneCommission(it), false, nil
+	}
+	updated := cloneCommission(it)
+	updated.BaseAmount = newBaseAmount
+	updated.CommissionAmount = newCommissionAmount
+	updated.UpdatedAt = now
+	if cancel {
+		updated.Status = CommissionStatusCanceled
+		canceledAt := now
+		updated.CanceledAt = &canceledAt
+		if reason != nil {
+			v := *reason
+			updated.CancelReason = &v
+		}
+	}
+	r.items[id] = updated
+	return cloneCommission(updated), true, nil
+}
+
+func (r *fakeCommissionRepo) UpdatePendingCommissionAmount(
+	_ context.Context,
+	id uuid.UUID,
+	expectedCommissionAmount, newCommissionAmount int64,
+	now time.Time,
+) (*InstitutionCommission, bool, error) {
+	it, ok := r.items[id]
+	if !ok {
+		return nil, false, ErrInstitutionCommissionNotFound
+	}
+	if it.Status != CommissionStatusPending || it.CommissionAmount != expectedCommissionAmount {
+		return cloneCommission(it), false, nil
+	}
+	updated := cloneCommission(it)
+	updated.CommissionAmount = newCommissionAmount
+	updated.UpdatedAt = now
+	r.items[id] = updated
+	return cloneCommission(updated), true, nil
+}
+
+func (r *fakeCommissionRepo) UpdateSettledCommissionReversal(
+	_ context.Context,
+	id uuid.UUID,
+	expectedReversedAmount, newReversedAmount int64,
+	status string,
+	now time.Time,
+) (*InstitutionCommission, bool, error) {
+	it, ok := r.items[id]
+	if !ok {
+		return nil, false, ErrInstitutionCommissionNotFound
+	}
+	if (it.Status != CommissionStatusSettled && it.Status != CommissionStatusPartiallyReversed) ||
+		it.ReversedAmount != expectedReversedAmount {
+		return cloneCommission(it), false, nil
+	}
+	updated := cloneCommission(it)
+	updated.ReversedAmount = newReversedAmount
+	updated.Status = status
+	updated.UpdatedAt = now
+	r.items[id] = updated
+	return cloneCommission(updated), true, nil
+}
+
 // fakeCommissionSettingRepo 是 settings 仓储的测试替身。
 type fakeCommissionSettingRepo struct {
 	items map[string]*systembiz.Content
@@ -207,6 +351,7 @@ type commissionFixture struct {
 	rateRepo     *fakeInstitutionRateRepo
 	settings     *fakeCommissionSettingRepo
 	balanceRepo  *fakeBalanceRepo
+	recorder     *fakeBalanceAuditRecorder
 	institution  *Institution
 	eventID      uuid.UUID
 	otherEventID uuid.UUID
@@ -246,10 +391,11 @@ func newCommissionFixture(t *testing.T) *commissionFixture {
 	rates := NewInstitutionRateUsecase(rateRepo, instRepo, nil, nil)
 	balanceRepo := newFakeBalanceRepo()
 	balances := NewBalanceUsecase(balanceRepo, nil)
-	uc := NewCommissionUsecase(repo, attrRepo, instRepo, rates, settings, balances, nil)
+	recorder := &fakeBalanceAuditRecorder{}
+	uc := NewCommissionUsecase(repo, attrRepo, instRepo, rates, settings, balances, recorder)
 	return &commissionFixture{
 		uc: uc, repo: repo, instRepo: instRepo, attrRepo: attrRepo,
-		rateRepo: rateRepo, settings: settings, balanceRepo: balanceRepo, institution: inst,
+		rateRepo: rateRepo, settings: settings, balanceRepo: balanceRepo, recorder: recorder, institution: inst,
 		eventID: eventID, otherEventID: otherEventID, playerID: playerID,
 		regID: regID, attribution: attr,
 	}

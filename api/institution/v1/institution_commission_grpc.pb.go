@@ -19,18 +19,24 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	InstitutionCommissionService_ListInstitutionCommissions_FullMethodName = "/institution.v1.InstitutionCommissionService/ListInstitutionCommissions"
-	InstitutionCommissionService_GetInstitutionCommission_FullMethodName   = "/institution.v1.InstitutionCommissionService/GetInstitutionCommission"
+	InstitutionCommissionService_ListInstitutionCommissions_FullMethodName   = "/institution.v1.InstitutionCommissionService/ListInstitutionCommissions"
+	InstitutionCommissionService_GetInstitutionCommission_FullMethodName     = "/institution.v1.InstitutionCommissionService/GetInstitutionCommission"
+	InstitutionCommissionService_SettleInstitutionCommissions_FullMethodName = "/institution.v1.InstitutionCommissionService/SettleInstitutionCommissions"
+	InstitutionCommissionService_ReverseInstitutionCommission_FullMethodName = "/institution.v1.InstitutionCommissionService/ReverseInstitutionCommission"
+	InstitutionCommissionService_AdjustInstitutionCommission_FullMethodName  = "/institution.v1.InstitutionCommissionService/AdjustInstitutionCommission"
 )
 
 // InstitutionCommissionServiceClient is the client API for InstitutionCommissionService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// InstitutionCommissionService 是机构返点佣金查询领域契约，不带 HTTP 注解。
+// InstitutionCommissionService 是机构返点佣金领域契约，不带 HTTP 注解。
 type InstitutionCommissionServiceClient interface {
 	ListInstitutionCommissions(ctx context.Context, in *ListInstitutionCommissionsRequest, opts ...grpc.CallOption) (*InstitutionCommissionSet, error)
 	GetInstitutionCommission(ctx context.Context, in *GetInstitutionCommissionRequest, opts ...grpc.CallOption) (*InstitutionCommission, error)
+	SettleInstitutionCommissions(ctx context.Context, in *SettleInstitutionCommissionsRequest, opts ...grpc.CallOption) (*SettleInstitutionCommissionsResponse, error)
+	ReverseInstitutionCommission(ctx context.Context, in *ReverseInstitutionCommissionRequest, opts ...grpc.CallOption) (*InstitutionCommission, error)
+	AdjustInstitutionCommission(ctx context.Context, in *AdjustInstitutionCommissionRequest, opts ...grpc.CallOption) (*InstitutionCommission, error)
 }
 
 type institutionCommissionServiceClient struct {
@@ -61,14 +67,47 @@ func (c *institutionCommissionServiceClient) GetInstitutionCommission(ctx contex
 	return out, nil
 }
 
+func (c *institutionCommissionServiceClient) SettleInstitutionCommissions(ctx context.Context, in *SettleInstitutionCommissionsRequest, opts ...grpc.CallOption) (*SettleInstitutionCommissionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SettleInstitutionCommissionsResponse)
+	err := c.cc.Invoke(ctx, InstitutionCommissionService_SettleInstitutionCommissions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionCommissionServiceClient) ReverseInstitutionCommission(ctx context.Context, in *ReverseInstitutionCommissionRequest, opts ...grpc.CallOption) (*InstitutionCommission, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionCommission)
+	err := c.cc.Invoke(ctx, InstitutionCommissionService_ReverseInstitutionCommission_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionCommissionServiceClient) AdjustInstitutionCommission(ctx context.Context, in *AdjustInstitutionCommissionRequest, opts ...grpc.CallOption) (*InstitutionCommission, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionCommission)
+	err := c.cc.Invoke(ctx, InstitutionCommissionService_AdjustInstitutionCommission_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InstitutionCommissionServiceServer is the server API for InstitutionCommissionService service.
 // All implementations must embed UnimplementedInstitutionCommissionServiceServer
 // for forward compatibility.
 //
-// InstitutionCommissionService 是机构返点佣金查询领域契约，不带 HTTP 注解。
+// InstitutionCommissionService 是机构返点佣金领域契约，不带 HTTP 注解。
 type InstitutionCommissionServiceServer interface {
 	ListInstitutionCommissions(context.Context, *ListInstitutionCommissionsRequest) (*InstitutionCommissionSet, error)
 	GetInstitutionCommission(context.Context, *GetInstitutionCommissionRequest) (*InstitutionCommission, error)
+	SettleInstitutionCommissions(context.Context, *SettleInstitutionCommissionsRequest) (*SettleInstitutionCommissionsResponse, error)
+	ReverseInstitutionCommission(context.Context, *ReverseInstitutionCommissionRequest) (*InstitutionCommission, error)
+	AdjustInstitutionCommission(context.Context, *AdjustInstitutionCommissionRequest) (*InstitutionCommission, error)
 	mustEmbedUnimplementedInstitutionCommissionServiceServer()
 }
 
@@ -84,6 +123,15 @@ func (UnimplementedInstitutionCommissionServiceServer) ListInstitutionCommission
 }
 func (UnimplementedInstitutionCommissionServiceServer) GetInstitutionCommission(context.Context, *GetInstitutionCommissionRequest) (*InstitutionCommission, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetInstitutionCommission not implemented")
+}
+func (UnimplementedInstitutionCommissionServiceServer) SettleInstitutionCommissions(context.Context, *SettleInstitutionCommissionsRequest) (*SettleInstitutionCommissionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SettleInstitutionCommissions not implemented")
+}
+func (UnimplementedInstitutionCommissionServiceServer) ReverseInstitutionCommission(context.Context, *ReverseInstitutionCommissionRequest) (*InstitutionCommission, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReverseInstitutionCommission not implemented")
+}
+func (UnimplementedInstitutionCommissionServiceServer) AdjustInstitutionCommission(context.Context, *AdjustInstitutionCommissionRequest) (*InstitutionCommission, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdjustInstitutionCommission not implemented")
 }
 func (UnimplementedInstitutionCommissionServiceServer) mustEmbedUnimplementedInstitutionCommissionServiceServer() {
 }
@@ -143,6 +191,60 @@ func _InstitutionCommissionService_GetInstitutionCommission_Handler(srv interfac
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InstitutionCommissionService_SettleInstitutionCommissions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SettleInstitutionCommissionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionCommissionServiceServer).SettleInstitutionCommissions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionCommissionService_SettleInstitutionCommissions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionCommissionServiceServer).SettleInstitutionCommissions(ctx, req.(*SettleInstitutionCommissionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionCommissionService_ReverseInstitutionCommission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReverseInstitutionCommissionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionCommissionServiceServer).ReverseInstitutionCommission(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionCommissionService_ReverseInstitutionCommission_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionCommissionServiceServer).ReverseInstitutionCommission(ctx, req.(*ReverseInstitutionCommissionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionCommissionService_AdjustInstitutionCommission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdjustInstitutionCommissionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionCommissionServiceServer).AdjustInstitutionCommission(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionCommissionService_AdjustInstitutionCommission_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionCommissionServiceServer).AdjustInstitutionCommission(ctx, req.(*AdjustInstitutionCommissionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // InstitutionCommissionService_ServiceDesc is the grpc.ServiceDesc for InstitutionCommissionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -157,6 +259,18 @@ var InstitutionCommissionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetInstitutionCommission",
 			Handler:    _InstitutionCommissionService_GetInstitutionCommission_Handler,
+		},
+		{
+			MethodName: "SettleInstitutionCommissions",
+			Handler:    _InstitutionCommissionService_SettleInstitutionCommissions_Handler,
+		},
+		{
+			MethodName: "ReverseInstitutionCommission",
+			Handler:    _InstitutionCommissionService_ReverseInstitutionCommission_Handler,
+		},
+		{
+			MethodName: "AdjustInstitutionCommission",
+			Handler:    _InstitutionCommissionService_AdjustInstitutionCommission_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

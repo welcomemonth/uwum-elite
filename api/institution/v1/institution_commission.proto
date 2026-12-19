@@ -57,8 +57,41 @@ message ListInstitutionCommissionsRequest {
   string order_id = 8;
 }
 
-// InstitutionCommissionService 是机构返点佣金查询领域契约，不带 HTTP 注解。
+message SettleInstitutionCommissionsRequest {
+  // event_id 可选：仅结算指定赛事；为空结算全部符合结算条件的 pending 佣金
+  string event_id = 1;
+}
+
+message SettleInstitutionCommissionsResponse {
+  int32 settled_count = 1;
+  int64 settled_amount = 2;
+}
+
+message ReverseInstitutionCommissionRequest {
+  string id = 1;
+  // amount 本次冲正金额（分），必须大于 0 且不超过可冲正余额
+  int64 amount = 2;
+  // reason 冲正原因（必填）
+  string reason = 3;
+  // idempotency_key 可选幂等键；缺省由服务端生成
+  string idempotency_key = 4;
+}
+
+message AdjustInstitutionCommissionRequest {
+  string id = 1;
+  // commission_amount 调整后的佣金总额（分，仅 pending 佣金可调整）
+  int64 commission_amount = 2;
+  // reason 调整原因（必填）
+  string reason = 3;
+  // idempotency_key 可选幂等键；缺省由服务端生成
+  string idempotency_key = 4;
+}
+
+// InstitutionCommissionService 是机构返点佣金领域契约，不带 HTTP 注解。
 service InstitutionCommissionService {
   rpc ListInstitutionCommissions(ListInstitutionCommissionsRequest) returns (InstitutionCommissionSet) {}
   rpc GetInstitutionCommission(GetInstitutionCommissionRequest) returns (InstitutionCommission) {}
+  rpc SettleInstitutionCommissions(SettleInstitutionCommissionsRequest) returns (SettleInstitutionCommissionsResponse) {}
+  rpc ReverseInstitutionCommission(ReverseInstitutionCommissionRequest) returns (InstitutionCommission) {}
+  rpc AdjustInstitutionCommission(AdjustInstitutionCommissionRequest) returns (InstitutionCommission) {}
 }

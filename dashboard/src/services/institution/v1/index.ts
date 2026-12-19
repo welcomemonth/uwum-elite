@@ -98,7 +98,11 @@ export type ErrorReason =
   // 机构余额变动类型不合法
   | "INVALID_INSTITUTION_BALANCE_CHANGE_TYPE"
   // 返点佣金当前状态不允许取消
-  | "INSTITUTION_COMMISSION_NOT_CANCELABLE";
+  | "INSTITUTION_COMMISSION_NOT_CANCELABLE"
+  // 返点佣金当前状态不允许冲正
+  | "INSTITUTION_COMMISSION_NOT_REVERSIBLE"
+  // 返点佣金当前状态不允许调整金额
+  | "INSTITUTION_COMMISSION_NOT_ADJUSTABLE";
 // Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
 export type Institution = {
   id: string | undefined;
@@ -625,7 +629,37 @@ export type ListInstitutionCommissionsRequest = {
   orderId: string | undefined;
 };
 
-// InstitutionCommissionService 是机构返点佣金查询领域契约，不带 HTTP 注解。
+export type SettleInstitutionCommissionsRequest = {
+  // event_id 可选：仅结算指定赛事；为空结算全部符合结算条件的 pending 佣金
+  eventId: string | undefined;
+};
+
+export type SettleInstitutionCommissionsResponse = {
+  settledCount: number | undefined;
+  settledAmount: number | undefined;
+};
+
+export type ReverseInstitutionCommissionRequest = {
+  id: string | undefined;
+  // amount 本次冲正金额（分），必须大于 0 且不超过可冲正余额
+  amount: number | undefined;
+  // reason 冲正原因（必填）
+  reason: string | undefined;
+  // idempotency_key 可选幂等键；缺省由服务端生成
+  idempotencyKey: string | undefined;
+};
+
+export type AdjustInstitutionCommissionRequest = {
+  id: string | undefined;
+  // commission_amount 调整后的佣金总额（分，仅 pending 佣金可调整）
+  commissionAmount: number | undefined;
+  // reason 调整原因（必填）
+  reason: string | undefined;
+  // idempotency_key 可选幂等键；缺省由服务端生成
+  idempotencyKey: string | undefined;
+};
+
+// InstitutionCommissionService 是机构返点佣金领域契约，不带 HTTP 注解。
 export interface InstitutionCommissionService {
 }
 

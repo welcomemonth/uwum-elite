@@ -144,6 +144,11 @@ const (
 	// 机构余额手工调账（审计）。
 	ActionInstitutionBalanceAdjust = "admin.institution_balance.adjust"
 
+	// 机构返点佣金结算触发、冲正与调整（审计）。
+	ActionInstitutionCommissionSettle  = "admin.institution_commission.settle"
+	ActionInstitutionCommissionReverse = "admin.institution_commission.reverse"
+	ActionInstitutionCommissionAdjust  = "admin.institution_commission.adjust"
+
 	// 机构账号管理与机构端登录/登出。
 	ActionInstitutionAccountCreate        = "admin.institution_account.create"
 	ActionInstitutionAccountUpdate        = "admin.institution_account.update"

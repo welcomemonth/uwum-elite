@@ -18,4 +18,20 @@ var (
 	ErrInvalidInstitutionCommissionParameter = errors.BadRequest(
 		institutionv1.ErrorReason_INVALID_INSTITUTION_COMMISSION_PARAMETER.String(), "返点佣金参数不合法",
 	)
+	// ErrInstitutionCommissionNotReversible 表示佣金当前状态不允许冲正。
+	ErrInstitutionCommissionNotReversible = errors.BadRequest(
+		institutionv1.ErrorReason_INSTITUTION_COMMISSION_NOT_REVERSIBLE.String(), "返点佣金当前状态不允许冲正",
+	)
+	// ErrInstitutionCommissionNotAdjustable 表示佣金当前状态不允许调整金额。
+	ErrInstitutionCommissionNotAdjustable = errors.BadRequest(
+		institutionv1.ErrorReason_INSTITUTION_COMMISSION_NOT_ADJUSTABLE.String(), "返点佣金当前状态不允许调整金额",
+	)
 )
+
+// commissionParamError 构造带具体说明的返点佣金参数校验错误。
+func commissionParamError(msg string) error {
+	return errors.BadRequest(
+		institutionv1.ErrorReason_INVALID_INSTITUTION_COMMISSION_PARAMETER.String(),
+		msg,
+	)
+}

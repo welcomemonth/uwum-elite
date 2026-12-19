@@ -9,6 +9,7 @@ import (
 	institutionv1 "github.com/welcomemonth/uwum-elite/api/institution/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
+	"github.com/welcomemonth/uwum-elite/pkg/auth"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
@@ -171,4 +172,81 @@ func (s *InstitutionCommissionService) GetInstitutionCommission(
 		return nil, err
 	}
 	return convertInstitutionCommission(commission), nil
+}
+
+// SettleInstitutionCommissions 触发佣金结算（后台手动调用 / 供调度入口复用）。
+// 仅结算赛事状态与退款窗口均满足条件的 pending 佣金。
+func (s *InstitutionCommissionService) SettleInstitutionCommissions(
+	ctx context.Context,
+	req *institutionv1.SettleInstitutionCommissionsRequest,
+) (*institutionv1.SettleInstitutionCommissionsResponse, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	var eventID *uuid.UUID
+	if raw := strings.TrimSpace(req.EventId); raw != "" {
+		id, err := parseEventID(raw)
+		if err != nil {
+			return nil, err
+		}
+		eventID = &id
+	}
+	result, err := s.uc.SettleEligibleCommissions(ctx, eventID, auth.AdminID(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return &institutionv1.SettleInstitutionCommissionsResponse{
+		SettledCount:  int32(result.SettledCount),
+		SettledAmount: result.SettledAmount,
+	}, nil
+}
+
+// ReverseInstitutionCommission 后台手工冲正佣金（部分/全额），写余额流水与审计。
+func (s *InstitutionCommissionService) ReverseInstitutionCommission(
+	ctx context.Context,
+	req *institutionv1.ReverseInstitutionCommissionRequest,
+) (*institutionv1.InstitutionCommission, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	id, err := parseInstitutionCommissionID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := s.uc.ReverseCommission(ctx, &institutionbiz.ReverseCommissionInput{
+		CommissionID:    id,
+		Amount:          req.Amount,
+		Reason:          req.Reason,
+		IdempotencyKey:  req.IdempotencyKey,
+		OperatorAdminID: auth.AdminID(ctx),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return convertInstitutionCommission(updated), nil
+}
+
+// AdjustInstitutionCommission 后台调整 pending 佣金总额，同步余额并写审计。
+func (s *InstitutionCommissionService) AdjustInstitutionCommission(
+	ctx context.Context,
+	req *institutionv1.AdjustInstitutionCommissionRequest,
+) (*institutionv1.InstitutionCommission, error) {
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	id, err := parseInstitutionCommissionID(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := s.uc.AdjustCommissionAmount(ctx, &institutionbiz.AdjustCommissionAmountInput{
+		CommissionID:     id,
+		CommissionAmount: req.CommissionAmount,
+		Reason:           req.Reason,
+		IdempotencyKey:   req.IdempotencyKey,
+		OperatorAdminID:  auth.AdminID(ctx),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return convertInstitutionCommission(updated), nil
 }

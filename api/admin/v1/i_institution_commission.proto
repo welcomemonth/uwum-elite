@@ -23,4 +23,25 @@ service InstitutionCommissionService {
       get: "/v1/institution-commissions/{id}"
     };
   }
+
+  rpc SettleInstitutionCommissions (institution.v1.SettleInstitutionCommissionsRequest) returns (institution.v1.SettleInstitutionCommissionsResponse) {
+    option (google.api.http) = {
+      post: "/v1/institution-commissions/settle"
+      body: "*"
+    };
+  }
+
+  rpc ReverseInstitutionCommission (institution.v1.ReverseInstitutionCommissionRequest) returns (institution.v1.InstitutionCommission) {
+    option (google.api.http) = {
+      post: "/v1/institution-commissions/{id}/reverse"
+      body: "*"
+    };
+  }
+
+  rpc AdjustInstitutionCommission (institution.v1.AdjustInstitutionCommissionRequest) returns (institution.v1.InstitutionCommission) {
+    option (google.api.http) = {
+      post: "/v1/institution-commissions/{id}/adjust"
+      body: "*"
+    };
+  }
 }

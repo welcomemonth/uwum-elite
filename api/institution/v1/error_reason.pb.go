@@ -120,6 +120,10 @@ const (
 	ErrorReason_INVALID_INSTITUTION_BALANCE_CHANGE_TYPE ErrorReason = 46
 	// 返点佣金当前状态不允许取消
 	ErrorReason_INSTITUTION_COMMISSION_NOT_CANCELABLE ErrorReason = 47
+	// 返点佣金当前状态不允许冲正
+	ErrorReason_INSTITUTION_COMMISSION_NOT_REVERSIBLE ErrorReason = 48
+	// 返点佣金当前状态不允许调整金额
+	ErrorReason_INSTITUTION_COMMISSION_NOT_ADJUSTABLE ErrorReason = 49
 )
 
 // Enum value maps for ErrorReason.
@@ -173,6 +177,8 @@ var (
 		45: "INSTITUTION_BALANCE_INSUFFICIENT",
 		46: "INVALID_INSTITUTION_BALANCE_CHANGE_TYPE",
 		47: "INSTITUTION_COMMISSION_NOT_CANCELABLE",
+		48: "INSTITUTION_COMMISSION_NOT_REVERSIBLE",
+		49: "INSTITUTION_COMMISSION_NOT_ADJUSTABLE",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":                     0,
@@ -223,6 +229,8 @@ var (
 		"INSTITUTION_BALANCE_INSUFFICIENT":             45,
 		"INVALID_INSTITUTION_BALANCE_CHANGE_TYPE":      46,
 		"INSTITUTION_COMMISSION_NOT_CANCELABLE":        47,
+		"INSTITUTION_COMMISSION_NOT_REVERSIBLE":        48,
+		"INSTITUTION_COMMISSION_NOT_ADJUSTABLE":        49,
 	}
 )
 
@@ -257,7 +265,7 @@ var File_institution_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_institution_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"!institution/v1/error_reason.proto\x12\x0einstitution.v1*\xf9\r\n" +
+	"!institution/v1/error_reason.proto\x12\x0einstitution.v1*\xcf\x0e\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15INSTITUTION_NOT_FOUND\x10\x01\x12\x1a\n" +
@@ -307,7 +315,9 @@ const file_institution_v1_error_reason_proto_rawDesc = "" +
 	"%INVALID_INSTITUTION_BALANCE_PARAMETER\x10,\x12$\n" +
 	" INSTITUTION_BALANCE_INSUFFICIENT\x10-\x12+\n" +
 	"'INVALID_INSTITUTION_BALANCE_CHANGE_TYPE\x10.\x12)\n" +
-	"%INSTITUTION_COMMISSION_NOT_CANCELABLE\x10/B[\n" +
+	"%INSTITUTION_COMMISSION_NOT_CANCELABLE\x10/\x12)\n" +
+	"%INSTITUTION_COMMISSION_NOT_REVERSIBLE\x100\x12)\n" +
+	"%INSTITUTION_COMMISSION_NOT_ADJUSTABLE\x101B[\n" +
 	"\x12api.institution.v1P\x01ZCgithub.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1b\x06proto3"
 
 var (

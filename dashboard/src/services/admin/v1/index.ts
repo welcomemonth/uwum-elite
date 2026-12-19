@@ -2519,6 +2519,9 @@ export type institutionv1_RejectInstitutionStudentClaimRequest = {
 export interface InstitutionCommissionService {
   ListInstitutionCommissions(request: institutionv1_ListInstitutionCommissionsRequest): Promise<institutionv1_InstitutionCommissionSet>;
   GetInstitutionCommission(request: institutionv1_GetInstitutionCommissionRequest): Promise<institutionv1_InstitutionCommission>;
+  SettleInstitutionCommissions(request: institutionv1_SettleInstitutionCommissionsRequest): Promise<institutionv1_SettleInstitutionCommissionsResponse>;
+  ReverseInstitutionCommission(request: institutionv1_ReverseInstitutionCommissionRequest): Promise<institutionv1_InstitutionCommission>;
+  AdjustInstitutionCommission(request: institutionv1_AdjustInstitutionCommissionRequest): Promise<institutionv1_InstitutionCommission>;
 }
 
 export function createInstitutionCommissionServiceClient(
@@ -2586,6 +2589,63 @@ export function createInstitutionCommissionServiceClient(
         method: "GetInstitutionCommission",
       }) as Promise<institutionv1_InstitutionCommission>;
     },
+    SettleInstitutionCommissions(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-commissions/settle`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionCommissionService",
+        method: "SettleInstitutionCommissions",
+      }) as Promise<institutionv1_SettleInstitutionCommissionsResponse>;
+    },
+    ReverseInstitutionCommission(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-commissions/${request.id}/reverse`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionCommissionService",
+        method: "ReverseInstitutionCommission",
+      }) as Promise<institutionv1_InstitutionCommission>;
+    },
+    AdjustInstitutionCommission(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-commissions/${request.id}/adjust`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionCommissionService",
+        method: "AdjustInstitutionCommission",
+      }) as Promise<institutionv1_InstitutionCommission>;
+    },
   };
 }
 export type institutionv1_ListInstitutionCommissionsRequest = {
@@ -2635,6 +2695,36 @@ export type institutionv1_InstitutionCommission = {
 
 export type institutionv1_GetInstitutionCommissionRequest = {
   id: string | undefined;
+};
+
+export type institutionv1_SettleInstitutionCommissionsRequest = {
+  // event_id 可选：仅结算指定赛事；为空结算全部符合结算条件的 pending 佣金
+  eventId: string | undefined;
+};
+
+export type institutionv1_SettleInstitutionCommissionsResponse = {
+  settledCount: number | undefined;
+  settledAmount: number | undefined;
+};
+
+export type institutionv1_ReverseInstitutionCommissionRequest = {
+  id: string | undefined;
+  // amount 本次冲正金额（分），必须大于 0 且不超过可冲正余额
+  amount: number | undefined;
+  // reason 冲正原因（必填）
+  reason: string | undefined;
+  // idempotency_key 可选幂等键；缺省由服务端生成
+  idempotencyKey: string | undefined;
+};
+
+export type institutionv1_AdjustInstitutionCommissionRequest = {
+  id: string | undefined;
+  // commission_amount 调整后的佣金总额（分，仅 pending 佣金可调整）
+  commissionAmount: number | undefined;
+  // reason 调整原因（必填）
+  reason: string | undefined;
+  // idempotency_key 可选幂等键；缺省由服务端生成
+  idempotencyKey: string | undefined;
 };
 
 // InstitutionPayoutAccountService 是机构收款账户的 BFF，只声明 HTTP 绑定。

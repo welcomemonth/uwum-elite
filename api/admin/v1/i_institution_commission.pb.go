@@ -26,25 +26,38 @@ var File_admin_v1_i_institution_commission_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_institution_commission_proto_rawDesc = "" +
 	"\n" +
-	"'admin/v1/i_institution_commission.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a+institution/v1/institution_commission.proto2\xde\x02\n" +
+	"'admin/v1/i_institution_commission.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a+institution/v1/institution_commission.proto2\xfa\x06\n" +
 	"\x1cInstitutionCommissionService\x12\x9e\x01\n" +
 	"\x1aListInstitutionCommissions\x121.institution.v1.ListInstitutionCommissionsRequest\x1a(.institution.v1.InstitutionCommissionSet\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/institution-commissions\x12\x9c\x01\n" +
-	"\x18GetInstitutionCommission\x12/.institution.v1.GetInstitutionCommissionRequest\x1a%.institution.v1.InstitutionCommission\"(\x82\xd3\xe4\x93\x02\"\x12 /v1/institution-commissions/{id}BD\n" +
+	"\x18GetInstitutionCommission\x12/.institution.v1.GetInstitutionCommissionRequest\x1a%.institution.v1.InstitutionCommission\"(\x82\xd3\xe4\x93\x02\"\x12 /v1/institution-commissions/{id}\x12\xb8\x01\n" +
+	"\x1cSettleInstitutionCommissions\x123.institution.v1.SettleInstitutionCommissionsRequest\x1a4.institution.v1.SettleInstitutionCommissionsResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/institution-commissions/settle\x12\xaf\x01\n" +
+	"\x1cReverseInstitutionCommission\x123.institution.v1.ReverseInstitutionCommissionRequest\x1a%.institution.v1.InstitutionCommission\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/institution-commissions/{id}/reverse\x12\xac\x01\n" +
+	"\x1bAdjustInstitutionCommission\x122.institution.v1.AdjustInstitutionCommissionRequest\x1a%.institution.v1.InstitutionCommission\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/institution-commissions/{id}/adjustBD\n" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var file_admin_v1_i_institution_commission_proto_goTypes = []any{
-	(*v1.ListInstitutionCommissionsRequest)(nil), // 0: institution.v1.ListInstitutionCommissionsRequest
-	(*v1.GetInstitutionCommissionRequest)(nil),   // 1: institution.v1.GetInstitutionCommissionRequest
-	(*v1.InstitutionCommissionSet)(nil),          // 2: institution.v1.InstitutionCommissionSet
-	(*v1.InstitutionCommission)(nil),             // 3: institution.v1.InstitutionCommission
+	(*v1.ListInstitutionCommissionsRequest)(nil),    // 0: institution.v1.ListInstitutionCommissionsRequest
+	(*v1.GetInstitutionCommissionRequest)(nil),      // 1: institution.v1.GetInstitutionCommissionRequest
+	(*v1.SettleInstitutionCommissionsRequest)(nil),  // 2: institution.v1.SettleInstitutionCommissionsRequest
+	(*v1.ReverseInstitutionCommissionRequest)(nil),  // 3: institution.v1.ReverseInstitutionCommissionRequest
+	(*v1.AdjustInstitutionCommissionRequest)(nil),   // 4: institution.v1.AdjustInstitutionCommissionRequest
+	(*v1.InstitutionCommissionSet)(nil),             // 5: institution.v1.InstitutionCommissionSet
+	(*v1.InstitutionCommission)(nil),                // 6: institution.v1.InstitutionCommission
+	(*v1.SettleInstitutionCommissionsResponse)(nil), // 7: institution.v1.SettleInstitutionCommissionsResponse
 }
 var file_admin_v1_i_institution_commission_proto_depIdxs = []int32{
 	0, // 0: admin.v1.InstitutionCommissionService.ListInstitutionCommissions:input_type -> institution.v1.ListInstitutionCommissionsRequest
 	1, // 1: admin.v1.InstitutionCommissionService.GetInstitutionCommission:input_type -> institution.v1.GetInstitutionCommissionRequest
-	2, // 2: admin.v1.InstitutionCommissionService.ListInstitutionCommissions:output_type -> institution.v1.InstitutionCommissionSet
-	3, // 3: admin.v1.InstitutionCommissionService.GetInstitutionCommission:output_type -> institution.v1.InstitutionCommission
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
+	2, // 2: admin.v1.InstitutionCommissionService.SettleInstitutionCommissions:input_type -> institution.v1.SettleInstitutionCommissionsRequest
+	3, // 3: admin.v1.InstitutionCommissionService.ReverseInstitutionCommission:input_type -> institution.v1.ReverseInstitutionCommissionRequest
+	4, // 4: admin.v1.InstitutionCommissionService.AdjustInstitutionCommission:input_type -> institution.v1.AdjustInstitutionCommissionRequest
+	5, // 5: admin.v1.InstitutionCommissionService.ListInstitutionCommissions:output_type -> institution.v1.InstitutionCommissionSet
+	6, // 6: admin.v1.InstitutionCommissionService.GetInstitutionCommission:output_type -> institution.v1.InstitutionCommission
+	7, // 7: admin.v1.InstitutionCommissionService.SettleInstitutionCommissions:output_type -> institution.v1.SettleInstitutionCommissionsResponse
+	6, // 8: admin.v1.InstitutionCommissionService.ReverseInstitutionCommission:output_type -> institution.v1.InstitutionCommission
+	6, // 9: admin.v1.InstitutionCommissionService.AdjustInstitutionCommission:output_type -> institution.v1.InstitutionCommission
+	5, // [5:10] is the sub-list for method output_type
+	0, // [0:5] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

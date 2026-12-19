@@ -8,6 +8,7 @@ import (
 	"github.com/go-kratos/aip-go/ents"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
@@ -15,6 +16,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	entorder "github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
+	entpayment "github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 )
@@ -49,14 +51,35 @@ func mapRefundConstraintError(err error) error {
 	return err
 }
 
+// CommissionReverser 是退款完成事务内的佣金冲正钩子（由 T09 CommissionUsecase 实现）。
+type CommissionReverser interface {
+	ReverseForRefund(ctx context.Context, input institutionbiz.RefundReversalInput) error
+}
+
+// NewRefundCommissionReverser 将机构佣金用例适配为退款事务冲正接口。
+func NewRefundCommissionReverser(uc *institutionbiz.CommissionUsecase) CommissionReverser {
+	return uc
+}
+
 // refundTicketRepo 实现 refundbiz.RefundTicketRepo。
 type refundTicketRepo struct {
-	data *Data
+	data     *Data
+	reverser CommissionReverser
 }
 
 // NewRefundTicketRepo 创建退款工单仓储，返回接口类型以保持依赖倒置。
-func NewRefundTicketRepo(data *Data) refundbiz.RefundTicketRepo {
-	return &refundTicketRepo{data: data}
+// reverser 可选：传入时在同一事务内按退款金额/比例冲正机构佣金。
+func NewRefundTicketRepo(data *Data, reversers ...CommissionReverser) refundbiz.RefundTicketRepo {
+	var reverser CommissionReverser
+	if len(reversers) > 0 {
+		reverser = reversers[0]
+	}
+	return &refundTicketRepo{data: data, reverser: reverser}
+}
+
+// NewRefundTicketRepoWithReverser 供 Wire 使用：显式注入佣金冲正钩子。
+func NewRefundTicketRepoWithReverser(data *Data, reverser CommissionReverser) refundbiz.RefundTicketRepo {
+	return NewRefundTicketRepo(data, reverser)
 }
 
 // FindByID 按主键查询退款工单。
@@ -391,6 +414,36 @@ func (r *refundTicketRepo) CompleteRefund(ctx context.Context, id uuid.UUID, ref
 		rollback()
 		return nil, err
 	}
+
+	// 同事务联动机构佣金冲正：传入本次退款金额与累计退款金额/比例（含本次退款流水）
+	if r.reverser != nil {
+		refundPays, err := tx.Payment.Query().
+			Where(
+				entpayment.OrderIDEQ(order.ID),
+				entpayment.TypeEQ(paybiz.TypeRefund),
+				entpayment.StatusEQ(paybiz.StatusSuccess),
+			).
+			All(ctx)
+		if err != nil {
+			rollback()
+			return nil, err
+		}
+		var cumulativeRefunded int64
+		for _, p := range refundPays {
+			cumulativeRefunded += p.Amount
+		}
+		if err := r.reverser.ReverseForRefund(withTx(ctx, tx), institutionbiz.RefundReversalInput{
+			OrderID:            order.ID,
+			RefundID:           refundID,
+			RefundAmount:       po.Amount,
+			OrderAmount:        order.Amount,
+			CumulativeRefunded: cumulativeRefunded,
+		}); err != nil {
+			rollback()
+			return nil, err
+		}
+	}
+
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}

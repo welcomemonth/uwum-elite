@@ -317,3 +317,16 @@ func (r *balanceRepo) findBalanceWithClient(
 	}
 	return toBizInstitutionBalance(po), nil
 }
+
+// FindBalanceLogByIdempotencyKey 按幂等键查询流水；不存在时返回 (nil, nil)。
+func (r *balanceRepo) FindBalanceLogByIdempotencyKey(ctx context.Context, key string) (*institutionbiz.InstitutionBalanceLog, error) {
+	po, err := r.data.client(ctx).InstitutionBalanceLog.Query().
+		Where(entlog.IdempotencyKeyEQ(key)).Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return toBizInstitutionBalanceLog(po), nil
+}

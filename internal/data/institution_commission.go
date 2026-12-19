@@ -11,6 +11,7 @@ import (
 	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
+	entevent "github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	entcommission "github.com/welcomemonth/uwum-elite/internal/data/ent/institutioncommission"
 	entorder "github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
@@ -344,4 +345,198 @@ func (r *commissionRepo) RunInTx(ctx context.Context, fn func(ctx context.Contex
 		return err
 	}
 	return nil
+}
+
+// FindByOrderID 查询订单下全部佣金记录（按创建时间升序）。
+func (r *commissionRepo) FindByOrderID(ctx context.Context, orderID uuid.UUID) ([]*institutionbiz.InstitutionCommission, error) {
+	pos, err := r.data.client(ctx).InstitutionCommission.Query().
+		Where(entcommission.OrderIDEQ(orderID)).
+		Order(entcommission.ByCreatedAt(sql.OrderAsc()), entcommission.ByID(sql.OrderAsc())).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*institutionbiz.InstitutionCommission, 0, len(pos))
+	for _, po := range pos {
+		out = append(out, toBizInstitutionCommission(po))
+	}
+	return out, nil
+}
+
+// FindSettleEligibleCommissions 查询赛事状态满足且赛事更新时间已过结算窗口的 pending 佣金。
+// 赛事 finished 时间以 events.updated_at 作为状态变更时间近似（该表无单独 finished_at）。
+func (r *commissionRepo) FindSettleEligibleCommissions(
+	ctx context.Context,
+	eventStatus string,
+	finishedBefore time.Time,
+	eventID *uuid.UUID,
+) ([]*institutionbiz.InstitutionCommission, error) {
+	client := r.data.client(ctx)
+	eventQuery := client.Event.Query().
+		Where(entevent.StatusEQ(eventStatus), entevent.UpdatedAtLTE(finishedBefore))
+	if eventID != nil {
+		eventQuery = eventQuery.Where(entevent.IDEQ(*eventID))
+	}
+	events, err := eventQuery.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(events) == 0 {
+		return []*institutionbiz.InstitutionCommission{}, nil
+	}
+	eventIDs := make([]uuid.UUID, 0, len(events))
+	for _, ev := range events {
+		eventIDs = append(eventIDs, ev.ID)
+	}
+	pos, err := client.InstitutionCommission.Query().
+		Where(
+			entcommission.StatusEQ(institutionbiz.CommissionStatusPending),
+			entcommission.EventIDIn(eventIDs...),
+		).
+		Order(entcommission.ByCreatedAt(sql.OrderAsc()), entcommission.ByID(sql.OrderAsc())).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*institutionbiz.InstitutionCommission, 0, len(pos))
+	for _, po := range pos {
+		out = append(out, toBizInstitutionCommission(po))
+	}
+	return out, nil
+}
+
+// SettleCommission 条件更新 pending 佣金为 settled；已非 pending 时 transitioned=false。
+func (r *commissionRepo) SettleCommission(
+	ctx context.Context,
+	id uuid.UUID,
+	now time.Time,
+) (*institutionbiz.InstitutionCommission, bool, error) {
+	client := r.data.client(ctx)
+	n, err := client.InstitutionCommission.Update().
+		Where(
+			entcommission.IDEQ(id),
+			entcommission.StatusEQ(institutionbiz.CommissionStatusPending),
+		).
+		SetStatus(institutionbiz.CommissionStatusSettled).
+		SetSettledAt(now).
+		SetUpdatedAt(now).
+		Save(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	po, err := r.findCommissionWithClient(ctx, client, id)
+	if err != nil {
+		return nil, false, err
+	}
+	return toBizInstitutionCommission(po), n > 0, nil
+}
+
+// UpdatePendingCommissionForRefund 条件更新 pending 佣金基数/佣金金额；cancel=true 置 canceled。
+func (r *commissionRepo) UpdatePendingCommissionForRefund(
+	ctx context.Context,
+	id uuid.UUID,
+	expectedCommissionAmount, newBaseAmount, newCommissionAmount int64,
+	cancel bool,
+	reason *string,
+	now time.Time,
+) (*institutionbiz.InstitutionCommission, bool, error) {
+	client := r.data.client(ctx)
+	upd := client.InstitutionCommission.Update().
+		Where(
+			entcommission.IDEQ(id),
+			entcommission.StatusEQ(institutionbiz.CommissionStatusPending),
+			entcommission.CommissionAmountEQ(expectedCommissionAmount),
+		).
+		SetBaseAmount(newBaseAmount).
+		SetCommissionAmount(newCommissionAmount).
+		SetUpdatedAt(now)
+	if cancel {
+		upd.SetStatus(institutionbiz.CommissionStatusCanceled).
+			SetCanceledAt(now).
+			SetCancelReason(*reason)
+	}
+	n, err := upd.Save(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	po, err := r.findCommissionWithClient(ctx, client, id)
+	if err != nil {
+		return nil, false, err
+	}
+	return toBizInstitutionCommission(po), n > 0, nil
+}
+
+// UpdatePendingCommissionAmount 条件调整 pending 佣金总额。
+func (r *commissionRepo) UpdatePendingCommissionAmount(
+	ctx context.Context,
+	id uuid.UUID,
+	expectedCommissionAmount, newCommissionAmount int64,
+	now time.Time,
+) (*institutionbiz.InstitutionCommission, bool, error) {
+	client := r.data.client(ctx)
+	n, err := client.InstitutionCommission.Update().
+		Where(
+			entcommission.IDEQ(id),
+			entcommission.StatusEQ(institutionbiz.CommissionStatusPending),
+			entcommission.CommissionAmountEQ(expectedCommissionAmount),
+		).
+		SetCommissionAmount(newCommissionAmount).
+		SetUpdatedAt(now).
+		Save(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	po, err := r.findCommissionWithClient(ctx, client, id)
+	if err != nil {
+		return nil, false, err
+	}
+	return toBizInstitutionCommission(po), n > 0, nil
+}
+
+// UpdateSettledCommissionReversal 条件累加已结算佣金冲正金额并更新状态。
+func (r *commissionRepo) UpdateSettledCommissionReversal(
+	ctx context.Context,
+	id uuid.UUID,
+	expectedReversedAmount, newReversedAmount int64,
+	status string,
+	now time.Time,
+) (*institutionbiz.InstitutionCommission, bool, error) {
+	client := r.data.client(ctx)
+	n, err := client.InstitutionCommission.Update().
+		Where(
+			entcommission.IDEQ(id),
+			entcommission.StatusIn(
+				institutionbiz.CommissionStatusSettled,
+				institutionbiz.CommissionStatusPartiallyReversed,
+			),
+			entcommission.ReversedAmountEQ(expectedReversedAmount),
+		).
+		SetReversedAmount(newReversedAmount).
+		SetStatus(status).
+		SetUpdatedAt(now).
+		Save(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	po, err := r.findCommissionWithClient(ctx, client, id)
+	if err != nil {
+		return nil, false, err
+	}
+	return toBizInstitutionCommission(po), n > 0, nil
+}
+
+// findCommissionWithClient 使用指定客户端按 ID 查询佣金。
+func (r *commissionRepo) findCommissionWithClient(
+	ctx context.Context,
+	client *ent.Client,
+	id uuid.UUID,
+) (*ent.InstitutionCommission, error) {
+	po, err := client.InstitutionCommission.Query().Where(entcommission.IDEQ(id)).Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, institutionbiz.ErrInstitutionCommissionNotFound
+		}
+		return nil, err
+	}
+	return po, nil
 }

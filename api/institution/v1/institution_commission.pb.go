@@ -406,6 +406,245 @@ func (x *ListInstitutionCommissionsRequest) GetOrderId() string {
 	return ""
 }
 
+type SettleInstitutionCommissionsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// event_id 可选：仅结算指定赛事；为空结算全部符合结算条件的 pending 佣金
+	EventId       string `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SettleInstitutionCommissionsRequest) Reset() {
+	*x = SettleInstitutionCommissionsRequest{}
+	mi := &file_institution_v1_institution_commission_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettleInstitutionCommissionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettleInstitutionCommissionsRequest) ProtoMessage() {}
+
+func (x *SettleInstitutionCommissionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_commission_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettleInstitutionCommissionsRequest.ProtoReflect.Descriptor instead.
+func (*SettleInstitutionCommissionsRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_commission_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SettleInstitutionCommissionsRequest) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+type SettleInstitutionCommissionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SettledCount  int32                  `protobuf:"varint,1,opt,name=settled_count,json=settledCount,proto3" json:"settled_count,omitempty"`
+	SettledAmount int64                  `protobuf:"varint,2,opt,name=settled_amount,json=settledAmount,proto3" json:"settled_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SettleInstitutionCommissionsResponse) Reset() {
+	*x = SettleInstitutionCommissionsResponse{}
+	mi := &file_institution_v1_institution_commission_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettleInstitutionCommissionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettleInstitutionCommissionsResponse) ProtoMessage() {}
+
+func (x *SettleInstitutionCommissionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_commission_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettleInstitutionCommissionsResponse.ProtoReflect.Descriptor instead.
+func (*SettleInstitutionCommissionsResponse) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_commission_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SettleInstitutionCommissionsResponse) GetSettledCount() int32 {
+	if x != nil {
+		return x.SettledCount
+	}
+	return 0
+}
+
+func (x *SettleInstitutionCommissionsResponse) GetSettledAmount() int64 {
+	if x != nil {
+		return x.SettledAmount
+	}
+	return 0
+}
+
+type ReverseInstitutionCommissionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// amount 本次冲正金额（分），必须大于 0 且不超过可冲正余额
+	Amount int64 `protobuf:"varint,2,opt,name=amount,proto3" json:"amount,omitempty"`
+	// reason 冲正原因（必填）
+	Reason string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	// idempotency_key 可选幂等键；缺省由服务端生成
+	IdempotencyKey string `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ReverseInstitutionCommissionRequest) Reset() {
+	*x = ReverseInstitutionCommissionRequest{}
+	mi := &file_institution_v1_institution_commission_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReverseInstitutionCommissionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReverseInstitutionCommissionRequest) ProtoMessage() {}
+
+func (x *ReverseInstitutionCommissionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_commission_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReverseInstitutionCommissionRequest.ProtoReflect.Descriptor instead.
+func (*ReverseInstitutionCommissionRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_commission_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ReverseInstitutionCommissionRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ReverseInstitutionCommissionRequest) GetAmount() int64 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *ReverseInstitutionCommissionRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *ReverseInstitutionCommissionRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type AdjustInstitutionCommissionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// commission_amount 调整后的佣金总额（分，仅 pending 佣金可调整）
+	CommissionAmount int64 `protobuf:"varint,2,opt,name=commission_amount,json=commissionAmount,proto3" json:"commission_amount,omitempty"`
+	// reason 调整原因（必填）
+	Reason string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	// idempotency_key 可选幂等键；缺省由服务端生成
+	IdempotencyKey string `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AdjustInstitutionCommissionRequest) Reset() {
+	*x = AdjustInstitutionCommissionRequest{}
+	mi := &file_institution_v1_institution_commission_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdjustInstitutionCommissionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdjustInstitutionCommissionRequest) ProtoMessage() {}
+
+func (x *AdjustInstitutionCommissionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_commission_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdjustInstitutionCommissionRequest.ProtoReflect.Descriptor instead.
+func (*AdjustInstitutionCommissionRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_commission_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *AdjustInstitutionCommissionRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AdjustInstitutionCommissionRequest) GetCommissionAmount() int64 {
+	if x != nil {
+		return x.CommissionAmount
+	}
+	return 0
+}
+
+func (x *AdjustInstitutionCommissionRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *AdjustInstitutionCommissionRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
 var File_institution_v1_institution_commission_proto protoreflect.FileDescriptor
 
 const file_institution_v1_institution_commission_proto_rawDesc = "" +
@@ -450,10 +689,28 @@ const file_institution_v1_institution_commission_proto_rawDesc = "" +
 	"\x0einstitution_id\x18\x05 \x01(\tR\rinstitutionId\x12\x19\n" +
 	"\bevent_id\x18\x06 \x01(\tR\aeventId\x12\x16\n" +
 	"\x06status\x18\a \x01(\tR\x06status\x12\x19\n" +
-	"\border_id\x18\b \x01(\tR\aorderId2\x91\x02\n" +
+	"\border_id\x18\b \x01(\tR\aorderId\"@\n" +
+	"#SettleInstitutionCommissionsRequest\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\"r\n" +
+	"$SettleInstitutionCommissionsResponse\x12#\n" +
+	"\rsettled_count\x18\x01 \x01(\x05R\fsettledCount\x12%\n" +
+	"\x0esettled_amount\x18\x02 \x01(\x03R\rsettledAmount\"\x8e\x01\n" +
+	"#ReverseInstitutionCommissionRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06amount\x18\x02 \x01(\x03R\x06amount\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12'\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"\xa2\x01\n" +
+	"\"AdjustInstitutionCommissionRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12+\n" +
+	"\x11commission_amount\x18\x02 \x01(\x03R\x10commissionAmount\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12'\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey2\x99\x05\n" +
 	"\x1cInstitutionCommissionService\x12{\n" +
 	"\x1aListInstitutionCommissions\x121.institution.v1.ListInstitutionCommissionsRequest\x1a(.institution.v1.InstitutionCommissionSet\"\x00\x12t\n" +
-	"\x18GetInstitutionCommission\x12/.institution.v1.GetInstitutionCommissionRequest\x1a%.institution.v1.InstitutionCommission\"\x00B[\n" +
+	"\x18GetInstitutionCommission\x12/.institution.v1.GetInstitutionCommissionRequest\x1a%.institution.v1.InstitutionCommission\"\x00\x12\x8b\x01\n" +
+	"\x1cSettleInstitutionCommissions\x123.institution.v1.SettleInstitutionCommissionsRequest\x1a4.institution.v1.SettleInstitutionCommissionsResponse\"\x00\x12|\n" +
+	"\x1cReverseInstitutionCommission\x123.institution.v1.ReverseInstitutionCommissionRequest\x1a%.institution.v1.InstitutionCommission\"\x00\x12z\n" +
+	"\x1bAdjustInstitutionCommission\x122.institution.v1.AdjustInstitutionCommissionRequest\x1a%.institution.v1.InstitutionCommission\"\x00B[\n" +
 	"\x12api.institution.v1P\x01ZCgithub.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1b\x06proto3"
 
 var (
@@ -468,29 +725,39 @@ func file_institution_v1_institution_commission_proto_rawDescGZIP() []byte {
 	return file_institution_v1_institution_commission_proto_rawDescData
 }
 
-var file_institution_v1_institution_commission_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_institution_v1_institution_commission_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_institution_v1_institution_commission_proto_goTypes = []any{
-	(*InstitutionCommission)(nil),             // 0: institution.v1.InstitutionCommission
-	(*InstitutionCommissionSet)(nil),          // 1: institution.v1.InstitutionCommissionSet
-	(*GetInstitutionCommissionRequest)(nil),   // 2: institution.v1.GetInstitutionCommissionRequest
-	(*ListInstitutionCommissionsRequest)(nil), // 3: institution.v1.ListInstitutionCommissionsRequest
-	(*timestamppb.Timestamp)(nil),             // 4: google.protobuf.Timestamp
+	(*InstitutionCommission)(nil),                // 0: institution.v1.InstitutionCommission
+	(*InstitutionCommissionSet)(nil),             // 1: institution.v1.InstitutionCommissionSet
+	(*GetInstitutionCommissionRequest)(nil),      // 2: institution.v1.GetInstitutionCommissionRequest
+	(*ListInstitutionCommissionsRequest)(nil),    // 3: institution.v1.ListInstitutionCommissionsRequest
+	(*SettleInstitutionCommissionsRequest)(nil),  // 4: institution.v1.SettleInstitutionCommissionsRequest
+	(*SettleInstitutionCommissionsResponse)(nil), // 5: institution.v1.SettleInstitutionCommissionsResponse
+	(*ReverseInstitutionCommissionRequest)(nil),  // 6: institution.v1.ReverseInstitutionCommissionRequest
+	(*AdjustInstitutionCommissionRequest)(nil),   // 7: institution.v1.AdjustInstitutionCommissionRequest
+	(*timestamppb.Timestamp)(nil),                // 8: google.protobuf.Timestamp
 }
 var file_institution_v1_institution_commission_proto_depIdxs = []int32{
-	4, // 0: institution.v1.InstitutionCommission.settled_at:type_name -> google.protobuf.Timestamp
-	4, // 1: institution.v1.InstitutionCommission.canceled_at:type_name -> google.protobuf.Timestamp
-	4, // 2: institution.v1.InstitutionCommission.created_at:type_name -> google.protobuf.Timestamp
-	4, // 3: institution.v1.InstitutionCommission.updated_at:type_name -> google.protobuf.Timestamp
-	0, // 4: institution.v1.InstitutionCommissionSet.commissions:type_name -> institution.v1.InstitutionCommission
-	3, // 5: institution.v1.InstitutionCommissionService.ListInstitutionCommissions:input_type -> institution.v1.ListInstitutionCommissionsRequest
-	2, // 6: institution.v1.InstitutionCommissionService.GetInstitutionCommission:input_type -> institution.v1.GetInstitutionCommissionRequest
-	1, // 7: institution.v1.InstitutionCommissionService.ListInstitutionCommissions:output_type -> institution.v1.InstitutionCommissionSet
-	0, // 8: institution.v1.InstitutionCommissionService.GetInstitutionCommission:output_type -> institution.v1.InstitutionCommission
-	7, // [7:9] is the sub-list for method output_type
-	5, // [5:7] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	8,  // 0: institution.v1.InstitutionCommission.settled_at:type_name -> google.protobuf.Timestamp
+	8,  // 1: institution.v1.InstitutionCommission.canceled_at:type_name -> google.protobuf.Timestamp
+	8,  // 2: institution.v1.InstitutionCommission.created_at:type_name -> google.protobuf.Timestamp
+	8,  // 3: institution.v1.InstitutionCommission.updated_at:type_name -> google.protobuf.Timestamp
+	0,  // 4: institution.v1.InstitutionCommissionSet.commissions:type_name -> institution.v1.InstitutionCommission
+	3,  // 5: institution.v1.InstitutionCommissionService.ListInstitutionCommissions:input_type -> institution.v1.ListInstitutionCommissionsRequest
+	2,  // 6: institution.v1.InstitutionCommissionService.GetInstitutionCommission:input_type -> institution.v1.GetInstitutionCommissionRequest
+	4,  // 7: institution.v1.InstitutionCommissionService.SettleInstitutionCommissions:input_type -> institution.v1.SettleInstitutionCommissionsRequest
+	6,  // 8: institution.v1.InstitutionCommissionService.ReverseInstitutionCommission:input_type -> institution.v1.ReverseInstitutionCommissionRequest
+	7,  // 9: institution.v1.InstitutionCommissionService.AdjustInstitutionCommission:input_type -> institution.v1.AdjustInstitutionCommissionRequest
+	1,  // 10: institution.v1.InstitutionCommissionService.ListInstitutionCommissions:output_type -> institution.v1.InstitutionCommissionSet
+	0,  // 11: institution.v1.InstitutionCommissionService.GetInstitutionCommission:output_type -> institution.v1.InstitutionCommission
+	5,  // 12: institution.v1.InstitutionCommissionService.SettleInstitutionCommissions:output_type -> institution.v1.SettleInstitutionCommissionsResponse
+	0,  // 13: institution.v1.InstitutionCommissionService.ReverseInstitutionCommission:output_type -> institution.v1.InstitutionCommission
+	0,  // 14: institution.v1.InstitutionCommissionService.AdjustInstitutionCommission:output_type -> institution.v1.InstitutionCommission
+	10, // [10:15] is the sub-list for method output_type
+	5,  // [5:10] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_institution_v1_institution_commission_proto_init() }
@@ -504,7 +771,7 @@ func file_institution_v1_institution_commission_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_institution_v1_institution_commission_proto_rawDesc), len(file_institution_v1_institution_commission_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

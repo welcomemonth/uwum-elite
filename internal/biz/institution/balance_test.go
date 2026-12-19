@@ -136,6 +136,13 @@ func (r *fakeBalanceRepo) ListBalanceLogs(_ context.Context, _ ...biz.ListOption
 	return out, nil
 }
 
+func (r *fakeBalanceRepo) FindBalanceLogByIdempotencyKey(_ context.Context, key string) (*InstitutionBalanceLog, error) {
+	if l, ok := r.logs[key]; ok {
+		return cloneBalanceLog(l), nil
+	}
+	return nil, nil
+}
+
 // fakeBalanceAuditRecorder 记录审计条目用于断言。
 type fakeBalanceAuditRecorder struct {
 	entries []audit.Entry

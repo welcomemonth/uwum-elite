@@ -93,6 +93,18 @@ type CommissionRepo interface {
 	FindBackfillableItems(context.Context, uuid.UUID, uuid.UUID) ([]*CommissionOrderItem, error)
 	// CancelCommission 将 pending 佣金条件更新为 canceled；已取消时幂等返回 created=false。
 	CancelCommission(ctx context.Context, id uuid.UUID, reason *string, now time.Time) (*InstitutionCommission, bool, error)
+	// FindByOrderID 查询订单下全部佣金记录。
+	FindByOrderID(ctx context.Context, orderID uuid.UUID) ([]*InstitutionCommission, error)
+	// FindSettleEligibleCommissions 查询满足赛事状态/结算窗口条件的 pending 佣金。
+	FindSettleEligibleCommissions(ctx context.Context, eventStatus string, finishedBefore time.Time, eventID *uuid.UUID) ([]*InstitutionCommission, error)
+	// SettleCommission 条件更新 pending→settled；已结算返回 transitioned=false。
+	SettleCommission(ctx context.Context, id uuid.UUID, now time.Time) (*InstitutionCommission, bool, error)
+	// UpdatePendingCommissionForRefund 条件重算 pending 佣金基数/佣金金额；cancel=true 置 canceled。
+	UpdatePendingCommissionForRefund(ctx context.Context, id uuid.UUID, expectedCommissionAmount, newBaseAmount, newCommissionAmount int64, cancel bool, reason *string, now time.Time) (*InstitutionCommission, bool, error)
+	// UpdatePendingCommissionAmount 条件调整 pending 佣金总额（后台调整）。
+	UpdatePendingCommissionAmount(ctx context.Context, id uuid.UUID, expectedCommissionAmount, newCommissionAmount int64, now time.Time) (*InstitutionCommission, bool, error)
+	// UpdateSettledCommissionReversal 条件累加已结算佣金冲正金额并更新状态。
+	UpdateSettledCommissionReversal(ctx context.Context, id uuid.UUID, expectedReversedAmount, newReversedAmount int64, status string, now time.Time) (*InstitutionCommission, bool, error)
 	// RunInTx 在数据库事务中执行 fn；ctx 已处于事务时直接复用当前事务。
 	RunInTx(ctx context.Context, fn func(ctx context.Context) error) error
 }

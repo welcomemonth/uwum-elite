@@ -1835,6 +1835,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/institution.v1.InstitutionCommissionSet'
+    /v1/institution-commissions/settle:
+        post:
+            tags:
+                - InstitutionCommissionService
+            operationId: InstitutionCommissionService_SettleInstitutionCommissions
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.SettleInstitutionCommissionsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.SettleInstitutionCommissionsResponse'
     /v1/institution-commissions/{id}:
         get:
             tags:
@@ -1846,6 +1864,54 @@ paths:
                   required: true
                   schema:
                     type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionCommission'
+    /v1/institution-commissions/{id}/adjust:
+        post:
+            tags:
+                - InstitutionCommissionService
+            operationId: InstitutionCommissionService_AdjustInstitutionCommission
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.AdjustInstitutionCommissionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionCommission'
+    /v1/institution-commissions/{id}/reverse:
+        post:
+            tags:
+                - InstitutionCommissionService
+            operationId: InstitutionCommissionService_ReverseInstitutionCommission
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.ReverseInstitutionCommissionRequest'
+                required: true
             responses:
                 "200":
                     description: OK
@@ -5050,6 +5116,20 @@ components:
                 idempotentReplay:
                     type: boolean
                     description: idempotent_replay 为 true 表示命中幂等键，未产生新的资金变动
+        institution.v1.AdjustInstitutionCommissionRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                commissionAmount:
+                    type: string
+                    description: commission_amount 调整后的佣金总额（分，仅 pending 佣金可调整）
+                reason:
+                    type: string
+                    description: reason 调整原因（必填）
+                idempotencyKey:
+                    type: string
+                    description: idempotency_key 可选幂等键；缺省由服务端生成
         institution.v1.ApplyInstitutionStudentClaimRequest:
             type: object
             properties:
@@ -5609,6 +5689,20 @@ components:
                 password:
                     type: string
                     description: password 新明文密码，仅用于写入，不落库
+        institution.v1.ReverseInstitutionCommissionRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                amount:
+                    type: string
+                    description: amount 本次冲正金额（分），必须大于 0 且不超过可冲正余额
+                reason:
+                    type: string
+                    description: reason 冲正原因（必填）
+                idempotencyKey:
+                    type: string
+                    description: idempotency_key 可选幂等键；缺省由服务端生成
         institution.v1.RevokeEventStudentInstitutionRequest:
             type: object
             properties:
@@ -5632,6 +5726,20 @@ components:
                     type: integer
                     description: commission_rate 万分比，0-10000
                     format: int32
+        institution.v1.SettleInstitutionCommissionsRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                    description: event_id 可选：仅结算指定赛事；为空结算全部符合结算条件的 pending 佣金
+        institution.v1.SettleInstitutionCommissionsResponse:
+            type: object
+            properties:
+                settledCount:
+                    type: integer
+                    format: int32
+                settledAmount:
+                    type: string
         institution.v1.UpdateInstitutionAccountRequest:
             type: object
             properties:

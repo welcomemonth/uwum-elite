@@ -129,6 +129,8 @@ type BalanceRepo interface {
 	FindBalance(ctx context.Context, institutionID uuid.UUID) (*InstitutionBalance, error)
 	ListBalances(ctx context.Context, opts ...biz.ListOption) ([]*InstitutionBalance, error)
 	ListBalanceLogs(ctx context.Context, opts ...biz.ListOption) ([]*InstitutionBalanceLog, error)
+	// FindBalanceLogByIdempotencyKey 按幂等键查询流水；不存在时返回 (nil, nil)。
+	FindBalanceLogByIdempotencyKey(ctx context.Context, key string) (*InstitutionBalanceLog, error)
 }
 
 // BalanceUsecase 负责机构余额三桶原子变更、查询与后台手工调账。
@@ -316,6 +318,18 @@ func (uc *BalanceUsecase) ListBalances(ctx context.Context, opts ...biz.ListOpti
 // ListBalanceLogs 按 ListOption 查询机构余额流水。
 func (uc *BalanceUsecase) ListBalanceLogs(ctx context.Context, opts ...biz.ListOption) ([]*InstitutionBalanceLog, error) {
 	return uc.repo.ListBalanceLogs(ctx, opts...)
+}
+
+// HasAppliedKey 判断给定幂等键是否已产生流水，用于业务层幂等重放保护。
+func (uc *BalanceUsecase) HasAppliedKey(ctx context.Context, key string) (bool, error) {
+	if uc == nil || uc.repo == nil || strings.TrimSpace(key) == "" {
+		return false, nil
+	}
+	logEntry, err := uc.repo.FindBalanceLogByIdempotencyKey(ctx, strings.TrimSpace(key))
+	if err != nil {
+		return false, err
+	}
+	return logEntry != nil, nil
 }
 
 // AdjustBalance 后台手工调账：校验管理员、生成幂等键（缺省时）、写流水并记录审计。
