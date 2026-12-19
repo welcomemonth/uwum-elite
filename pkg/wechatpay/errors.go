@@ -27,6 +27,8 @@ var (
 	ErrMerchantMismatch = errors.New("wechatpay: 回调商户号不匹配")
 	// ErrAppIDMismatch 表示回调资源中的 appid 与配置不一致。
 	ErrAppIDMismatch = errors.New("wechatpay: 回调 appid 不匹配")
+	// ErrProfitSharingDisabled 表示分账能力开关未开启。
+	ErrProfitSharingDisabled = errors.New("wechatpay: 分账能力未开启")
 )
 
 // APIError 表示微信支付接口返回的业务错误（或 mock 约定的失败）。

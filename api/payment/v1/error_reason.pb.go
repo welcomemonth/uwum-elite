@@ -48,6 +48,8 @@ const (
 	ErrorReason_PAYMENT_NOTIFY_REJECTED ErrorReason = 10
 	// 微信支付回调/查单金额与订单金额不一致
 	ErrorReason_PAYMENT_AMOUNT_MISMATCH ErrorReason = 11
+	// 微信支付分账能力未开启（WECHAT_PAY_PROFIT_SHARING_ENABLED）
+	ErrorReason_PROFIT_SHARING_DISABLED ErrorReason = 12
 )
 
 // Enum value maps for ErrorReason.
@@ -65,6 +67,7 @@ var (
 		9:  "PAYMENT_MOCK_NOTIFY_DISABLED",
 		10: "PAYMENT_NOTIFY_REJECTED",
 		11: "PAYMENT_AMOUNT_MISMATCH",
+		12: "PROFIT_SHARING_DISABLED",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":      0,
@@ -79,6 +82,7 @@ var (
 		"PAYMENT_MOCK_NOTIFY_DISABLED":  9,
 		"PAYMENT_NOTIFY_REJECTED":       10,
 		"PAYMENT_AMOUNT_MISMATCH":       11,
+		"PROFIT_SHARING_DISABLED":       12,
 	}
 )
 
@@ -114,7 +118,7 @@ var File_payment_v1_error_reason_proto protoreflect.FileDescriptor
 const file_payment_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
 	"\x1dpayment/v1/error_reason.proto\x12\n" +
-	"payment.v1*\xe7\x02\n" +
+	"payment.v1*\x84\x03\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11PAYMENT_NOT_FOUND\x10\x01\x12\x16\n" +
@@ -128,7 +132,8 @@ const file_payment_v1_error_reason_proto_rawDesc = "" +
 	"\x1cPAYMENT_MOCK_NOTIFY_DISABLED\x10\t\x12\x1b\n" +
 	"\x17PAYMENT_NOTIFY_REJECTED\x10\n" +
 	"\x12\x1b\n" +
-	"\x17PAYMENT_AMOUNT_MISMATCH\x10\vBO\n" +
+	"\x17PAYMENT_AMOUNT_MISMATCH\x10\v\x12\x1b\n" +
+	"\x17PROFIT_SHARING_DISABLED\x10\fBO\n" +
 	"\x0eapi.payment.v1P\x01Z;github.com/welcomemonth/uwum-elite/api/payment/v1;paymentv1b\x06proto3"
 
 var (

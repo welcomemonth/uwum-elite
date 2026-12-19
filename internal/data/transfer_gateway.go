@@ -4,92 +4,86 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"sync"
 
 	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
+	"github.com/welcomemonth/uwum-elite/pkg/wechatpay"
 )
 
-// mockTransferGateway 是 T10 的机构提现转账网关内存实现：
-//   - 默认返回 SUCCESS，转账单号稳定为 mock-transfer-<wx_transfer_no>；
-//   - openid 或收款人姓名以 fail_once 开头：同一 wx_transfer_no 首次 FAIL、重试 SUCCESS
-//     （用于验证失败重试必须复用同一商户转账单号）；
-//   - openid 或收款人姓名以其他 fail_ 开头，或转账金额等于 422 分：始终 FAIL。
-type mockTransferGateway struct {
-	mu      sync.Mutex
-	results map[string]*institutionbiz.TransferResult
-	calls   map[string]int
+// wechatTransferGateway 将微信支付网关（mock 或 gopay 真实实现）适配为机构提现转账网关。
+// 机构提现单号 wx_transfer_no 直接作为微信 out_bill_no（失败重试复用同一单号幂等）。
+type wechatTransferGateway struct {
+	gw wechatpay.Gateway
 }
 
-// NewTransferGateway 创建机构提现转账网关（T10 mock；T16 切换为 gopay 真实适配器）。
-func NewTransferGateway() institutionbiz.TransferGateway {
-	return &mockTransferGateway{
-		results: make(map[string]*institutionbiz.TransferResult),
-		calls:   make(map[string]int),
-	}
+var _ institutionbiz.TransferGateway = (*wechatTransferGateway)(nil)
+
+// NewTransferGateway 创建机构提现微信商家转账网关：
+// 底层由 WECHAT_PAY_MOCK / 真实配置决定使用 MockGateway 或 RealGateway。
+func NewTransferGateway(gw wechatpay.Gateway) institutionbiz.TransferGateway {
+	return &wechatTransferGateway{gw: gw}
 }
 
-func cloneTransferResult(r *institutionbiz.TransferResult) *institutionbiz.TransferResult {
-	if r == nil {
+func transferResultToBiz(res *wechatpay.TransferResult) *institutionbiz.TransferResult {
+	if res == nil {
 		return nil
 	}
-	out := *r
-	return &out
+	return &institutionbiz.TransferResult{
+		TransferID: res.TransferBillNo,
+		State:      res.State,
+		FailReason: res.FailReason,
+	}
 }
 
-func (m *mockTransferGateway) Transfer(
-	_ context.Context,
+// Transfer 发起微信商家转账（gopay V3 商家转账 / mock）。
+func (g *wechatTransferGateway) Transfer(
+	ctx context.Context,
 	req *institutionbiz.TransferRequest,
 ) (*institutionbiz.TransferResult, error) {
-	if req == nil || strings.TrimSpace(req.WxTransferNo) == "" || req.Amount <= 0 {
-		return nil, fmt.Errorf("invalid transfer request")
+	if g == nil || g.gw == nil {
+		return nil, fmt.Errorf("wechatpay: 转账网关未配置")
 	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.calls[req.WxTransferNo]++
-	callNo := m.calls[req.WxTransferNo]
-
-	openID := strings.ToLower(strings.TrimSpace(req.OpenID))
-	payee := strings.ToLower(strings.TrimSpace(req.PayeeName))
-	failOnce := strings.HasPrefix(openID, "fail_once") || strings.HasPrefix(payee, "fail_once")
-	failAlways := !failOnce && (strings.HasPrefix(openID, "fail_") || strings.HasPrefix(payee, "fail_"))
-
-	var result *institutionbiz.TransferResult
-	switch {
-	case failOnce && callNo == 1:
-		result = &institutionbiz.TransferResult{
-			State:      institutionbiz.TransferStateFailed,
-			FailReason: "mock transfer failed on first attempt",
-		}
-	case failAlways || req.Amount == 422:
-		result = &institutionbiz.TransferResult{
-			State:      institutionbiz.TransferStateFailed,
-			FailReason: "mock transfer failed",
-		}
-	default:
-		result = &institutionbiz.TransferResult{
-			TransferID: "mock-transfer-" + req.WxTransferNo,
-			State:      institutionbiz.TransferStateSuccess,
-		}
+	if req == nil || strings.TrimSpace(req.WxTransferNo) == "" || req.Amount <= 0 || strings.TrimSpace(req.OpenID) == "" {
+		return nil, fmt.Errorf("wechatpay: 转账参数不合法")
 	}
-	m.results[req.WxTransferNo] = cloneTransferResult(result)
-	return cloneTransferResult(result), nil
+	remark := strings.TrimSpace(req.Remark)
+	if remark == "" {
+		remark = "机构提现打款"
+	}
+	res, err := g.gw.Transfer(ctx, &wechatpay.TransferRequest{
+		OutBillNo: req.WxTransferNo,
+		OpenID:    req.OpenID,
+		Amount:    req.Amount,
+		Remark:    remark,
+		// 真实模式使用平台公钥加密收款人姓名；mock 模式用于 fail_once/fail_ 触发失败
+		UserName: req.PayeeName,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if res == nil {
+		return nil, fmt.Errorf("wechatpay: 转账返回为空")
+	}
+	return transferResultToBiz(res), nil
 }
 
-// QueryTransfer 按商户转账单号查询当前 mock 转账状态。
-func (m *mockTransferGateway) QueryTransfer(
-	_ context.Context,
+// QueryTransfer 按商户转账单号（wx_transfer_no）查询微信转账单状态。
+func (g *wechatTransferGateway) QueryTransfer(
+	ctx context.Context,
 	wxTransferNo string,
 ) (*institutionbiz.TransferResult, error) {
-	if strings.TrimSpace(wxTransferNo) == "" {
-		return nil, fmt.Errorf("invalid wx_transfer_no")
+	if g == nil || g.gw == nil {
+		return nil, fmt.Errorf("wechatpay: 转账网关未配置")
 	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if res, ok := m.results[wxTransferNo]; ok {
-		return cloneTransferResult(res), nil
+	wxTransferNo = strings.TrimSpace(wxTransferNo)
+	if wxTransferNo == "" {
+		return nil, fmt.Errorf("wechatpay: wx_transfer_no 不能为空")
 	}
-	return &institutionbiz.TransferResult{
-		State:      institutionbiz.TransferStateFailed,
-		FailReason: "transfer not found",
-	}, nil
+	res, err := g.gw.QueryTransfer(ctx, wxTransferNo)
+	if err != nil {
+		return nil, err
+	}
+	if res == nil {
+		return nil, fmt.Errorf("wechatpay: 查询转账返回为空")
+	}
+	return transferResultToBiz(res), nil
 }

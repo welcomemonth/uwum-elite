@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -18,6 +19,7 @@ func clearWechatPayEnv(t *testing.T) {
 		wechatpay.EnvPlatformCertSerialNo, wechatpay.EnvPublicKeyFile,
 		wechatpay.EnvPublicKeyID, wechatpay.EnvNotifyURL,
 		wechatpay.EnvRefundNotifyURL, wechatpay.EnvAutoFetchPlatformCert,
+		wechatpay.EnvProfitSharingEnabled,
 	} {
 		t.Setenv(key, "")
 	}
@@ -125,5 +127,35 @@ func TestNewRefundOptions_MockCompleteGate(t *testing.T) {
 				t.Fatalf("NotifyURL=%q", opts.NotifyURL)
 			}
 		})
+	}
+}
+
+func TestNewProfitSharingGateway_ConfigSwitch(t *testing.T) {
+	ctx := context.Background()
+	clearWechatPayEnv(t)
+	gw := wechatpay.NewMockGateway(&wechatpay.Config{Mock: true})
+
+	// 默认关闭：所有分账调用返回 ErrProfitSharingDisabled
+	disabled := NewProfitSharingGateway(gw)
+	if _, err := disabled.AddReceiver(ctx, &wechatpay.ProfitReceiverRequest{
+		Type: "PERSONAL_OPENID", Account: "openid-1",
+	}); !errors.Is(err, wechatpay.ErrProfitSharingDisabled) {
+		t.Fatalf("默认关闭时应返回 ErrProfitSharingDisabled，实际=%v", err)
+	}
+
+	// 显式开启：透传底层 mock 网关
+	t.Setenv(wechatpay.EnvProfitSharingEnabled, "1")
+	enabled := NewProfitSharingGateway(gw)
+	if _, err := enabled.AddReceiver(ctx, &wechatpay.ProfitReceiverRequest{
+		Type: "PERSONAL_OPENID", Account: "openid-1",
+	}); err != nil {
+		t.Fatalf("开启后 AddReceiver 应成功: %v", err)
+	}
+	res, err := enabled.RequestProfitSharing(ctx, &wechatpay.ProfitSharingRequest{
+		TransactionID: "TX-SWITCH", OutOrderNo: "PS-SWITCH",
+		Receivers: []wechatpay.ProfitReceiver{{Type: "PERSONAL_OPENID", Account: "openid-1", Amount: 100}},
+	})
+	if err != nil || res == nil || res.State != wechatpay.ProfitSharingStateFinished {
+		t.Fatalf("开启后 RequestProfitSharing 应成功: res=%+v err=%v", res, err)
 	}
 }

@@ -28,6 +28,8 @@ var (
 	ErrPaymentNotifyRejected = errors.Unauthorized(paymentv1.ErrorReason_PAYMENT_NOTIFY_REJECTED.String(), "微信支付回调验签或解密失败")
 	// ErrPaymentAmountMismatch 表示微信支付回调/查单金额与订单金额不一致。
 	ErrPaymentAmountMismatch = errors.BadRequest(paymentv1.ErrorReason_PAYMENT_AMOUNT_MISMATCH.String(), "支付金额与订单金额不一致")
+	// ErrProfitSharingDisabled 表示微信支付分账能力开关未开启。
+	ErrProfitSharingDisabled = errors.Forbidden(paymentv1.ErrorReason_PROFIT_SHARING_DISABLED.String(), "微信支付分账能力未开启")
 )
 
 // invalidPaymentParam 构造参数校验错误。

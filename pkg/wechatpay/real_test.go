@@ -284,7 +284,7 @@ func TestConfigLoadValidateAndEnvFactory(t *testing.T) {
 			EnvMchID, EnvAppID, EnvAPIv3Key, EnvMchCertSerialNo, EnvMchPrivateKeyPath,
 			EnvPlatformCertPath, EnvPlatformCertSerialNo, EnvPublicKeyFile, EnvPublicKeyID,
 			EnvNotifyURL, EnvRefundNotifyURL, EnvTransferNotifyURL, EnvTransferSceneID,
-			EnvSubMchID, EnvProxyHost, EnvMock, EnvAutoFetchPlatformCert,
+			EnvSubMchID, EnvProxyHost, EnvMock, EnvAutoFetchPlatformCert, EnvProfitSharingEnabled,
 			"WECHAT_PAY_PUBLIC_KEY_PATH", "APP_ENV",
 		}
 		for _, k := range keys {
@@ -311,6 +311,7 @@ func TestConfigLoadValidateAndEnvFactory(t *testing.T) {
 		t.Setenv(EnvProxyHost, "https://api2.mch.weixin.qq.com")
 		t.Setenv(EnvMock, "1")
 		t.Setenv(EnvAutoFetchPlatformCert, "1")
+		t.Setenv(EnvProfitSharingEnabled, "1")
 
 		cfg := LoadConfigFromEnv()
 		if cfg.MchID != "1900000109" || cfg.AppID != "wx-test-appid" || cfg.APIv3Key != testAPIv3Key {
@@ -331,8 +332,8 @@ func TestConfigLoadValidateAndEnvFactory(t *testing.T) {
 		if cfg.TransferSceneID != "1005" || cfg.SubMchID != "SUB1" || cfg.ProxyHost != "https://api2.mch.weixin.qq.com" {
 			t.Fatalf("可选配置读取异常: %+v", cfg)
 		}
-		if !cfg.Mock || !cfg.AutoFetchPlatformCert {
-			t.Fatalf("开关读取异常: mock=%v auto=%v", cfg.Mock, cfg.AutoFetchPlatformCert)
+		if !cfg.Mock || !cfg.AutoFetchPlatformCert || !cfg.ProfitSharingEnabled {
+			t.Fatalf("开关读取异常: mock=%v auto=%v profit_sharing=%v", cfg.Mock, cfg.AutoFetchPlatformCert, cfg.ProfitSharingEnabled)
 		}
 		if err := cfg.Validate(); err != nil {
 			t.Fatalf("完整配置应校验通过: %v", err)

@@ -30,6 +30,13 @@ func NewPaymentGateway(gw wechatpay.Gateway) wechatpay.PaymentGateway {
 	return gw
 }
 
+// NewProfitSharingGateway 按配置开关装配分账网关：
+// WECHAT_PAY_PROFIT_SHARING_ENABLED=1 时启用，默认关闭并返回 ErrProfitSharingDisabled。
+func NewProfitSharingGateway(gw wechatpay.Gateway) wechatpay.ProfitSharingGateway {
+	cfg := wechatpay.LoadConfigFromEnv()
+	return wechatpay.NewProfitSharingGateway(gw, cfg.ProfitSharingEnabled)
+}
+
 // NewRefundGateway 将完整 Gateway 适配为退款子接口注入 biz。
 func NewRefundGateway(gw wechatpay.Gateway) wechatpay.RefundGateway {
 	return gw

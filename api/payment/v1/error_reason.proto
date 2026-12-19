@@ -31,4 +31,6 @@ enum ErrorReason {
   PAYMENT_NOTIFY_REJECTED = 10;
   // 微信支付回调/查单金额与订单金额不一致
   PAYMENT_AMOUNT_MISMATCH = 11;
+  // 微信支付分账能力未开启（WECHAT_PAY_PROFIT_SHARING_ENABLED）
+  PROFIT_SHARING_DISABLED = 12;
 }

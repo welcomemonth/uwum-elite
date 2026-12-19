@@ -10,6 +10,7 @@
 - `mock.go`：`MockGateway`，确定性、并发安全的本地实现与回调构造辅助
 - `crypto.go`：AES-256-GCM 加解密、SHA256-RSA 签名/验签、`BuildSignedNotify` 回调构造
 - `gateway.go`：`NewGateway` / `NewGatewayFromEnv`
+- `profit_sharing.go`：`NewProfitSharingGateway` 分账开关包装（关闭时返回 `ErrProfitSharingDisabled`）
 
 ## 环境变量
 
@@ -32,12 +33,19 @@
 | `WECHAT_PAY_TRANSFER_SCENE_ID` | 商家转账场景 ID，默认 `1000` |
 | `WECHAT_PAY_SUB_MCH_ID` | 服务商模式子商户号（可选） |
 | `WECHAT_PAY_PROXY_HOST` | 覆盖 gopay 默认域名（可选） |
+| `WECHAT_PAY_PROFIT_SHARING_ENABLED` | `=1` 开启分账能力；默认 `0` 关闭（调用返回 `ErrProfitSharingDisabled`） |
 
 真实模式要求：`MchID/AppID/APIv3Key(32字节)/MchCertSerialNo/MchPrivateKeyPath/NotifyURL/RefundNotifyURL` 必填，且三种回调验签材料任选其一。`APP_ENV=dev` 且材料缺失/不可读时 `NewGatewayFromEnv` 自动回退 mock；`APP_ENV=prod` 直接报错。
 
 ### 服务接入（T13）
 
 `internal/data/wechatpay.go` 的 `NewWechatPayGateway()` 直接委托 `NewGatewayFromEnv()` 并注册进 Wire：`WECHAT_PAY_MOCK=1` 显式启用 mock；仅 `APP_ENV=dev` 且支付材料缺失/不可读时自动回退 mock；其他环境（`APP_ENV` 未设置、staging、prod 等）缺配置直接启动失败，不静默降级。本地与端到端脚本需显式设置 `WECHAT_PAY_MOCK=1`（或 `APP_ENV=dev`）。后台模拟支付回调接口仅在 `WECHAT_PAY_MOCK=1` 或 `APP_ENV=dev` 时开放，真实模式返回 `PAYMENT_MOCK_NOTIFY_DISABLED`。预下单接口读取 `WECHAT_PAY_NOTIFY_URL` 作为 `notify_url` 默认值，`prepay_id` 持久化在 `orders.prepay_id`，重复预下单复用并调用 `PayParams` 重新生成调起参数。
+
+### 分账与商家转账接入（T16）
+
+- 分账：`pkg/wechatpay` 提供 `ProfitSharingGateway`（添加/删除接收方、请求分账、查询分账、完结分账），真实实现调用 gopay `V3ProfitShare*`，mock 实现为确定性内存实现；`internal/data/wechatpay.go` 的 `NewProfitSharingGateway` 按 `WECHAT_PAY_PROFIT_SHARING_ENABLED=1` 装配，默认关闭并返回 `ErrProfitSharingDisabled`。`internal/biz/payment.ProfitSharingUsecase` 统一抛 `PROFIT_SHARING_DISABLED` 错误、写结构化日志（`profit_sharing.*`）与操作审计（`admin.profit_sharing.*`，`target_type=profit_sharing`），不新增表。
+- 口径：**机构返点默认采用站内佣金 + 提现，不默认接入微信支付分账 API**；分账能力仅按配置开关预留，供后续按需启用。
+- 提现商家转账：`internal/data/transfer_gateway.go` 的 `NewTransferGateway` 已切换为 `wechatpay.Gateway` 适配器（mock/真实随 `WECHAT_PAY_MOCK` 与真实配置切换）：`wx_transfer_no` 作为 `out_bill_no`（失败重试复用幂等），`transfer_bill_no` 映射为 `wx_transfer_id`，真实模式收款人姓名由 gopay 平台公钥加密上传。mock 模式保持 `fail_once`（同一单号首次 FAIL、重试 SUCCESS）与 `fail_`（始终 FAIL）收款人约定。
 
 ### 退款接入（T15）
 
@@ -56,7 +64,7 @@ gw, err := wechatpay.NewGatewayFromEnv() // 返回 Gateway（含全部子接口�
 - 退款：`Refund(ctx, *RefundRequest)`（`Amount` 原订单总额、`Refund` 本次退款金额，均分）；`QueryRefund(ctx, outRefundNo)`。
 - 回调：`VerifyAndDecryptNotify(headers http.Header, rawBody []byte) (*NotifyEnvelope, error)`；校验 `Wechatpay-Timestamp` 偏差 ≤5 分钟、`Wechatpay-Serial` 与已加载公钥序列号匹配、RSA 签名，再 AES-256-GCM 解密并校验 `appid/mchid`（字段存在时）。`NotifyEnvelope` 含 `Resource json.RawMessage`、`RawBody`，可用 `env.PayResource()` / `env.RefundResource()` 解码。
 - 商家转账：`Transfer(ctx, *TransferRequest)`（`OutBillNo` 即 DB `wx_transfer_no` / 微信 `out_bill_no`，返回 `TransferBillNo` 即 `wx_transfer_id` 与 `State`）；`QueryTransfer(ctx, outBillNo)`。
-- 分账预留：`AddReceiver` / `DeleteReceiver`（请求体携带 `appid`）、`RequestProfitSharing`、`QueryProfitSharing(ctx, outOrderNo, transactionID)`（查询参数携带 `transaction_id`）、`FinishProfitSharing`。机构返点默认仍走站内佣金+提现，分账按配置开关预留。
+- 分账：`AddReceiver` / `DeleteReceiver`（请求体携带 `appid`）、`RequestProfitSharing`、`QueryProfitSharing(ctx, outOrderNo, transactionID)`（查询参数携带 `transaction_id`）、`FinishProfitSharing`。通过 `NewProfitSharingGateway(gw, cfg.ProfitSharingEnabled)` 按开关包装；机构返点默认仍走站内佣金+提现，分账能力按配置开关预留。
 
 ## 回调签名辅助
 
@@ -72,7 +80,7 @@ signed, err := wechatpay.BuildSignedNotify(apiV3Key, rsaPrivateKey, serial,
 ## Mock 行为约定
 
 - 稳定性：`prepay_id = MockPrepayID(out_trade_no)`、`transaction_id = MockTransactionID(out_trade_no)`、`refund_id = MockRefundID(out_refund_no)`、`transfer_bill_no = MockTransferBillNo(out_bill_no)`、分账 `order_id = MockProfitOrderID(out_order_no)`，均为哈希生成的稳定值；`PaySign` 固定 `MOCK-SIGN`、`SignType=RSA`、`Package=prepay_id=<prepay_id>`。
-- 失败触发：单号/描述（`reason`、`remark`、接收方 `Description` 等）以 `fail_` 开头返回 `APIError{Code:"MOCK_FAILURE", HTTPStatus:400}`；金额（支付/退款/转账/分账接收方金额）等于 `422` 分返回 `APIError{Code:"PARAM_ERROR", HTTPStatus:400}`。可用 `wechatpay.IsAPIErrorCode(err, ...)` 判断。
+- 失败触发：单号/描述（`reason`、`remark`、接收方 `Description` 等）以 `fail_` 开头返回 `APIError{Code:"MOCK_FAILURE", HTTPStatus:400}`；金额（支付/退款/转账/分账接收方金额）等于 `422` 分返回 `APIError{Code:"PARAM_ERROR", HTTPStatus:400}`。可用 `wechatpay.IsAPIErrorCode(err, ...)` 判断。商家转账收款人 `openid`/`user_name` 以 `fail_once` 开头：同一 `out_bill_no` 首次返回 `FAIL`、重试 `SUCCESS`；以其他 `fail_` 开头始终 `FAIL`。
 - 状态默认：`QueryOrder` 未知/未支付返回 `NOTPAY`（与系统 API 文档一致）；`Refund` 返回 `PROCESSING`；`Transfer` 返回 `SUCCESS`；分账请求返回 `FINISHED`。订单/退款/转账/分账状态可通过 `Set*`/`Mark*` 方法在单测中配置；`Reset()` 清空全部状态，均并发安全。
 - 回调：`VerifyAndDecryptNotify` 同时支持
   1. **明文 mock 回调**（不做验签解密，直接接受 resource JSON 或 `{"resource": {...}}` 明文信封），供本地联调与 e2e 脚本直接 curl；

@@ -93,6 +93,8 @@ type mockTransfer struct {
 //   - 单号或描述以 fail_ 开头、或金额为 422 分时触发 APIError；
 //   - QueryOrder 未设置状态时恒返回 NOTPAY（与系统 API 文档 mock 口径一致）；
 //   - Refund 默认返回 PROCESSING，Transfer 默认返回 SUCCESS，分账默认 FINISHED；
+//   - Transfer 收款人 openid/user_name 以 fail_once 开头：同一 out_bill_no 首次 FAIL、重试 SUCCESS；
+//     以其他 fail_ 开头始终 FAIL；
 //   - VerifyAndDecryptNotify 同时支持：
 //     1) 明文回调（直接 resource JSON 或 {"resource": {...}} 明文信封，无需验签，供本地/脚本联调）；
 //     2) BuildPayNotify / BuildRefundNotify 生成的合法签名加密回调（完整执行时间戳/序列号/验签/AES-GCM）。
@@ -105,12 +107,13 @@ type MockGateway struct {
 	privKey  *rsa.PrivateKey
 	signErr  error
 
-	mu        sync.RWMutex
-	orders    map[string]*mockOrder
-	refunds   map[string]*mockRefund
-	transfers map[string]*mockTransfer
-	receivers map[string]*ProfitReceiverResult
-	profits   map[string]*ProfitSharingResult
+	mu            sync.RWMutex
+	orders        map[string]*mockOrder
+	refunds       map[string]*mockRefund
+	transfers     map[string]*mockTransfer
+	transferCalls map[string]int
+	receivers     map[string]*ProfitReceiverResult
+	profits       map[string]*ProfitSharingResult
 }
 
 var _ Gateway = (*MockGateway)(nil)
@@ -135,14 +138,15 @@ func NewMockGateway(cfg *Config) *MockGateway {
 		nowFn = time.Now
 	}
 	return &MockGateway{
-		cfg:       c,
-		now:       nowFn,
-		tolerance: c.notifyTolerance(),
-		orders:    make(map[string]*mockOrder),
-		refunds:   make(map[string]*mockRefund),
-		transfers: make(map[string]*mockTransfer),
-		receivers: make(map[string]*ProfitReceiverResult),
-		profits:   make(map[string]*ProfitSharingResult),
+		cfg:           c,
+		now:           nowFn,
+		tolerance:     c.notifyTolerance(),
+		orders:        make(map[string]*mockOrder),
+		refunds:       make(map[string]*mockRefund),
+		transfers:     make(map[string]*mockTransfer),
+		transferCalls: make(map[string]int),
+		receivers:     make(map[string]*ProfitReceiverResult),
+		profits:       make(map[string]*ProfitSharingResult),
 	}
 }
 
@@ -158,6 +162,7 @@ func (m *MockGateway) Reset() {
 	m.orders = make(map[string]*mockOrder)
 	m.refunds = make(map[string]*mockRefund)
 	m.transfers = make(map[string]*mockTransfer)
+	m.transferCalls = make(map[string]int)
 	m.receivers = make(map[string]*ProfitReceiverResult)
 	m.profits = make(map[string]*ProfitSharingResult)
 }
@@ -469,6 +474,8 @@ func (m *MockGateway) SetRefundStatus(outRefundNo, status string) error {
 }
 
 // Transfer 发起 mock 商家转账；默认 SUCCESS，同一 out_bill_no 幂等。
+// 收款人 openid/user_name 以 fail_once 开头时同一单号首次 FAIL、重试 SUCCESS；
+// 以其他 fail_ 开头始终 FAIL（用于验证提现失败重试必须复用同一 out_bill_no）。
 func (m *MockGateway) Transfer(ctx context.Context, req *TransferRequest) (*TransferResult, error) {
 	if err := validateTransferRequest(req); err != nil {
 		return nil, err
@@ -481,19 +488,37 @@ func (m *MockGateway) Transfer(ctx context.Context, req *TransferRequest) (*Tran
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.transferCalls[req.OutBillNo]++
+	callNo := m.transferCalls[req.OutBillNo]
+	openID := strings.ToLower(strings.TrimSpace(req.OpenID))
+	userName := strings.ToLower(strings.TrimSpace(req.UserName))
+	failOnce := strings.HasPrefix(openID, "fail_once") || strings.HasPrefix(userName, "fail_once")
+	failAlways := !failOnce && (strings.HasPrefix(openID, "fail_") || strings.HasPrefix(userName, "fail_"))
 	if existing, ok := m.transfers[req.OutBillNo]; ok {
-		result := existing.result
-		return &result, nil
+		// fail_once 首次失败结果允许重试覆盖；其他情况保持幂等返回已有结果
+		if !(failOnce && existing.result.State == TransferStateFailed) {
+			result := existing.result
+			return &result, nil
+		}
 	}
-	result := &mockTransfer{result: TransferResult{
+	result := TransferResult{
 		OutBillNo:      req.OutBillNo,
 		TransferBillNo: MockTransferBillNo(req.OutBillNo),
 		State:          TransferStateSuccess,
 		CreateTime:     m.now().UTC().Format(time.RFC3339),
 		Amount:         req.Amount,
-	}}
-	m.transfers[req.OutBillNo] = result
-	out := result.result
+	}
+	switch {
+	case failOnce && callNo == 1:
+		result.State = TransferStateFailed
+		result.FailReason = "mock: 收款账户首次转账失败"
+	case failAlways:
+		result.State = TransferStateFailed
+		result.FailReason = "mock: 收款账户触发转账失败"
+	}
+	stored := &mockTransfer{result: result}
+	m.transfers[req.OutBillNo] = stored
+	out := result
 	return &out, nil
 }
 

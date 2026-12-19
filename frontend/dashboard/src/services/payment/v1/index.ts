@@ -26,7 +26,9 @@ export type ErrorReason =
   // 微信支付回调验签或解密失败
   | "PAYMENT_NOTIFY_REJECTED"
   // 微信支付回调/查单金额与订单金额不一致
-  | "PAYMENT_AMOUNT_MISMATCH";
+  | "PAYMENT_AMOUNT_MISMATCH"
+  // 微信支付分账能力未开启（WECHAT_PAY_PROFIT_SHARING_ENABLED）
+  | "PROFIT_SHARING_DISABLED";
 // Payment 是支付流水（含支付与退款流水）。
 export type Payment = {
   id: string | undefined;

@@ -28,6 +28,7 @@ const (
 	EnvProxyHost             = "WECHAT_PAY_PROXY_HOST"
 	EnvMock                  = "WECHAT_PAY_MOCK"
 	EnvAutoFetchPlatformCert = "WECHAT_PAY_AUTO_FETCH_CERT"
+	EnvProfitSharingEnabled  = "WECHAT_PAY_PROFIT_SHARING_ENABLED"
 )
 
 const (
@@ -63,6 +64,8 @@ type Config struct {
 	ProxyHost             string // 可选，覆盖 gopay 默认域名
 	Mock                  bool
 	AutoFetchPlatformCert bool
+	// ProfitSharingEnabled 是分账能力开关（默认关闭，按需开启；机构返点默认仍走站内佣金+提现）。
+	ProfitSharingEnabled bool
 
 	// Now 可选时钟，测试用；为空时使用 time.Now。
 	Now func() time.Time
@@ -91,6 +94,7 @@ func LoadConfigFromEnv() *Config {
 		ProxyHost:             strings.TrimSpace(os.Getenv(EnvProxyHost)),
 		Mock:                  os.Getenv(EnvMock) == "1",
 		AutoFetchPlatformCert: os.Getenv(EnvAutoFetchPlatformCert) == "1",
+		ProfitSharingEnabled:  os.Getenv(EnvProfitSharingEnabled) == "1",
 	}
 	// 兼容别名：部分环境使用 WECHAT_PAY_PUBLIC_KEY_PATH。
 	if cfg.PublicKeyPath == "" {

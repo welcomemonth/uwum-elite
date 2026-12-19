@@ -10,6 +10,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
 	systembiz "github.com/welcomemonth/uwum-elite/internal/biz/system"
+	"github.com/welcomemonth/uwum-elite/pkg/wechatpay"
 )
 
 type withdrawalDataFixture struct {
@@ -72,7 +73,7 @@ func newWithdrawalDataFixture(t *testing.T, openID string) *withdrawalDataFixtur
 	}
 	repo := NewInstitutionWithdrawalRepo(d)
 	uc := institutionbiz.NewInstitutionWithdrawalUsecase(
-		repo, instUC, payoutUC, balanceUC, NewTransferGateway(), settingsRepo, nil,
+		repo, instUC, payoutUC, balanceUC, NewTransferGateway(wechatpay.NewMockGateway(&wechatpay.Config{Mock: true})), settingsRepo, nil,
 	)
 	return &withdrawalDataFixture{
 		d: d, uc: uc, repo: repo, balanceRepo: balanceRepo, balanceUC: balanceUC,
@@ -197,7 +198,7 @@ func TestWithdrawalRepo_PayFailRetryRejectAndAlwaysFail(t *testing.T) {
 	paid, err := f.uc.Retry(ctx, w1.ID, adminID)
 	if err != nil || paid.Status != institutionbiz.WithdrawalStatusPaid || paid.Attempts != 2 ||
 		paid.WxTransferNo != originalWxNo || paid.WxTransferID == nil ||
-		*paid.WxTransferID != "mock-transfer-"+originalWxNo ||
+		*paid.WxTransferID != wechatpay.MockTransferBillNo(originalWxNo) ||
 		paid.FailReason != nil || paid.LastError != nil || paid.PaidAt == nil {
 		t.Fatalf("重试成功结果异常: %+v err=%v", paid, err)
 	}

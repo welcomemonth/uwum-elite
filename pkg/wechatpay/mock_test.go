@@ -676,3 +676,45 @@ func writeTempFile(t *testing.T, dir, name string, content []byte) string {
 	}
 	return path
 }
+
+func TestMockTransferFailOnceAndAlwaysFailByRecipient(t *testing.T) {
+	ctx := context.Background()
+	gw := NewMockGateway(nil)
+
+	// fail_once：同一 out_bill_no 首次 FAIL、重试 SUCCESS
+	req := &TransferRequest{OutBillNo: "WD-ONCE", OpenID: "fail_once_openid", Amount: 1000, Remark: "提现"}
+	first, err := gw.Transfer(ctx, req)
+	if err != nil || first.State != TransferStateFailed || first.FailReason == "" {
+		t.Fatalf("fail_once 首次应失败: res=%+v err=%v", first, err)
+	}
+	q, err := gw.QueryTransfer(ctx, "WD-ONCE")
+	if err != nil || q.State != TransferStateFailed {
+		t.Fatalf("首次失败后查询应为 FAIL: res=%+v err=%v", q, err)
+	}
+	second, err := gw.Transfer(ctx, req)
+	if err != nil || second.State != TransferStateSuccess || second.TransferBillNo != MockTransferBillNo("WD-ONCE") {
+		t.Fatalf("fail_once 重试应成功: res=%+v err=%v", second, err)
+	}
+	third, err := gw.Transfer(ctx, req)
+	if err != nil || third.State != TransferStateSuccess || third.TransferBillNo != second.TransferBillNo {
+		t.Fatalf("成功后应保持幂等: res=%+v err=%v", third, err)
+	}
+
+	// 收款人姓名（user_name）同样支持 fail_once
+	nameReq := &TransferRequest{OutBillNo: "WD-NAME-ONCE", OpenID: "openid-normal", UserName: "fail_once_张三", Amount: 1000}
+	if res, err := gw.Transfer(ctx, nameReq); err != nil || res.State != TransferStateFailed {
+		t.Fatalf("姓名 fail_once 首次应失败: res=%+v err=%v", res, err)
+	}
+	if res, err := gw.Transfer(ctx, nameReq); err != nil || res.State != TransferStateSuccess {
+		t.Fatalf("姓名 fail_once 重试应成功: res=%+v err=%v", res, err)
+	}
+
+	// fail_ 前缀始终失败
+	alwaysReq := &TransferRequest{OutBillNo: "WD-ALWAYS", OpenID: "fail_always_openid", Amount: 1000}
+	for i := 0; i < 2; i++ {
+		res, err := gw.Transfer(ctx, alwaysReq)
+		if err != nil || res.State != TransferStateFailed {
+			t.Fatalf("fail_ 前缀第 %d 次应失败: res=%+v err=%v", i+1, res, err)
+		}
+	}
+}

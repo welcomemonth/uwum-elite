@@ -221,3 +221,111 @@ func TestRealGatewayProfitSharingRequestFormatting(t *testing.T) {
 		t.Fatalf("错误响应用例请求体异常: %+v", badReq.Body)
 	}
 }
+
+func TestRealGatewayTransferRequestFormatting(t *testing.T) {
+	privKey, privPEM, pubPEM := generateTestKeyPEM(t)
+	dir := t.TempDir()
+	privPath := writeTempFile(t, dir, "apiclient_key.pem", privPEM)
+	pubPath := writeTempFile(t, dir, "wechatpay_pub.pem", pubPEM)
+	serial := "PUB_KEY_ID_TEST"
+
+	var mu sync.Mutex
+	var captured []capturedAPIRequest
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		bodyBytes, _ := io.ReadAll(r.Body)
+		bodyMap := map[string]any{}
+		if len(bodyBytes) > 0 {
+			_ = json.Unmarshal(bodyBytes, &bodyMap)
+		}
+		mu.Lock()
+		captured = append(captured, capturedAPIRequest{
+			Method: r.Method, Path: r.URL.Path, RawQuery: r.URL.RawQuery, Body: bodyMap,
+		})
+		mu.Unlock()
+
+		status := http.StatusOK
+		respBody := ""
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/v3/fund-app/mch-transfer/transfer-bills":
+			respBody = `{"out_bill_no":"WD-1","transfer_bill_no":"TXB-1","create_time":"2027-01-01T10:00:00+08:00","state":"SUCCESS"}`
+		case r.Method == http.MethodGet && r.URL.Path == "/v3/fund-app/mch-transfer/transfer-bills/out-bill-no/WD-1":
+			respBody = `{"out_bill_no":"WD-1","transfer_bill_no":"TXB-1","state":"ACCEPTED","transfer_amount":900,"transfer_remark":"提现","fail_reason":""}`
+		default:
+			status = http.StatusNotFound
+			respBody = `{"code":"RESOURCE_NOT_EXISTS","message":"not found"}`
+		}
+		if status == http.StatusOK {
+			ts := strconv.FormatInt(time.Now().Unix(), 10)
+			nonce := "api-test-nonce"
+			sig, err := SignNotifySignature(privKey, ts, nonce, []byte(respBody))
+			if err != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			w.Header().Set(HeaderTimestamp, ts)
+			w.Header().Set(HeaderNonce, nonce)
+			w.Header().Set(HeaderSignature, sig)
+			w.Header().Set(HeaderSerial, serial)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		_, _ = io.WriteString(w, respBody)
+	}))
+	defer server.Close()
+
+	cfg := &Config{
+		MchID:                "1900000109",
+		AppID:                "wx-test-appid",
+		APIv3Key:             testAPIv3Key,
+		MchCertSerialNo:      "MCH-SERIAL-01",
+		MchPrivateKeyPath:    privPath,
+		PublicKeyPath:        pubPath,
+		PublicKeyID:          serial,
+		NotifyURL:            "https://example.com/notify",
+		RefundNotifyURL:      "https://example.com/refund-notify",
+		TransferNotifyURL:    "https://example.com/transfer-notify",
+		TransferSceneID:      "1005",
+		ProxyHost:            server.URL,
+		ProfitSharingEnabled: true,
+	}
+	gw, err := NewRealGateway(cfg)
+	if err != nil {
+		t.Fatalf("创建真实网关失败: %v", err)
+	}
+	ctx := context.Background()
+
+	tr, err := gw.Transfer(ctx, &TransferRequest{
+		OutBillNo: "WD-1", OpenID: "openid-1", Amount: 900, Remark: "机构提现",
+	})
+	if err != nil || tr == nil || tr.TransferBillNo != "TXB-1" || tr.State != TransferStateSuccess || tr.Amount != 900 {
+		t.Fatalf("Transfer 结果异常: %+v err=%v", tr, err)
+	}
+	q, err := gw.QueryTransfer(ctx, "WD-1")
+	if err != nil || q == nil || q.TransferBillNo != "TXB-1" || q.State != TransferStateAccepted || q.Amount != 900 {
+		t.Fatalf("QueryTransfer 结果异常: %+v err=%v", q, err)
+	}
+
+	mu.Lock()
+	reqs := append([]capturedAPIRequest(nil), captured...)
+	mu.Unlock()
+	if len(reqs) != 2 {
+		t.Fatalf("期望记录 2 次请求，实际 %d: %+v", len(reqs), reqs)
+	}
+	createReq := reqs[0]
+	if createReq.Method != http.MethodPost || createReq.Path != "/v3/fund-app/mch-transfer/transfer-bills" {
+		t.Fatalf("Transfer 请求异常: %+v", createReq)
+	}
+	if createReq.Body["appid"] != cfg.AppID || createReq.Body["out_bill_no"] != "WD-1" ||
+		createReq.Body["openid"] != "openid-1" || createReq.Body["transfer_amount"] != float64(900) ||
+		createReq.Body["transfer_remark"] != "机构提现" || createReq.Body["transfer_scene_id"] != "1005" ||
+		createReq.Body["notify_url"] != cfg.TransferNotifyURL {
+		t.Fatalf("Transfer 请求体异常: %+v", createReq.Body)
+	}
+	if _, hasName := createReq.Body["user_name"]; hasName {
+		t.Fatalf("未传收款人姓名时不应携带 user_name: %+v", createReq.Body)
+	}
+	queryReq := reqs[1]
+	if queryReq.Method != http.MethodGet || queryReq.Path != "/v3/fund-app/mch-transfer/transfer-bills/out-bill-no/WD-1" {
+		t.Fatalf("QueryTransfer 请求异常: %+v", queryReq)
+	}
+}
