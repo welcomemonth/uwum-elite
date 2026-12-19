@@ -10,6 +10,9 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -244,6 +247,119 @@ func init() {
 	eventgroupDescID := eventgroupMixinFields0[0].Descriptor()
 	// eventgroup.DefaultID holds the default value on creation for the id field.
 	eventgroup.DefaultID = eventgroupDescID.Default.(func() uuid.UUID)
+	lotteryentryMixin := schema.LotteryEntry{}.Mixin()
+	lotteryentryMixinFields0 := lotteryentryMixin[0].Fields()
+	_ = lotteryentryMixinFields0
+	lotteryentryMixinFields1 := lotteryentryMixin[1].Fields()
+	_ = lotteryentryMixinFields1
+	lotteryentryFields := schema.LotteryEntry{}.Fields()
+	_ = lotteryentryFields
+	// lotteryentryDescCreatedAt is the schema descriptor for created_at field.
+	lotteryentryDescCreatedAt := lotteryentryMixinFields1[0].Descriptor()
+	// lotteryentry.DefaultCreatedAt holds the default value on creation for the created_at field.
+	lotteryentry.DefaultCreatedAt = lotteryentryDescCreatedAt.Default.(func() time.Time)
+	// lotteryentryDescUpdatedAt is the schema descriptor for updated_at field.
+	lotteryentryDescUpdatedAt := lotteryentryMixinFields1[1].Descriptor()
+	// lotteryentry.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	lotteryentry.DefaultUpdatedAt = lotteryentryDescUpdatedAt.Default.(func() time.Time)
+	// lotteryentry.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	lotteryentry.UpdateDefaultUpdatedAt = lotteryentryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// lotteryentryDescGenre is the schema descriptor for genre field.
+	lotteryentryDescGenre := lotteryentryFields[3].Descriptor()
+	// lotteryentry.GenreValidator is a validator for the "genre" field. It is called by the builders before save.
+	lotteryentry.GenreValidator = lotteryentryDescGenre.Validators[0].(func(string) error)
+	// lotteryentryDescAgeGroup is the schema descriptor for age_group field.
+	lotteryentryDescAgeGroup := lotteryentryFields[4].Descriptor()
+	// lotteryentry.AgeGroupValidator is a validator for the "age_group" field. It is called by the builders before save.
+	lotteryentry.AgeGroupValidator = lotteryentryDescAgeGroup.Validators[0].(func(string) error)
+	// lotteryentryDescNameSnapshot is the schema descriptor for name_snapshot field.
+	lotteryentryDescNameSnapshot := lotteryentryFields[5].Descriptor()
+	// lotteryentry.NameSnapshotValidator is a validator for the "name_snapshot" field. It is called by the builders before save.
+	lotteryentry.NameSnapshotValidator = lotteryentryDescNameSnapshot.Validators[0].(func(string) error)
+	// lotteryentryDescSlotNo is the schema descriptor for slot_no field.
+	lotteryentryDescSlotNo := lotteryentryFields[10].Descriptor()
+	// lotteryentry.SlotNoValidator is a validator for the "slot_no" field. It is called by the builders before save.
+	lotteryentry.SlotNoValidator = lotteryentryDescSlotNo.Validators[0].(func(int) error)
+	// lotteryentryDescAutoDrawn is the schema descriptor for auto_drawn field.
+	lotteryentryDescAutoDrawn := lotteryentryFields[12].Descriptor()
+	// lotteryentry.DefaultAutoDrawn holds the default value on creation for the auto_drawn field.
+	lotteryentry.DefaultAutoDrawn = lotteryentryDescAutoDrawn.Default.(bool)
+	// lotteryentryDescID is the schema descriptor for id field.
+	lotteryentryDescID := lotteryentryMixinFields0[0].Descriptor()
+	// lotteryentry.DefaultID holds the default value on creation for the id field.
+	lotteryentry.DefaultID = lotteryentryDescID.Default.(func() uuid.UUID)
+	lotterygroupMixin := schema.LotteryGroup{}.Mixin()
+	lotterygroupMixinFields0 := lotterygroupMixin[0].Fields()
+	_ = lotterygroupMixinFields0
+	lotterygroupMixinFields1 := lotterygroupMixin[1].Fields()
+	_ = lotterygroupMixinFields1
+	lotterygroupFields := schema.LotteryGroup{}.Fields()
+	_ = lotterygroupFields
+	// lotterygroupDescCreatedAt is the schema descriptor for created_at field.
+	lotterygroupDescCreatedAt := lotterygroupMixinFields1[0].Descriptor()
+	// lotterygroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	lotterygroup.DefaultCreatedAt = lotterygroupDescCreatedAt.Default.(func() time.Time)
+	// lotterygroupDescUpdatedAt is the schema descriptor for updated_at field.
+	lotterygroupDescUpdatedAt := lotterygroupMixinFields1[1].Descriptor()
+	// lotterygroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	lotterygroup.DefaultUpdatedAt = lotterygroupDescUpdatedAt.Default.(func() time.Time)
+	// lotterygroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	lotterygroup.UpdateDefaultUpdatedAt = lotterygroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// lotterygroupDescGenre is the schema descriptor for genre field.
+	lotterygroupDescGenre := lotterygroupFields[1].Descriptor()
+	// lotterygroup.GenreValidator is a validator for the "genre" field. It is called by the builders before save.
+	lotterygroup.GenreValidator = lotterygroupDescGenre.Validators[0].(func(string) error)
+	// lotterygroupDescAgeGroup is the schema descriptor for age_group field.
+	lotterygroupDescAgeGroup := lotterygroupFields[2].Descriptor()
+	// lotterygroup.AgeGroupValidator is a validator for the "age_group" field. It is called by the builders before save.
+	lotterygroup.AgeGroupValidator = lotterygroupDescAgeGroup.Validators[0].(func(string) error)
+	// lotterygroupDescLetter is the schema descriptor for letter field.
+	lotterygroupDescLetter := lotterygroupFields[3].Descriptor()
+	// lotterygroup.LetterValidator is a validator for the "letter" field. It is called by the builders before save.
+	lotterygroup.LetterValidator = lotterygroupDescLetter.Validators[0].(func(string) error)
+	// lotterygroupDescSize is the schema descriptor for size field.
+	lotterygroupDescSize := lotterygroupFields[4].Descriptor()
+	// lotterygroup.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	lotterygroup.SizeValidator = lotterygroupDescSize.Validators[0].(func(int) error)
+	// lotterygroupDescID is the schema descriptor for id field.
+	lotterygroupDescID := lotterygroupMixinFields0[0].Descriptor()
+	// lotterygroup.DefaultID holds the default value on creation for the id field.
+	lotterygroup.DefaultID = lotterygroupDescID.Default.(func() uuid.UUID)
+	lotterysessionMixin := schema.LotterySession{}.Mixin()
+	lotterysessionMixinFields0 := lotterysessionMixin[0].Fields()
+	_ = lotterysessionMixinFields0
+	lotterysessionMixinFields1 := lotterysessionMixin[1].Fields()
+	_ = lotterysessionMixinFields1
+	lotterysessionFields := schema.LotterySession{}.Fields()
+	_ = lotterysessionFields
+	// lotterysessionDescCreatedAt is the schema descriptor for created_at field.
+	lotterysessionDescCreatedAt := lotterysessionMixinFields1[0].Descriptor()
+	// lotterysession.DefaultCreatedAt holds the default value on creation for the created_at field.
+	lotterysession.DefaultCreatedAt = lotterysessionDescCreatedAt.Default.(func() time.Time)
+	// lotterysessionDescUpdatedAt is the schema descriptor for updated_at field.
+	lotterysessionDescUpdatedAt := lotterysessionMixinFields1[1].Descriptor()
+	// lotterysession.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	lotterysession.DefaultUpdatedAt = lotterysessionDescUpdatedAt.Default.(func() time.Time)
+	// lotterysession.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	lotterysession.UpdateDefaultUpdatedAt = lotterysessionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// lotterysessionDescEventName is the schema descriptor for event_name field.
+	lotterysessionDescEventName := lotterysessionFields[2].Descriptor()
+	// lotterysession.EventNameValidator is a validator for the "event_name" field. It is called by the builders before save.
+	lotterysession.EventNameValidator = lotterysessionDescEventName.Validators[0].(func(string) error)
+	// lotterysessionDescSource is the schema descriptor for source field.
+	lotterysessionDescSource := lotterysessionFields[3].Descriptor()
+	// lotterysession.SourceValidator is a validator for the "source" field. It is called by the builders before save.
+	lotterysession.SourceValidator = lotterysessionDescSource.Validators[0].(func(string) error)
+	// lotterysessionDescRemindBeforeMinutes is the schema descriptor for remind_before_minutes field.
+	lotterysessionDescRemindBeforeMinutes := lotterysessionFields[6].Descriptor()
+	// lotterysession.DefaultRemindBeforeMinutes holds the default value on creation for the remind_before_minutes field.
+	lotterysession.DefaultRemindBeforeMinutes = lotterysessionDescRemindBeforeMinutes.Default.(int)
+	// lotterysession.RemindBeforeMinutesValidator is a validator for the "remind_before_minutes" field. It is called by the builders before save.
+	lotterysession.RemindBeforeMinutesValidator = lotterysessionDescRemindBeforeMinutes.Validators[0].(func(int) error)
+	// lotterysessionDescID is the schema descriptor for id field.
+	lotterysessionDescID := lotterysessionMixinFields0[0].Descriptor()
+	// lotterysession.DefaultID holds the default value on creation for the id field.
+	lotterysession.DefaultID = lotterysessionDescID.Default.(func() uuid.UUID)
 	orderMixin := schema.Order{}.Mixin()
 	orderMixinFields0 := orderMixin[0].Fields()
 	_ = orderMixinFields0

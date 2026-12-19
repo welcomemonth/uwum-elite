@@ -19,6 +19,9 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -45,6 +48,12 @@ type Client struct {
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
 	EventGroup *EventGroupClient
+	// LotteryEntry is the client for interacting with the LotteryEntry builders.
+	LotteryEntry *LotteryEntryClient
+	// LotteryGroup is the client for interacting with the LotteryGroup builders.
+	LotteryGroup *LotteryGroupClient
+	// LotterySession is the client for interacting with the LotterySession builders.
+	LotterySession *LotterySessionClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderItem is the client for interacting with the OrderItem builders.
@@ -78,6 +87,9 @@ func (c *Client) init() {
 	c.Admin = NewAdminClient(c.config)
 	c.Event = NewEventClient(c.config)
 	c.EventGroup = NewEventGroupClient(c.config)
+	c.LotteryEntry = NewLotteryEntryClient(c.config)
+	c.LotteryGroup = NewLotteryGroupClient(c.config)
+	c.LotterySession = NewLotterySessionClient(c.config)
 	c.Order = NewOrderClient(c.config)
 	c.OrderItem = NewOrderItemClient(c.config)
 	c.Payment = NewPaymentClient(c.config)
@@ -177,21 +189,24 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		AddOnService: NewAddOnServiceClient(cfg),
-		Admin:        NewAdminClient(cfg),
-		Event:        NewEventClient(cfg),
-		EventGroup:   NewEventGroupClient(cfg),
-		Order:        NewOrderClient(cfg),
-		OrderItem:    NewOrderItemClient(cfg),
-		Payment:      NewPaymentClient(cfg),
-		Player:       NewPlayerClient(cfg),
-		PublicLink:   NewPublicLinkClient(cfg),
-		RefundTicket: NewRefundTicketClient(cfg),
-		Registration: NewRegistrationClient(cfg),
-		Season:       NewSeasonClient(cfg),
-		Waitlist:     NewWaitlistClient(cfg),
+		ctx:            ctx,
+		config:         cfg,
+		AddOnService:   NewAddOnServiceClient(cfg),
+		Admin:          NewAdminClient(cfg),
+		Event:          NewEventClient(cfg),
+		EventGroup:     NewEventGroupClient(cfg),
+		LotteryEntry:   NewLotteryEntryClient(cfg),
+		LotteryGroup:   NewLotteryGroupClient(cfg),
+		LotterySession: NewLotterySessionClient(cfg),
+		Order:          NewOrderClient(cfg),
+		OrderItem:      NewOrderItemClient(cfg),
+		Payment:        NewPaymentClient(cfg),
+		Player:         NewPlayerClient(cfg),
+		PublicLink:     NewPublicLinkClient(cfg),
+		RefundTicket:   NewRefundTicketClient(cfg),
+		Registration:   NewRegistrationClient(cfg),
+		Season:         NewSeasonClient(cfg),
+		Waitlist:       NewWaitlistClient(cfg),
 	}, nil
 }
 
@@ -209,21 +224,24 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		AddOnService: NewAddOnServiceClient(cfg),
-		Admin:        NewAdminClient(cfg),
-		Event:        NewEventClient(cfg),
-		EventGroup:   NewEventGroupClient(cfg),
-		Order:        NewOrderClient(cfg),
-		OrderItem:    NewOrderItemClient(cfg),
-		Payment:      NewPaymentClient(cfg),
-		Player:       NewPlayerClient(cfg),
-		PublicLink:   NewPublicLinkClient(cfg),
-		RefundTicket: NewRefundTicketClient(cfg),
-		Registration: NewRegistrationClient(cfg),
-		Season:       NewSeasonClient(cfg),
-		Waitlist:     NewWaitlistClient(cfg),
+		ctx:            ctx,
+		config:         cfg,
+		AddOnService:   NewAddOnServiceClient(cfg),
+		Admin:          NewAdminClient(cfg),
+		Event:          NewEventClient(cfg),
+		EventGroup:     NewEventGroupClient(cfg),
+		LotteryEntry:   NewLotteryEntryClient(cfg),
+		LotteryGroup:   NewLotteryGroupClient(cfg),
+		LotterySession: NewLotterySessionClient(cfg),
+		Order:          NewOrderClient(cfg),
+		OrderItem:      NewOrderItemClient(cfg),
+		Payment:        NewPaymentClient(cfg),
+		Player:         NewPlayerClient(cfg),
+		PublicLink:     NewPublicLinkClient(cfg),
+		RefundTicket:   NewRefundTicketClient(cfg),
+		Registration:   NewRegistrationClient(cfg),
+		Season:         NewSeasonClient(cfg),
+		Waitlist:       NewWaitlistClient(cfg),
 	}, nil
 }
 
@@ -253,8 +271,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.Order, c.OrderItem, c.Payment,
-		c.Player, c.PublicLink, c.RefundTicket, c.Registration, c.Season, c.Waitlist,
+		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.LotteryEntry, c.LotteryGroup,
+		c.LotterySession, c.Order, c.OrderItem, c.Payment, c.Player, c.PublicLink,
+		c.RefundTicket, c.Registration, c.Season, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -264,8 +283,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.Order, c.OrderItem, c.Payment,
-		c.Player, c.PublicLink, c.RefundTicket, c.Registration, c.Season, c.Waitlist,
+		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.LotteryEntry, c.LotteryGroup,
+		c.LotterySession, c.Order, c.OrderItem, c.Payment, c.Player, c.PublicLink,
+		c.RefundTicket, c.Registration, c.Season, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -282,6 +302,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Event.mutate(ctx, m)
 	case *EventGroupMutation:
 		return c.EventGroup.mutate(ctx, m)
+	case *LotteryEntryMutation:
+		return c.LotteryEntry.mutate(ctx, m)
+	case *LotteryGroupMutation:
+		return c.LotteryGroup.mutate(ctx, m)
+	case *LotterySessionMutation:
+		return c.LotterySession.mutate(ctx, m)
 	case *OrderMutation:
 		return c.Order.mutate(ctx, m)
 	case *OrderItemMutation:
@@ -834,6 +860,405 @@ func (c *EventGroupClient) mutate(ctx context.Context, m *EventGroupMutation) (V
 		return (&EventGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown EventGroup mutation op: %q", m.Op())
+	}
+}
+
+// LotteryEntryClient is a client for the LotteryEntry schema.
+type LotteryEntryClient struct {
+	config
+}
+
+// NewLotteryEntryClient returns a client for the LotteryEntry from the given config.
+func NewLotteryEntryClient(c config) *LotteryEntryClient {
+	return &LotteryEntryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `lotteryentry.Hooks(f(g(h())))`.
+func (c *LotteryEntryClient) Use(hooks ...Hook) {
+	c.hooks.LotteryEntry = append(c.hooks.LotteryEntry, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `lotteryentry.Intercept(f(g(h())))`.
+func (c *LotteryEntryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LotteryEntry = append(c.inters.LotteryEntry, interceptors...)
+}
+
+// Create returns a builder for creating a LotteryEntry entity.
+func (c *LotteryEntryClient) Create() *LotteryEntryCreate {
+	mutation := newLotteryEntryMutation(c.config, OpCreate)
+	return &LotteryEntryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LotteryEntry entities.
+func (c *LotteryEntryClient) CreateBulk(builders ...*LotteryEntryCreate) *LotteryEntryCreateBulk {
+	return &LotteryEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LotteryEntryClient) MapCreateBulk(slice any, setFunc func(*LotteryEntryCreate, int)) *LotteryEntryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LotteryEntryCreateBulk{err: fmt.Errorf("calling to LotteryEntryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LotteryEntryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LotteryEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LotteryEntry.
+func (c *LotteryEntryClient) Update() *LotteryEntryUpdate {
+	mutation := newLotteryEntryMutation(c.config, OpUpdate)
+	return &LotteryEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LotteryEntryClient) UpdateOne(_m *LotteryEntry) *LotteryEntryUpdateOne {
+	mutation := newLotteryEntryMutation(c.config, OpUpdateOne, withLotteryEntry(_m))
+	return &LotteryEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LotteryEntryClient) UpdateOneID(id uuid.UUID) *LotteryEntryUpdateOne {
+	mutation := newLotteryEntryMutation(c.config, OpUpdateOne, withLotteryEntryID(id))
+	return &LotteryEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LotteryEntry.
+func (c *LotteryEntryClient) Delete() *LotteryEntryDelete {
+	mutation := newLotteryEntryMutation(c.config, OpDelete)
+	return &LotteryEntryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LotteryEntryClient) DeleteOne(_m *LotteryEntry) *LotteryEntryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LotteryEntryClient) DeleteOneID(id uuid.UUID) *LotteryEntryDeleteOne {
+	builder := c.Delete().Where(lotteryentry.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LotteryEntryDeleteOne{builder}
+}
+
+// Query returns a query builder for LotteryEntry.
+func (c *LotteryEntryClient) Query() *LotteryEntryQuery {
+	return &LotteryEntryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLotteryEntry},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LotteryEntry entity by its id.
+func (c *LotteryEntryClient) Get(ctx context.Context, id uuid.UUID) (*LotteryEntry, error) {
+	return c.Query().Where(lotteryentry.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LotteryEntryClient) GetX(ctx context.Context, id uuid.UUID) *LotteryEntry {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *LotteryEntryClient) Hooks() []Hook {
+	return c.hooks.LotteryEntry
+}
+
+// Interceptors returns the client interceptors.
+func (c *LotteryEntryClient) Interceptors() []Interceptor {
+	return c.inters.LotteryEntry
+}
+
+func (c *LotteryEntryClient) mutate(ctx context.Context, m *LotteryEntryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LotteryEntryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LotteryEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LotteryEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LotteryEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LotteryEntry mutation op: %q", m.Op())
+	}
+}
+
+// LotteryGroupClient is a client for the LotteryGroup schema.
+type LotteryGroupClient struct {
+	config
+}
+
+// NewLotteryGroupClient returns a client for the LotteryGroup from the given config.
+func NewLotteryGroupClient(c config) *LotteryGroupClient {
+	return &LotteryGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `lotterygroup.Hooks(f(g(h())))`.
+func (c *LotteryGroupClient) Use(hooks ...Hook) {
+	c.hooks.LotteryGroup = append(c.hooks.LotteryGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `lotterygroup.Intercept(f(g(h())))`.
+func (c *LotteryGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LotteryGroup = append(c.inters.LotteryGroup, interceptors...)
+}
+
+// Create returns a builder for creating a LotteryGroup entity.
+func (c *LotteryGroupClient) Create() *LotteryGroupCreate {
+	mutation := newLotteryGroupMutation(c.config, OpCreate)
+	return &LotteryGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LotteryGroup entities.
+func (c *LotteryGroupClient) CreateBulk(builders ...*LotteryGroupCreate) *LotteryGroupCreateBulk {
+	return &LotteryGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LotteryGroupClient) MapCreateBulk(slice any, setFunc func(*LotteryGroupCreate, int)) *LotteryGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LotteryGroupCreateBulk{err: fmt.Errorf("calling to LotteryGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LotteryGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LotteryGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LotteryGroup.
+func (c *LotteryGroupClient) Update() *LotteryGroupUpdate {
+	mutation := newLotteryGroupMutation(c.config, OpUpdate)
+	return &LotteryGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LotteryGroupClient) UpdateOne(_m *LotteryGroup) *LotteryGroupUpdateOne {
+	mutation := newLotteryGroupMutation(c.config, OpUpdateOne, withLotteryGroup(_m))
+	return &LotteryGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LotteryGroupClient) UpdateOneID(id uuid.UUID) *LotteryGroupUpdateOne {
+	mutation := newLotteryGroupMutation(c.config, OpUpdateOne, withLotteryGroupID(id))
+	return &LotteryGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LotteryGroup.
+func (c *LotteryGroupClient) Delete() *LotteryGroupDelete {
+	mutation := newLotteryGroupMutation(c.config, OpDelete)
+	return &LotteryGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LotteryGroupClient) DeleteOne(_m *LotteryGroup) *LotteryGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LotteryGroupClient) DeleteOneID(id uuid.UUID) *LotteryGroupDeleteOne {
+	builder := c.Delete().Where(lotterygroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LotteryGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for LotteryGroup.
+func (c *LotteryGroupClient) Query() *LotteryGroupQuery {
+	return &LotteryGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLotteryGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LotteryGroup entity by its id.
+func (c *LotteryGroupClient) Get(ctx context.Context, id uuid.UUID) (*LotteryGroup, error) {
+	return c.Query().Where(lotterygroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LotteryGroupClient) GetX(ctx context.Context, id uuid.UUID) *LotteryGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *LotteryGroupClient) Hooks() []Hook {
+	return c.hooks.LotteryGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *LotteryGroupClient) Interceptors() []Interceptor {
+	return c.inters.LotteryGroup
+}
+
+func (c *LotteryGroupClient) mutate(ctx context.Context, m *LotteryGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LotteryGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LotteryGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LotteryGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LotteryGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LotteryGroup mutation op: %q", m.Op())
+	}
+}
+
+// LotterySessionClient is a client for the LotterySession schema.
+type LotterySessionClient struct {
+	config
+}
+
+// NewLotterySessionClient returns a client for the LotterySession from the given config.
+func NewLotterySessionClient(c config) *LotterySessionClient {
+	return &LotterySessionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `lotterysession.Hooks(f(g(h())))`.
+func (c *LotterySessionClient) Use(hooks ...Hook) {
+	c.hooks.LotterySession = append(c.hooks.LotterySession, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `lotterysession.Intercept(f(g(h())))`.
+func (c *LotterySessionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LotterySession = append(c.inters.LotterySession, interceptors...)
+}
+
+// Create returns a builder for creating a LotterySession entity.
+func (c *LotterySessionClient) Create() *LotterySessionCreate {
+	mutation := newLotterySessionMutation(c.config, OpCreate)
+	return &LotterySessionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LotterySession entities.
+func (c *LotterySessionClient) CreateBulk(builders ...*LotterySessionCreate) *LotterySessionCreateBulk {
+	return &LotterySessionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LotterySessionClient) MapCreateBulk(slice any, setFunc func(*LotterySessionCreate, int)) *LotterySessionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LotterySessionCreateBulk{err: fmt.Errorf("calling to LotterySessionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LotterySessionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LotterySessionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LotterySession.
+func (c *LotterySessionClient) Update() *LotterySessionUpdate {
+	mutation := newLotterySessionMutation(c.config, OpUpdate)
+	return &LotterySessionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LotterySessionClient) UpdateOne(_m *LotterySession) *LotterySessionUpdateOne {
+	mutation := newLotterySessionMutation(c.config, OpUpdateOne, withLotterySession(_m))
+	return &LotterySessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LotterySessionClient) UpdateOneID(id uuid.UUID) *LotterySessionUpdateOne {
+	mutation := newLotterySessionMutation(c.config, OpUpdateOne, withLotterySessionID(id))
+	return &LotterySessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LotterySession.
+func (c *LotterySessionClient) Delete() *LotterySessionDelete {
+	mutation := newLotterySessionMutation(c.config, OpDelete)
+	return &LotterySessionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LotterySessionClient) DeleteOne(_m *LotterySession) *LotterySessionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LotterySessionClient) DeleteOneID(id uuid.UUID) *LotterySessionDeleteOne {
+	builder := c.Delete().Where(lotterysession.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LotterySessionDeleteOne{builder}
+}
+
+// Query returns a query builder for LotterySession.
+func (c *LotterySessionClient) Query() *LotterySessionQuery {
+	return &LotterySessionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLotterySession},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LotterySession entity by its id.
+func (c *LotterySessionClient) Get(ctx context.Context, id uuid.UUID) (*LotterySession, error) {
+	return c.Query().Where(lotterysession.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LotterySessionClient) GetX(ctx context.Context, id uuid.UUID) *LotterySession {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *LotterySessionClient) Hooks() []Hook {
+	return c.hooks.LotterySession
+}
+
+// Interceptors returns the client interceptors.
+func (c *LotterySessionClient) Interceptors() []Interceptor {
+	return c.inters.LotterySession
+}
+
+func (c *LotterySessionClient) mutate(ctx context.Context, m *LotterySessionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LotterySessionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LotterySessionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LotterySessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LotterySessionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LotterySession mutation op: %q", m.Op())
 	}
 }
 
@@ -2037,12 +2462,14 @@ func (c *WaitlistClient) mutate(ctx context.Context, m *WaitlistMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AddOnService, Admin, Event, EventGroup, Order, OrderItem, Payment, Player,
-		PublicLink, RefundTicket, Registration, Season, Waitlist []ent.Hook
+		AddOnService, Admin, Event, EventGroup, LotteryEntry, LotteryGroup,
+		LotterySession, Order, OrderItem, Payment, Player, PublicLink, RefundTicket,
+		Registration, Season, Waitlist []ent.Hook
 	}
 	inters struct {
-		AddOnService, Admin, Event, EventGroup, Order, OrderItem, Payment, Player,
-		PublicLink, RefundTicket, Registration, Season, Waitlist []ent.Interceptor
+		AddOnService, Admin, Event, EventGroup, LotteryEntry, LotteryGroup,
+		LotterySession, Order, OrderItem, Payment, Player, PublicLink, RefundTicket,
+		Registration, Season, Waitlist []ent.Interceptor
 	}
 )
 

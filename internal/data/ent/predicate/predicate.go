@@ -18,6 +18,15 @@ type Event func(*sql.Selector)
 // EventGroup is the predicate function for eventgroup builders.
 type EventGroup func(*sql.Selector)
 
+// LotteryEntry is the predicate function for lotteryentry builders.
+type LotteryEntry func(*sql.Selector)
+
+// LotteryGroup is the predicate function for lotterygroup builders.
+type LotteryGroup func(*sql.Selector)
+
+// LotterySession is the predicate function for lotterysession builders.
+type LotterySession func(*sql.Selector)
+
 // Order is the predicate function for order builders.
 type Order func(*sql.Selector)
 

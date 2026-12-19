@@ -22,6 +22,12 @@ type Tx struct {
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
 	EventGroup *EventGroupClient
+	// LotteryEntry is the client for interacting with the LotteryEntry builders.
+	LotteryEntry *LotteryEntryClient
+	// LotteryGroup is the client for interacting with the LotteryGroup builders.
+	LotteryGroup *LotteryGroupClient
+	// LotterySession is the client for interacting with the LotterySession builders.
+	LotterySession *LotterySessionClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderItem is the client for interacting with the OrderItem builders.
@@ -175,6 +181,9 @@ func (tx *Tx) init() {
 	tx.Admin = NewAdminClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.EventGroup = NewEventGroupClient(tx.config)
+	tx.LotteryEntry = NewLotteryEntryClient(tx.config)
+	tx.LotteryGroup = NewLotteryGroupClient(tx.config)
+	tx.LotterySession = NewLotterySessionClient(tx.config)
 	tx.Order = NewOrderClient(tx.config)
 	tx.OrderItem = NewOrderItemClient(tx.config)
 	tx.Payment = NewPaymentClient(tx.config)

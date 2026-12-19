@@ -57,6 +57,42 @@ func (f EventGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EventGroupMutation", m)
 }
 
+// The LotteryEntryFunc type is an adapter to allow the use of ordinary
+// function as LotteryEntry mutator.
+type LotteryEntryFunc func(context.Context, *ent.LotteryEntryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LotteryEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LotteryEntryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LotteryEntryMutation", m)
+}
+
+// The LotteryGroupFunc type is an adapter to allow the use of ordinary
+// function as LotteryGroup mutator.
+type LotteryGroupFunc func(context.Context, *ent.LotteryGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LotteryGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LotteryGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LotteryGroupMutation", m)
+}
+
+// The LotterySessionFunc type is an adapter to allow the use of ordinary
+// function as LotterySession mutator.
+type LotterySessionFunc func(context.Context, *ent.LotterySessionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LotterySessionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LotterySessionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LotterySessionMutation", m)
+}
+
 // The OrderFunc type is an adapter to allow the use of ordinary
 // function as Order mutator.
 type OrderFunc func(context.Context, *ent.OrderMutation) (ent.Value, error)

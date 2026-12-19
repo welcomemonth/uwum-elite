@@ -231,6 +231,11 @@ func normalizeAndValidateLink(l *PublicLink) error {
 	return nil
 }
 
+// GenerateToken 生成 20 位字母数字随机 token（供 1:1 关联的业务域复用）。
+func GenerateToken() (string, error) {
+	return generateToken()
+}
+
 // generateToken 生成 20 位字母数字随机 token。
 func generateToken() (string, error) {
 	max := big.NewInt(int64(len(tokenAlphabet)))

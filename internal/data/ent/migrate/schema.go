@@ -151,6 +151,156 @@ var (
 			},
 		},
 	}
+	// LotteryEntriesColumns holds the columns for the "lottery_entries" table.
+	LotteryEntriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "session_id", Type: field.TypeUUID},
+		{Name: "player_id", Type: field.TypeUUID},
+		{Name: "registration_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "genre", Type: field.TypeString},
+		{Name: "age_group", Type: field.TypeString},
+		{Name: "name_snapshot", Type: field.TypeString},
+		{Name: "institution_snapshot", Type: field.TypeString, Nullable: true},
+		{Name: "program_snapshot", Type: field.TypeString, Nullable: true},
+		{Name: "contact_phone", Type: field.TypeString, Nullable: true},
+		{Name: "group_letter", Type: field.TypeString, Nullable: true},
+		{Name: "slot_no", Type: field.TypeInt, Nullable: true},
+		{Name: "drawn_at", Type: field.TypeTime, Nullable: true},
+		{Name: "auto_drawn", Type: field.TypeBool, Default: false},
+		{Name: "drawn_by_user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "drawn_by_identity_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// LotteryEntriesTable holds the schema information for the "lottery_entries" table.
+	LotteryEntriesTable = &schema.Table{
+		Name:       "lottery_entries",
+		Columns:    LotteryEntriesColumns,
+		PrimaryKey: []*schema.Column{LotteryEntriesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "lotteryentry_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{LotteryEntriesColumns[2]},
+			},
+			{
+				Name:    "uq_lottery_entries_session_player_genre",
+				Unique:  true,
+				Columns: []*schema.Column{LotteryEntriesColumns[3], LotteryEntriesColumns[4], LotteryEntriesColumns[6]},
+			},
+			{
+				Name:    "uq_lottery_entries_slot",
+				Unique:  true,
+				Columns: []*schema.Column{LotteryEntriesColumns[3], LotteryEntriesColumns[6], LotteryEntriesColumns[7], LotteryEntriesColumns[12], LotteryEntriesColumns[13]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "slot_no IS NOT NULL",
+				},
+			},
+			{
+				Name:    "uq_lottery_entries_registration",
+				Unique:  true,
+				Columns: []*schema.Column{LotteryEntriesColumns[3], LotteryEntriesColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "registration_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "idx_lottery_entries_session",
+				Unique:  false,
+				Columns: []*schema.Column{LotteryEntriesColumns[3]},
+			},
+			{
+				Name:    "idx_lottery_entries_player",
+				Unique:  false,
+				Columns: []*schema.Column{LotteryEntriesColumns[4]},
+			},
+			{
+				Name:    "idx_lottery_entries_drawn_by",
+				Unique:  false,
+				Columns: []*schema.Column{LotteryEntriesColumns[16]},
+			},
+		},
+	}
+	// LotteryGroupsColumns holds the columns for the "lottery_groups" table.
+	LotteryGroupsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "session_id", Type: field.TypeUUID},
+		{Name: "genre", Type: field.TypeString},
+		{Name: "age_group", Type: field.TypeString},
+		{Name: "letter", Type: field.TypeString},
+		{Name: "size", Type: field.TypeInt},
+	}
+	// LotteryGroupsTable holds the schema information for the "lottery_groups" table.
+	LotteryGroupsTable = &schema.Table{
+		Name:       "lottery_groups",
+		Columns:    LotteryGroupsColumns,
+		PrimaryKey: []*schema.Column{LotteryGroupsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "lotterygroup_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{LotteryGroupsColumns[2]},
+			},
+			{
+				Name:    "uq_lottery_groups_session_genre_age_letter",
+				Unique:  true,
+				Columns: []*schema.Column{LotteryGroupsColumns[3], LotteryGroupsColumns[4], LotteryGroupsColumns[5], LotteryGroupsColumns[6]},
+			},
+			{
+				Name:    "idx_lottery_groups_session",
+				Unique:  false,
+				Columns: []*schema.Column{LotteryGroupsColumns[3]},
+			},
+		},
+	}
+	// LotterySessionsColumns holds the columns for the "lottery_sessions" table.
+	LotterySessionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "link_id", Type: field.TypeUUID},
+		{Name: "event_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "event_name", Type: field.TypeString},
+		{Name: "source", Type: field.TypeString},
+		{Name: "start_at", Type: field.TypeTime, Nullable: true},
+		{Name: "end_at", Type: field.TypeTime, Nullable: true},
+		{Name: "remind_before_minutes", Type: field.TypeInt, Default: 120},
+		{Name: "sms_remind_template", Type: field.TypeString, Nullable: true},
+		{Name: "sms_result_template", Type: field.TypeString, Nullable: true},
+		{Name: "competition_time", Type: field.TypeString, Nullable: true},
+		{Name: "competition_venue", Type: field.TypeString, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// LotterySessionsTable holds the schema information for the "lottery_sessions" table.
+	LotterySessionsTable = &schema.Table{
+		Name:       "lottery_sessions",
+		Columns:    LotterySessionsColumns,
+		PrimaryKey: []*schema.Column{LotterySessionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "lotterysession_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{LotterySessionsColumns[2]},
+			},
+			{
+				Name:    "uq_lottery_sessions_link_id",
+				Unique:  true,
+				Columns: []*schema.Column{LotterySessionsColumns[3]},
+			},
+			{
+				Name:    "idx_lottery_sessions_event",
+				Unique:  false,
+				Columns: []*schema.Column{LotterySessionsColumns[4]},
+			},
+			{
+				Name:    "idx_lottery_sessions_end",
+				Unique:  false,
+				Columns: []*schema.Column{LotterySessionsColumns[8]},
+			},
+		},
+	}
 	// OrdersColumns holds the columns for the "orders" table.
 	OrdersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -579,6 +729,9 @@ var (
 		AdminsTable,
 		EventsTable,
 		EventGroupsTable,
+		LotteryEntriesTable,
+		LotteryGroupsTable,
+		LotterySessionsTable,
 		OrdersTable,
 		OrderItemsTable,
 		PaymentsTable,
@@ -603,6 +756,21 @@ func init() {
 		"birth_year_range":   "birth_year_from <= birth_year_to",
 		"taken_non_negative": "taken >= 0",
 		"taken_within_quota": "taken <= quota",
+	}
+	LotteryEntriesTable.Annotation = &entsql.Annotation{
+		Table: "lottery_entries",
+	}
+	LotteryEntriesTable.Annotation.Checks = map[string]string{
+		"slot_no_positive": "slot_no IS NULL OR slot_no > 0",
+	}
+	LotteryGroupsTable.Annotation = &entsql.Annotation{
+		Table: "lottery_groups",
+	}
+	LotterySessionsTable.Annotation = &entsql.Annotation{
+		Table: "lottery_sessions",
+	}
+	LotterySessionsTable.Annotation.Checks = map[string]string{
+		"remind_before_minutes_non_negative": "remind_before_minutes >= 0",
 	}
 	OrdersTable.Annotation = &entsql.Annotation{
 		Table: "orders",

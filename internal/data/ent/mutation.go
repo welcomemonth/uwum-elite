@@ -16,6 +16,9 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -37,19 +40,22 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAddOnService = "AddOnService"
-	TypeAdmin        = "Admin"
-	TypeEvent        = "Event"
-	TypeEventGroup   = "EventGroup"
-	TypeOrder        = "Order"
-	TypeOrderItem    = "OrderItem"
-	TypePayment      = "Payment"
-	TypePlayer       = "Player"
-	TypePublicLink   = "PublicLink"
-	TypeRefundTicket = "RefundTicket"
-	TypeRegistration = "Registration"
-	TypeSeason       = "Season"
-	TypeWaitlist     = "Waitlist"
+	TypeAddOnService   = "AddOnService"
+	TypeAdmin          = "Admin"
+	TypeEvent          = "Event"
+	TypeEventGroup     = "EventGroup"
+	TypeLotteryEntry   = "LotteryEntry"
+	TypeLotteryGroup   = "LotteryGroup"
+	TypeLotterySession = "LotterySession"
+	TypeOrder          = "Order"
+	TypeOrderItem      = "OrderItem"
+	TypePayment        = "Payment"
+	TypePlayer         = "Player"
+	TypePublicLink     = "PublicLink"
+	TypeRefundTicket   = "RefundTicket"
+	TypeRegistration   = "Registration"
+	TypeSeason         = "Season"
+	TypeWaitlist       = "Waitlist"
 )
 
 // AddOnServiceMutation represents an operation that mutates the AddOnService nodes in the graph.
@@ -4187,6 +4193,3330 @@ func (m *EventGroupMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *EventGroupMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown EventGroup edge %s", name)
+}
+
+// LotteryEntryMutation represents an operation that mutates the LotteryEntry nodes in the graph.
+type LotteryEntryMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *uuid.UUID
+	created_at           *time.Time
+	updated_at           *time.Time
+	session_id           *uuid.UUID
+	player_id            *uuid.UUID
+	registration_id      *uuid.UUID
+	genre                *string
+	age_group            *string
+	name_snapshot        *string
+	institution_snapshot *string
+	program_snapshot     *string
+	contact_phone        *string
+	group_letter         *string
+	slot_no              *int
+	addslot_no           *int
+	drawn_at             *time.Time
+	auto_drawn           *bool
+	drawn_by_user_id     *uuid.UUID
+	drawn_by_identity_id *uuid.UUID
+	clearedFields        map[string]struct{}
+	done                 bool
+	oldValue             func(context.Context) (*LotteryEntry, error)
+	predicates           []predicate.LotteryEntry
+}
+
+var _ ent.Mutation = (*LotteryEntryMutation)(nil)
+
+// lotteryentryOption allows management of the mutation configuration using functional options.
+type lotteryentryOption func(*LotteryEntryMutation)
+
+// newLotteryEntryMutation creates new mutation for the LotteryEntry entity.
+func newLotteryEntryMutation(c config, op Op, opts ...lotteryentryOption) *LotteryEntryMutation {
+	m := &LotteryEntryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLotteryEntry,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLotteryEntryID sets the ID field of the mutation.
+func withLotteryEntryID(id uuid.UUID) lotteryentryOption {
+	return func(m *LotteryEntryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LotteryEntry
+		)
+		m.oldValue = func(ctx context.Context) (*LotteryEntry, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LotteryEntry.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLotteryEntry sets the old LotteryEntry of the mutation.
+func withLotteryEntry(node *LotteryEntry) lotteryentryOption {
+	return func(m *LotteryEntryMutation) {
+		m.oldValue = func(context.Context) (*LotteryEntry, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LotteryEntryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LotteryEntryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LotteryEntry entities.
+func (m *LotteryEntryMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LotteryEntryMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LotteryEntryMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LotteryEntry.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LotteryEntryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LotteryEntryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LotteryEntryMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *LotteryEntryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *LotteryEntryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *LotteryEntryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetSessionID sets the "session_id" field.
+func (m *LotteryEntryMutation) SetSessionID(u uuid.UUID) {
+	m.session_id = &u
+}
+
+// SessionID returns the value of the "session_id" field in the mutation.
+func (m *LotteryEntryMutation) SessionID() (r uuid.UUID, exists bool) {
+	v := m.session_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSessionID returns the old "session_id" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldSessionID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSessionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSessionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSessionID: %w", err)
+	}
+	return oldValue.SessionID, nil
+}
+
+// ResetSessionID resets all changes to the "session_id" field.
+func (m *LotteryEntryMutation) ResetSessionID() {
+	m.session_id = nil
+}
+
+// SetPlayerID sets the "player_id" field.
+func (m *LotteryEntryMutation) SetPlayerID(u uuid.UUID) {
+	m.player_id = &u
+}
+
+// PlayerID returns the value of the "player_id" field in the mutation.
+func (m *LotteryEntryMutation) PlayerID() (r uuid.UUID, exists bool) {
+	v := m.player_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlayerID returns the old "player_id" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldPlayerID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlayerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlayerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlayerID: %w", err)
+	}
+	return oldValue.PlayerID, nil
+}
+
+// ResetPlayerID resets all changes to the "player_id" field.
+func (m *LotteryEntryMutation) ResetPlayerID() {
+	m.player_id = nil
+}
+
+// SetRegistrationID sets the "registration_id" field.
+func (m *LotteryEntryMutation) SetRegistrationID(u uuid.UUID) {
+	m.registration_id = &u
+}
+
+// RegistrationID returns the value of the "registration_id" field in the mutation.
+func (m *LotteryEntryMutation) RegistrationID() (r uuid.UUID, exists bool) {
+	v := m.registration_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRegistrationID returns the old "registration_id" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldRegistrationID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRegistrationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRegistrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRegistrationID: %w", err)
+	}
+	return oldValue.RegistrationID, nil
+}
+
+// ClearRegistrationID clears the value of the "registration_id" field.
+func (m *LotteryEntryMutation) ClearRegistrationID() {
+	m.registration_id = nil
+	m.clearedFields[lotteryentry.FieldRegistrationID] = struct{}{}
+}
+
+// RegistrationIDCleared returns if the "registration_id" field was cleared in this mutation.
+func (m *LotteryEntryMutation) RegistrationIDCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldRegistrationID]
+	return ok
+}
+
+// ResetRegistrationID resets all changes to the "registration_id" field.
+func (m *LotteryEntryMutation) ResetRegistrationID() {
+	m.registration_id = nil
+	delete(m.clearedFields, lotteryentry.FieldRegistrationID)
+}
+
+// SetGenre sets the "genre" field.
+func (m *LotteryEntryMutation) SetGenre(s string) {
+	m.genre = &s
+}
+
+// Genre returns the value of the "genre" field in the mutation.
+func (m *LotteryEntryMutation) Genre() (r string, exists bool) {
+	v := m.genre
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGenre returns the old "genre" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldGenre(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGenre is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGenre requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGenre: %w", err)
+	}
+	return oldValue.Genre, nil
+}
+
+// ResetGenre resets all changes to the "genre" field.
+func (m *LotteryEntryMutation) ResetGenre() {
+	m.genre = nil
+}
+
+// SetAgeGroup sets the "age_group" field.
+func (m *LotteryEntryMutation) SetAgeGroup(s string) {
+	m.age_group = &s
+}
+
+// AgeGroup returns the value of the "age_group" field in the mutation.
+func (m *LotteryEntryMutation) AgeGroup() (r string, exists bool) {
+	v := m.age_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgeGroup returns the old "age_group" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldAgeGroup(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgeGroup is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgeGroup requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgeGroup: %w", err)
+	}
+	return oldValue.AgeGroup, nil
+}
+
+// ResetAgeGroup resets all changes to the "age_group" field.
+func (m *LotteryEntryMutation) ResetAgeGroup() {
+	m.age_group = nil
+}
+
+// SetNameSnapshot sets the "name_snapshot" field.
+func (m *LotteryEntryMutation) SetNameSnapshot(s string) {
+	m.name_snapshot = &s
+}
+
+// NameSnapshot returns the value of the "name_snapshot" field in the mutation.
+func (m *LotteryEntryMutation) NameSnapshot() (r string, exists bool) {
+	v := m.name_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNameSnapshot returns the old "name_snapshot" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldNameSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNameSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNameSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNameSnapshot: %w", err)
+	}
+	return oldValue.NameSnapshot, nil
+}
+
+// ResetNameSnapshot resets all changes to the "name_snapshot" field.
+func (m *LotteryEntryMutation) ResetNameSnapshot() {
+	m.name_snapshot = nil
+}
+
+// SetInstitutionSnapshot sets the "institution_snapshot" field.
+func (m *LotteryEntryMutation) SetInstitutionSnapshot(s string) {
+	m.institution_snapshot = &s
+}
+
+// InstitutionSnapshot returns the value of the "institution_snapshot" field in the mutation.
+func (m *LotteryEntryMutation) InstitutionSnapshot() (r string, exists bool) {
+	v := m.institution_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstitutionSnapshot returns the old "institution_snapshot" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldInstitutionSnapshot(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstitutionSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstitutionSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstitutionSnapshot: %w", err)
+	}
+	return oldValue.InstitutionSnapshot, nil
+}
+
+// ClearInstitutionSnapshot clears the value of the "institution_snapshot" field.
+func (m *LotteryEntryMutation) ClearInstitutionSnapshot() {
+	m.institution_snapshot = nil
+	m.clearedFields[lotteryentry.FieldInstitutionSnapshot] = struct{}{}
+}
+
+// InstitutionSnapshotCleared returns if the "institution_snapshot" field was cleared in this mutation.
+func (m *LotteryEntryMutation) InstitutionSnapshotCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldInstitutionSnapshot]
+	return ok
+}
+
+// ResetInstitutionSnapshot resets all changes to the "institution_snapshot" field.
+func (m *LotteryEntryMutation) ResetInstitutionSnapshot() {
+	m.institution_snapshot = nil
+	delete(m.clearedFields, lotteryentry.FieldInstitutionSnapshot)
+}
+
+// SetProgramSnapshot sets the "program_snapshot" field.
+func (m *LotteryEntryMutation) SetProgramSnapshot(s string) {
+	m.program_snapshot = &s
+}
+
+// ProgramSnapshot returns the value of the "program_snapshot" field in the mutation.
+func (m *LotteryEntryMutation) ProgramSnapshot() (r string, exists bool) {
+	v := m.program_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProgramSnapshot returns the old "program_snapshot" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldProgramSnapshot(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProgramSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProgramSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProgramSnapshot: %w", err)
+	}
+	return oldValue.ProgramSnapshot, nil
+}
+
+// ClearProgramSnapshot clears the value of the "program_snapshot" field.
+func (m *LotteryEntryMutation) ClearProgramSnapshot() {
+	m.program_snapshot = nil
+	m.clearedFields[lotteryentry.FieldProgramSnapshot] = struct{}{}
+}
+
+// ProgramSnapshotCleared returns if the "program_snapshot" field was cleared in this mutation.
+func (m *LotteryEntryMutation) ProgramSnapshotCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldProgramSnapshot]
+	return ok
+}
+
+// ResetProgramSnapshot resets all changes to the "program_snapshot" field.
+func (m *LotteryEntryMutation) ResetProgramSnapshot() {
+	m.program_snapshot = nil
+	delete(m.clearedFields, lotteryentry.FieldProgramSnapshot)
+}
+
+// SetContactPhone sets the "contact_phone" field.
+func (m *LotteryEntryMutation) SetContactPhone(s string) {
+	m.contact_phone = &s
+}
+
+// ContactPhone returns the value of the "contact_phone" field in the mutation.
+func (m *LotteryEntryMutation) ContactPhone() (r string, exists bool) {
+	v := m.contact_phone
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContactPhone returns the old "contact_phone" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldContactPhone(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContactPhone is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContactPhone requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContactPhone: %w", err)
+	}
+	return oldValue.ContactPhone, nil
+}
+
+// ClearContactPhone clears the value of the "contact_phone" field.
+func (m *LotteryEntryMutation) ClearContactPhone() {
+	m.contact_phone = nil
+	m.clearedFields[lotteryentry.FieldContactPhone] = struct{}{}
+}
+
+// ContactPhoneCleared returns if the "contact_phone" field was cleared in this mutation.
+func (m *LotteryEntryMutation) ContactPhoneCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldContactPhone]
+	return ok
+}
+
+// ResetContactPhone resets all changes to the "contact_phone" field.
+func (m *LotteryEntryMutation) ResetContactPhone() {
+	m.contact_phone = nil
+	delete(m.clearedFields, lotteryentry.FieldContactPhone)
+}
+
+// SetGroupLetter sets the "group_letter" field.
+func (m *LotteryEntryMutation) SetGroupLetter(s string) {
+	m.group_letter = &s
+}
+
+// GroupLetter returns the value of the "group_letter" field in the mutation.
+func (m *LotteryEntryMutation) GroupLetter() (r string, exists bool) {
+	v := m.group_letter
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupLetter returns the old "group_letter" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldGroupLetter(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupLetter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupLetter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupLetter: %w", err)
+	}
+	return oldValue.GroupLetter, nil
+}
+
+// ClearGroupLetter clears the value of the "group_letter" field.
+func (m *LotteryEntryMutation) ClearGroupLetter() {
+	m.group_letter = nil
+	m.clearedFields[lotteryentry.FieldGroupLetter] = struct{}{}
+}
+
+// GroupLetterCleared returns if the "group_letter" field was cleared in this mutation.
+func (m *LotteryEntryMutation) GroupLetterCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldGroupLetter]
+	return ok
+}
+
+// ResetGroupLetter resets all changes to the "group_letter" field.
+func (m *LotteryEntryMutation) ResetGroupLetter() {
+	m.group_letter = nil
+	delete(m.clearedFields, lotteryentry.FieldGroupLetter)
+}
+
+// SetSlotNo sets the "slot_no" field.
+func (m *LotteryEntryMutation) SetSlotNo(i int) {
+	m.slot_no = &i
+	m.addslot_no = nil
+}
+
+// SlotNo returns the value of the "slot_no" field in the mutation.
+func (m *LotteryEntryMutation) SlotNo() (r int, exists bool) {
+	v := m.slot_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSlotNo returns the old "slot_no" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldSlotNo(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSlotNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSlotNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSlotNo: %w", err)
+	}
+	return oldValue.SlotNo, nil
+}
+
+// AddSlotNo adds i to the "slot_no" field.
+func (m *LotteryEntryMutation) AddSlotNo(i int) {
+	if m.addslot_no != nil {
+		*m.addslot_no += i
+	} else {
+		m.addslot_no = &i
+	}
+}
+
+// AddedSlotNo returns the value that was added to the "slot_no" field in this mutation.
+func (m *LotteryEntryMutation) AddedSlotNo() (r int, exists bool) {
+	v := m.addslot_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSlotNo clears the value of the "slot_no" field.
+func (m *LotteryEntryMutation) ClearSlotNo() {
+	m.slot_no = nil
+	m.addslot_no = nil
+	m.clearedFields[lotteryentry.FieldSlotNo] = struct{}{}
+}
+
+// SlotNoCleared returns if the "slot_no" field was cleared in this mutation.
+func (m *LotteryEntryMutation) SlotNoCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldSlotNo]
+	return ok
+}
+
+// ResetSlotNo resets all changes to the "slot_no" field.
+func (m *LotteryEntryMutation) ResetSlotNo() {
+	m.slot_no = nil
+	m.addslot_no = nil
+	delete(m.clearedFields, lotteryentry.FieldSlotNo)
+}
+
+// SetDrawnAt sets the "drawn_at" field.
+func (m *LotteryEntryMutation) SetDrawnAt(t time.Time) {
+	m.drawn_at = &t
+}
+
+// DrawnAt returns the value of the "drawn_at" field in the mutation.
+func (m *LotteryEntryMutation) DrawnAt() (r time.Time, exists bool) {
+	v := m.drawn_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDrawnAt returns the old "drawn_at" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldDrawnAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDrawnAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDrawnAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDrawnAt: %w", err)
+	}
+	return oldValue.DrawnAt, nil
+}
+
+// ClearDrawnAt clears the value of the "drawn_at" field.
+func (m *LotteryEntryMutation) ClearDrawnAt() {
+	m.drawn_at = nil
+	m.clearedFields[lotteryentry.FieldDrawnAt] = struct{}{}
+}
+
+// DrawnAtCleared returns if the "drawn_at" field was cleared in this mutation.
+func (m *LotteryEntryMutation) DrawnAtCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldDrawnAt]
+	return ok
+}
+
+// ResetDrawnAt resets all changes to the "drawn_at" field.
+func (m *LotteryEntryMutation) ResetDrawnAt() {
+	m.drawn_at = nil
+	delete(m.clearedFields, lotteryentry.FieldDrawnAt)
+}
+
+// SetAutoDrawn sets the "auto_drawn" field.
+func (m *LotteryEntryMutation) SetAutoDrawn(b bool) {
+	m.auto_drawn = &b
+}
+
+// AutoDrawn returns the value of the "auto_drawn" field in the mutation.
+func (m *LotteryEntryMutation) AutoDrawn() (r bool, exists bool) {
+	v := m.auto_drawn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoDrawn returns the old "auto_drawn" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldAutoDrawn(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoDrawn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoDrawn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoDrawn: %w", err)
+	}
+	return oldValue.AutoDrawn, nil
+}
+
+// ResetAutoDrawn resets all changes to the "auto_drawn" field.
+func (m *LotteryEntryMutation) ResetAutoDrawn() {
+	m.auto_drawn = nil
+}
+
+// SetDrawnByUserID sets the "drawn_by_user_id" field.
+func (m *LotteryEntryMutation) SetDrawnByUserID(u uuid.UUID) {
+	m.drawn_by_user_id = &u
+}
+
+// DrawnByUserID returns the value of the "drawn_by_user_id" field in the mutation.
+func (m *LotteryEntryMutation) DrawnByUserID() (r uuid.UUID, exists bool) {
+	v := m.drawn_by_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDrawnByUserID returns the old "drawn_by_user_id" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldDrawnByUserID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDrawnByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDrawnByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDrawnByUserID: %w", err)
+	}
+	return oldValue.DrawnByUserID, nil
+}
+
+// ClearDrawnByUserID clears the value of the "drawn_by_user_id" field.
+func (m *LotteryEntryMutation) ClearDrawnByUserID() {
+	m.drawn_by_user_id = nil
+	m.clearedFields[lotteryentry.FieldDrawnByUserID] = struct{}{}
+}
+
+// DrawnByUserIDCleared returns if the "drawn_by_user_id" field was cleared in this mutation.
+func (m *LotteryEntryMutation) DrawnByUserIDCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldDrawnByUserID]
+	return ok
+}
+
+// ResetDrawnByUserID resets all changes to the "drawn_by_user_id" field.
+func (m *LotteryEntryMutation) ResetDrawnByUserID() {
+	m.drawn_by_user_id = nil
+	delete(m.clearedFields, lotteryentry.FieldDrawnByUserID)
+}
+
+// SetDrawnByIdentityID sets the "drawn_by_identity_id" field.
+func (m *LotteryEntryMutation) SetDrawnByIdentityID(u uuid.UUID) {
+	m.drawn_by_identity_id = &u
+}
+
+// DrawnByIdentityID returns the value of the "drawn_by_identity_id" field in the mutation.
+func (m *LotteryEntryMutation) DrawnByIdentityID() (r uuid.UUID, exists bool) {
+	v := m.drawn_by_identity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDrawnByIdentityID returns the old "drawn_by_identity_id" field's value of the LotteryEntry entity.
+// If the LotteryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryEntryMutation) OldDrawnByIdentityID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDrawnByIdentityID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDrawnByIdentityID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDrawnByIdentityID: %w", err)
+	}
+	return oldValue.DrawnByIdentityID, nil
+}
+
+// ClearDrawnByIdentityID clears the value of the "drawn_by_identity_id" field.
+func (m *LotteryEntryMutation) ClearDrawnByIdentityID() {
+	m.drawn_by_identity_id = nil
+	m.clearedFields[lotteryentry.FieldDrawnByIdentityID] = struct{}{}
+}
+
+// DrawnByIdentityIDCleared returns if the "drawn_by_identity_id" field was cleared in this mutation.
+func (m *LotteryEntryMutation) DrawnByIdentityIDCleared() bool {
+	_, ok := m.clearedFields[lotteryentry.FieldDrawnByIdentityID]
+	return ok
+}
+
+// ResetDrawnByIdentityID resets all changes to the "drawn_by_identity_id" field.
+func (m *LotteryEntryMutation) ResetDrawnByIdentityID() {
+	m.drawn_by_identity_id = nil
+	delete(m.clearedFields, lotteryentry.FieldDrawnByIdentityID)
+}
+
+// Where appends a list predicates to the LotteryEntryMutation builder.
+func (m *LotteryEntryMutation) Where(ps ...predicate.LotteryEntry) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LotteryEntryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LotteryEntryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LotteryEntry, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LotteryEntryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LotteryEntryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LotteryEntry).
+func (m *LotteryEntryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LotteryEntryMutation) Fields() []string {
+	fields := make([]string, 0, 17)
+	if m.created_at != nil {
+		fields = append(fields, lotteryentry.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, lotteryentry.FieldUpdatedAt)
+	}
+	if m.session_id != nil {
+		fields = append(fields, lotteryentry.FieldSessionID)
+	}
+	if m.player_id != nil {
+		fields = append(fields, lotteryentry.FieldPlayerID)
+	}
+	if m.registration_id != nil {
+		fields = append(fields, lotteryentry.FieldRegistrationID)
+	}
+	if m.genre != nil {
+		fields = append(fields, lotteryentry.FieldGenre)
+	}
+	if m.age_group != nil {
+		fields = append(fields, lotteryentry.FieldAgeGroup)
+	}
+	if m.name_snapshot != nil {
+		fields = append(fields, lotteryentry.FieldNameSnapshot)
+	}
+	if m.institution_snapshot != nil {
+		fields = append(fields, lotteryentry.FieldInstitutionSnapshot)
+	}
+	if m.program_snapshot != nil {
+		fields = append(fields, lotteryentry.FieldProgramSnapshot)
+	}
+	if m.contact_phone != nil {
+		fields = append(fields, lotteryentry.FieldContactPhone)
+	}
+	if m.group_letter != nil {
+		fields = append(fields, lotteryentry.FieldGroupLetter)
+	}
+	if m.slot_no != nil {
+		fields = append(fields, lotteryentry.FieldSlotNo)
+	}
+	if m.drawn_at != nil {
+		fields = append(fields, lotteryentry.FieldDrawnAt)
+	}
+	if m.auto_drawn != nil {
+		fields = append(fields, lotteryentry.FieldAutoDrawn)
+	}
+	if m.drawn_by_user_id != nil {
+		fields = append(fields, lotteryentry.FieldDrawnByUserID)
+	}
+	if m.drawn_by_identity_id != nil {
+		fields = append(fields, lotteryentry.FieldDrawnByIdentityID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LotteryEntryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case lotteryentry.FieldCreatedAt:
+		return m.CreatedAt()
+	case lotteryentry.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case lotteryentry.FieldSessionID:
+		return m.SessionID()
+	case lotteryentry.FieldPlayerID:
+		return m.PlayerID()
+	case lotteryentry.FieldRegistrationID:
+		return m.RegistrationID()
+	case lotteryentry.FieldGenre:
+		return m.Genre()
+	case lotteryentry.FieldAgeGroup:
+		return m.AgeGroup()
+	case lotteryentry.FieldNameSnapshot:
+		return m.NameSnapshot()
+	case lotteryentry.FieldInstitutionSnapshot:
+		return m.InstitutionSnapshot()
+	case lotteryentry.FieldProgramSnapshot:
+		return m.ProgramSnapshot()
+	case lotteryentry.FieldContactPhone:
+		return m.ContactPhone()
+	case lotteryentry.FieldGroupLetter:
+		return m.GroupLetter()
+	case lotteryentry.FieldSlotNo:
+		return m.SlotNo()
+	case lotteryentry.FieldDrawnAt:
+		return m.DrawnAt()
+	case lotteryentry.FieldAutoDrawn:
+		return m.AutoDrawn()
+	case lotteryentry.FieldDrawnByUserID:
+		return m.DrawnByUserID()
+	case lotteryentry.FieldDrawnByIdentityID:
+		return m.DrawnByIdentityID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LotteryEntryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case lotteryentry.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case lotteryentry.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case lotteryentry.FieldSessionID:
+		return m.OldSessionID(ctx)
+	case lotteryentry.FieldPlayerID:
+		return m.OldPlayerID(ctx)
+	case lotteryentry.FieldRegistrationID:
+		return m.OldRegistrationID(ctx)
+	case lotteryentry.FieldGenre:
+		return m.OldGenre(ctx)
+	case lotteryentry.FieldAgeGroup:
+		return m.OldAgeGroup(ctx)
+	case lotteryentry.FieldNameSnapshot:
+		return m.OldNameSnapshot(ctx)
+	case lotteryentry.FieldInstitutionSnapshot:
+		return m.OldInstitutionSnapshot(ctx)
+	case lotteryentry.FieldProgramSnapshot:
+		return m.OldProgramSnapshot(ctx)
+	case lotteryentry.FieldContactPhone:
+		return m.OldContactPhone(ctx)
+	case lotteryentry.FieldGroupLetter:
+		return m.OldGroupLetter(ctx)
+	case lotteryentry.FieldSlotNo:
+		return m.OldSlotNo(ctx)
+	case lotteryentry.FieldDrawnAt:
+		return m.OldDrawnAt(ctx)
+	case lotteryentry.FieldAutoDrawn:
+		return m.OldAutoDrawn(ctx)
+	case lotteryentry.FieldDrawnByUserID:
+		return m.OldDrawnByUserID(ctx)
+	case lotteryentry.FieldDrawnByIdentityID:
+		return m.OldDrawnByIdentityID(ctx)
+	}
+	return nil, fmt.Errorf("unknown LotteryEntry field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LotteryEntryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case lotteryentry.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case lotteryentry.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case lotteryentry.FieldSessionID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSessionID(v)
+		return nil
+	case lotteryentry.FieldPlayerID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlayerID(v)
+		return nil
+	case lotteryentry.FieldRegistrationID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRegistrationID(v)
+		return nil
+	case lotteryentry.FieldGenre:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGenre(v)
+		return nil
+	case lotteryentry.FieldAgeGroup:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgeGroup(v)
+		return nil
+	case lotteryentry.FieldNameSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNameSnapshot(v)
+		return nil
+	case lotteryentry.FieldInstitutionSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstitutionSnapshot(v)
+		return nil
+	case lotteryentry.FieldProgramSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProgramSnapshot(v)
+		return nil
+	case lotteryentry.FieldContactPhone:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContactPhone(v)
+		return nil
+	case lotteryentry.FieldGroupLetter:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupLetter(v)
+		return nil
+	case lotteryentry.FieldSlotNo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSlotNo(v)
+		return nil
+	case lotteryentry.FieldDrawnAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDrawnAt(v)
+		return nil
+	case lotteryentry.FieldAutoDrawn:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoDrawn(v)
+		return nil
+	case lotteryentry.FieldDrawnByUserID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDrawnByUserID(v)
+		return nil
+	case lotteryentry.FieldDrawnByIdentityID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDrawnByIdentityID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LotteryEntry field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LotteryEntryMutation) AddedFields() []string {
+	var fields []string
+	if m.addslot_no != nil {
+		fields = append(fields, lotteryentry.FieldSlotNo)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LotteryEntryMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case lotteryentry.FieldSlotNo:
+		return m.AddedSlotNo()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LotteryEntryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case lotteryentry.FieldSlotNo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSlotNo(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LotteryEntry numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LotteryEntryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(lotteryentry.FieldRegistrationID) {
+		fields = append(fields, lotteryentry.FieldRegistrationID)
+	}
+	if m.FieldCleared(lotteryentry.FieldInstitutionSnapshot) {
+		fields = append(fields, lotteryentry.FieldInstitutionSnapshot)
+	}
+	if m.FieldCleared(lotteryentry.FieldProgramSnapshot) {
+		fields = append(fields, lotteryentry.FieldProgramSnapshot)
+	}
+	if m.FieldCleared(lotteryentry.FieldContactPhone) {
+		fields = append(fields, lotteryentry.FieldContactPhone)
+	}
+	if m.FieldCleared(lotteryentry.FieldGroupLetter) {
+		fields = append(fields, lotteryentry.FieldGroupLetter)
+	}
+	if m.FieldCleared(lotteryentry.FieldSlotNo) {
+		fields = append(fields, lotteryentry.FieldSlotNo)
+	}
+	if m.FieldCleared(lotteryentry.FieldDrawnAt) {
+		fields = append(fields, lotteryentry.FieldDrawnAt)
+	}
+	if m.FieldCleared(lotteryentry.FieldDrawnByUserID) {
+		fields = append(fields, lotteryentry.FieldDrawnByUserID)
+	}
+	if m.FieldCleared(lotteryentry.FieldDrawnByIdentityID) {
+		fields = append(fields, lotteryentry.FieldDrawnByIdentityID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LotteryEntryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LotteryEntryMutation) ClearField(name string) error {
+	switch name {
+	case lotteryentry.FieldRegistrationID:
+		m.ClearRegistrationID()
+		return nil
+	case lotteryentry.FieldInstitutionSnapshot:
+		m.ClearInstitutionSnapshot()
+		return nil
+	case lotteryentry.FieldProgramSnapshot:
+		m.ClearProgramSnapshot()
+		return nil
+	case lotteryentry.FieldContactPhone:
+		m.ClearContactPhone()
+		return nil
+	case lotteryentry.FieldGroupLetter:
+		m.ClearGroupLetter()
+		return nil
+	case lotteryentry.FieldSlotNo:
+		m.ClearSlotNo()
+		return nil
+	case lotteryentry.FieldDrawnAt:
+		m.ClearDrawnAt()
+		return nil
+	case lotteryentry.FieldDrawnByUserID:
+		m.ClearDrawnByUserID()
+		return nil
+	case lotteryentry.FieldDrawnByIdentityID:
+		m.ClearDrawnByIdentityID()
+		return nil
+	}
+	return fmt.Errorf("unknown LotteryEntry nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LotteryEntryMutation) ResetField(name string) error {
+	switch name {
+	case lotteryentry.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case lotteryentry.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case lotteryentry.FieldSessionID:
+		m.ResetSessionID()
+		return nil
+	case lotteryentry.FieldPlayerID:
+		m.ResetPlayerID()
+		return nil
+	case lotteryentry.FieldRegistrationID:
+		m.ResetRegistrationID()
+		return nil
+	case lotteryentry.FieldGenre:
+		m.ResetGenre()
+		return nil
+	case lotteryentry.FieldAgeGroup:
+		m.ResetAgeGroup()
+		return nil
+	case lotteryentry.FieldNameSnapshot:
+		m.ResetNameSnapshot()
+		return nil
+	case lotteryentry.FieldInstitutionSnapshot:
+		m.ResetInstitutionSnapshot()
+		return nil
+	case lotteryentry.FieldProgramSnapshot:
+		m.ResetProgramSnapshot()
+		return nil
+	case lotteryentry.FieldContactPhone:
+		m.ResetContactPhone()
+		return nil
+	case lotteryentry.FieldGroupLetter:
+		m.ResetGroupLetter()
+		return nil
+	case lotteryentry.FieldSlotNo:
+		m.ResetSlotNo()
+		return nil
+	case lotteryentry.FieldDrawnAt:
+		m.ResetDrawnAt()
+		return nil
+	case lotteryentry.FieldAutoDrawn:
+		m.ResetAutoDrawn()
+		return nil
+	case lotteryentry.FieldDrawnByUserID:
+		m.ResetDrawnByUserID()
+		return nil
+	case lotteryentry.FieldDrawnByIdentityID:
+		m.ResetDrawnByIdentityID()
+		return nil
+	}
+	return fmt.Errorf("unknown LotteryEntry field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LotteryEntryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LotteryEntryMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LotteryEntryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LotteryEntryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LotteryEntryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LotteryEntryMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LotteryEntryMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown LotteryEntry unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LotteryEntryMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown LotteryEntry edge %s", name)
+}
+
+// LotteryGroupMutation represents an operation that mutates the LotteryGroup nodes in the graph.
+type LotteryGroupMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	created_at    *time.Time
+	updated_at    *time.Time
+	session_id    *uuid.UUID
+	genre         *string
+	age_group     *string
+	letter        *string
+	size          *int
+	addsize       *int
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*LotteryGroup, error)
+	predicates    []predicate.LotteryGroup
+}
+
+var _ ent.Mutation = (*LotteryGroupMutation)(nil)
+
+// lotterygroupOption allows management of the mutation configuration using functional options.
+type lotterygroupOption func(*LotteryGroupMutation)
+
+// newLotteryGroupMutation creates new mutation for the LotteryGroup entity.
+func newLotteryGroupMutation(c config, op Op, opts ...lotterygroupOption) *LotteryGroupMutation {
+	m := &LotteryGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLotteryGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLotteryGroupID sets the ID field of the mutation.
+func withLotteryGroupID(id uuid.UUID) lotterygroupOption {
+	return func(m *LotteryGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LotteryGroup
+		)
+		m.oldValue = func(ctx context.Context) (*LotteryGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LotteryGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLotteryGroup sets the old LotteryGroup of the mutation.
+func withLotteryGroup(node *LotteryGroup) lotterygroupOption {
+	return func(m *LotteryGroupMutation) {
+		m.oldValue = func(context.Context) (*LotteryGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LotteryGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LotteryGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LotteryGroup entities.
+func (m *LotteryGroupMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LotteryGroupMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LotteryGroupMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LotteryGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LotteryGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LotteryGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the LotteryGroup entity.
+// If the LotteryGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LotteryGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *LotteryGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *LotteryGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the LotteryGroup entity.
+// If the LotteryGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *LotteryGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetSessionID sets the "session_id" field.
+func (m *LotteryGroupMutation) SetSessionID(u uuid.UUID) {
+	m.session_id = &u
+}
+
+// SessionID returns the value of the "session_id" field in the mutation.
+func (m *LotteryGroupMutation) SessionID() (r uuid.UUID, exists bool) {
+	v := m.session_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSessionID returns the old "session_id" field's value of the LotteryGroup entity.
+// If the LotteryGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryGroupMutation) OldSessionID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSessionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSessionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSessionID: %w", err)
+	}
+	return oldValue.SessionID, nil
+}
+
+// ResetSessionID resets all changes to the "session_id" field.
+func (m *LotteryGroupMutation) ResetSessionID() {
+	m.session_id = nil
+}
+
+// SetGenre sets the "genre" field.
+func (m *LotteryGroupMutation) SetGenre(s string) {
+	m.genre = &s
+}
+
+// Genre returns the value of the "genre" field in the mutation.
+func (m *LotteryGroupMutation) Genre() (r string, exists bool) {
+	v := m.genre
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGenre returns the old "genre" field's value of the LotteryGroup entity.
+// If the LotteryGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryGroupMutation) OldGenre(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGenre is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGenre requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGenre: %w", err)
+	}
+	return oldValue.Genre, nil
+}
+
+// ResetGenre resets all changes to the "genre" field.
+func (m *LotteryGroupMutation) ResetGenre() {
+	m.genre = nil
+}
+
+// SetAgeGroup sets the "age_group" field.
+func (m *LotteryGroupMutation) SetAgeGroup(s string) {
+	m.age_group = &s
+}
+
+// AgeGroup returns the value of the "age_group" field in the mutation.
+func (m *LotteryGroupMutation) AgeGroup() (r string, exists bool) {
+	v := m.age_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgeGroup returns the old "age_group" field's value of the LotteryGroup entity.
+// If the LotteryGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryGroupMutation) OldAgeGroup(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgeGroup is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgeGroup requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgeGroup: %w", err)
+	}
+	return oldValue.AgeGroup, nil
+}
+
+// ResetAgeGroup resets all changes to the "age_group" field.
+func (m *LotteryGroupMutation) ResetAgeGroup() {
+	m.age_group = nil
+}
+
+// SetLetter sets the "letter" field.
+func (m *LotteryGroupMutation) SetLetter(s string) {
+	m.letter = &s
+}
+
+// Letter returns the value of the "letter" field in the mutation.
+func (m *LotteryGroupMutation) Letter() (r string, exists bool) {
+	v := m.letter
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLetter returns the old "letter" field's value of the LotteryGroup entity.
+// If the LotteryGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryGroupMutation) OldLetter(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLetter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLetter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLetter: %w", err)
+	}
+	return oldValue.Letter, nil
+}
+
+// ResetLetter resets all changes to the "letter" field.
+func (m *LotteryGroupMutation) ResetLetter() {
+	m.letter = nil
+}
+
+// SetSize sets the "size" field.
+func (m *LotteryGroupMutation) SetSize(i int) {
+	m.size = &i
+	m.addsize = nil
+}
+
+// Size returns the value of the "size" field in the mutation.
+func (m *LotteryGroupMutation) Size() (r int, exists bool) {
+	v := m.size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSize returns the old "size" field's value of the LotteryGroup entity.
+// If the LotteryGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotteryGroupMutation) OldSize(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSize: %w", err)
+	}
+	return oldValue.Size, nil
+}
+
+// AddSize adds i to the "size" field.
+func (m *LotteryGroupMutation) AddSize(i int) {
+	if m.addsize != nil {
+		*m.addsize += i
+	} else {
+		m.addsize = &i
+	}
+}
+
+// AddedSize returns the value that was added to the "size" field in this mutation.
+func (m *LotteryGroupMutation) AddedSize() (r int, exists bool) {
+	v := m.addsize
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSize resets all changes to the "size" field.
+func (m *LotteryGroupMutation) ResetSize() {
+	m.size = nil
+	m.addsize = nil
+}
+
+// Where appends a list predicates to the LotteryGroupMutation builder.
+func (m *LotteryGroupMutation) Where(ps ...predicate.LotteryGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LotteryGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LotteryGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LotteryGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LotteryGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LotteryGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LotteryGroup).
+func (m *LotteryGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LotteryGroupMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, lotterygroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, lotterygroup.FieldUpdatedAt)
+	}
+	if m.session_id != nil {
+		fields = append(fields, lotterygroup.FieldSessionID)
+	}
+	if m.genre != nil {
+		fields = append(fields, lotterygroup.FieldGenre)
+	}
+	if m.age_group != nil {
+		fields = append(fields, lotterygroup.FieldAgeGroup)
+	}
+	if m.letter != nil {
+		fields = append(fields, lotterygroup.FieldLetter)
+	}
+	if m.size != nil {
+		fields = append(fields, lotterygroup.FieldSize)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LotteryGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case lotterygroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case lotterygroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case lotterygroup.FieldSessionID:
+		return m.SessionID()
+	case lotterygroup.FieldGenre:
+		return m.Genre()
+	case lotterygroup.FieldAgeGroup:
+		return m.AgeGroup()
+	case lotterygroup.FieldLetter:
+		return m.Letter()
+	case lotterygroup.FieldSize:
+		return m.Size()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LotteryGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case lotterygroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case lotterygroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case lotterygroup.FieldSessionID:
+		return m.OldSessionID(ctx)
+	case lotterygroup.FieldGenre:
+		return m.OldGenre(ctx)
+	case lotterygroup.FieldAgeGroup:
+		return m.OldAgeGroup(ctx)
+	case lotterygroup.FieldLetter:
+		return m.OldLetter(ctx)
+	case lotterygroup.FieldSize:
+		return m.OldSize(ctx)
+	}
+	return nil, fmt.Errorf("unknown LotteryGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LotteryGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case lotterygroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case lotterygroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case lotterygroup.FieldSessionID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSessionID(v)
+		return nil
+	case lotterygroup.FieldGenre:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGenre(v)
+		return nil
+	case lotterygroup.FieldAgeGroup:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgeGroup(v)
+		return nil
+	case lotterygroup.FieldLetter:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLetter(v)
+		return nil
+	case lotterygroup.FieldSize:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSize(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LotteryGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LotteryGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.addsize != nil {
+		fields = append(fields, lotterygroup.FieldSize)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LotteryGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case lotterygroup.FieldSize:
+		return m.AddedSize()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LotteryGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case lotterygroup.FieldSize:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSize(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LotteryGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LotteryGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LotteryGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LotteryGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown LotteryGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LotteryGroupMutation) ResetField(name string) error {
+	switch name {
+	case lotterygroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case lotterygroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case lotterygroup.FieldSessionID:
+		m.ResetSessionID()
+		return nil
+	case lotterygroup.FieldGenre:
+		m.ResetGenre()
+		return nil
+	case lotterygroup.FieldAgeGroup:
+		m.ResetAgeGroup()
+		return nil
+	case lotterygroup.FieldLetter:
+		m.ResetLetter()
+		return nil
+	case lotterygroup.FieldSize:
+		m.ResetSize()
+		return nil
+	}
+	return fmt.Errorf("unknown LotteryGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LotteryGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LotteryGroupMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LotteryGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LotteryGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LotteryGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LotteryGroupMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LotteryGroupMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown LotteryGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LotteryGroupMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown LotteryGroup edge %s", name)
+}
+
+// LotterySessionMutation represents an operation that mutates the LotterySession nodes in the graph.
+type LotterySessionMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uuid.UUID
+	created_at               *time.Time
+	updated_at               *time.Time
+	link_id                  *uuid.UUID
+	event_id                 *uuid.UUID
+	event_name               *string
+	source                   *string
+	start_at                 *time.Time
+	end_at                   *time.Time
+	remind_before_minutes    *int
+	addremind_before_minutes *int
+	sms_remind_template      *string
+	sms_result_template      *string
+	competition_time         *string
+	competition_venue        *string
+	created_by_admin_id      *uuid.UUID
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*LotterySession, error)
+	predicates               []predicate.LotterySession
+}
+
+var _ ent.Mutation = (*LotterySessionMutation)(nil)
+
+// lotterysessionOption allows management of the mutation configuration using functional options.
+type lotterysessionOption func(*LotterySessionMutation)
+
+// newLotterySessionMutation creates new mutation for the LotterySession entity.
+func newLotterySessionMutation(c config, op Op, opts ...lotterysessionOption) *LotterySessionMutation {
+	m := &LotterySessionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLotterySession,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLotterySessionID sets the ID field of the mutation.
+func withLotterySessionID(id uuid.UUID) lotterysessionOption {
+	return func(m *LotterySessionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LotterySession
+		)
+		m.oldValue = func(ctx context.Context) (*LotterySession, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LotterySession.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLotterySession sets the old LotterySession of the mutation.
+func withLotterySession(node *LotterySession) lotterysessionOption {
+	return func(m *LotterySessionMutation) {
+		m.oldValue = func(context.Context) (*LotterySession, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LotterySessionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LotterySessionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LotterySession entities.
+func (m *LotterySessionMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LotterySessionMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LotterySessionMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LotterySession.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LotterySessionMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LotterySessionMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LotterySessionMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *LotterySessionMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *LotterySessionMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *LotterySessionMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetLinkID sets the "link_id" field.
+func (m *LotterySessionMutation) SetLinkID(u uuid.UUID) {
+	m.link_id = &u
+}
+
+// LinkID returns the value of the "link_id" field in the mutation.
+func (m *LotterySessionMutation) LinkID() (r uuid.UUID, exists bool) {
+	v := m.link_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLinkID returns the old "link_id" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldLinkID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLinkID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLinkID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkID: %w", err)
+	}
+	return oldValue.LinkID, nil
+}
+
+// ResetLinkID resets all changes to the "link_id" field.
+func (m *LotterySessionMutation) ResetLinkID() {
+	m.link_id = nil
+}
+
+// SetEventID sets the "event_id" field.
+func (m *LotterySessionMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *LotterySessionMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldEventID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ClearEventID clears the value of the "event_id" field.
+func (m *LotterySessionMutation) ClearEventID() {
+	m.event_id = nil
+	m.clearedFields[lotterysession.FieldEventID] = struct{}{}
+}
+
+// EventIDCleared returns if the "event_id" field was cleared in this mutation.
+func (m *LotterySessionMutation) EventIDCleared() bool {
+	_, ok := m.clearedFields[lotterysession.FieldEventID]
+	return ok
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *LotterySessionMutation) ResetEventID() {
+	m.event_id = nil
+	delete(m.clearedFields, lotterysession.FieldEventID)
+}
+
+// SetEventName sets the "event_name" field.
+func (m *LotterySessionMutation) SetEventName(s string) {
+	m.event_name = &s
+}
+
+// EventName returns the value of the "event_name" field in the mutation.
+func (m *LotterySessionMutation) EventName() (r string, exists bool) {
+	v := m.event_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventName returns the old "event_name" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldEventName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventName: %w", err)
+	}
+	return oldValue.EventName, nil
+}
+
+// ResetEventName resets all changes to the "event_name" field.
+func (m *LotterySessionMutation) ResetEventName() {
+	m.event_name = nil
+}
+
+// SetSource sets the "source" field.
+func (m *LotterySessionMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *LotterySessionMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *LotterySessionMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetStartAt sets the "start_at" field.
+func (m *LotterySessionMutation) SetStartAt(t time.Time) {
+	m.start_at = &t
+}
+
+// StartAt returns the value of the "start_at" field in the mutation.
+func (m *LotterySessionMutation) StartAt() (r time.Time, exists bool) {
+	v := m.start_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartAt returns the old "start_at" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldStartAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartAt: %w", err)
+	}
+	return oldValue.StartAt, nil
+}
+
+// ClearStartAt clears the value of the "start_at" field.
+func (m *LotterySessionMutation) ClearStartAt() {
+	m.start_at = nil
+	m.clearedFields[lotterysession.FieldStartAt] = struct{}{}
+}
+
+// StartAtCleared returns if the "start_at" field was cleared in this mutation.
+func (m *LotterySessionMutation) StartAtCleared() bool {
+	_, ok := m.clearedFields[lotterysession.FieldStartAt]
+	return ok
+}
+
+// ResetStartAt resets all changes to the "start_at" field.
+func (m *LotterySessionMutation) ResetStartAt() {
+	m.start_at = nil
+	delete(m.clearedFields, lotterysession.FieldStartAt)
+}
+
+// SetEndAt sets the "end_at" field.
+func (m *LotterySessionMutation) SetEndAt(t time.Time) {
+	m.end_at = &t
+}
+
+// EndAt returns the value of the "end_at" field in the mutation.
+func (m *LotterySessionMutation) EndAt() (r time.Time, exists bool) {
+	v := m.end_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndAt returns the old "end_at" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldEndAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndAt: %w", err)
+	}
+	return oldValue.EndAt, nil
+}
+
+// ClearEndAt clears the value of the "end_at" field.
+func (m *LotterySessionMutation) ClearEndAt() {
+	m.end_at = nil
+	m.clearedFields[lotterysession.FieldEndAt] = struct{}{}
+}
+
+// EndAtCleared returns if the "end_at" field was cleared in this mutation.
+func (m *LotterySessionMutation) EndAtCleared() bool {
+	_, ok := m.clearedFields[lotterysession.FieldEndAt]
+	return ok
+}
+
+// ResetEndAt resets all changes to the "end_at" field.
+func (m *LotterySessionMutation) ResetEndAt() {
+	m.end_at = nil
+	delete(m.clearedFields, lotterysession.FieldEndAt)
+}
+
+// SetRemindBeforeMinutes sets the "remind_before_minutes" field.
+func (m *LotterySessionMutation) SetRemindBeforeMinutes(i int) {
+	m.remind_before_minutes = &i
+	m.addremind_before_minutes = nil
+}
+
+// RemindBeforeMinutes returns the value of the "remind_before_minutes" field in the mutation.
+func (m *LotterySessionMutation) RemindBeforeMinutes() (r int, exists bool) {
+	v := m.remind_before_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemindBeforeMinutes returns the old "remind_before_minutes" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldRemindBeforeMinutes(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemindBeforeMinutes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemindBeforeMinutes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemindBeforeMinutes: %w", err)
+	}
+	return oldValue.RemindBeforeMinutes, nil
+}
+
+// AddRemindBeforeMinutes adds i to the "remind_before_minutes" field.
+func (m *LotterySessionMutation) AddRemindBeforeMinutes(i int) {
+	if m.addremind_before_minutes != nil {
+		*m.addremind_before_minutes += i
+	} else {
+		m.addremind_before_minutes = &i
+	}
+}
+
+// AddedRemindBeforeMinutes returns the value that was added to the "remind_before_minutes" field in this mutation.
+func (m *LotterySessionMutation) AddedRemindBeforeMinutes() (r int, exists bool) {
+	v := m.addremind_before_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRemindBeforeMinutes resets all changes to the "remind_before_minutes" field.
+func (m *LotterySessionMutation) ResetRemindBeforeMinutes() {
+	m.remind_before_minutes = nil
+	m.addremind_before_minutes = nil
+}
+
+// SetSmsRemindTemplate sets the "sms_remind_template" field.
+func (m *LotterySessionMutation) SetSmsRemindTemplate(s string) {
+	m.sms_remind_template = &s
+}
+
+// SmsRemindTemplate returns the value of the "sms_remind_template" field in the mutation.
+func (m *LotterySessionMutation) SmsRemindTemplate() (r string, exists bool) {
+	v := m.sms_remind_template
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSmsRemindTemplate returns the old "sms_remind_template" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldSmsRemindTemplate(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSmsRemindTemplate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSmsRemindTemplate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSmsRemindTemplate: %w", err)
+	}
+	return oldValue.SmsRemindTemplate, nil
+}
+
+// ClearSmsRemindTemplate clears the value of the "sms_remind_template" field.
+func (m *LotterySessionMutation) ClearSmsRemindTemplate() {
+	m.sms_remind_template = nil
+	m.clearedFields[lotterysession.FieldSmsRemindTemplate] = struct{}{}
+}
+
+// SmsRemindTemplateCleared returns if the "sms_remind_template" field was cleared in this mutation.
+func (m *LotterySessionMutation) SmsRemindTemplateCleared() bool {
+	_, ok := m.clearedFields[lotterysession.FieldSmsRemindTemplate]
+	return ok
+}
+
+// ResetSmsRemindTemplate resets all changes to the "sms_remind_template" field.
+func (m *LotterySessionMutation) ResetSmsRemindTemplate() {
+	m.sms_remind_template = nil
+	delete(m.clearedFields, lotterysession.FieldSmsRemindTemplate)
+}
+
+// SetSmsResultTemplate sets the "sms_result_template" field.
+func (m *LotterySessionMutation) SetSmsResultTemplate(s string) {
+	m.sms_result_template = &s
+}
+
+// SmsResultTemplate returns the value of the "sms_result_template" field in the mutation.
+func (m *LotterySessionMutation) SmsResultTemplate() (r string, exists bool) {
+	v := m.sms_result_template
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSmsResultTemplate returns the old "sms_result_template" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldSmsResultTemplate(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSmsResultTemplate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSmsResultTemplate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSmsResultTemplate: %w", err)
+	}
+	return oldValue.SmsResultTemplate, nil
+}
+
+// ClearSmsResultTemplate clears the value of the "sms_result_template" field.
+func (m *LotterySessionMutation) ClearSmsResultTemplate() {
+	m.sms_result_template = nil
+	m.clearedFields[lotterysession.FieldSmsResultTemplate] = struct{}{}
+}
+
+// SmsResultTemplateCleared returns if the "sms_result_template" field was cleared in this mutation.
+func (m *LotterySessionMutation) SmsResultTemplateCleared() bool {
+	_, ok := m.clearedFields[lotterysession.FieldSmsResultTemplate]
+	return ok
+}
+
+// ResetSmsResultTemplate resets all changes to the "sms_result_template" field.
+func (m *LotterySessionMutation) ResetSmsResultTemplate() {
+	m.sms_result_template = nil
+	delete(m.clearedFields, lotterysession.FieldSmsResultTemplate)
+}
+
+// SetCompetitionTime sets the "competition_time" field.
+func (m *LotterySessionMutation) SetCompetitionTime(s string) {
+	m.competition_time = &s
+}
+
+// CompetitionTime returns the value of the "competition_time" field in the mutation.
+func (m *LotterySessionMutation) CompetitionTime() (r string, exists bool) {
+	v := m.competition_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCompetitionTime returns the old "competition_time" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldCompetitionTime(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCompetitionTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCompetitionTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompetitionTime: %w", err)
+	}
+	return oldValue.CompetitionTime, nil
+}
+
+// ClearCompetitionTime clears the value of the "competition_time" field.
+func (m *LotterySessionMutation) ClearCompetitionTime() {
+	m.competition_time = nil
+	m.clearedFields[lotterysession.FieldCompetitionTime] = struct{}{}
+}
+
+// CompetitionTimeCleared returns if the "competition_time" field was cleared in this mutation.
+func (m *LotterySessionMutation) CompetitionTimeCleared() bool {
+	_, ok := m.clearedFields[lotterysession.FieldCompetitionTime]
+	return ok
+}
+
+// ResetCompetitionTime resets all changes to the "competition_time" field.
+func (m *LotterySessionMutation) ResetCompetitionTime() {
+	m.competition_time = nil
+	delete(m.clearedFields, lotterysession.FieldCompetitionTime)
+}
+
+// SetCompetitionVenue sets the "competition_venue" field.
+func (m *LotterySessionMutation) SetCompetitionVenue(s string) {
+	m.competition_venue = &s
+}
+
+// CompetitionVenue returns the value of the "competition_venue" field in the mutation.
+func (m *LotterySessionMutation) CompetitionVenue() (r string, exists bool) {
+	v := m.competition_venue
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCompetitionVenue returns the old "competition_venue" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldCompetitionVenue(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCompetitionVenue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCompetitionVenue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompetitionVenue: %w", err)
+	}
+	return oldValue.CompetitionVenue, nil
+}
+
+// ClearCompetitionVenue clears the value of the "competition_venue" field.
+func (m *LotterySessionMutation) ClearCompetitionVenue() {
+	m.competition_venue = nil
+	m.clearedFields[lotterysession.FieldCompetitionVenue] = struct{}{}
+}
+
+// CompetitionVenueCleared returns if the "competition_venue" field was cleared in this mutation.
+func (m *LotterySessionMutation) CompetitionVenueCleared() bool {
+	_, ok := m.clearedFields[lotterysession.FieldCompetitionVenue]
+	return ok
+}
+
+// ResetCompetitionVenue resets all changes to the "competition_venue" field.
+func (m *LotterySessionMutation) ResetCompetitionVenue() {
+	m.competition_venue = nil
+	delete(m.clearedFields, lotterysession.FieldCompetitionVenue)
+}
+
+// SetCreatedByAdminID sets the "created_by_admin_id" field.
+func (m *LotterySessionMutation) SetCreatedByAdminID(u uuid.UUID) {
+	m.created_by_admin_id = &u
+}
+
+// CreatedByAdminID returns the value of the "created_by_admin_id" field in the mutation.
+func (m *LotterySessionMutation) CreatedByAdminID() (r uuid.UUID, exists bool) {
+	v := m.created_by_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedByAdminID returns the old "created_by_admin_id" field's value of the LotterySession entity.
+// If the LotterySession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LotterySessionMutation) OldCreatedByAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedByAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedByAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedByAdminID: %w", err)
+	}
+	return oldValue.CreatedByAdminID, nil
+}
+
+// ClearCreatedByAdminID clears the value of the "created_by_admin_id" field.
+func (m *LotterySessionMutation) ClearCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	m.clearedFields[lotterysession.FieldCreatedByAdminID] = struct{}{}
+}
+
+// CreatedByAdminIDCleared returns if the "created_by_admin_id" field was cleared in this mutation.
+func (m *LotterySessionMutation) CreatedByAdminIDCleared() bool {
+	_, ok := m.clearedFields[lotterysession.FieldCreatedByAdminID]
+	return ok
+}
+
+// ResetCreatedByAdminID resets all changes to the "created_by_admin_id" field.
+func (m *LotterySessionMutation) ResetCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	delete(m.clearedFields, lotterysession.FieldCreatedByAdminID)
+}
+
+// Where appends a list predicates to the LotterySessionMutation builder.
+func (m *LotterySessionMutation) Where(ps ...predicate.LotterySession) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LotterySessionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LotterySessionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LotterySession, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LotterySessionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LotterySessionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LotterySession).
+func (m *LotterySessionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LotterySessionMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.created_at != nil {
+		fields = append(fields, lotterysession.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, lotterysession.FieldUpdatedAt)
+	}
+	if m.link_id != nil {
+		fields = append(fields, lotterysession.FieldLinkID)
+	}
+	if m.event_id != nil {
+		fields = append(fields, lotterysession.FieldEventID)
+	}
+	if m.event_name != nil {
+		fields = append(fields, lotterysession.FieldEventName)
+	}
+	if m.source != nil {
+		fields = append(fields, lotterysession.FieldSource)
+	}
+	if m.start_at != nil {
+		fields = append(fields, lotterysession.FieldStartAt)
+	}
+	if m.end_at != nil {
+		fields = append(fields, lotterysession.FieldEndAt)
+	}
+	if m.remind_before_minutes != nil {
+		fields = append(fields, lotterysession.FieldRemindBeforeMinutes)
+	}
+	if m.sms_remind_template != nil {
+		fields = append(fields, lotterysession.FieldSmsRemindTemplate)
+	}
+	if m.sms_result_template != nil {
+		fields = append(fields, lotterysession.FieldSmsResultTemplate)
+	}
+	if m.competition_time != nil {
+		fields = append(fields, lotterysession.FieldCompetitionTime)
+	}
+	if m.competition_venue != nil {
+		fields = append(fields, lotterysession.FieldCompetitionVenue)
+	}
+	if m.created_by_admin_id != nil {
+		fields = append(fields, lotterysession.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LotterySessionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case lotterysession.FieldCreatedAt:
+		return m.CreatedAt()
+	case lotterysession.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case lotterysession.FieldLinkID:
+		return m.LinkID()
+	case lotterysession.FieldEventID:
+		return m.EventID()
+	case lotterysession.FieldEventName:
+		return m.EventName()
+	case lotterysession.FieldSource:
+		return m.Source()
+	case lotterysession.FieldStartAt:
+		return m.StartAt()
+	case lotterysession.FieldEndAt:
+		return m.EndAt()
+	case lotterysession.FieldRemindBeforeMinutes:
+		return m.RemindBeforeMinutes()
+	case lotterysession.FieldSmsRemindTemplate:
+		return m.SmsRemindTemplate()
+	case lotterysession.FieldSmsResultTemplate:
+		return m.SmsResultTemplate()
+	case lotterysession.FieldCompetitionTime:
+		return m.CompetitionTime()
+	case lotterysession.FieldCompetitionVenue:
+		return m.CompetitionVenue()
+	case lotterysession.FieldCreatedByAdminID:
+		return m.CreatedByAdminID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LotterySessionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case lotterysession.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case lotterysession.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case lotterysession.FieldLinkID:
+		return m.OldLinkID(ctx)
+	case lotterysession.FieldEventID:
+		return m.OldEventID(ctx)
+	case lotterysession.FieldEventName:
+		return m.OldEventName(ctx)
+	case lotterysession.FieldSource:
+		return m.OldSource(ctx)
+	case lotterysession.FieldStartAt:
+		return m.OldStartAt(ctx)
+	case lotterysession.FieldEndAt:
+		return m.OldEndAt(ctx)
+	case lotterysession.FieldRemindBeforeMinutes:
+		return m.OldRemindBeforeMinutes(ctx)
+	case lotterysession.FieldSmsRemindTemplate:
+		return m.OldSmsRemindTemplate(ctx)
+	case lotterysession.FieldSmsResultTemplate:
+		return m.OldSmsResultTemplate(ctx)
+	case lotterysession.FieldCompetitionTime:
+		return m.OldCompetitionTime(ctx)
+	case lotterysession.FieldCompetitionVenue:
+		return m.OldCompetitionVenue(ctx)
+	case lotterysession.FieldCreatedByAdminID:
+		return m.OldCreatedByAdminID(ctx)
+	}
+	return nil, fmt.Errorf("unknown LotterySession field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LotterySessionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case lotterysession.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case lotterysession.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case lotterysession.FieldLinkID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinkID(v)
+		return nil
+	case lotterysession.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case lotterysession.FieldEventName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventName(v)
+		return nil
+	case lotterysession.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case lotterysession.FieldStartAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartAt(v)
+		return nil
+	case lotterysession.FieldEndAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndAt(v)
+		return nil
+	case lotterysession.FieldRemindBeforeMinutes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemindBeforeMinutes(v)
+		return nil
+	case lotterysession.FieldSmsRemindTemplate:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSmsRemindTemplate(v)
+		return nil
+	case lotterysession.FieldSmsResultTemplate:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSmsResultTemplate(v)
+		return nil
+	case lotterysession.FieldCompetitionTime:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCompetitionTime(v)
+		return nil
+	case lotterysession.FieldCompetitionVenue:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCompetitionVenue(v)
+		return nil
+	case lotterysession.FieldCreatedByAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedByAdminID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LotterySession field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LotterySessionMutation) AddedFields() []string {
+	var fields []string
+	if m.addremind_before_minutes != nil {
+		fields = append(fields, lotterysession.FieldRemindBeforeMinutes)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LotterySessionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case lotterysession.FieldRemindBeforeMinutes:
+		return m.AddedRemindBeforeMinutes()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LotterySessionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case lotterysession.FieldRemindBeforeMinutes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRemindBeforeMinutes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LotterySession numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LotterySessionMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(lotterysession.FieldEventID) {
+		fields = append(fields, lotterysession.FieldEventID)
+	}
+	if m.FieldCleared(lotterysession.FieldStartAt) {
+		fields = append(fields, lotterysession.FieldStartAt)
+	}
+	if m.FieldCleared(lotterysession.FieldEndAt) {
+		fields = append(fields, lotterysession.FieldEndAt)
+	}
+	if m.FieldCleared(lotterysession.FieldSmsRemindTemplate) {
+		fields = append(fields, lotterysession.FieldSmsRemindTemplate)
+	}
+	if m.FieldCleared(lotterysession.FieldSmsResultTemplate) {
+		fields = append(fields, lotterysession.FieldSmsResultTemplate)
+	}
+	if m.FieldCleared(lotterysession.FieldCompetitionTime) {
+		fields = append(fields, lotterysession.FieldCompetitionTime)
+	}
+	if m.FieldCleared(lotterysession.FieldCompetitionVenue) {
+		fields = append(fields, lotterysession.FieldCompetitionVenue)
+	}
+	if m.FieldCleared(lotterysession.FieldCreatedByAdminID) {
+		fields = append(fields, lotterysession.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LotterySessionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LotterySessionMutation) ClearField(name string) error {
+	switch name {
+	case lotterysession.FieldEventID:
+		m.ClearEventID()
+		return nil
+	case lotterysession.FieldStartAt:
+		m.ClearStartAt()
+		return nil
+	case lotterysession.FieldEndAt:
+		m.ClearEndAt()
+		return nil
+	case lotterysession.FieldSmsRemindTemplate:
+		m.ClearSmsRemindTemplate()
+		return nil
+	case lotterysession.FieldSmsResultTemplate:
+		m.ClearSmsResultTemplate()
+		return nil
+	case lotterysession.FieldCompetitionTime:
+		m.ClearCompetitionTime()
+		return nil
+	case lotterysession.FieldCompetitionVenue:
+		m.ClearCompetitionVenue()
+		return nil
+	case lotterysession.FieldCreatedByAdminID:
+		m.ClearCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown LotterySession nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LotterySessionMutation) ResetField(name string) error {
+	switch name {
+	case lotterysession.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case lotterysession.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case lotterysession.FieldLinkID:
+		m.ResetLinkID()
+		return nil
+	case lotterysession.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case lotterysession.FieldEventName:
+		m.ResetEventName()
+		return nil
+	case lotterysession.FieldSource:
+		m.ResetSource()
+		return nil
+	case lotterysession.FieldStartAt:
+		m.ResetStartAt()
+		return nil
+	case lotterysession.FieldEndAt:
+		m.ResetEndAt()
+		return nil
+	case lotterysession.FieldRemindBeforeMinutes:
+		m.ResetRemindBeforeMinutes()
+		return nil
+	case lotterysession.FieldSmsRemindTemplate:
+		m.ResetSmsRemindTemplate()
+		return nil
+	case lotterysession.FieldSmsResultTemplate:
+		m.ResetSmsResultTemplate()
+		return nil
+	case lotterysession.FieldCompetitionTime:
+		m.ResetCompetitionTime()
+		return nil
+	case lotterysession.FieldCompetitionVenue:
+		m.ResetCompetitionVenue()
+		return nil
+	case lotterysession.FieldCreatedByAdminID:
+		m.ResetCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown LotterySession field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LotterySessionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LotterySessionMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LotterySessionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LotterySessionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LotterySessionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LotterySessionMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LotterySessionMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown LotterySession unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LotterySessionMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown LotterySession edge %s", name)
 }
 
 // OrderMutation represents an operation that mutates the Order nodes in the graph.
