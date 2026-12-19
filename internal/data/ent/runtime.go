@@ -10,6 +10,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
@@ -239,6 +241,88 @@ func init() {
 	eventgroupDescID := eventgroupMixinFields0[0].Descriptor()
 	// eventgroup.DefaultID holds the default value on creation for the id field.
 	eventgroup.DefaultID = eventgroupDescID.Default.(func() uuid.UUID)
+	orderMixin := schema.Order{}.Mixin()
+	orderMixinFields0 := orderMixin[0].Fields()
+	_ = orderMixinFields0
+	orderMixinFields1 := orderMixin[1].Fields()
+	_ = orderMixinFields1
+	orderFields := schema.Order{}.Fields()
+	_ = orderFields
+	// orderDescCreatedAt is the schema descriptor for created_at field.
+	orderDescCreatedAt := orderMixinFields1[0].Descriptor()
+	// order.DefaultCreatedAt holds the default value on creation for the created_at field.
+	order.DefaultCreatedAt = orderDescCreatedAt.Default.(func() time.Time)
+	// orderDescUpdatedAt is the schema descriptor for updated_at field.
+	orderDescUpdatedAt := orderMixinFields1[1].Descriptor()
+	// order.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	order.DefaultUpdatedAt = orderDescUpdatedAt.Default.(func() time.Time)
+	// order.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	order.UpdateDefaultUpdatedAt = orderDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// orderDescOrderNo is the schema descriptor for order_no field.
+	orderDescOrderNo := orderFields[0].Descriptor()
+	// order.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
+	order.OrderNoValidator = orderDescOrderNo.Validators[0].(func(string) error)
+	// orderDescSource is the schema descriptor for source field.
+	orderDescSource := orderFields[2].Descriptor()
+	// order.DefaultSource holds the default value on creation for the source field.
+	order.DefaultSource = orderDescSource.Default.(string)
+	// order.SourceValidator is a validator for the "source" field. It is called by the builders before save.
+	order.SourceValidator = orderDescSource.Validators[0].(func(string) error)
+	// orderDescStatus is the schema descriptor for status field.
+	orderDescStatus := orderFields[3].Descriptor()
+	// order.DefaultStatus holds the default value on creation for the status field.
+	order.DefaultStatus = orderDescStatus.Default.(string)
+	// order.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	order.StatusValidator = orderDescStatus.Validators[0].(func(string) error)
+	// orderDescAmount is the schema descriptor for amount field.
+	orderDescAmount := orderFields[4].Descriptor()
+	// order.DefaultAmount holds the default value on creation for the amount field.
+	order.DefaultAmount = orderDescAmount.Default.(int64)
+	// order.AmountValidator is a validator for the "amount" field. It is called by the builders before save.
+	order.AmountValidator = orderDescAmount.Validators[0].(func(int64) error)
+	// orderDescCancelReason is the schema descriptor for cancel_reason field.
+	orderDescCancelReason := orderFields[10].Descriptor()
+	// order.CancelReasonValidator is a validator for the "cancel_reason" field. It is called by the builders before save.
+	order.CancelReasonValidator = orderDescCancelReason.Validators[0].(func(string) error)
+	// orderDescID is the schema descriptor for id field.
+	orderDescID := orderMixinFields0[0].Descriptor()
+	// order.DefaultID holds the default value on creation for the id field.
+	order.DefaultID = orderDescID.Default.(func() uuid.UUID)
+	orderitemMixin := schema.OrderItem{}.Mixin()
+	orderitemMixinFields0 := orderitemMixin[0].Fields()
+	_ = orderitemMixinFields0
+	orderitemFields := schema.OrderItem{}.Fields()
+	_ = orderitemFields
+	// orderitemDescItemType is the schema descriptor for item_type field.
+	orderitemDescItemType := orderitemFields[1].Descriptor()
+	// orderitem.ItemTypeValidator is a validator for the "item_type" field. It is called by the builders before save.
+	orderitem.ItemTypeValidator = orderitemDescItemType.Validators[0].(func(string) error)
+	// orderitemDescNameSnapshot is the schema descriptor for name_snapshot field.
+	orderitemDescNameSnapshot := orderitemFields[3].Descriptor()
+	// orderitem.NameSnapshotValidator is a validator for the "name_snapshot" field. It is called by the builders before save.
+	orderitem.NameSnapshotValidator = orderitemDescNameSnapshot.Validators[0].(func(string) error)
+	// orderitemDescUnitPrice is the schema descriptor for unit_price field.
+	orderitemDescUnitPrice := orderitemFields[4].Descriptor()
+	// orderitem.UnitPriceValidator is a validator for the "unit_price" field. It is called by the builders before save.
+	orderitem.UnitPriceValidator = orderitemDescUnitPrice.Validators[0].(func(int64) error)
+	// orderitemDescQuantity is the schema descriptor for quantity field.
+	orderitemDescQuantity := orderitemFields[5].Descriptor()
+	// orderitem.DefaultQuantity holds the default value on creation for the quantity field.
+	orderitem.DefaultQuantity = orderitemDescQuantity.Default.(int)
+	// orderitem.QuantityValidator is a validator for the "quantity" field. It is called by the builders before save.
+	orderitem.QuantityValidator = orderitemDescQuantity.Validators[0].(func(int) error)
+	// orderitemDescAmount is the schema descriptor for amount field.
+	orderitemDescAmount := orderitemFields[6].Descriptor()
+	// orderitem.AmountValidator is a validator for the "amount" field. It is called by the builders before save.
+	orderitem.AmountValidator = orderitemDescAmount.Validators[0].(func(int64) error)
+	// orderitemDescCreatedAt is the schema descriptor for created_at field.
+	orderitemDescCreatedAt := orderitemFields[7].Descriptor()
+	// orderitem.DefaultCreatedAt holds the default value on creation for the created_at field.
+	orderitem.DefaultCreatedAt = orderitemDescCreatedAt.Default.(func() time.Time)
+	// orderitemDescID is the schema descriptor for id field.
+	orderitemDescID := orderitemMixinFields0[0].Descriptor()
+	// orderitem.DefaultID holds the default value on creation for the id field.
+	orderitem.DefaultID = orderitemDescID.Default.(func() uuid.UUID)
 	playerMixin := schema.Player{}.Mixin()
 	playerMixinFields0 := playerMixin[0].Fields()
 	_ = playerMixinFields0

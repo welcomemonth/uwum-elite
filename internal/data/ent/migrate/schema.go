@@ -151,6 +151,103 @@ var (
 			},
 		},
 	}
+	// OrdersColumns holds the columns for the "orders" table.
+	OrdersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "order_no", Type: field.TypeString},
+		{Name: "user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "source", Type: field.TypeString, Default: "miniapp"},
+		{Name: "status", Type: field.TypeString, Default: "pending_payment"},
+		{Name: "amount", Type: field.TypeInt64, Default: 0},
+		{Name: "request_id", Type: field.TypeString, Nullable: true},
+		{Name: "prepay_id", Type: field.TypeString, Nullable: true},
+		{Name: "expire_at", Type: field.TypeTime, Nullable: true},
+		{Name: "paid_at", Type: field.TypeTime, Nullable: true},
+		{Name: "canceled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "cancel_reason", Type: field.TypeString, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// OrdersTable holds the schema information for the "orders" table.
+	OrdersTable = &schema.Table{
+		Name:       "orders",
+		Columns:    OrdersColumns,
+		PrimaryKey: []*schema.Column{OrdersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "order_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[2]},
+			},
+			{
+				Name:    "uq_orders_order_no",
+				Unique:  true,
+				Columns: []*schema.Column{OrdersColumns[3]},
+			},
+			{
+				Name:    "uq_orders_request",
+				Unique:  true,
+				Columns: []*schema.Column{OrdersColumns[4], OrdersColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "request_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "idx_orders_user",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[4]},
+			},
+			{
+				Name:    "idx_orders_status",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[6]},
+			},
+			{
+				Name:    "idx_orders_status_expire",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[6], OrdersColumns[10]},
+			},
+		},
+	}
+	// OrderItemsColumns holds the columns for the "order_items" table.
+	OrderItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "order_id", Type: field.TypeUUID},
+		{Name: "item_type", Type: field.TypeString},
+		{Name: "ref_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "name_snapshot", Type: field.TypeString},
+		{Name: "unit_price", Type: field.TypeInt64},
+		{Name: "quantity", Type: field.TypeInt, Default: 1},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// OrderItemsTable holds the schema information for the "order_items" table.
+	OrderItemsTable = &schema.Table{
+		Name:       "order_items",
+		Columns:    OrderItemsColumns,
+		PrimaryKey: []*schema.Column{OrderItemsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uq_order_items_ref",
+				Unique:  true,
+				Columns: []*schema.Column{OrderItemsColumns[1], OrderItemsColumns[2], OrderItemsColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "ref_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "idx_order_items_order",
+				Unique:  false,
+				Columns: []*schema.Column{OrderItemsColumns[1]},
+			},
+			{
+				Name:    "idx_order_items_item_ref",
+				Unique:  false,
+				Columns: []*schema.Column{OrderItemsColumns[2], OrderItemsColumns[3]},
+			},
+		},
+	}
 	// PlayersColumns holds the columns for the "players" table.
 	PlayersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -352,6 +449,8 @@ var (
 		AdminsTable,
 		EventsTable,
 		EventGroupsTable,
+		OrdersTable,
+		OrderItemsTable,
 		PlayersTable,
 		RegistrationsTable,
 		SeasonsTable,
@@ -371,5 +470,19 @@ func init() {
 		"birth_year_range":   "birth_year_from <= birth_year_to",
 		"taken_non_negative": "taken >= 0",
 		"taken_within_quota": "taken <= quota",
+	}
+	OrdersTable.Annotation = &entsql.Annotation{
+		Table: "orders",
+	}
+	OrdersTable.Annotation.Checks = map[string]string{
+		"amount_non_negative": "amount >= 0",
+	}
+	OrderItemsTable.Annotation = &entsql.Annotation{
+		Table: "order_items",
+	}
+	OrderItemsTable.Annotation.Checks = map[string]string{
+		"amount_non_negative":     "amount >= 0",
+		"quantity_positive":       "quantity > 0",
+		"unit_price_non_negative": "unit_price >= 0",
 	}
 }
