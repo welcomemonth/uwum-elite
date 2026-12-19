@@ -1541,6 +1541,238 @@ export type playerv1_MergePlayerResponse = {
   mergedInto: string | undefined;
 };
 
+// RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
+export interface RefundTicketService {
+  ListRefundTickets(request: refundv1_ListRefundTicketsRequest): Promise<refundv1_RefundTicketSet>;
+  GetRefundTicket(request: refundv1_GetRefundTicketRequest): Promise<refundv1_RefundTicket>;
+  CreateRefundTicket(request: refundv1_CreateRefundTicketRequest): Promise<refundv1_RefundTicket>;
+  ApproveRefund(request: refundv1_ApproveRefundRequest): Promise<refundv1_RefundTicket>;
+  RejectRefund(request: refundv1_RejectRefundRequest): Promise<refundv1_RefundTicket>;
+  FailRefund(request: refundv1_FailRefundRequest): Promise<refundv1_RefundTicket>;
+  CompleteRefund(request: refundv1_CompleteRefundRequest): Promise<refundv1_RefundTicket>;
+}
+
+export function createRefundTicketServiceClient(
+  handler: RequestHandler
+): RefundTicketService {
+  return {
+    ListRefundTickets(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/refund-tickets`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RefundTicketService",
+        method: "ListRefundTickets",
+      }) as Promise<refundv1_RefundTicketSet>;
+    },
+    GetRefundTicket(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/refund-tickets/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RefundTicketService",
+        method: "GetRefundTicket",
+      }) as Promise<refundv1_RefundTicket>;
+    },
+    CreateRefundTicket(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/refund-tickets`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RefundTicketService",
+        method: "CreateRefundTicket",
+      }) as Promise<refundv1_RefundTicket>;
+    },
+    ApproveRefund(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/refund-tickets/${request.id}/approve`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RefundTicketService",
+        method: "ApproveRefund",
+      }) as Promise<refundv1_RefundTicket>;
+    },
+    RejectRefund(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/refund-tickets/${request.id}/reject`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RefundTicketService",
+        method: "RejectRefund",
+      }) as Promise<refundv1_RefundTicket>;
+    },
+    FailRefund(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/refund-tickets/${request.id}/fail`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RefundTicketService",
+        method: "FailRefund",
+      }) as Promise<refundv1_RefundTicket>;
+    },
+    CompleteRefund(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/refund-tickets/${request.id}/complete`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RefundTicketService",
+        method: "CompleteRefund",
+      }) as Promise<refundv1_RefundTicket>;
+    },
+  };
+}
+export type refundv1_ListRefundTicketsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：ticket_no、order_id、status、created_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：amount、handled_at、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type refundv1_RefundTicketSet = {
+  refundTickets: refundv1_RefundTicket[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// RefundTicket 是退款工单。
+export type refundv1_RefundTicket = {
+  id: string | undefined;
+  ticketNo: string | undefined;
+  orderId: string | undefined;
+  // reason 是退款诉求
+  reason: string | undefined;
+  applicant: string | undefined;
+  // amount 是申请/批准退款金额（分）
+  amount: number | undefined;
+  // status 取值：pending / processing / approved / rejected / refunded / refund_failed
+  status: string | undefined;
+  handlerId: string | undefined;
+  rejectReason: string | undefined;
+  handledAt: wellKnownTimestamp | undefined;
+  createdByAdminId: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type refundv1_GetRefundTicketRequest = {
+  id: string | undefined;
+};
+
+export type refundv1_CreateRefundTicketRequest = {
+  orderId: string | undefined;
+  reason: string | undefined;
+  applicant: string | undefined;
+  // amount 为 0 时默认订单实付金额
+  amount: number | undefined;
+};
+
+export type refundv1_ApproveRefundRequest = {
+  id: string | undefined;
+  amount: number | undefined;
+  // adjust_reason 为调整金额时的必填原因
+  adjustReason: string | undefined;
+};
+
+export type refundv1_RejectRefundRequest = {
+  id: string | undefined;
+  rejectReason: string | undefined;
+};
+
+export type refundv1_FailRefundRequest = {
+  id: string | undefined;
+  failReason: string | undefined;
+};
+
+export type refundv1_CompleteRefundRequest = {
+  id: string | undefined;
+  // refund_id 是微信退款单号（幂等键）
+  refundId: string | undefined;
+};
+
 // RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
 export interface RegistrationService {
   ListRegistrations(request: registrationv1_ListRegistrationsRequest): Promise<registrationv1_RegistrationSet>;

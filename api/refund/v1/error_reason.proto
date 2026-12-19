@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package refund.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/refund/v1;refundv1";
+option java_multiple_files = true;
+option java_package = "api.refund.v1";
+
+// ErrorReason 是退款域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 退款工单不存在
+  REFUND_TICKET_NOT_FOUND = 1;
+  // 退款工单 ID 不是合法 UUID
+  INVALID_REFUND_TICKET_ID = 2;
+  // 退款工单字段校验失败
+  INVALID_REFUND_TICKET_PARAMETER = 3;
+  // 该订单已有进行中的退款工单
+  REFUND_TICKET_ALREADY_EXISTS = 4;
+  // 工单或订单当前状态不允许该操作
+  INVALID_REFUND_TICKET_STATUS = 5;
+  // 工单号生成冲突（服务端重试耗尽）
+  REFUND_TICKET_NO_CONFLICT = 6;
+}

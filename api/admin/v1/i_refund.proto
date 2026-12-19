@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "refund/v1/refund.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
+service RefundTicketService {
+  rpc ListRefundTickets (refund.v1.ListRefundTicketsRequest) returns (refund.v1.RefundTicketSet) {
+    option (google.api.http) = {
+      get: "/v1/refund-tickets"
+    };
+  }
+
+  rpc GetRefundTicket (refund.v1.GetRefundTicketRequest) returns (refund.v1.RefundTicket) {
+    option (google.api.http) = {
+      get: "/v1/refund-tickets/{id}"
+    };
+  }
+
+  rpc CreateRefundTicket (refund.v1.CreateRefundTicketRequest) returns (refund.v1.RefundTicket) {
+    option (google.api.http) = {
+      post: "/v1/refund-tickets"
+      body: "*"
+    };
+  }
+
+  rpc ApproveRefund (refund.v1.ApproveRefundRequest) returns (refund.v1.RefundTicket) {
+    option (google.api.http) = {
+      post: "/v1/refund-tickets/{id}/approve"
+      body: "*"
+    };
+  }
+
+  rpc RejectRefund (refund.v1.RejectRefundRequest) returns (refund.v1.RefundTicket) {
+    option (google.api.http) = {
+      post: "/v1/refund-tickets/{id}/reject"
+      body: "*"
+    };
+  }
+
+  rpc FailRefund (refund.v1.FailRefundRequest) returns (refund.v1.RefundTicket) {
+    option (google.api.http) = {
+      post: "/v1/refund-tickets/{id}/fail"
+      body: "*"
+    };
+  }
+
+  rpc CompleteRefund (refund.v1.CompleteRefundRequest) returns (refund.v1.RefundTicket) {
+    option (google.api.http) = {
+      post: "/v1/refund-tickets/{id}/complete"
+      body: "*"
+    };
+  }
+}

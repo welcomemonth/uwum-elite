@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package refund.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/refund/v1;refundv1";
+option java_multiple_files = true;
+option java_package = "api.refund.v1";
+
+// RefundTicket 是退款工单。
+message RefundTicket {
+  string id = 1;
+  string ticket_no = 2;
+  string order_id = 3;
+  // reason 是退款诉求
+  string reason = 4;
+  string applicant = 5;
+  // amount 是申请/批准退款金额（分）
+  int64 amount = 6;
+  // status 取值：pending / processing / approved / rejected / refunded / refund_failed
+  string status = 7;
+  string handler_id = 8;
+  string reject_reason = 9;
+  google.protobuf.Timestamp handled_at = 10;
+  string created_by_admin_id = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message RefundTicketSet {
+  repeated RefundTicket refund_tickets = 1;
+  string next_page_token = 2;
+}
+
+message ListRefundTicketsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：ticket_no、order_id、status、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：amount、handled_at、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetRefundTicketRequest {
+  string id = 1;
+}
+
+message CreateRefundTicketRequest {
+  string order_id = 1;
+  string reason = 2;
+  string applicant = 3;
+  // amount 为 0 时默认订单实付金额
+  int64 amount = 4;
+}
+
+message ApproveRefundRequest {
+  string id = 1;
+  int64 amount = 2;
+  // adjust_reason 为调整金额时的必填原因
+  string adjust_reason = 3;
+}
+
+message RejectRefundRequest {
+  string id = 1;
+  string reject_reason = 2;
+}
+
+message FailRefundRequest {
+  string id = 1;
+  string fail_reason = 2;
+}
+
+message CompleteRefundRequest {
+  string id = 1;
+  // refund_id 是微信退款单号（幂等键）
+  string refund_id = 2;
+}
+
+// RefundTicketService 是退款领域契约，不带 HTTP 注解。
+service RefundTicketService {
+  rpc ListRefundTickets(ListRefundTicketsRequest) returns (RefundTicketSet) {}
+  rpc GetRefundTicket(GetRefundTicketRequest) returns (RefundTicket) {}
+  rpc CreateRefundTicket(CreateRefundTicketRequest) returns (RefundTicket) {}
+  rpc ApproveRefund(ApproveRefundRequest) returns (RefundTicket) {}
+  rpc RejectRefund(RejectRefundRequest) returns (RefundTicket) {}
+  rpc FailRefund(FailRefundRequest) returns (RefundTicket) {}
+  rpc CompleteRefund(CompleteRefundRequest) returns (RefundTicket) {}
+}

@@ -908,6 +908,169 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/player.v1.MergePlayerResponse'
+    /v1/refund-tickets:
+        get:
+            tags:
+                - RefundTicketService
+            operationId: RefundTicketService_ListRefundTickets
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：ticket_no、order_id、status、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：amount、handled_at、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/refund.v1.RefundTicketSet'
+        post:
+            tags:
+                - RefundTicketService
+            operationId: RefundTicketService_CreateRefundTicket
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/refund.v1.CreateRefundTicketRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/refund.v1.RefundTicket'
+    /v1/refund-tickets/{id}:
+        get:
+            tags:
+                - RefundTicketService
+            operationId: RefundTicketService_GetRefundTicket
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/refund.v1.RefundTicket'
+    /v1/refund-tickets/{id}/approve:
+        post:
+            tags:
+                - RefundTicketService
+            operationId: RefundTicketService_ApproveRefund
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/refund.v1.ApproveRefundRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/refund.v1.RefundTicket'
+    /v1/refund-tickets/{id}/complete:
+        post:
+            tags:
+                - RefundTicketService
+            operationId: RefundTicketService_CompleteRefund
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/refund.v1.CompleteRefundRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/refund.v1.RefundTicket'
+    /v1/refund-tickets/{id}/fail:
+        post:
+            tags:
+                - RefundTicketService
+            operationId: RefundTicketService_FailRefund
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/refund.v1.FailRefundRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/refund.v1.RefundTicket'
+    /v1/refund-tickets/{id}/reject:
+        post:
+            tags:
+                - RefundTicketService
+            operationId: RefundTicketService_RejectRefund
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/refund.v1.RejectRefundRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/refund.v1.RefundTicket'
     /v1/registrations:
         get:
             tags:
@@ -1954,6 +2117,95 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        refund.v1.ApproveRefundRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                amount:
+                    type: string
+                adjustReason:
+                    type: string
+                    description: adjust_reason 为调整金额时的必填原因
+        refund.v1.CompleteRefundRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                refundId:
+                    type: string
+                    description: refund_id 是微信退款单号（幂等键）
+        refund.v1.CreateRefundTicketRequest:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                reason:
+                    type: string
+                applicant:
+                    type: string
+                amount:
+                    type: string
+                    description: amount 为 0 时默认订单实付金额
+        refund.v1.FailRefundRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                failReason:
+                    type: string
+        refund.v1.RefundTicket:
+            type: object
+            properties:
+                id:
+                    type: string
+                ticketNo:
+                    type: string
+                orderId:
+                    type: string
+                reason:
+                    type: string
+                    description: reason 是退款诉求
+                applicant:
+                    type: string
+                amount:
+                    type: string
+                    description: amount 是申请/批准退款金额（分）
+                status:
+                    type: string
+                    description: status 取值：pending / processing / approved / rejected / refunded / refund_failed
+                handlerId:
+                    type: string
+                rejectReason:
+                    type: string
+                handledAt:
+                    type: string
+                    format: date-time
+                createdByAdminId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: RefundTicket 是退款工单。
+        refund.v1.RefundTicketSet:
+            type: object
+            properties:
+                refundTickets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/refund.v1.RefundTicket'
+                nextPageToken:
+                    type: string
+        refund.v1.RejectRefundRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                rejectReason:
+                    type: string
         registration.v1.CancelRegistrationRequest:
             type: object
             properties:
@@ -2227,6 +2479,8 @@ tags:
       description: PaymentService 是后台支付流水管理的 BFF，只声明 HTTP 绑定。
     - name: PlayerService
       description: PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
+    - name: RefundTicketService
+      description: RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
     - name: RegistrationService
       description: RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
     - name: SeasonService
