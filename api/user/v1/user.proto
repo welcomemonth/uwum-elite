@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package user.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/user/v1;userv1";
+option java_multiple_files = true;
+option java_package = "api.user.v1";
+
+// User 是跨 AppID 唯一的主用户。
+message User {
+  string id = 1;
+  string union_id = 2;
+  string nickname = 3;
+  string avatar_url = 4;
+  // phone_masked 是脱敏手机号，未绑定为空
+  string phone_masked = 5;
+  // status 取值：active / blocked
+  string status = 6;
+  int32 registration_count = 7;
+  google.protobuf.Timestamp last_login_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+// WechatIdentity 是某个 AppID 下的微信子身份。
+message WechatIdentity {
+  string id = 1;
+  string user_id = 2;
+  // app_type 取值：miniapp / official_account
+  string app_type = 3;
+  string app_id = 4;
+  string openid = 5;
+  string union_id = 6;
+  string nickname = 7;
+  string avatar_url = 8;
+  // meta 是端特有信息（JSON）
+  string meta = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message UserSet {
+  repeated User users = 1;
+  string next_page_token = 2;
+}
+
+message ListUsersRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // keyword 匹配昵称或手机号
+  string keyword = 3;
+  // status 可选：active / blocked
+  string status = 4;
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message UserDetail {
+  User user = 1;
+  repeated WechatIdentity identities = 2;
+}
+
+message BlockUserRequest {
+  string id = 1;
+}
+
+message UnblockUserRequest {
+  string id = 1;
+}
+
+message UpdateUserPhoneRequest {
+  string id = 1;
+  // phone 为空串表示清空绑定手机号
+  string phone = 2;
+}
+
+message WechatLoginRequest {
+  string code = 1;
+  string nickname = 2;
+  string avatar_url = 3;
+}
+
+// UserProfile 是登录返回的用户基础信息。
+message UserProfile {
+  string id = 1;
+  string nickname = 2;
+  string avatar_url = 3;
+  string phone_masked = 4;
+}
+
+message WechatLoginResponse {
+  string token = 1;
+  int64 expires_in = 2;
+  bool is_new = 3;
+  UserProfile user = 4;
+}
+
+message BindPhoneRequest {
+  string phone_code = 1;
+}
+
+message BindPhoneResponse {
+  string phone_masked = 1;
+}
+
+// UserService 是用户与微信身份领域契约，不带 HTTP 注解。
+service UserService {
+  rpc ListUsers(ListUsersRequest) returns (UserSet) {}
+  rpc GetUser(GetUserRequest) returns (UserDetail) {}
+  rpc BlockUser(BlockUserRequest) returns (User) {}
+  rpc UnblockUser(UnblockUserRequest) returns (User) {}
+  rpc UpdateUserPhone(UpdateUserPhoneRequest) returns (User) {}
+  rpc WechatLogin(WechatLoginRequest) returns (WechatLoginResponse) {}
+  rpc BindPhone(BindPhoneRequest) returns (BindPhoneResponse) {}
+}

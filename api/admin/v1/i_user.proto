@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "user/v1/user.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// UserService 是用户管理与小程序用户认证的 BFF，只声明 HTTP 绑定。
+service UserService {
+  rpc ListUsers (user.v1.ListUsersRequest) returns (user.v1.UserSet) {
+    option (google.api.http) = {
+      get: "/v1/users"
+    };
+  }
+
+  rpc GetUser (user.v1.GetUserRequest) returns (user.v1.UserDetail) {
+    option (google.api.http) = {
+      get: "/v1/users/{id}"
+    };
+  }
+
+  rpc BlockUser (user.v1.BlockUserRequest) returns (user.v1.User) {
+    option (google.api.http) = {
+      post: "/v1/users/{id}/block"
+      body: "*"
+    };
+  }
+
+  rpc UnblockUser (user.v1.UnblockUserRequest) returns (user.v1.User) {
+    option (google.api.http) = {
+      post: "/v1/users/{id}/unblock"
+      body: "*"
+    };
+  }
+
+  rpc UpdateUserPhone (user.v1.UpdateUserPhoneRequest) returns (user.v1.User) {
+    option (google.api.http) = {
+      put: "/v1/users/{id}/phone"
+      body: "*"
+    };
+  }
+
+  // WechatLogin 是免登录的小程序静默登录入口。
+  rpc WechatLogin (user.v1.WechatLoginRequest) returns (user.v1.WechatLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/wx-login"
+      body: "*"
+    };
+  }
+
+  // BindPhone 需要小程序用户 Bearer token（认证中间件按 /v1/auth/phone 放行 Bearer）。
+  rpc BindPhone (user.v1.BindPhoneRequest) returns (user.v1.BindPhoneResponse) {
+    option (google.api.http) = {
+      put: "/v1/auth/phone"
+      body: "*"
+    };
+  }
+}

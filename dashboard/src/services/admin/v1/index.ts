@@ -3379,6 +3379,267 @@ export type seasonv1_ArchiveSeasonRequest = {
   id: string | undefined;
 };
 
+// UserService 是用户管理与小程序用户认证的 BFF，只声明 HTTP 绑定。
+export interface UserService {
+  ListUsers(request: userv1_ListUsersRequest): Promise<userv1_UserSet>;
+  GetUser(request: userv1_GetUserRequest): Promise<userv1_UserDetail>;
+  BlockUser(request: userv1_BlockUserRequest): Promise<userv1_User>;
+  UnblockUser(request: userv1_UnblockUserRequest): Promise<userv1_User>;
+  UpdateUserPhone(request: userv1_UpdateUserPhoneRequest): Promise<userv1_User>;
+  // WechatLogin 是免登录的小程序静默登录入口。
+  WechatLogin(request: userv1_WechatLoginRequest): Promise<userv1_WechatLoginResponse>;
+  // BindPhone 需要小程序用户 Bearer token（认证中间件按 /v1/auth/phone 放行 Bearer）。
+  BindPhone(request: userv1_BindPhoneRequest): Promise<userv1_BindPhoneResponse>;
+}
+
+export function createUserServiceClient(
+  handler: RequestHandler
+): UserService {
+  return {
+    ListUsers(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/users`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.keyword) {
+        queryParams.push(`keyword=${encodeURIComponent(request.keyword.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "UserService",
+        method: "ListUsers",
+      }) as Promise<userv1_UserSet>;
+    },
+    GetUser(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/users/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "UserService",
+        method: "GetUser",
+      }) as Promise<userv1_UserDetail>;
+    },
+    BlockUser(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/users/${request.id}/block`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "UserService",
+        method: "BlockUser",
+      }) as Promise<userv1_User>;
+    },
+    UnblockUser(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/users/${request.id}/unblock`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "UserService",
+        method: "UnblockUser",
+      }) as Promise<userv1_User>;
+    },
+    UpdateUserPhone(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/users/${request.id}/phone`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "UserService",
+        method: "UpdateUserPhone",
+      }) as Promise<userv1_User>;
+    },
+    WechatLogin(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/auth/wx-login`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "UserService",
+        method: "WechatLogin",
+      }) as Promise<userv1_WechatLoginResponse>;
+    },
+    BindPhone(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/auth/phone`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "UserService",
+        method: "BindPhone",
+      }) as Promise<userv1_BindPhoneResponse>;
+    },
+  };
+}
+export type userv1_ListUsersRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // keyword 匹配昵称或手机号
+  keyword: string | undefined;
+  // status 可选：active / blocked
+  status: string | undefined;
+};
+
+export type userv1_UserSet = {
+  users: userv1_User[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// User 是跨 AppID 唯一的主用户。
+export type userv1_User = {
+  id: string | undefined;
+  unionId: string | undefined;
+  nickname: string | undefined;
+  avatarUrl: string | undefined;
+  // phone_masked 是脱敏手机号，未绑定为空
+  phoneMasked: string | undefined;
+  // status 取值：active / blocked
+  status: string | undefined;
+  registrationCount: number | undefined;
+  lastLoginAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type userv1_GetUserRequest = {
+  id: string | undefined;
+};
+
+export type userv1_UserDetail = {
+  user: userv1_User | undefined;
+  identities: userv1_WechatIdentity[] | undefined;
+};
+
+// WechatIdentity 是某个 AppID 下的微信子身份。
+export type userv1_WechatIdentity = {
+  id: string | undefined;
+  userId: string | undefined;
+  // app_type 取值：miniapp / official_account
+  appType: string | undefined;
+  appId: string | undefined;
+  openid: string | undefined;
+  unionId: string | undefined;
+  nickname: string | undefined;
+  avatarUrl: string | undefined;
+  // meta 是端特有信息（JSON）
+  meta: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type userv1_BlockUserRequest = {
+  id: string | undefined;
+};
+
+export type userv1_UnblockUserRequest = {
+  id: string | undefined;
+};
+
+export type userv1_UpdateUserPhoneRequest = {
+  id: string | undefined;
+  // phone 为空串表示清空绑定手机号
+  phone: string | undefined;
+};
+
+export type userv1_WechatLoginRequest = {
+  code: string | undefined;
+  nickname: string | undefined;
+  avatarUrl: string | undefined;
+};
+
+export type userv1_WechatLoginResponse = {
+  token: string | undefined;
+  expiresIn: number | undefined;
+  isNew: boolean | undefined;
+  user: userv1_UserProfile | undefined;
+};
+
+// UserProfile 是登录返回的用户基础信息。
+export type userv1_UserProfile = {
+  id: string | undefined;
+  nickname: string | undefined;
+  avatarUrl: string | undefined;
+  phoneMasked: string | undefined;
+};
+
+export type userv1_BindPhoneRequest = {
+  phoneCode: string | undefined;
+};
+
+export type userv1_BindPhoneResponse = {
+  phoneMasked: string | undefined;
+};
+
 // WaitlistService 是后台候补管理的 BFF，只声明 HTTP 绑定。
 export interface WaitlistService {
   ListWaitlists(request: waitlistv1_ListWaitlistsRequest): Promise<waitlistv1_WaitlistSet>;

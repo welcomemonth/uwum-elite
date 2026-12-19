@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package user.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/user/v1;userv1";
+option java_multiple_files = true;
+option java_package = "api.user.v1";
+
+// ErrorReason 是用户域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 用户不存在
+  USER_NOT_FOUND = 1;
+  // 用户 ID 不是合法 UUID
+  INVALID_USER_ID = 2;
+  // 字段校验失败（状态、手机号格式等）
+  INVALID_USER_PARAMETER = 3;
+  // 用户已被封禁
+  USER_BLOCKED = 4;
+  // unionid 冲突（同一 unionid 已被其他用户占用或同一 openid 携带不同 unionid）
+  USER_UNION_ID_CONFLICT = 5;
+  // 微信子身份 (app_id, openid) 冲突
+  USER_IDENTITY_CONFLICT = 6;
+  // 微信授权 code 为空、无效或已使用
+  USER_WECHAT_CODE_INVALID = 7;
+  // 微信接口调用失败
+  USER_WECHAT_API_ERROR = 8;
+}

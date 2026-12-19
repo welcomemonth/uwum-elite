@@ -489,6 +489,44 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/audioreview.v1.AudioReviewItem'
+    /v1/auth/phone:
+        put:
+            tags:
+                - UserService
+            description: BindPhone 需要小程序用户 Bearer token（认证中间件按 /v1/auth/phone 放行 Bearer）。
+            operationId: UserService_BindPhone
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.BindPhoneRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.BindPhoneResponse'
+    /v1/auth/wx-login:
+        post:
+            tags:
+                - UserService
+            description: WechatLogin 是免登录的小程序静默登录入口。
+            operationId: UserService_WechatLogin
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.WechatLoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.WechatLoginResponse'
     /v1/events:
         get:
             tags:
@@ -2028,6 +2066,128 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/season.v1.Season'
+    /v1/users:
+        get:
+            tags:
+                - UserService
+            operationId: UserService_ListUsers
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: keyword
+                  in: query
+                  description: keyword 匹配昵称或手机号
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  description: status 可选：active / blocked
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.UserSet'
+    /v1/users/{id}:
+        get:
+            tags:
+                - UserService
+            operationId: UserService_GetUser
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.UserDetail'
+    /v1/users/{id}/block:
+        post:
+            tags:
+                - UserService
+            operationId: UserService_BlockUser
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.BlockUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.User'
+    /v1/users/{id}/phone:
+        put:
+            tags:
+                - UserService
+            operationId: UserService_UpdateUserPhone
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.UpdateUserPhoneRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.User'
+    /v1/users/{id}/unblock:
+        post:
+            tags:
+                - UserService
+            operationId: UserService_UnblockUser
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/user.v1.UnblockUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/user.v1.User'
     /v1/waitlists:
         get:
             tags:
@@ -3730,6 +3890,144 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        user.v1.BindPhoneRequest:
+            type: object
+            properties:
+                phoneCode:
+                    type: string
+        user.v1.BindPhoneResponse:
+            type: object
+            properties:
+                phoneMasked:
+                    type: string
+        user.v1.BlockUserRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.UnblockUserRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        user.v1.UpdateUserPhoneRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                phone:
+                    type: string
+                    description: phone 为空串表示清空绑定手机号
+        user.v1.User:
+            type: object
+            properties:
+                id:
+                    type: string
+                unionId:
+                    type: string
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+                phoneMasked:
+                    type: string
+                    description: phone_masked 是脱敏手机号，未绑定为空
+                status:
+                    type: string
+                    description: status 取值：active / blocked
+                registrationCount:
+                    type: integer
+                    format: int32
+                lastLoginAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: User 是跨 AppID 唯一的主用户。
+        user.v1.UserDetail:
+            type: object
+            properties:
+                user:
+                    $ref: '#/components/schemas/user.v1.User'
+                identities:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/user.v1.WechatIdentity'
+        user.v1.UserProfile:
+            type: object
+            properties:
+                id:
+                    type: string
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+                phoneMasked:
+                    type: string
+            description: UserProfile 是登录返回的用户基础信息。
+        user.v1.UserSet:
+            type: object
+            properties:
+                users:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/user.v1.User'
+                nextPageToken:
+                    type: string
+        user.v1.WechatIdentity:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                appType:
+                    type: string
+                    description: app_type 取值：miniapp / official_account
+                appId:
+                    type: string
+                openid:
+                    type: string
+                unionId:
+                    type: string
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+                meta:
+                    type: string
+                    description: meta 是端特有信息（JSON）
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: WechatIdentity 是某个 AppID 下的微信子身份。
+        user.v1.WechatLoginRequest:
+            type: object
+            properties:
+                code:
+                    type: string
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+        user.v1.WechatLoginResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                expiresIn:
+                    type: string
+                isNew:
+                    type: boolean
+                user:
+                    $ref: '#/components/schemas/user.v1.UserProfile'
         waitlist.v1.ConvertWaitlistRequest:
             type: object
             properties:
@@ -3858,5 +4156,7 @@ tags:
       description: RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
     - name: SeasonService
       description: SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
+    - name: UserService
+      description: UserService 是用户管理与小程序用户认证的 BFF，只声明 HTTP 绑定。
     - name: WaitlistService
       description: WaitlistService 是后台候补管理的 BFF，只声明 HTTP 绑定。
