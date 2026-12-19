@@ -18,11 +18,20 @@ type AudioReviewItem func(*sql.Selector)
 // AudioReviewSession is the predicate function for audioreviewsession builders.
 type AudioReviewSession func(*sql.Selector)
 
+// Board is the predicate function for board builders.
+type Board func(*sql.Selector)
+
 // Event is the predicate function for event builders.
 type Event func(*sql.Selector)
 
 // EventGroup is the predicate function for eventgroup builders.
 type EventGroup func(*sql.Selector)
+
+// FinalQualification is the predicate function for finalqualification builders.
+type FinalQualification func(*sql.Selector)
+
+// InstitutionPoint is the predicate function for institutionpoint builders.
+type InstitutionPoint func(*sql.Selector)
 
 // LotteryEntry is the predicate function for lotteryentry builders.
 type LotteryEntry func(*sql.Selector)
@@ -48,6 +57,12 @@ type Payment func(*sql.Selector)
 // Player is the predicate function for player builders.
 type Player func(*sql.Selector)
 
+// PlayerPoint is the predicate function for playerpoint builders.
+type PlayerPoint func(*sql.Selector)
+
+// Prize is the predicate function for prize builders.
+type Prize func(*sql.Selector)
+
 // PublicLink is the predicate function for publiclink builders.
 type PublicLink func(*sql.Selector)
 
@@ -62,6 +77,12 @@ type RegistrationForm func(*sql.Selector)
 
 // RegistrationMaterial is the predicate function for registrationmaterial builders.
 type RegistrationMaterial func(*sql.Selector)
+
+// Result is the predicate function for result builders.
+type Result func(*sql.Selector)
+
+// ResultScore is the predicate function for resultscore builders.
+type ResultScore func(*sql.Selector)
 
 // Season is the predicate function for season builders.
 type Season func(*sql.Selector)

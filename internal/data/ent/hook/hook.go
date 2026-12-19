@@ -57,6 +57,18 @@ func (f AudioReviewSessionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AudioReviewSessionMutation", m)
 }
 
+// The BoardFunc type is an adapter to allow the use of ordinary
+// function as Board mutator.
+type BoardFunc func(context.Context, *ent.BoardMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BoardFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BoardMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BoardMutation", m)
+}
+
 // The EventFunc type is an adapter to allow the use of ordinary
 // function as Event mutator.
 type EventFunc func(context.Context, *ent.EventMutation) (ent.Value, error)
@@ -79,6 +91,30 @@ func (f EventGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EventGroupMutation", m)
+}
+
+// The FinalQualificationFunc type is an adapter to allow the use of ordinary
+// function as FinalQualification mutator.
+type FinalQualificationFunc func(context.Context, *ent.FinalQualificationMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f FinalQualificationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.FinalQualificationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinalQualificationMutation", m)
+}
+
+// The InstitutionPointFunc type is an adapter to allow the use of ordinary
+// function as InstitutionPoint mutator.
+type InstitutionPointFunc func(context.Context, *ent.InstitutionPointMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InstitutionPointFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InstitutionPointMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionPointMutation", m)
 }
 
 // The LotteryEntryFunc type is an adapter to allow the use of ordinary
@@ -177,6 +213,30 @@ func (f PlayerFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PlayerMutation", m)
 }
 
+// The PlayerPointFunc type is an adapter to allow the use of ordinary
+// function as PlayerPoint mutator.
+type PlayerPointFunc func(context.Context, *ent.PlayerPointMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PlayerPointFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PlayerPointMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PlayerPointMutation", m)
+}
+
+// The PrizeFunc type is an adapter to allow the use of ordinary
+// function as Prize mutator.
+type PrizeFunc func(context.Context, *ent.PrizeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PrizeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PrizeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PrizeMutation", m)
+}
+
 // The PublicLinkFunc type is an adapter to allow the use of ordinary
 // function as PublicLink mutator.
 type PublicLinkFunc func(context.Context, *ent.PublicLinkMutation) (ent.Value, error)
@@ -235,6 +295,30 @@ func (f RegistrationMaterialFunc) Mutate(ctx context.Context, m ent.Mutation) (e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RegistrationMaterialMutation", m)
+}
+
+// The ResultFunc type is an adapter to allow the use of ordinary
+// function as Result mutator.
+type ResultFunc func(context.Context, *ent.ResultMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ResultFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ResultMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ResultMutation", m)
+}
+
+// The ResultScoreFunc type is an adapter to allow the use of ordinary
+// function as ResultScore mutator.
+type ResultScoreFunc func(context.Context, *ent.ResultScoreMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ResultScoreFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ResultScoreMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ResultScoreMutation", m)
 }
 
 // The SeasonFunc type is an adapter to allow the use of ordinary

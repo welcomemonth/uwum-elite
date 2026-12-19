@@ -10,8 +10,11 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/board"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -20,11 +23,15 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/playerpoint"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/prize"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/result"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/resultscore"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/user"
@@ -166,6 +173,39 @@ func init() {
 	audioreviewsessionDescID := audioreviewsessionMixinFields0[0].Descriptor()
 	// audioreviewsession.DefaultID holds the default value on creation for the id field.
 	audioreviewsession.DefaultID = audioreviewsessionDescID.Default.(func() uuid.UUID)
+	boardMixin := schema.Board{}.Mixin()
+	boardMixinFields0 := boardMixin[0].Fields()
+	_ = boardMixinFields0
+	boardMixinFields1 := boardMixin[1].Fields()
+	_ = boardMixinFields1
+	boardFields := schema.Board{}.Fields()
+	_ = boardFields
+	// boardDescCreatedAt is the schema descriptor for created_at field.
+	boardDescCreatedAt := boardMixinFields1[0].Descriptor()
+	// board.DefaultCreatedAt holds the default value on creation for the created_at field.
+	board.DefaultCreatedAt = boardDescCreatedAt.Default.(func() time.Time)
+	// boardDescUpdatedAt is the schema descriptor for updated_at field.
+	boardDescUpdatedAt := boardMixinFields1[1].Descriptor()
+	// board.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	board.DefaultUpdatedAt = boardDescUpdatedAt.Default.(func() time.Time)
+	// board.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	board.UpdateDefaultUpdatedAt = boardDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// boardDescLevel is the schema descriptor for level field.
+	boardDescLevel := boardFields[1].Descriptor()
+	// board.LevelValidator is a validator for the "level" field. It is called by the builders before save.
+	board.LevelValidator = boardDescLevel.Validators[0].(func(string) error)
+	// boardDescDanceType is the schema descriptor for dance_type field.
+	boardDescDanceType := boardFields[2].Descriptor()
+	// board.DanceTypeValidator is a validator for the "dance_type" field. It is called by the builders before save.
+	board.DanceTypeValidator = boardDescDanceType.Validators[0].(func(string) error)
+	// boardDescStatus is the schema descriptor for status field.
+	boardDescStatus := boardFields[3].Descriptor()
+	// board.DefaultStatus holds the default value on creation for the status field.
+	board.DefaultStatus = boardDescStatus.Default.(string)
+	// boardDescID is the schema descriptor for id field.
+	boardDescID := boardMixinFields0[0].Descriptor()
+	// board.DefaultID holds the default value on creation for the id field.
+	board.DefaultID = boardDescID.Default.(func() uuid.UUID)
 	eventMixin := schema.Event{}.Mixin()
 	eventMixinFields0 := eventMixin[0].Fields()
 	_ = eventMixinFields0
@@ -296,6 +336,72 @@ func init() {
 	eventgroupDescID := eventgroupMixinFields0[0].Descriptor()
 	// eventgroup.DefaultID holds the default value on creation for the id field.
 	eventgroup.DefaultID = eventgroupDescID.Default.(func() uuid.UUID)
+	finalqualificationMixin := schema.FinalQualification{}.Mixin()
+	finalqualificationMixinFields0 := finalqualificationMixin[0].Fields()
+	_ = finalqualificationMixinFields0
+	finalqualificationMixinFields1 := finalqualificationMixin[1].Fields()
+	_ = finalqualificationMixinFields1
+	finalqualificationFields := schema.FinalQualification{}.Fields()
+	_ = finalqualificationFields
+	// finalqualificationDescCreatedAt is the schema descriptor for created_at field.
+	finalqualificationDescCreatedAt := finalqualificationMixinFields1[0].Descriptor()
+	// finalqualification.DefaultCreatedAt holds the default value on creation for the created_at field.
+	finalqualification.DefaultCreatedAt = finalqualificationDescCreatedAt.Default.(func() time.Time)
+	// finalqualificationDescUpdatedAt is the schema descriptor for updated_at field.
+	finalqualificationDescUpdatedAt := finalqualificationMixinFields1[1].Descriptor()
+	// finalqualification.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	finalqualification.DefaultUpdatedAt = finalqualificationDescUpdatedAt.Default.(func() time.Time)
+	// finalqualification.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	finalqualification.UpdateDefaultUpdatedAt = finalqualificationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// finalqualificationDescSource is the schema descriptor for source field.
+	finalqualificationDescSource := finalqualificationFields[3].Descriptor()
+	// finalqualification.SourceValidator is a validator for the "source" field. It is called by the builders before save.
+	finalqualification.SourceValidator = finalqualificationDescSource.Validators[0].(func(string) error)
+	// finalqualificationDescStatus is the schema descriptor for status field.
+	finalqualificationDescStatus := finalqualificationFields[5].Descriptor()
+	// finalqualification.DefaultStatus holds the default value on creation for the status field.
+	finalqualification.DefaultStatus = finalqualificationDescStatus.Default.(string)
+	// finalqualification.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	finalqualification.StatusValidator = finalqualificationDescStatus.Validators[0].(func(string) error)
+	// finalqualificationDescID is the schema descriptor for id field.
+	finalqualificationDescID := finalqualificationMixinFields0[0].Descriptor()
+	// finalqualification.DefaultID holds the default value on creation for the id field.
+	finalqualification.DefaultID = finalqualificationDescID.Default.(func() uuid.UUID)
+	institutionpointMixin := schema.InstitutionPoint{}.Mixin()
+	institutionpointMixinFields0 := institutionpointMixin[0].Fields()
+	_ = institutionpointMixinFields0
+	institutionpointMixinFields1 := institutionpointMixin[1].Fields()
+	_ = institutionpointMixinFields1
+	institutionpointFields := schema.InstitutionPoint{}.Fields()
+	_ = institutionpointFields
+	// institutionpointDescCreatedAt is the schema descriptor for created_at field.
+	institutionpointDescCreatedAt := institutionpointMixinFields1[0].Descriptor()
+	// institutionpoint.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutionpoint.DefaultCreatedAt = institutionpointDescCreatedAt.Default.(func() time.Time)
+	// institutionpointDescUpdatedAt is the schema descriptor for updated_at field.
+	institutionpointDescUpdatedAt := institutionpointMixinFields1[1].Descriptor()
+	// institutionpoint.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutionpoint.DefaultUpdatedAt = institutionpointDescUpdatedAt.Default.(func() time.Time)
+	// institutionpoint.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutionpoint.UpdateDefaultUpdatedAt = institutionpointDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutionpointDescInstitutionName is the schema descriptor for institution_name field.
+	institutionpointDescInstitutionName := institutionpointFields[1].Descriptor()
+	// institutionpoint.InstitutionNameValidator is a validator for the "institution_name" field. It is called by the builders before save.
+	institutionpoint.InstitutionNameValidator = institutionpointDescInstitutionName.Validators[0].(func(string) error)
+	// institutionpointDescTotalPoints is the schema descriptor for total_points field.
+	institutionpointDescTotalPoints := institutionpointFields[2].Descriptor()
+	// institutionpoint.DefaultTotalPoints holds the default value on creation for the total_points field.
+	institutionpoint.DefaultTotalPoints = institutionpointDescTotalPoints.Default.(int)
+	// institutionpoint.TotalPointsValidator is a validator for the "total_points" field. It is called by the builders before save.
+	institutionpoint.TotalPointsValidator = institutionpointDescTotalPoints.Validators[0].(func(int) error)
+	// institutionpointDescPlayerCount is the schema descriptor for player_count field.
+	institutionpointDescPlayerCount := institutionpointFields[3].Descriptor()
+	// institutionpoint.DefaultPlayerCount holds the default value on creation for the player_count field.
+	institutionpoint.DefaultPlayerCount = institutionpointDescPlayerCount.Default.(int)
+	// institutionpointDescID is the schema descriptor for id field.
+	institutionpointDescID := institutionpointMixinFields0[0].Descriptor()
+	// institutionpoint.DefaultID holds the default value on creation for the id field.
+	institutionpoint.DefaultID = institutionpointDescID.Default.(func() uuid.UUID)
 	lotteryentryMixin := schema.LotteryEntry{}.Mixin()
 	lotteryentryMixinFields0 := lotteryentryMixin[0].Fields()
 	_ = lotteryentryMixinFields0
@@ -576,6 +682,76 @@ func init() {
 	playerDescID := playerMixinFields0[0].Descriptor()
 	// player.DefaultID holds the default value on creation for the id field.
 	player.DefaultID = playerDescID.Default.(func() uuid.UUID)
+	playerpointMixin := schema.PlayerPoint{}.Mixin()
+	playerpointMixinFields0 := playerpointMixin[0].Fields()
+	_ = playerpointMixinFields0
+	playerpointMixinFields1 := playerpointMixin[1].Fields()
+	_ = playerpointMixinFields1
+	playerpointFields := schema.PlayerPoint{}.Fields()
+	_ = playerpointFields
+	// playerpointDescCreatedAt is the schema descriptor for created_at field.
+	playerpointDescCreatedAt := playerpointMixinFields1[0].Descriptor()
+	// playerpoint.DefaultCreatedAt holds the default value on creation for the created_at field.
+	playerpoint.DefaultCreatedAt = playerpointDescCreatedAt.Default.(func() time.Time)
+	// playerpointDescUpdatedAt is the schema descriptor for updated_at field.
+	playerpointDescUpdatedAt := playerpointMixinFields1[1].Descriptor()
+	// playerpoint.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	playerpoint.DefaultUpdatedAt = playerpointDescUpdatedAt.Default.(func() time.Time)
+	// playerpoint.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	playerpoint.UpdateDefaultUpdatedAt = playerpointDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// playerpointDescTotalPoints is the schema descriptor for total_points field.
+	playerpointDescTotalPoints := playerpointFields[3].Descriptor()
+	// playerpoint.DefaultTotalPoints holds the default value on creation for the total_points field.
+	playerpoint.DefaultTotalPoints = playerpointDescTotalPoints.Default.(int)
+	// playerpoint.TotalPointsValidator is a validator for the "total_points" field. It is called by the builders before save.
+	playerpoint.TotalPointsValidator = playerpointDescTotalPoints.Validators[0].(func(int) error)
+	// playerpointDescUsedEventIds is the schema descriptor for used_event_ids field.
+	playerpointDescUsedEventIds := playerpointFields[4].Descriptor()
+	// playerpoint.DefaultUsedEventIds holds the default value on creation for the used_event_ids field.
+	playerpoint.DefaultUsedEventIds = playerpointDescUsedEventIds.Default.(string)
+	// playerpointDescHidden is the schema descriptor for hidden field.
+	playerpointDescHidden := playerpointFields[7].Descriptor()
+	// playerpoint.DefaultHidden holds the default value on creation for the hidden field.
+	playerpoint.DefaultHidden = playerpointDescHidden.Default.(bool)
+	// playerpointDescID is the schema descriptor for id field.
+	playerpointDescID := playerpointMixinFields0[0].Descriptor()
+	// playerpoint.DefaultID holds the default value on creation for the id field.
+	playerpoint.DefaultID = playerpointDescID.Default.(func() uuid.UUID)
+	prizeMixin := schema.Prize{}.Mixin()
+	prizeMixinFields0 := prizeMixin[0].Fields()
+	_ = prizeMixinFields0
+	prizeMixinFields1 := prizeMixin[1].Fields()
+	_ = prizeMixinFields1
+	prizeFields := schema.Prize{}.Fields()
+	_ = prizeFields
+	// prizeDescCreatedAt is the schema descriptor for created_at field.
+	prizeDescCreatedAt := prizeMixinFields1[0].Descriptor()
+	// prize.DefaultCreatedAt holds the default value on creation for the created_at field.
+	prize.DefaultCreatedAt = prizeDescCreatedAt.Default.(func() time.Time)
+	// prizeDescUpdatedAt is the schema descriptor for updated_at field.
+	prizeDescUpdatedAt := prizeMixinFields1[1].Descriptor()
+	// prize.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	prize.DefaultUpdatedAt = prizeDescUpdatedAt.Default.(func() time.Time)
+	// prize.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	prize.UpdateDefaultUpdatedAt = prizeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// prizeDescAward is the schema descriptor for award field.
+	prizeDescAward := prizeFields[5].Descriptor()
+	// prize.AwardValidator is a validator for the "award" field. It is called by the builders before save.
+	prize.AwardValidator = prizeDescAward.Validators[0].(func(string) error)
+	// prizeDescAmount is the schema descriptor for amount field.
+	prizeDescAmount := prizeFields[6].Descriptor()
+	// prize.AmountValidator is a validator for the "amount" field. It is called by the builders before save.
+	prize.AmountValidator = prizeDescAmount.Validators[0].(func(int64) error)
+	// prizeDescStatus is the schema descriptor for status field.
+	prizeDescStatus := prizeFields[7].Descriptor()
+	// prize.DefaultStatus holds the default value on creation for the status field.
+	prize.DefaultStatus = prizeDescStatus.Default.(string)
+	// prize.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	prize.StatusValidator = prizeDescStatus.Validators[0].(func(string) error)
+	// prizeDescID is the schema descriptor for id field.
+	prizeDescID := prizeMixinFields0[0].Descriptor()
+	// prize.DefaultID holds the default value on creation for the id field.
+	prize.DefaultID = prizeDescID.Default.(func() uuid.UUID)
 	publiclinkMixin := schema.PublicLink{}.Mixin()
 	publiclinkMixinFields0 := publiclinkMixin[0].Fields()
 	_ = publiclinkMixinFields0
@@ -750,6 +926,74 @@ func init() {
 	registrationmaterialDescID := registrationmaterialMixinFields0[0].Descriptor()
 	// registrationmaterial.DefaultID holds the default value on creation for the id field.
 	registrationmaterial.DefaultID = registrationmaterialDescID.Default.(func() uuid.UUID)
+	resultMixin := schema.Result{}.Mixin()
+	resultMixinFields0 := resultMixin[0].Fields()
+	_ = resultMixinFields0
+	resultMixinFields1 := resultMixin[1].Fields()
+	_ = resultMixinFields1
+	resultFields := schema.Result{}.Fields()
+	_ = resultFields
+	// resultDescCreatedAt is the schema descriptor for created_at field.
+	resultDescCreatedAt := resultMixinFields1[0].Descriptor()
+	// result.DefaultCreatedAt holds the default value on creation for the created_at field.
+	result.DefaultCreatedAt = resultDescCreatedAt.Default.(func() time.Time)
+	// resultDescUpdatedAt is the schema descriptor for updated_at field.
+	resultDescUpdatedAt := resultMixinFields1[1].Descriptor()
+	// result.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	result.DefaultUpdatedAt = resultDescUpdatedAt.Default.(func() time.Time)
+	// result.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	result.UpdateDefaultUpdatedAt = resultDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// resultDescAward is the schema descriptor for award field.
+	resultDescAward := resultFields[5].Descriptor()
+	// result.AwardValidator is a validator for the "award" field. It is called by the builders before save.
+	result.AwardValidator = resultDescAward.Validators[0].(func(string) error)
+	// resultDescPoints is the schema descriptor for points field.
+	resultDescPoints := resultFields[8].Descriptor()
+	// result.DefaultPoints holds the default value on creation for the points field.
+	result.DefaultPoints = resultDescPoints.Default.(int)
+	// result.PointsValidator is a validator for the "points" field. It is called by the builders before save.
+	result.PointsValidator = resultDescPoints.Validators[0].(func(int) error)
+	// resultDescPrizeAmount is the schema descriptor for prize_amount field.
+	resultDescPrizeAmount := resultFields[9].Descriptor()
+	// result.DefaultPrizeAmount holds the default value on creation for the prize_amount field.
+	result.DefaultPrizeAmount = resultDescPrizeAmount.Default.(int64)
+	// result.PrizeAmountValidator is a validator for the "prize_amount" field. It is called by the builders before save.
+	result.PrizeAmountValidator = resultDescPrizeAmount.Validators[0].(func(int64) error)
+	// resultDescAdvancedToFinal is the schema descriptor for advanced_to_final field.
+	resultDescAdvancedToFinal := resultFields[10].Descriptor()
+	// result.DefaultAdvancedToFinal holds the default value on creation for the advanced_to_final field.
+	result.DefaultAdvancedToFinal = resultDescAdvancedToFinal.Default.(bool)
+	// resultDescStatus is the schema descriptor for status field.
+	resultDescStatus := resultFields[12].Descriptor()
+	// result.DefaultStatus holds the default value on creation for the status field.
+	result.DefaultStatus = resultDescStatus.Default.(string)
+	// result.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	result.StatusValidator = resultDescStatus.Validators[0].(func(string) error)
+	// resultDescID is the schema descriptor for id field.
+	resultDescID := resultMixinFields0[0].Descriptor()
+	// result.DefaultID holds the default value on creation for the id field.
+	result.DefaultID = resultDescID.Default.(func() uuid.UUID)
+	resultscoreMixin := schema.ResultScore{}.Mixin()
+	resultscoreMixinFields0 := resultscoreMixin[0].Fields()
+	_ = resultscoreMixinFields0
+	resultscoreFields := schema.ResultScore{}.Fields()
+	_ = resultscoreFields
+	// resultscoreDescRound is the schema descriptor for round field.
+	resultscoreDescRound := resultscoreFields[1].Descriptor()
+	// resultscore.RoundValidator is a validator for the "round" field. It is called by the builders before save.
+	resultscore.RoundValidator = resultscoreDescRound.Validators[0].(func(string) error)
+	// resultscoreDescJudgeNo is the schema descriptor for judge_no field.
+	resultscoreDescJudgeNo := resultscoreFields[2].Descriptor()
+	// resultscore.JudgeNoValidator is a validator for the "judge_no" field. It is called by the builders before save.
+	resultscore.JudgeNoValidator = resultscoreDescJudgeNo.Validators[0].(func(int) error)
+	// resultscoreDescCreatedAt is the schema descriptor for created_at field.
+	resultscoreDescCreatedAt := resultscoreFields[4].Descriptor()
+	// resultscore.DefaultCreatedAt holds the default value on creation for the created_at field.
+	resultscore.DefaultCreatedAt = resultscoreDescCreatedAt.Default.(func() time.Time)
+	// resultscoreDescID is the schema descriptor for id field.
+	resultscoreDescID := resultscoreMixinFields0[0].Descriptor()
+	// resultscore.DefaultID holds the default value on creation for the id field.
+	resultscore.DefaultID = resultscoreDescID.Default.(func() uuid.UUID)
 	seasonMixin := schema.Season{}.Mixin()
 	seasonMixinFields0 := seasonMixin[0].Fields()
 	_ = seasonMixinFields0

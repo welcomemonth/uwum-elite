@@ -16,8 +16,11 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/audioreviewsession"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/board"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -26,11 +29,15 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/playerpoint"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/prize"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/result"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/resultscore"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/user"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
@@ -99,8 +106,11 @@ func checkColumn(t, c string) error {
 			admin.Table:                admin.ValidColumn,
 			audioreviewitem.Table:      audioreviewitem.ValidColumn,
 			audioreviewsession.Table:   audioreviewsession.ValidColumn,
+			board.Table:                board.ValidColumn,
 			event.Table:                event.ValidColumn,
 			eventgroup.Table:           eventgroup.ValidColumn,
+			finalqualification.Table:   finalqualification.ValidColumn,
+			institutionpoint.Table:     institutionpoint.ValidColumn,
 			lotteryentry.Table:         lotteryentry.ValidColumn,
 			lotterygroup.Table:         lotterygroup.ValidColumn,
 			lotterysession.Table:       lotterysession.ValidColumn,
@@ -109,11 +119,15 @@ func checkColumn(t, c string) error {
 			orderitem.Table:            orderitem.ValidColumn,
 			payment.Table:              payment.ValidColumn,
 			player.Table:               player.ValidColumn,
+			playerpoint.Table:          playerpoint.ValidColumn,
+			prize.Table:                prize.ValidColumn,
 			publiclink.Table:           publiclink.ValidColumn,
 			refundticket.Table:         refundticket.ValidColumn,
 			registration.Table:         registration.ValidColumn,
 			registrationform.Table:     registrationform.ValidColumn,
 			registrationmaterial.Table: registrationmaterial.ValidColumn,
+			result.Table:               result.ValidColumn,
+			resultscore.Table:          resultscore.ValidColumn,
 			season.Table:               season.ValidColumn,
 			user.Table:                 user.ValidColumn,
 			userwechatidentity.Table:   userwechatidentity.ValidColumn,

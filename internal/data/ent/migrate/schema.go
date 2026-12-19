@@ -117,6 +117,35 @@ var (
 			},
 		},
 	}
+	// BoardsColumns holds the columns for the "boards" table.
+	BoardsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "season_id", Type: field.TypeUUID},
+		{Name: "level", Type: field.TypeString},
+		{Name: "dance_type", Type: field.TypeString},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+		{Name: "published_at", Type: field.TypeTime, Nullable: true},
+	}
+	// BoardsTable holds the schema information for the "boards" table.
+	BoardsTable = &schema.Table{
+		Name:       "boards",
+		Columns:    BoardsColumns,
+		PrimaryKey: []*schema.Column{BoardsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "board_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{BoardsColumns[2]},
+			},
+			{
+				Name:    "uq_boards_season_level_dance",
+				Unique:  true,
+				Columns: []*schema.Column{BoardsColumns[3], BoardsColumns[4], BoardsColumns[5]},
+			},
+		},
+	}
 	// EventsColumns holds the columns for the "events" table.
 	EventsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -202,6 +231,75 @@ var (
 				Name:    "idx_event_groups_event",
 				Unique:  false,
 				Columns: []*schema.Column{EventGroupsColumns[3]},
+			},
+		},
+	}
+	// FinalQualificationsColumns holds the columns for the "final_qualifications" table.
+	FinalQualificationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "season_id", Type: field.TypeUUID},
+		{Name: "board_id", Type: field.TypeUUID},
+		{Name: "player_id", Type: field.TypeUUID},
+		{Name: "source", Type: field.TypeString},
+		{Name: "reason", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "valid"},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// FinalQualificationsTable holds the schema information for the "final_qualifications" table.
+	FinalQualificationsTable = &schema.Table{
+		Name:       "final_qualifications",
+		Columns:    FinalQualificationsColumns,
+		PrimaryKey: []*schema.Column{FinalQualificationsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "finalqualification_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{FinalQualificationsColumns[2]},
+			},
+			{
+				Name:    "uq_final_qualifications_valid",
+				Unique:  true,
+				Columns: []*schema.Column{FinalQualificationsColumns[3], FinalQualificationsColumns[4], FinalQualificationsColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status = 'valid'",
+				},
+			},
+		},
+	}
+	// InstitutionPointsColumns holds the columns for the "institution_points" table.
+	InstitutionPointsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "season_id", Type: field.TypeUUID},
+		{Name: "institution_name", Type: field.TypeString},
+		{Name: "total_points", Type: field.TypeInt, Default: 0},
+		{Name: "player_count", Type: field.TypeInt, Default: 0},
+		{Name: "rank", Type: field.TypeInt, Nullable: true},
+		{Name: "computed_at", Type: field.TypeTime, Nullable: true},
+	}
+	// InstitutionPointsTable holds the schema information for the "institution_points" table.
+	InstitutionPointsTable = &schema.Table{
+		Name:       "institution_points",
+		Columns:    InstitutionPointsColumns,
+		PrimaryKey: []*schema.Column{InstitutionPointsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institutionpoint_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionPointsColumns[2]},
+			},
+			{
+				Name:    "uq_institution_points_season_name",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionPointsColumns[3], InstitutionPointsColumns[4]},
+			},
+			{
+				Name:    "idx_institution_points_season_total",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionPointsColumns[3], InstitutionPointsColumns[5]},
 			},
 		},
 	}
@@ -562,6 +660,83 @@ var (
 			},
 		},
 	}
+	// PlayerPointsColumns holds the columns for the "player_points" table.
+	PlayerPointsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "season_id", Type: field.TypeUUID},
+		{Name: "board_id", Type: field.TypeUUID},
+		{Name: "player_id", Type: field.TypeUUID},
+		{Name: "total_points", Type: field.TypeInt, Default: 0},
+		{Name: "used_event_ids", Type: field.TypeString, Default: "[]"},
+		{Name: "rank", Type: field.TypeInt, Nullable: true},
+		{Name: "display_name", Type: field.TypeString, Nullable: true},
+		{Name: "hidden", Type: field.TypeBool, Default: false},
+		{Name: "computed_at", Type: field.TypeTime, Nullable: true},
+	}
+	// PlayerPointsTable holds the schema information for the "player_points" table.
+	PlayerPointsTable = &schema.Table{
+		Name:       "player_points",
+		Columns:    PlayerPointsColumns,
+		PrimaryKey: []*schema.Column{PlayerPointsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "playerpoint_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{PlayerPointsColumns[2]},
+			},
+			{
+				Name:    "uq_player_points_season_board_player",
+				Unique:  true,
+				Columns: []*schema.Column{PlayerPointsColumns[3], PlayerPointsColumns[4], PlayerPointsColumns[5]},
+			},
+			{
+				Name:    "idx_player_points_board_total",
+				Unique:  false,
+				Columns: []*schema.Column{PlayerPointsColumns[4], PlayerPointsColumns[6]},
+			},
+		},
+	}
+	// PrizesColumns holds the columns for the "prizes" table.
+	PrizesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "season_id", Type: field.TypeUUID},
+		{Name: "event_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "board_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "player_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "institution_name", Type: field.TypeString, Nullable: true},
+		{Name: "award", Type: field.TypeString},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "granted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "grantee_note", Type: field.TypeString, Nullable: true},
+	}
+	// PrizesTable holds the schema information for the "prizes" table.
+	PrizesTable = &schema.Table{
+		Name:       "prizes",
+		Columns:    PrizesColumns,
+		PrimaryKey: []*schema.Column{PrizesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "prize_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{PrizesColumns[2]},
+			},
+			{
+				Name:    "idx_prizes_season_status",
+				Unique:  false,
+				Columns: []*schema.Column{PrizesColumns[3], PrizesColumns[10]},
+			},
+			{
+				Name:    "idx_prizes_event",
+				Unique:  false,
+				Columns: []*schema.Column{PrizesColumns[4]},
+			},
+		},
+	}
 	// PublicLinksColumns holds the columns for the "public_links" table.
 	PublicLinksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -769,6 +944,90 @@ var (
 			},
 		},
 	}
+	// ResultsColumns holds the columns for the "results" table.
+	ResultsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "board_id", Type: field.TypeUUID},
+		{Name: "player_id", Type: field.TypeUUID},
+		{Name: "institution_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "institution_name_snapshot", Type: field.TypeString, Nullable: true},
+		{Name: "award", Type: field.TypeString},
+		{Name: "regular_total", Type: field.TypeFloat64, Nullable: true},
+		{Name: "final_total", Type: field.TypeFloat64, Nullable: true},
+		{Name: "points", Type: field.TypeInt, Default: 0},
+		{Name: "prize_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "advanced_to_final", Type: field.TypeBool, Default: false},
+		{Name: "remark", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "published"},
+		{Name: "import_batch", Type: field.TypeString, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// ResultsTable holds the schema information for the "results" table.
+	ResultsTable = &schema.Table{
+		Name:       "results",
+		Columns:    ResultsColumns,
+		PrimaryKey: []*schema.Column{ResultsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "result_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{ResultsColumns[2]},
+			},
+			{
+				Name:    "uq_results_published",
+				Unique:  true,
+				Columns: []*schema.Column{ResultsColumns[3], ResultsColumns[4], ResultsColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status = 'published'",
+				},
+			},
+			{
+				Name:    "idx_results_board_player",
+				Unique:  false,
+				Columns: []*schema.Column{ResultsColumns[4], ResultsColumns[5]},
+			},
+			{
+				Name:    "idx_results_event",
+				Unique:  false,
+				Columns: []*schema.Column{ResultsColumns[3]},
+			},
+			{
+				Name:    "idx_results_player",
+				Unique:  false,
+				Columns: []*schema.Column{ResultsColumns[5]},
+			},
+		},
+	}
+	// ResultScoresColumns holds the columns for the "result_scores" table.
+	ResultScoresColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "result_id", Type: field.TypeUUID},
+		{Name: "round", Type: field.TypeString},
+		{Name: "judge_no", Type: field.TypeInt},
+		{Name: "score", Type: field.TypeFloat64},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// ResultScoresTable holds the schema information for the "result_scores" table.
+	ResultScoresTable = &schema.Table{
+		Name:       "result_scores",
+		Columns:    ResultScoresColumns,
+		PrimaryKey: []*schema.Column{ResultScoresColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uq_result_scores_result_round_judge",
+				Unique:  true,
+				Columns: []*schema.Column{ResultScoresColumns[1], ResultScoresColumns[2], ResultScoresColumns[3]},
+			},
+			{
+				Name:    "idx_result_scores_result",
+				Unique:  false,
+				Columns: []*schema.Column{ResultScoresColumns[1]},
+			},
+		},
+	}
 	// SeasonsColumns holds the columns for the "seasons" table.
 	SeasonsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -935,8 +1194,11 @@ var (
 		AdminsTable,
 		AudioReviewItemsTable,
 		AudioReviewSessionsTable,
+		BoardsTable,
 		EventsTable,
 		EventGroupsTable,
+		FinalQualificationsTable,
+		InstitutionPointsTable,
 		LotteryEntriesTable,
 		LotteryGroupsTable,
 		LotterySessionsTable,
@@ -945,11 +1207,15 @@ var (
 		OrderItemsTable,
 		PaymentsTable,
 		PlayersTable,
+		PlayerPointsTable,
+		PrizesTable,
 		PublicLinksTable,
 		RefundTicketsTable,
 		RegistrationsTable,
 		RegistrationFormsTable,
 		RegistrationMaterialsTable,
+		ResultsTable,
+		ResultScoresTable,
 		SeasonsTable,
 		UsersTable,
 		UserWechatIdentitiesTable,
@@ -970,11 +1236,20 @@ func init() {
 	AudioReviewSessionsTable.Annotation = &entsql.Annotation{
 		Table: "audio_review_sessions",
 	}
+	BoardsTable.Annotation = &entsql.Annotation{
+		Table: "boards",
+	}
 	EventGroupsTable.Annotation = &entsql.Annotation{}
 	EventGroupsTable.Annotation.Checks = map[string]string{
 		"birth_year_range":   "birth_year_from <= birth_year_to",
 		"taken_non_negative": "taken >= 0",
 		"taken_within_quota": "taken <= quota",
+	}
+	FinalQualificationsTable.Annotation = &entsql.Annotation{
+		Table: "final_qualifications",
+	}
+	InstitutionPointsTable.Annotation = &entsql.Annotation{
+		Table: "institution_points",
 	}
 	LotteryEntriesTable.Annotation = &entsql.Annotation{
 		Table: "lottery_entries",
@@ -1014,6 +1289,19 @@ func init() {
 	PaymentsTable.Annotation.Checks = map[string]string{
 		"amount_non_negative": "amount >= 0",
 	}
+	PlayerPointsTable.Annotation = &entsql.Annotation{
+		Table: "player_points",
+	}
+	PlayerPointsTable.Annotation.Checks = map[string]string{
+		"total_points_non_negative": "total_points >= 0",
+	}
+	PrizesTable.Annotation = &entsql.Annotation{
+		Table: "prizes",
+	}
+	PrizesTable.Annotation.Checks = map[string]string{
+		"amount_non_negative":     "amount >= 0",
+		"prize_grantee_exclusive": "((player_id IS NOT NULL AND institution_name IS NULL) OR (player_id IS NULL AND institution_name IS NOT NULL))",
+	}
 	PublicLinksTable.Annotation = &entsql.Annotation{
 		Table: "public_links",
 	}
@@ -1031,6 +1319,19 @@ func init() {
 	}
 	RegistrationMaterialsTable.Annotation.Checks = map[string]string{
 		"size_bytes_non_negative": "size_bytes >= 0",
+	}
+	ResultsTable.Annotation = &entsql.Annotation{
+		Table: "results",
+	}
+	ResultsTable.Annotation.Checks = map[string]string{
+		"points_non_negative":       "points >= 0",
+		"prize_amount_non_negative": "prize_amount >= 0",
+	}
+	ResultScoresTable.Annotation = &entsql.Annotation{
+		Table: "result_scores",
+	}
+	ResultScoresTable.Annotation.Checks = map[string]string{
+		"judge_no_positive": "judge_no > 0",
 	}
 	UsersTable.Annotation = &entsql.Annotation{
 		Table: "users",

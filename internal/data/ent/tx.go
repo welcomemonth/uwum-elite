@@ -22,10 +22,16 @@ type Tx struct {
 	AudioReviewItem *AudioReviewItemClient
 	// AudioReviewSession is the client for interacting with the AudioReviewSession builders.
 	AudioReviewSession *AudioReviewSessionClient
+	// Board is the client for interacting with the Board builders.
+	Board *BoardClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
 	EventGroup *EventGroupClient
+	// FinalQualification is the client for interacting with the FinalQualification builders.
+	FinalQualification *FinalQualificationClient
+	// InstitutionPoint is the client for interacting with the InstitutionPoint builders.
+	InstitutionPoint *InstitutionPointClient
 	// LotteryEntry is the client for interacting with the LotteryEntry builders.
 	LotteryEntry *LotteryEntryClient
 	// LotteryGroup is the client for interacting with the LotteryGroup builders.
@@ -42,6 +48,10 @@ type Tx struct {
 	Payment *PaymentClient
 	// Player is the client for interacting with the Player builders.
 	Player *PlayerClient
+	// PlayerPoint is the client for interacting with the PlayerPoint builders.
+	PlayerPoint *PlayerPointClient
+	// Prize is the client for interacting with the Prize builders.
+	Prize *PrizeClient
 	// PublicLink is the client for interacting with the PublicLink builders.
 	PublicLink *PublicLinkClient
 	// RefundTicket is the client for interacting with the RefundTicket builders.
@@ -52,6 +62,10 @@ type Tx struct {
 	RegistrationForm *RegistrationFormClient
 	// RegistrationMaterial is the client for interacting with the RegistrationMaterial builders.
 	RegistrationMaterial *RegistrationMaterialClient
+	// Result is the client for interacting with the Result builders.
+	Result *ResultClient
+	// ResultScore is the client for interacting with the ResultScore builders.
+	ResultScore *ResultScoreClient
 	// Season is the client for interacting with the Season builders.
 	Season *SeasonClient
 	// User is the client for interacting with the User builders.
@@ -195,8 +209,11 @@ func (tx *Tx) init() {
 	tx.Admin = NewAdminClient(tx.config)
 	tx.AudioReviewItem = NewAudioReviewItemClient(tx.config)
 	tx.AudioReviewSession = NewAudioReviewSessionClient(tx.config)
+	tx.Board = NewBoardClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.EventGroup = NewEventGroupClient(tx.config)
+	tx.FinalQualification = NewFinalQualificationClient(tx.config)
+	tx.InstitutionPoint = NewInstitutionPointClient(tx.config)
 	tx.LotteryEntry = NewLotteryEntryClient(tx.config)
 	tx.LotteryGroup = NewLotteryGroupClient(tx.config)
 	tx.LotterySession = NewLotterySessionClient(tx.config)
@@ -205,11 +222,15 @@ func (tx *Tx) init() {
 	tx.OrderItem = NewOrderItemClient(tx.config)
 	tx.Payment = NewPaymentClient(tx.config)
 	tx.Player = NewPlayerClient(tx.config)
+	tx.PlayerPoint = NewPlayerPointClient(tx.config)
+	tx.Prize = NewPrizeClient(tx.config)
 	tx.PublicLink = NewPublicLinkClient(tx.config)
 	tx.RefundTicket = NewRefundTicketClient(tx.config)
 	tx.Registration = NewRegistrationClient(tx.config)
 	tx.RegistrationForm = NewRegistrationFormClient(tx.config)
 	tx.RegistrationMaterial = NewRegistrationMaterialClient(tx.config)
+	tx.Result = NewResultClient(tx.config)
+	tx.ResultScore = NewResultScoreClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserWechatIdentity = NewUserWechatIdentityClient(tx.config)
