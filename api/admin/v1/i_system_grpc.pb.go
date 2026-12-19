@@ -20,6 +20,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	SystemService_GetSiteConfig_FullMethodName  = "/admin.v1.SystemService/GetSiteConfig"
 	SystemService_GetContent_FullMethodName     = "/admin.v1.SystemService/GetContent"
 	SystemService_UpdateContent_FullMethodName  = "/admin.v1.SystemService/UpdateContent"
 	SystemService_ListAdminLogs_FullMethodName  = "/admin.v1.SystemService/ListAdminLogs"
@@ -35,6 +36,8 @@ const (
 //
 // SystemService 是内容配置、操作日志与客服工单的 BFF，只声明 HTTP 绑定。
 type SystemServiceClient interface {
+	// GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
+	GetSiteConfig(ctx context.Context, in *v1.GetSiteConfigRequest, opts ...grpc.CallOption) (*v1.SiteConfig, error)
 	// GetContent 是公开内容读取（GET 免登录）。
 	GetContent(ctx context.Context, in *v1.GetContentRequest, opts ...grpc.CallOption) (*v1.Content, error)
 	UpdateContent(ctx context.Context, in *v1.UpdateContentRequest, opts ...grpc.CallOption) (*v1.Content, error)
@@ -51,6 +54,16 @@ type systemServiceClient struct {
 
 func NewSystemServiceClient(cc grpc.ClientConnInterface) SystemServiceClient {
 	return &systemServiceClient{cc}
+}
+
+func (c *systemServiceClient) GetSiteConfig(ctx context.Context, in *v1.GetSiteConfigRequest, opts ...grpc.CallOption) (*v1.SiteConfig, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SiteConfig)
+	err := c.cc.Invoke(ctx, SystemService_GetSiteConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *systemServiceClient) GetContent(ctx context.Context, in *v1.GetContentRequest, opts ...grpc.CallOption) (*v1.Content, error) {
@@ -129,6 +142,8 @@ func (c *systemServiceClient) UpdateCSTicket(ctx context.Context, in *v1.UpdateC
 //
 // SystemService 是内容配置、操作日志与客服工单的 BFF，只声明 HTTP 绑定。
 type SystemServiceServer interface {
+	// GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
+	GetSiteConfig(context.Context, *v1.GetSiteConfigRequest) (*v1.SiteConfig, error)
 	// GetContent 是公开内容读取（GET 免登录）。
 	GetContent(context.Context, *v1.GetContentRequest) (*v1.Content, error)
 	UpdateContent(context.Context, *v1.UpdateContentRequest) (*v1.Content, error)
@@ -147,6 +162,9 @@ type SystemServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedSystemServiceServer struct{}
 
+func (UnimplementedSystemServiceServer) GetSiteConfig(context.Context, *v1.GetSiteConfigRequest) (*v1.SiteConfig, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSiteConfig not implemented")
+}
 func (UnimplementedSystemServiceServer) GetContent(context.Context, *v1.GetContentRequest) (*v1.Content, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetContent not implemented")
 }
@@ -187,6 +205,24 @@ func RegisterSystemServiceServer(s grpc.ServiceRegistrar, srv SystemServiceServe
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&SystemService_ServiceDesc, srv)
+}
+
+func _SystemService_GetSiteConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.GetSiteConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SystemServiceServer).GetSiteConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SystemService_GetSiteConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SystemServiceServer).GetSiteConfig(ctx, req.(*v1.GetSiteConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _SystemService_GetContent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -322,6 +358,10 @@ var SystemService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "admin.v1.SystemService",
 	HandlerType: (*SystemServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetSiteConfig",
+			Handler:    _SystemService_GetSiteConfig_Handler,
+		},
 		{
 			MethodName: "GetContent",
 			Handler:    _SystemService_GetContent_Handler,

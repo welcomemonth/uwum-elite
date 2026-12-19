@@ -13,6 +13,7 @@ import (
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	systemv1 "github.com/welcomemonth/uwum-elite/api/system/v1"
 	systembiz "github.com/welcomemonth/uwum-elite/internal/biz/system"
+	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"github.com/welcomemonth/uwum-elite/pkg/mask"
@@ -75,6 +76,7 @@ func convertCSTicket(t *systembiz.CSTicket) *systemv1.CSTicket {
 type SystemService struct {
 	adminv1.UnimplementedSystemServiceServer
 
+	server  *conf.Server
 	audit   *systembiz.AuditUsecase
 	content *systembiz.ContentUsecase
 	tickets *systembiz.CSTicketUsecase
@@ -82,11 +84,23 @@ type SystemService struct {
 
 // NewSystemService 构造系统域服务。
 func NewSystemService(
+	server *conf.Server,
 	audit *systembiz.AuditUsecase,
 	content *systembiz.ContentUsecase,
 	tickets *systembiz.CSTicketUsecase,
 ) *SystemService {
-	return &SystemService{audit: audit, content: content, tickets: tickets}
+	return &SystemService{server: server, audit: audit, content: content, tickets: tickets}
+}
+
+// GetSiteConfig 读取站点域名配置（管理端启动时加载；公开只读）。
+func (s *SystemService) GetSiteConfig(_ context.Context, _ *systemv1.GetSiteConfigRequest) (*systemv1.SiteConfig, error) {
+	if s.server == nil {
+		return &systemv1.SiteConfig{}, nil
+	}
+	return &systemv1.SiteConfig{
+		AdminBaseUrl:  strings.TrimRight(strings.TrimSpace(s.server.GetAdminBaseUrl()), "/"),
+		PublicBaseUrl: strings.TrimRight(strings.TrimSpace(s.server.GetPublicBaseUrl()), "/"),
+	}, nil
 }
 
 // GetContent 公开读取内容配置（GET 免登录）。

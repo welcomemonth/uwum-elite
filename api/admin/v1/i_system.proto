@@ -12,6 +12,13 @@ option java_package = "api.admin.v1";
 
 // SystemService 是内容配置、操作日志与客服工单的 BFF，只声明 HTTP 绑定。
 service SystemService {
+  // GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
+  rpc GetSiteConfig (system.v1.GetSiteConfigRequest) returns (system.v1.SiteConfig) {
+    option (google.api.http) = {
+      get: "/v1/site-config"
+    };
+  }
+
   // GetContent 是公开内容读取（GET 免登录）。
   rpc GetContent (system.v1.GetContentRequest) returns (system.v1.Content) {
     option (google.api.http) = {

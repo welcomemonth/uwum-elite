@@ -21,6 +21,7 @@ const _ = http.SupportPackageIsVersion3
 const OperationSystemServiceCreateCSTicket = "/admin.v1.SystemService/CreateCSTicket"
 const OperationSystemServiceGetCSTicket = "/admin.v1.SystemService/GetCSTicket"
 const OperationSystemServiceGetContent = "/admin.v1.SystemService/GetContent"
+const OperationSystemServiceGetSiteConfig = "/admin.v1.SystemService/GetSiteConfig"
 const OperationSystemServiceListAdminLogs = "/admin.v1.SystemService/ListAdminLogs"
 const OperationSystemServiceListCSTickets = "/admin.v1.SystemService/ListCSTickets"
 const OperationSystemServiceUpdateCSTicket = "/admin.v1.SystemService/UpdateCSTicket"
@@ -31,6 +32,8 @@ type SystemServiceHTTPServer interface {
 	GetCSTicket(context.Context, *v1.GetCSTicketRequest) (*v1.CSTicket, error)
 	// GetContent GetContent 是公开内容读取（GET 免登录）。
 	GetContent(context.Context, *v1.GetContentRequest) (*v1.Content, error)
+	// GetSiteConfig GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
+	GetSiteConfig(context.Context, *v1.GetSiteConfigRequest) (*v1.SiteConfig, error)
 	ListAdminLogs(context.Context, *v1.ListAdminLogsRequest) (*v1.AdminLogSet, error)
 	ListCSTickets(context.Context, *v1.ListCSTicketsRequest) (*v1.CSTicketSet, error)
 	UpdateCSTicket(context.Context, *v1.UpdateCSTicketRequest) (*v1.CSTicket, error)
@@ -39,6 +42,7 @@ type SystemServiceHTTPServer interface {
 
 func RegisterSystemServiceHTTPServer(s *http.Server, srv SystemServiceHTTPServer) {
 	r := s.Route("/")
+	r.Handle("GET", "/v1/site-config", _SystemService_GetSiteConfig0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/contents/{key}", _SystemService_GetContent0_HTTP_Handler(srv))
 	r.Handle("PUT", "/v1/contents/{key}", _SystemService_UpdateContent0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/admin-logs", _SystemService_ListAdminLogs0_HTTP_Handler(srv))
@@ -46,6 +50,25 @@ func RegisterSystemServiceHTTPServer(s *http.Server, srv SystemServiceHTTPServer
 	r.Handle("GET", "/v1/cs-tickets/{id}", _SystemService_GetCSTicket0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/cs-tickets", _SystemService_CreateCSTicket0_HTTP_Handler(srv))
 	r.Handle("PUT", "/v1/cs-tickets/{id}", _SystemService_UpdateCSTicket0_HTTP_Handler(srv))
+}
+
+func _SystemService_GetSiteConfig0_HTTP_Handler(srv SystemServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GetSiteConfigRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSystemServiceGetSiteConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetSiteConfig(ctx, req.(*v1.GetSiteConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SiteConfig)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _SystemService_GetContent0_HTTP_Handler(srv SystemServiceHTTPServer) func(ctx http.Context) error {
@@ -198,6 +221,8 @@ type SystemServiceHTTPClient interface {
 	GetCSTicket(ctx context.Context, req *v1.GetCSTicketRequest, opts ...http.CallOption) (rsp *v1.CSTicket, err error)
 	// GetContent GetContent 是公开内容读取（GET 免登录）。
 	GetContent(ctx context.Context, req *v1.GetContentRequest, opts ...http.CallOption) (rsp *v1.Content, err error)
+	// GetSiteConfig GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
+	GetSiteConfig(ctx context.Context, req *v1.GetSiteConfigRequest, opts ...http.CallOption) (rsp *v1.SiteConfig, err error)
 	ListAdminLogs(ctx context.Context, req *v1.ListAdminLogsRequest, opts ...http.CallOption) (rsp *v1.AdminLogSet, err error)
 	ListCSTickets(ctx context.Context, req *v1.ListCSTicketsRequest, opts ...http.CallOption) (rsp *v1.CSTicketSet, err error)
 	UpdateCSTicket(ctx context.Context, req *v1.UpdateCSTicketRequest, opts ...http.CallOption) (rsp *v1.CSTicket, err error)
@@ -253,6 +278,23 @@ func (c *SystemServiceHTTPClientImpl) GetContent(ctx context.Context, in *v1.Get
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationSystemServiceGetContent),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetSiteConfig GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
+func (c *SystemServiceHTTPClientImpl) GetSiteConfig(ctx context.Context, in *v1.GetSiteConfigRequest, opts ...http.CallOption) (*v1.SiteConfig, error) {
+	var out v1.SiteConfig
+	pattern := "/v1/site-config"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationSystemServiceGetSiteConfig),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

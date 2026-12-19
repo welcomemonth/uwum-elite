@@ -119,6 +119,17 @@ export type UpdateCSTicketRequest = {
   remark: string | undefined;
 };
 
+// SiteConfig 是管理端运行时站点配置（来自后端配置文件）。
+export type SiteConfig = {
+  // admin_base_url 是后台管理端访问地址
+  adminBaseUrl: string | undefined;
+  // public_base_url 是前端用户访问地址（官网、抽签、音频核对、机构登录等）
+  publicBaseUrl: string | undefined;
+};
+
+export type GetSiteConfigRequest = {
+};
+
 // SystemService 是客服与系统域契约，不带 HTTP 注解。
 export interface SystemService {
 }

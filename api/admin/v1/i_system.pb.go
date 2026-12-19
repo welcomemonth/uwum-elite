@@ -26,8 +26,9 @@ var File_admin_v1_i_system_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_system_proto_rawDesc = "" +
 	"\n" +
-	"\x17admin/v1/i_system.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x16system/v1/system.proto2\xc1\x05\n" +
-	"\rSystemService\x12Z\n" +
+	"\x17admin/v1/i_system.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x16system/v1/system.proto2\xa3\x06\n" +
+	"\rSystemService\x12`\n" +
+	"\rGetSiteConfig\x12\x1f.system.v1.GetSiteConfigRequest\x1a\x15.system.v1.SiteConfig\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/site-config\x12Z\n" +
 	"\n" +
 	"GetContent\x12\x1c.system.v1.GetContentRequest\x1a\x12.system.v1.Content\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/contents/{key}\x12c\n" +
 	"\rUpdateContent\x12\x1f.system.v1.UpdateContentRequest\x1a\x12.system.v1.Content\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\x1a\x12/v1/contents/{key}\x12`\n" +
@@ -39,35 +40,39 @@ const file_admin_v1_i_system_proto_rawDesc = "" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var file_admin_v1_i_system_proto_goTypes = []any{
-	(*v1.GetContentRequest)(nil),     // 0: system.v1.GetContentRequest
-	(*v1.UpdateContentRequest)(nil),  // 1: system.v1.UpdateContentRequest
-	(*v1.ListAdminLogsRequest)(nil),  // 2: system.v1.ListAdminLogsRequest
-	(*v1.ListCSTicketsRequest)(nil),  // 3: system.v1.ListCSTicketsRequest
-	(*v1.GetCSTicketRequest)(nil),    // 4: system.v1.GetCSTicketRequest
-	(*v1.CreateCSTicketRequest)(nil), // 5: system.v1.CreateCSTicketRequest
-	(*v1.UpdateCSTicketRequest)(nil), // 6: system.v1.UpdateCSTicketRequest
-	(*v1.Content)(nil),               // 7: system.v1.Content
-	(*v1.AdminLogSet)(nil),           // 8: system.v1.AdminLogSet
-	(*v1.CSTicketSet)(nil),           // 9: system.v1.CSTicketSet
-	(*v1.CSTicket)(nil),              // 10: system.v1.CSTicket
+	(*v1.GetSiteConfigRequest)(nil),  // 0: system.v1.GetSiteConfigRequest
+	(*v1.GetContentRequest)(nil),     // 1: system.v1.GetContentRequest
+	(*v1.UpdateContentRequest)(nil),  // 2: system.v1.UpdateContentRequest
+	(*v1.ListAdminLogsRequest)(nil),  // 3: system.v1.ListAdminLogsRequest
+	(*v1.ListCSTicketsRequest)(nil),  // 4: system.v1.ListCSTicketsRequest
+	(*v1.GetCSTicketRequest)(nil),    // 5: system.v1.GetCSTicketRequest
+	(*v1.CreateCSTicketRequest)(nil), // 6: system.v1.CreateCSTicketRequest
+	(*v1.UpdateCSTicketRequest)(nil), // 7: system.v1.UpdateCSTicketRequest
+	(*v1.SiteConfig)(nil),            // 8: system.v1.SiteConfig
+	(*v1.Content)(nil),               // 9: system.v1.Content
+	(*v1.AdminLogSet)(nil),           // 10: system.v1.AdminLogSet
+	(*v1.CSTicketSet)(nil),           // 11: system.v1.CSTicketSet
+	(*v1.CSTicket)(nil),              // 12: system.v1.CSTicket
 }
 var file_admin_v1_i_system_proto_depIdxs = []int32{
-	0,  // 0: admin.v1.SystemService.GetContent:input_type -> system.v1.GetContentRequest
-	1,  // 1: admin.v1.SystemService.UpdateContent:input_type -> system.v1.UpdateContentRequest
-	2,  // 2: admin.v1.SystemService.ListAdminLogs:input_type -> system.v1.ListAdminLogsRequest
-	3,  // 3: admin.v1.SystemService.ListCSTickets:input_type -> system.v1.ListCSTicketsRequest
-	4,  // 4: admin.v1.SystemService.GetCSTicket:input_type -> system.v1.GetCSTicketRequest
-	5,  // 5: admin.v1.SystemService.CreateCSTicket:input_type -> system.v1.CreateCSTicketRequest
-	6,  // 6: admin.v1.SystemService.UpdateCSTicket:input_type -> system.v1.UpdateCSTicketRequest
-	7,  // 7: admin.v1.SystemService.GetContent:output_type -> system.v1.Content
-	7,  // 8: admin.v1.SystemService.UpdateContent:output_type -> system.v1.Content
-	8,  // 9: admin.v1.SystemService.ListAdminLogs:output_type -> system.v1.AdminLogSet
-	9,  // 10: admin.v1.SystemService.ListCSTickets:output_type -> system.v1.CSTicketSet
-	10, // 11: admin.v1.SystemService.GetCSTicket:output_type -> system.v1.CSTicket
-	10, // 12: admin.v1.SystemService.CreateCSTicket:output_type -> system.v1.CSTicket
-	10, // 13: admin.v1.SystemService.UpdateCSTicket:output_type -> system.v1.CSTicket
-	7,  // [7:14] is the sub-list for method output_type
-	0,  // [0:7] is the sub-list for method input_type
+	0,  // 0: admin.v1.SystemService.GetSiteConfig:input_type -> system.v1.GetSiteConfigRequest
+	1,  // 1: admin.v1.SystemService.GetContent:input_type -> system.v1.GetContentRequest
+	2,  // 2: admin.v1.SystemService.UpdateContent:input_type -> system.v1.UpdateContentRequest
+	3,  // 3: admin.v1.SystemService.ListAdminLogs:input_type -> system.v1.ListAdminLogsRequest
+	4,  // 4: admin.v1.SystemService.ListCSTickets:input_type -> system.v1.ListCSTicketsRequest
+	5,  // 5: admin.v1.SystemService.GetCSTicket:input_type -> system.v1.GetCSTicketRequest
+	6,  // 6: admin.v1.SystemService.CreateCSTicket:input_type -> system.v1.CreateCSTicketRequest
+	7,  // 7: admin.v1.SystemService.UpdateCSTicket:input_type -> system.v1.UpdateCSTicketRequest
+	8,  // 8: admin.v1.SystemService.GetSiteConfig:output_type -> system.v1.SiteConfig
+	9,  // 9: admin.v1.SystemService.GetContent:output_type -> system.v1.Content
+	9,  // 10: admin.v1.SystemService.UpdateContent:output_type -> system.v1.Content
+	10, // 11: admin.v1.SystemService.ListAdminLogs:output_type -> system.v1.AdminLogSet
+	11, // 12: admin.v1.SystemService.ListCSTickets:output_type -> system.v1.CSTicketSet
+	12, // 13: admin.v1.SystemService.GetCSTicket:output_type -> system.v1.CSTicket
+	12, // 14: admin.v1.SystemService.CreateCSTicket:output_type -> system.v1.CSTicket
+	12, // 15: admin.v1.SystemService.UpdateCSTicket:output_type -> system.v1.CSTicket
+	8,  // [8:16] is the sub-list for method output_type
+	0,  // [0:8] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

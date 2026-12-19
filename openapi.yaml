@@ -4117,6 +4117,19 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ranking.v1.FinalQualification'
+    /v1/site-config:
+        get:
+            tags:
+                - SystemService
+            description: GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
+            operationId: SystemService_GetSiteConfig
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/system.v1.SiteConfig'
     /v1/users:
         get:
             tags:
@@ -7895,6 +7908,16 @@ components:
                     type: string
                 relatedRegistrationId:
                     type: string
+        system.v1.SiteConfig:
+            type: object
+            properties:
+                adminBaseUrl:
+                    type: string
+                    description: admin_base_url 是后台管理端访问地址
+                publicBaseUrl:
+                    type: string
+                    description: public_base_url 是前端用户访问地址（官网、抽签、音频核对、机构登录等）
+            description: SiteConfig 是管理端运行时站点配置（来自后端配置文件）。
         system.v1.UpdateCSTicketRequest:
             type: object
             properties:

@@ -877,6 +877,97 @@ func (x *UpdateCSTicketRequest) GetRemark() string {
 	return ""
 }
 
+// SiteConfig 是管理端运行时站点配置（来自后端配置文件）。
+type SiteConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// admin_base_url 是后台管理端访问地址
+	AdminBaseUrl string `protobuf:"bytes,1,opt,name=admin_base_url,json=adminBaseUrl,proto3" json:"admin_base_url,omitempty"`
+	// public_base_url 是前端用户访问地址（官网、抽签、音频核对、机构登录等）
+	PublicBaseUrl string `protobuf:"bytes,2,opt,name=public_base_url,json=publicBaseUrl,proto3" json:"public_base_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteConfig) Reset() {
+	*x = SiteConfig{}
+	mi := &file_system_v1_system_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteConfig) ProtoMessage() {}
+
+func (x *SiteConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_system_v1_system_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteConfig.ProtoReflect.Descriptor instead.
+func (*SiteConfig) Descriptor() ([]byte, []int) {
+	return file_system_v1_system_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *SiteConfig) GetAdminBaseUrl() string {
+	if x != nil {
+		return x.AdminBaseUrl
+	}
+	return ""
+}
+
+func (x *SiteConfig) GetPublicBaseUrl() string {
+	if x != nil {
+		return x.PublicBaseUrl
+	}
+	return ""
+}
+
+type GetSiteConfigRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSiteConfigRequest) Reset() {
+	*x = GetSiteConfigRequest{}
+	mi := &file_system_v1_system_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSiteConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSiteConfigRequest) ProtoMessage() {}
+
+func (x *GetSiteConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_system_v1_system_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSiteConfigRequest.ProtoReflect.Descriptor instead.
+func (*GetSiteConfigRequest) Descriptor() ([]byte, []int) {
+	return file_system_v1_system_proto_rawDescGZIP(), []int{13}
+}
+
 var File_system_v1_system_proto protoreflect.FileDescriptor
 
 const file_system_v1_system_proto_rawDesc = "" +
@@ -956,8 +1047,14 @@ const file_system_v1_system_proto_rawDesc = "" +
 	"\x15UpdateCSTicketRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x16\n" +
-	"\x06remark\x18\x03 \x01(\tR\x06remark2\x8c\x04\n" +
-	"\rSystemService\x12@\n" +
+	"\x06remark\x18\x03 \x01(\tR\x06remark\"Z\n" +
+	"\n" +
+	"SiteConfig\x12$\n" +
+	"\x0eadmin_base_url\x18\x01 \x01(\tR\fadminBaseUrl\x12&\n" +
+	"\x0fpublic_base_url\x18\x02 \x01(\tR\rpublicBaseUrl\"\x16\n" +
+	"\x14GetSiteConfigRequest2\xd7\x04\n" +
+	"\rSystemService\x12I\n" +
+	"\rGetSiteConfig\x12\x1f.system.v1.GetSiteConfigRequest\x1a\x15.system.v1.SiteConfig\"\x00\x12@\n" +
 	"\n" +
 	"GetContent\x12\x1c.system.v1.GetContentRequest\x1a\x12.system.v1.Content\"\x00\x12F\n" +
 	"\rUpdateContent\x12\x1f.system.v1.UpdateContentRequest\x1a\x12.system.v1.Content\"\x00\x12J\n" +
@@ -980,7 +1077,7 @@ func file_system_v1_system_proto_rawDescGZIP() []byte {
 	return file_system_v1_system_proto_rawDescData
 }
 
-var file_system_v1_system_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_system_v1_system_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_system_v1_system_proto_goTypes = []any{
 	(*Content)(nil),               // 0: system.v1.Content
 	(*GetContentRequest)(nil),     // 1: system.v1.GetContentRequest
@@ -994,32 +1091,36 @@ var file_system_v1_system_proto_goTypes = []any{
 	(*GetCSTicketRequest)(nil),    // 9: system.v1.GetCSTicketRequest
 	(*CreateCSTicketRequest)(nil), // 10: system.v1.CreateCSTicketRequest
 	(*UpdateCSTicketRequest)(nil), // 11: system.v1.UpdateCSTicketRequest
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(*SiteConfig)(nil),            // 12: system.v1.SiteConfig
+	(*GetSiteConfigRequest)(nil),  // 13: system.v1.GetSiteConfigRequest
+	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
 }
 var file_system_v1_system_proto_depIdxs = []int32{
-	12, // 0: system.v1.Content.created_at:type_name -> google.protobuf.Timestamp
-	12, // 1: system.v1.Content.updated_at:type_name -> google.protobuf.Timestamp
-	12, // 2: system.v1.AdminLog.created_at:type_name -> google.protobuf.Timestamp
+	14, // 0: system.v1.Content.created_at:type_name -> google.protobuf.Timestamp
+	14, // 1: system.v1.Content.updated_at:type_name -> google.protobuf.Timestamp
+	14, // 2: system.v1.AdminLog.created_at:type_name -> google.protobuf.Timestamp
 	3,  // 3: system.v1.AdminLogSet.logs:type_name -> system.v1.AdminLog
-	12, // 4: system.v1.CSTicket.created_at:type_name -> google.protobuf.Timestamp
-	12, // 5: system.v1.CSTicket.updated_at:type_name -> google.protobuf.Timestamp
+	14, // 4: system.v1.CSTicket.created_at:type_name -> google.protobuf.Timestamp
+	14, // 5: system.v1.CSTicket.updated_at:type_name -> google.protobuf.Timestamp
 	6,  // 6: system.v1.CSTicketSet.tickets:type_name -> system.v1.CSTicket
-	1,  // 7: system.v1.SystemService.GetContent:input_type -> system.v1.GetContentRequest
-	2,  // 8: system.v1.SystemService.UpdateContent:input_type -> system.v1.UpdateContentRequest
-	5,  // 9: system.v1.SystemService.ListAdminLogs:input_type -> system.v1.ListAdminLogsRequest
-	8,  // 10: system.v1.SystemService.ListCSTickets:input_type -> system.v1.ListCSTicketsRequest
-	9,  // 11: system.v1.SystemService.GetCSTicket:input_type -> system.v1.GetCSTicketRequest
-	10, // 12: system.v1.SystemService.CreateCSTicket:input_type -> system.v1.CreateCSTicketRequest
-	11, // 13: system.v1.SystemService.UpdateCSTicket:input_type -> system.v1.UpdateCSTicketRequest
-	0,  // 14: system.v1.SystemService.GetContent:output_type -> system.v1.Content
-	0,  // 15: system.v1.SystemService.UpdateContent:output_type -> system.v1.Content
-	4,  // 16: system.v1.SystemService.ListAdminLogs:output_type -> system.v1.AdminLogSet
-	7,  // 17: system.v1.SystemService.ListCSTickets:output_type -> system.v1.CSTicketSet
-	6,  // 18: system.v1.SystemService.GetCSTicket:output_type -> system.v1.CSTicket
-	6,  // 19: system.v1.SystemService.CreateCSTicket:output_type -> system.v1.CSTicket
-	6,  // 20: system.v1.SystemService.UpdateCSTicket:output_type -> system.v1.CSTicket
-	14, // [14:21] is the sub-list for method output_type
-	7,  // [7:14] is the sub-list for method input_type
+	13, // 7: system.v1.SystemService.GetSiteConfig:input_type -> system.v1.GetSiteConfigRequest
+	1,  // 8: system.v1.SystemService.GetContent:input_type -> system.v1.GetContentRequest
+	2,  // 9: system.v1.SystemService.UpdateContent:input_type -> system.v1.UpdateContentRequest
+	5,  // 10: system.v1.SystemService.ListAdminLogs:input_type -> system.v1.ListAdminLogsRequest
+	8,  // 11: system.v1.SystemService.ListCSTickets:input_type -> system.v1.ListCSTicketsRequest
+	9,  // 12: system.v1.SystemService.GetCSTicket:input_type -> system.v1.GetCSTicketRequest
+	10, // 13: system.v1.SystemService.CreateCSTicket:input_type -> system.v1.CreateCSTicketRequest
+	11, // 14: system.v1.SystemService.UpdateCSTicket:input_type -> system.v1.UpdateCSTicketRequest
+	12, // 15: system.v1.SystemService.GetSiteConfig:output_type -> system.v1.SiteConfig
+	0,  // 16: system.v1.SystemService.GetContent:output_type -> system.v1.Content
+	0,  // 17: system.v1.SystemService.UpdateContent:output_type -> system.v1.Content
+	4,  // 18: system.v1.SystemService.ListAdminLogs:output_type -> system.v1.AdminLogSet
+	7,  // 19: system.v1.SystemService.ListCSTickets:output_type -> system.v1.CSTicketSet
+	6,  // 20: system.v1.SystemService.GetCSTicket:output_type -> system.v1.CSTicket
+	6,  // 21: system.v1.SystemService.CreateCSTicket:output_type -> system.v1.CSTicket
+	6,  // 22: system.v1.SystemService.UpdateCSTicket:output_type -> system.v1.CSTicket
+	15, // [15:23] is the sub-list for method output_type
+	7,  // [7:15] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
 	7,  // [7:7] is the sub-list for extension extendee
 	0,  // [0:7] is the sub-list for field type_name
@@ -1036,7 +1137,7 @@ func file_system_v1_system_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_system_v1_system_proto_rawDesc), len(file_system_v1_system_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

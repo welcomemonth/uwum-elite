@@ -1,3 +1,5 @@
+import { appConfig } from '../config'
+
 /** 复制文本到剪贴板，兼容非安全上下文。 */
 export async function copyText(text: string): Promise<boolean> {
   try {
@@ -23,12 +25,12 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** 生成免登录 H5 完整访问地址（按链接类型区分路径）。 */
-export function h5Url(kind: string | undefined, token: string | undefined, fallbackPath?: string) {
+/**
+ * 生成前端用户访问地址：抽签页 /lottery/{token}、音频核对页 /audio-review/{token}。
+ * 统一使用前端域名，不随管理端当前页面域名变化。
+ */
+export function h5Url(kind: string | undefined, token: string | undefined) {
   if (!token) return ''
-  if (fallbackPath) {
-    return `${window.location.origin}${fallbackPath.startsWith('/') ? fallbackPath : `/${fallbackPath}`}`
-  }
-  const path = kind === 'audio_review' ? `/h5/audio-review/${token}` : `/h5/lottery/${token}`
-  return `${window.location.origin}${path}`
+  const path = kind === 'audio_review' ? `/audio-review/${token}` : `/lottery/${token}`
+  return `${appConfig.frontendUrl}${path}`
 }

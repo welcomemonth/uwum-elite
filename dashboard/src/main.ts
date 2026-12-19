@@ -5,11 +5,16 @@ import 'ant-design-vue/dist/reset.css'
 import './style.css'
 import App from './App.vue'
 import { router } from './router'
-import i18n from './i18n'
+import { loadSiteConfig } from './config'
 
-createApp(App)
-  .use(createPinia())
-  .use(router)
-  .use(i18n)
-  .use(Antd)
-  .mount('#app')
+async function bootstrap() {
+  // 启动时读取后端配置的站点域名，供页面生成用户端链接
+  await loadSiteConfig()
+  createApp(App)
+    .use(createPinia())
+    .use(router)
+    .use(Antd)
+    .mount('#app')
+}
+
+bootstrap()

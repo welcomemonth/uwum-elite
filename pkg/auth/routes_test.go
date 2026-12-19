@@ -34,6 +34,8 @@ func TestRouteClassification(t *testing.T) {
 		{http.MethodGet, "/v1/contents/a/b", false},
 		{http.MethodGet, "/v1/config", true},
 		{http.MethodPost, "/v1/config", false},
+		{http.MethodGet, "/v1/site-config", true},
+		{http.MethodPost, "/v1/site-config", false},
 		{http.MethodGet, "/v1/miniapp/events", true},
 		{http.MethodGet, "/v1/miniapp/events/01920000-0000-7000-8000-000000000001", true},
 		{http.MethodPost, "/v1/miniapp/events", false},
@@ -82,7 +84,7 @@ func TestMiddlewarePublicGETOnly(t *testing.T) {
 	// 公开 GET 接口免登录
 	for _, path := range []string{
 		"/v1/ranking", "/v1/institution/ranking", "/v1/dancers/entry-1",
-		"/v1/contents/announcement", "/v1/config",
+		"/v1/contents/announcement", "/v1/config", "/v1/site-config",
 		"/v1/miniapp/events", "/v1/miniapp/events/01920000-0000-7000-8000-000000000001",
 	} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)

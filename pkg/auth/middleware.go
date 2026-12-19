@@ -129,7 +129,7 @@ func IsPublicRoute(method, path string) bool {
 		return true
 	}
 	switch path {
-	case "/v1/ranking", "/v1/institution/ranking", "/v1/config", "/v1/miniapp/events":
+	case "/v1/ranking", "/v1/institution/ranking", "/v1/config", "/v1/site-config", "/v1/miniapp/events":
 		return true
 	}
 	return singleSegment(path, "/v1/dancers/") ||

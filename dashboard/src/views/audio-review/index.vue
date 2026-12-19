@@ -71,7 +71,7 @@ const columns = [
 function sessionLinkUrl(session?: audioreviewv1_AudioReviewSession) {
   const token = session?.link?.token
   if (!token) return ''
-  return h5Url('audio_review', token, session?.link?.h5Path)
+  return h5Url('audio_review', token)
 }
 
 async function copyLink(session?: audioreviewv1_AudioReviewSession) {

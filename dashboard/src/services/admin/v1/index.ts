@@ -6080,6 +6080,8 @@ export type seasonv1_ArchiveSeasonRequest = {
 
 // SystemService 是内容配置、操作日志与客服工单的 BFF，只声明 HTTP 绑定。
 export interface SystemService {
+  // GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
+  GetSiteConfig(request: systemv1_GetSiteConfigRequest): Promise<systemv1_SiteConfig>;
   // GetContent 是公开内容读取（GET 免登录）。
   GetContent(request: systemv1_GetContentRequest): Promise<systemv1_Content>;
   UpdateContent(request: systemv1_UpdateContentRequest): Promise<systemv1_Content>;
@@ -6094,6 +6096,23 @@ export function createSystemServiceClient(
   handler: RequestHandler
 ): SystemService {
   return {
+    GetSiteConfig(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/site-config`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "SystemService",
+        method: "GetSiteConfig",
+      }) as Promise<systemv1_SiteConfig>;
+    },
     GetContent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
       if (!request.key) {
         throw new Error("missing required field request.key");
@@ -6257,6 +6276,17 @@ export function createSystemServiceClient(
     },
   };
 }
+export type systemv1_GetSiteConfigRequest = {
+};
+
+// SiteConfig 是管理端运行时站点配置（来自后端配置文件）。
+export type systemv1_SiteConfig = {
+  // admin_base_url 是后台管理端访问地址
+  adminBaseUrl: string | undefined;
+  // public_base_url 是前端用户访问地址（官网、抽签、音频核对、机构登录等）
+  publicBaseUrl: string | undefined;
+};
+
 export type systemv1_GetContentRequest = {
   key: string | undefined;
 };
