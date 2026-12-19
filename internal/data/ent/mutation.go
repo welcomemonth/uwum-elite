@@ -21,6 +21,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/predicate"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
@@ -43,6 +44,7 @@ const (
 	TypeOrderItem    = "OrderItem"
 	TypePayment      = "Payment"
 	TypePlayer       = "Player"
+	TypeRefundTicket = "RefundTicket"
 	TypeRegistration = "Registration"
 	TypeSeason       = "Season"
 	TypeWaitlist     = "Waitlist"
@@ -8237,6 +8239,1066 @@ func (m *PlayerMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *PlayerMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Player edge %s", name)
+}
+
+// RefundTicketMutation represents an operation that mutates the RefundTicket nodes in the graph.
+type RefundTicketMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uuid.UUID
+	created_at          *time.Time
+	updated_at          *time.Time
+	ticket_no           *string
+	order_id            *uuid.UUID
+	reason              *string
+	applicant           *string
+	amount              *int64
+	addamount           *int64
+	status              *string
+	handler_id          *uuid.UUID
+	reject_reason       *string
+	handled_at          *time.Time
+	created_by_admin_id *uuid.UUID
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*RefundTicket, error)
+	predicates          []predicate.RefundTicket
+}
+
+var _ ent.Mutation = (*RefundTicketMutation)(nil)
+
+// refundticketOption allows management of the mutation configuration using functional options.
+type refundticketOption func(*RefundTicketMutation)
+
+// newRefundTicketMutation creates new mutation for the RefundTicket entity.
+func newRefundTicketMutation(c config, op Op, opts ...refundticketOption) *RefundTicketMutation {
+	m := &RefundTicketMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeRefundTicket,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withRefundTicketID sets the ID field of the mutation.
+func withRefundTicketID(id uuid.UUID) refundticketOption {
+	return func(m *RefundTicketMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *RefundTicket
+		)
+		m.oldValue = func(ctx context.Context) (*RefundTicket, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().RefundTicket.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withRefundTicket sets the old RefundTicket of the mutation.
+func withRefundTicket(node *RefundTicket) refundticketOption {
+	return func(m *RefundTicketMutation) {
+		m.oldValue = func(context.Context) (*RefundTicket, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m RefundTicketMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m RefundTicketMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of RefundTicket entities.
+func (m *RefundTicketMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *RefundTicketMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *RefundTicketMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().RefundTicket.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *RefundTicketMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *RefundTicketMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *RefundTicketMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *RefundTicketMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *RefundTicketMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *RefundTicketMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetTicketNo sets the "ticket_no" field.
+func (m *RefundTicketMutation) SetTicketNo(s string) {
+	m.ticket_no = &s
+}
+
+// TicketNo returns the value of the "ticket_no" field in the mutation.
+func (m *RefundTicketMutation) TicketNo() (r string, exists bool) {
+	v := m.ticket_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTicketNo returns the old "ticket_no" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldTicketNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTicketNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTicketNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTicketNo: %w", err)
+	}
+	return oldValue.TicketNo, nil
+}
+
+// ResetTicketNo resets all changes to the "ticket_no" field.
+func (m *RefundTicketMutation) ResetTicketNo() {
+	m.ticket_no = nil
+}
+
+// SetOrderID sets the "order_id" field.
+func (m *RefundTicketMutation) SetOrderID(u uuid.UUID) {
+	m.order_id = &u
+}
+
+// OrderID returns the value of the "order_id" field in the mutation.
+func (m *RefundTicketMutation) OrderID() (r uuid.UUID, exists bool) {
+	v := m.order_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderID returns the old "order_id" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldOrderID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
+	}
+	return oldValue.OrderID, nil
+}
+
+// ResetOrderID resets all changes to the "order_id" field.
+func (m *RefundTicketMutation) ResetOrderID() {
+	m.order_id = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *RefundTicketMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *RefundTicketMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *RefundTicketMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetApplicant sets the "applicant" field.
+func (m *RefundTicketMutation) SetApplicant(s string) {
+	m.applicant = &s
+}
+
+// Applicant returns the value of the "applicant" field in the mutation.
+func (m *RefundTicketMutation) Applicant() (r string, exists bool) {
+	v := m.applicant
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApplicant returns the old "applicant" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldApplicant(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApplicant is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApplicant requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApplicant: %w", err)
+	}
+	return oldValue.Applicant, nil
+}
+
+// ClearApplicant clears the value of the "applicant" field.
+func (m *RefundTicketMutation) ClearApplicant() {
+	m.applicant = nil
+	m.clearedFields[refundticket.FieldApplicant] = struct{}{}
+}
+
+// ApplicantCleared returns if the "applicant" field was cleared in this mutation.
+func (m *RefundTicketMutation) ApplicantCleared() bool {
+	_, ok := m.clearedFields[refundticket.FieldApplicant]
+	return ok
+}
+
+// ResetApplicant resets all changes to the "applicant" field.
+func (m *RefundTicketMutation) ResetApplicant() {
+	m.applicant = nil
+	delete(m.clearedFields, refundticket.FieldApplicant)
+}
+
+// SetAmount sets the "amount" field.
+func (m *RefundTicketMutation) SetAmount(i int64) {
+	m.amount = &i
+	m.addamount = nil
+}
+
+// Amount returns the value of the "amount" field in the mutation.
+func (m *RefundTicketMutation) Amount() (r int64, exists bool) {
+	v := m.amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAmount returns the old "amount" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
+	}
+	return oldValue.Amount, nil
+}
+
+// AddAmount adds i to the "amount" field.
+func (m *RefundTicketMutation) AddAmount(i int64) {
+	if m.addamount != nil {
+		*m.addamount += i
+	} else {
+		m.addamount = &i
+	}
+}
+
+// AddedAmount returns the value that was added to the "amount" field in this mutation.
+func (m *RefundTicketMutation) AddedAmount() (r int64, exists bool) {
+	v := m.addamount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAmount resets all changes to the "amount" field.
+func (m *RefundTicketMutation) ResetAmount() {
+	m.amount = nil
+	m.addamount = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *RefundTicketMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *RefundTicketMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *RefundTicketMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetHandlerID sets the "handler_id" field.
+func (m *RefundTicketMutation) SetHandlerID(u uuid.UUID) {
+	m.handler_id = &u
+}
+
+// HandlerID returns the value of the "handler_id" field in the mutation.
+func (m *RefundTicketMutation) HandlerID() (r uuid.UUID, exists bool) {
+	v := m.handler_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHandlerID returns the old "handler_id" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldHandlerID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHandlerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHandlerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHandlerID: %w", err)
+	}
+	return oldValue.HandlerID, nil
+}
+
+// ClearHandlerID clears the value of the "handler_id" field.
+func (m *RefundTicketMutation) ClearHandlerID() {
+	m.handler_id = nil
+	m.clearedFields[refundticket.FieldHandlerID] = struct{}{}
+}
+
+// HandlerIDCleared returns if the "handler_id" field was cleared in this mutation.
+func (m *RefundTicketMutation) HandlerIDCleared() bool {
+	_, ok := m.clearedFields[refundticket.FieldHandlerID]
+	return ok
+}
+
+// ResetHandlerID resets all changes to the "handler_id" field.
+func (m *RefundTicketMutation) ResetHandlerID() {
+	m.handler_id = nil
+	delete(m.clearedFields, refundticket.FieldHandlerID)
+}
+
+// SetRejectReason sets the "reject_reason" field.
+func (m *RefundTicketMutation) SetRejectReason(s string) {
+	m.reject_reason = &s
+}
+
+// RejectReason returns the value of the "reject_reason" field in the mutation.
+func (m *RefundTicketMutation) RejectReason() (r string, exists bool) {
+	v := m.reject_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRejectReason returns the old "reject_reason" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldRejectReason(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRejectReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRejectReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRejectReason: %w", err)
+	}
+	return oldValue.RejectReason, nil
+}
+
+// ClearRejectReason clears the value of the "reject_reason" field.
+func (m *RefundTicketMutation) ClearRejectReason() {
+	m.reject_reason = nil
+	m.clearedFields[refundticket.FieldRejectReason] = struct{}{}
+}
+
+// RejectReasonCleared returns if the "reject_reason" field was cleared in this mutation.
+func (m *RefundTicketMutation) RejectReasonCleared() bool {
+	_, ok := m.clearedFields[refundticket.FieldRejectReason]
+	return ok
+}
+
+// ResetRejectReason resets all changes to the "reject_reason" field.
+func (m *RefundTicketMutation) ResetRejectReason() {
+	m.reject_reason = nil
+	delete(m.clearedFields, refundticket.FieldRejectReason)
+}
+
+// SetHandledAt sets the "handled_at" field.
+func (m *RefundTicketMutation) SetHandledAt(t time.Time) {
+	m.handled_at = &t
+}
+
+// HandledAt returns the value of the "handled_at" field in the mutation.
+func (m *RefundTicketMutation) HandledAt() (r time.Time, exists bool) {
+	v := m.handled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHandledAt returns the old "handled_at" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldHandledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHandledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHandledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHandledAt: %w", err)
+	}
+	return oldValue.HandledAt, nil
+}
+
+// ClearHandledAt clears the value of the "handled_at" field.
+func (m *RefundTicketMutation) ClearHandledAt() {
+	m.handled_at = nil
+	m.clearedFields[refundticket.FieldHandledAt] = struct{}{}
+}
+
+// HandledAtCleared returns if the "handled_at" field was cleared in this mutation.
+func (m *RefundTicketMutation) HandledAtCleared() bool {
+	_, ok := m.clearedFields[refundticket.FieldHandledAt]
+	return ok
+}
+
+// ResetHandledAt resets all changes to the "handled_at" field.
+func (m *RefundTicketMutation) ResetHandledAt() {
+	m.handled_at = nil
+	delete(m.clearedFields, refundticket.FieldHandledAt)
+}
+
+// SetCreatedByAdminID sets the "created_by_admin_id" field.
+func (m *RefundTicketMutation) SetCreatedByAdminID(u uuid.UUID) {
+	m.created_by_admin_id = &u
+}
+
+// CreatedByAdminID returns the value of the "created_by_admin_id" field in the mutation.
+func (m *RefundTicketMutation) CreatedByAdminID() (r uuid.UUID, exists bool) {
+	v := m.created_by_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedByAdminID returns the old "created_by_admin_id" field's value of the RefundTicket entity.
+// If the RefundTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RefundTicketMutation) OldCreatedByAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedByAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedByAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedByAdminID: %w", err)
+	}
+	return oldValue.CreatedByAdminID, nil
+}
+
+// ClearCreatedByAdminID clears the value of the "created_by_admin_id" field.
+func (m *RefundTicketMutation) ClearCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	m.clearedFields[refundticket.FieldCreatedByAdminID] = struct{}{}
+}
+
+// CreatedByAdminIDCleared returns if the "created_by_admin_id" field was cleared in this mutation.
+func (m *RefundTicketMutation) CreatedByAdminIDCleared() bool {
+	_, ok := m.clearedFields[refundticket.FieldCreatedByAdminID]
+	return ok
+}
+
+// ResetCreatedByAdminID resets all changes to the "created_by_admin_id" field.
+func (m *RefundTicketMutation) ResetCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	delete(m.clearedFields, refundticket.FieldCreatedByAdminID)
+}
+
+// Where appends a list predicates to the RefundTicketMutation builder.
+func (m *RefundTicketMutation) Where(ps ...predicate.RefundTicket) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the RefundTicketMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *RefundTicketMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.RefundTicket, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *RefundTicketMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *RefundTicketMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (RefundTicket).
+func (m *RefundTicketMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *RefundTicketMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, refundticket.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, refundticket.FieldUpdatedAt)
+	}
+	if m.ticket_no != nil {
+		fields = append(fields, refundticket.FieldTicketNo)
+	}
+	if m.order_id != nil {
+		fields = append(fields, refundticket.FieldOrderID)
+	}
+	if m.reason != nil {
+		fields = append(fields, refundticket.FieldReason)
+	}
+	if m.applicant != nil {
+		fields = append(fields, refundticket.FieldApplicant)
+	}
+	if m.amount != nil {
+		fields = append(fields, refundticket.FieldAmount)
+	}
+	if m.status != nil {
+		fields = append(fields, refundticket.FieldStatus)
+	}
+	if m.handler_id != nil {
+		fields = append(fields, refundticket.FieldHandlerID)
+	}
+	if m.reject_reason != nil {
+		fields = append(fields, refundticket.FieldRejectReason)
+	}
+	if m.handled_at != nil {
+		fields = append(fields, refundticket.FieldHandledAt)
+	}
+	if m.created_by_admin_id != nil {
+		fields = append(fields, refundticket.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *RefundTicketMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case refundticket.FieldCreatedAt:
+		return m.CreatedAt()
+	case refundticket.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case refundticket.FieldTicketNo:
+		return m.TicketNo()
+	case refundticket.FieldOrderID:
+		return m.OrderID()
+	case refundticket.FieldReason:
+		return m.Reason()
+	case refundticket.FieldApplicant:
+		return m.Applicant()
+	case refundticket.FieldAmount:
+		return m.Amount()
+	case refundticket.FieldStatus:
+		return m.Status()
+	case refundticket.FieldHandlerID:
+		return m.HandlerID()
+	case refundticket.FieldRejectReason:
+		return m.RejectReason()
+	case refundticket.FieldHandledAt:
+		return m.HandledAt()
+	case refundticket.FieldCreatedByAdminID:
+		return m.CreatedByAdminID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *RefundTicketMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case refundticket.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case refundticket.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case refundticket.FieldTicketNo:
+		return m.OldTicketNo(ctx)
+	case refundticket.FieldOrderID:
+		return m.OldOrderID(ctx)
+	case refundticket.FieldReason:
+		return m.OldReason(ctx)
+	case refundticket.FieldApplicant:
+		return m.OldApplicant(ctx)
+	case refundticket.FieldAmount:
+		return m.OldAmount(ctx)
+	case refundticket.FieldStatus:
+		return m.OldStatus(ctx)
+	case refundticket.FieldHandlerID:
+		return m.OldHandlerID(ctx)
+	case refundticket.FieldRejectReason:
+		return m.OldRejectReason(ctx)
+	case refundticket.FieldHandledAt:
+		return m.OldHandledAt(ctx)
+	case refundticket.FieldCreatedByAdminID:
+		return m.OldCreatedByAdminID(ctx)
+	}
+	return nil, fmt.Errorf("unknown RefundTicket field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RefundTicketMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case refundticket.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case refundticket.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case refundticket.FieldTicketNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTicketNo(v)
+		return nil
+	case refundticket.FieldOrderID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderID(v)
+		return nil
+	case refundticket.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case refundticket.FieldApplicant:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApplicant(v)
+		return nil
+	case refundticket.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAmount(v)
+		return nil
+	case refundticket.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case refundticket.FieldHandlerID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHandlerID(v)
+		return nil
+	case refundticket.FieldRejectReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRejectReason(v)
+		return nil
+	case refundticket.FieldHandledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHandledAt(v)
+		return nil
+	case refundticket.FieldCreatedByAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedByAdminID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RefundTicket field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *RefundTicketMutation) AddedFields() []string {
+	var fields []string
+	if m.addamount != nil {
+		fields = append(fields, refundticket.FieldAmount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *RefundTicketMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case refundticket.FieldAmount:
+		return m.AddedAmount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RefundTicketMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case refundticket.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAmount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RefundTicket numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *RefundTicketMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(refundticket.FieldApplicant) {
+		fields = append(fields, refundticket.FieldApplicant)
+	}
+	if m.FieldCleared(refundticket.FieldHandlerID) {
+		fields = append(fields, refundticket.FieldHandlerID)
+	}
+	if m.FieldCleared(refundticket.FieldRejectReason) {
+		fields = append(fields, refundticket.FieldRejectReason)
+	}
+	if m.FieldCleared(refundticket.FieldHandledAt) {
+		fields = append(fields, refundticket.FieldHandledAt)
+	}
+	if m.FieldCleared(refundticket.FieldCreatedByAdminID) {
+		fields = append(fields, refundticket.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *RefundTicketMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *RefundTicketMutation) ClearField(name string) error {
+	switch name {
+	case refundticket.FieldApplicant:
+		m.ClearApplicant()
+		return nil
+	case refundticket.FieldHandlerID:
+		m.ClearHandlerID()
+		return nil
+	case refundticket.FieldRejectReason:
+		m.ClearRejectReason()
+		return nil
+	case refundticket.FieldHandledAt:
+		m.ClearHandledAt()
+		return nil
+	case refundticket.FieldCreatedByAdminID:
+		m.ClearCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown RefundTicket nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *RefundTicketMutation) ResetField(name string) error {
+	switch name {
+	case refundticket.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case refundticket.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case refundticket.FieldTicketNo:
+		m.ResetTicketNo()
+		return nil
+	case refundticket.FieldOrderID:
+		m.ResetOrderID()
+		return nil
+	case refundticket.FieldReason:
+		m.ResetReason()
+		return nil
+	case refundticket.FieldApplicant:
+		m.ResetApplicant()
+		return nil
+	case refundticket.FieldAmount:
+		m.ResetAmount()
+		return nil
+	case refundticket.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case refundticket.FieldHandlerID:
+		m.ResetHandlerID()
+		return nil
+	case refundticket.FieldRejectReason:
+		m.ResetRejectReason()
+		return nil
+	case refundticket.FieldHandledAt:
+		m.ResetHandledAt()
+		return nil
+	case refundticket.FieldCreatedByAdminID:
+		m.ResetCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown RefundTicket field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *RefundTicketMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *RefundTicketMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *RefundTicketMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *RefundTicketMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *RefundTicketMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *RefundTicketMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *RefundTicketMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown RefundTicket unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *RefundTicketMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown RefundTicket edge %s", name)
 }
 
 // RegistrationMutation represents an operation that mutates the Registration nodes in the graph.

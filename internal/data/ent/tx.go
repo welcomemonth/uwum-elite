@@ -30,6 +30,8 @@ type Tx struct {
 	Payment *PaymentClient
 	// Player is the client for interacting with the Player builders.
 	Player *PlayerClient
+	// RefundTicket is the client for interacting with the RefundTicket builders.
+	RefundTicket *RefundTicketClient
 	// Registration is the client for interacting with the Registration builders.
 	Registration *RegistrationClient
 	// Season is the client for interacting with the Season builders.
@@ -175,6 +177,7 @@ func (tx *Tx) init() {
 	tx.OrderItem = NewOrderItemClient(tx.config)
 	tx.Payment = NewPaymentClient(tx.config)
 	tx.Player = NewPlayerClient(tx.config)
+	tx.RefundTicket = NewRefundTicketClient(tx.config)
 	tx.Registration = NewRegistrationClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)
 	tx.Waitlist = NewWaitlistClient(tx.config)

@@ -14,6 +14,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
@@ -396,6 +397,45 @@ func init() {
 	playerDescID := playerMixinFields0[0].Descriptor()
 	// player.DefaultID holds the default value on creation for the id field.
 	player.DefaultID = playerDescID.Default.(func() uuid.UUID)
+	refundticketMixin := schema.RefundTicket{}.Mixin()
+	refundticketMixinFields0 := refundticketMixin[0].Fields()
+	_ = refundticketMixinFields0
+	refundticketMixinFields1 := refundticketMixin[1].Fields()
+	_ = refundticketMixinFields1
+	refundticketFields := schema.RefundTicket{}.Fields()
+	_ = refundticketFields
+	// refundticketDescCreatedAt is the schema descriptor for created_at field.
+	refundticketDescCreatedAt := refundticketMixinFields1[0].Descriptor()
+	// refundticket.DefaultCreatedAt holds the default value on creation for the created_at field.
+	refundticket.DefaultCreatedAt = refundticketDescCreatedAt.Default.(func() time.Time)
+	// refundticketDescUpdatedAt is the schema descriptor for updated_at field.
+	refundticketDescUpdatedAt := refundticketMixinFields1[1].Descriptor()
+	// refundticket.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	refundticket.DefaultUpdatedAt = refundticketDescUpdatedAt.Default.(func() time.Time)
+	// refundticket.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	refundticket.UpdateDefaultUpdatedAt = refundticketDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// refundticketDescTicketNo is the schema descriptor for ticket_no field.
+	refundticketDescTicketNo := refundticketFields[0].Descriptor()
+	// refundticket.TicketNoValidator is a validator for the "ticket_no" field. It is called by the builders before save.
+	refundticket.TicketNoValidator = refundticketDescTicketNo.Validators[0].(func(string) error)
+	// refundticketDescReason is the schema descriptor for reason field.
+	refundticketDescReason := refundticketFields[2].Descriptor()
+	// refundticket.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	refundticket.ReasonValidator = refundticketDescReason.Validators[0].(func(string) error)
+	// refundticketDescAmount is the schema descriptor for amount field.
+	refundticketDescAmount := refundticketFields[4].Descriptor()
+	// refundticket.AmountValidator is a validator for the "amount" field. It is called by the builders before save.
+	refundticket.AmountValidator = refundticketDescAmount.Validators[0].(func(int64) error)
+	// refundticketDescStatus is the schema descriptor for status field.
+	refundticketDescStatus := refundticketFields[5].Descriptor()
+	// refundticket.DefaultStatus holds the default value on creation for the status field.
+	refundticket.DefaultStatus = refundticketDescStatus.Default.(string)
+	// refundticket.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	refundticket.StatusValidator = refundticketDescStatus.Validators[0].(func(string) error)
+	// refundticketDescID is the schema descriptor for id field.
+	refundticketDescID := refundticketMixinFields0[0].Descriptor()
+	// refundticket.DefaultID holds the default value on creation for the id field.
+	refundticket.DefaultID = refundticketDescID.Default.(func() uuid.UUID)
 	registrationMixin := schema.Registration{}.Mixin()
 	registrationMixinFields0 := registrationMixin[0].Fields()
 	_ = registrationMixinFields0

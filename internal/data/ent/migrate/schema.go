@@ -337,6 +337,50 @@ var (
 			},
 		},
 	}
+	// RefundTicketsColumns holds the columns for the "refund_tickets" table.
+	RefundTicketsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "ticket_no", Type: field.TypeString},
+		{Name: "order_id", Type: field.TypeUUID},
+		{Name: "reason", Type: field.TypeString},
+		{Name: "applicant", Type: field.TypeString, Nullable: true},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "handler_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "reject_reason", Type: field.TypeString, Nullable: true},
+		{Name: "handled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// RefundTicketsTable holds the schema information for the "refund_tickets" table.
+	RefundTicketsTable = &schema.Table{
+		Name:       "refund_tickets",
+		Columns:    RefundTicketsColumns,
+		PrimaryKey: []*schema.Column{RefundTicketsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "refundticket_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{RefundTicketsColumns[2]},
+			},
+			{
+				Name:    "uq_refund_tickets_ticket_no",
+				Unique:  true,
+				Columns: []*schema.Column{RefundTicketsColumns[3]},
+			},
+			{
+				Name:    "idx_refund_tickets_order",
+				Unique:  false,
+				Columns: []*schema.Column{RefundTicketsColumns[4]},
+			},
+			{
+				Name:    "idx_refund_tickets_status",
+				Unique:  false,
+				Columns: []*schema.Column{RefundTicketsColumns[8]},
+			},
+		},
+	}
 	// RegistrationsColumns holds the columns for the "registrations" table.
 	RegistrationsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -499,6 +543,7 @@ var (
 		OrderItemsTable,
 		PaymentsTable,
 		PlayersTable,
+		RefundTicketsTable,
 		RegistrationsTable,
 		SeasonsTable,
 		WaitlistsTable,
@@ -536,6 +581,12 @@ func init() {
 		Table: "payments",
 	}
 	PaymentsTable.Annotation.Checks = map[string]string{
+		"amount_non_negative": "amount >= 0",
+	}
+	RefundTicketsTable.Annotation = &entsql.Annotation{
+		Table: "refund_tickets",
+	}
+	RefundTicketsTable.Annotation.Checks = map[string]string{
 		"amount_non_negative": "amount >= 0",
 	}
 }

@@ -23,6 +23,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
@@ -51,6 +52,8 @@ type Client struct {
 	Payment *PaymentClient
 	// Player is the client for interacting with the Player builders.
 	Player *PlayerClient
+	// RefundTicket is the client for interacting with the RefundTicket builders.
+	RefundTicket *RefundTicketClient
 	// Registration is the client for interacting with the Registration builders.
 	Registration *RegistrationClient
 	// Season is the client for interacting with the Season builders.
@@ -76,6 +79,7 @@ func (c *Client) init() {
 	c.OrderItem = NewOrderItemClient(c.config)
 	c.Payment = NewPaymentClient(c.config)
 	c.Player = NewPlayerClient(c.config)
+	c.RefundTicket = NewRefundTicketClient(c.config)
 	c.Registration = NewRegistrationClient(c.config)
 	c.Season = NewSeasonClient(c.config)
 	c.Waitlist = NewWaitlistClient(c.config)
@@ -179,6 +183,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OrderItem:    NewOrderItemClient(cfg),
 		Payment:      NewPaymentClient(cfg),
 		Player:       NewPlayerClient(cfg),
+		RefundTicket: NewRefundTicketClient(cfg),
 		Registration: NewRegistrationClient(cfg),
 		Season:       NewSeasonClient(cfg),
 		Waitlist:     NewWaitlistClient(cfg),
@@ -209,6 +214,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OrderItem:    NewOrderItemClient(cfg),
 		Payment:      NewPaymentClient(cfg),
 		Player:       NewPlayerClient(cfg),
+		RefundTicket: NewRefundTicketClient(cfg),
 		Registration: NewRegistrationClient(cfg),
 		Season:       NewSeasonClient(cfg),
 		Waitlist:     NewWaitlistClient(cfg),
@@ -242,7 +248,7 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.Order, c.OrderItem, c.Payment,
-		c.Player, c.Registration, c.Season, c.Waitlist,
+		c.Player, c.RefundTicket, c.Registration, c.Season, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -253,7 +259,7 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.Order, c.OrderItem, c.Payment,
-		c.Player, c.Registration, c.Season, c.Waitlist,
+		c.Player, c.RefundTicket, c.Registration, c.Season, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -278,6 +284,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Payment.mutate(ctx, m)
 	case *PlayerMutation:
 		return c.Player.mutate(ctx, m)
+	case *RefundTicketMutation:
+		return c.RefundTicket.mutate(ctx, m)
 	case *RegistrationMutation:
 		return c.Registration.mutate(ctx, m)
 	case *SeasonMutation:
@@ -1353,6 +1361,139 @@ func (c *PlayerClient) mutate(ctx context.Context, m *PlayerMutation) (Value, er
 	}
 }
 
+// RefundTicketClient is a client for the RefundTicket schema.
+type RefundTicketClient struct {
+	config
+}
+
+// NewRefundTicketClient returns a client for the RefundTicket from the given config.
+func NewRefundTicketClient(c config) *RefundTicketClient {
+	return &RefundTicketClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `refundticket.Hooks(f(g(h())))`.
+func (c *RefundTicketClient) Use(hooks ...Hook) {
+	c.hooks.RefundTicket = append(c.hooks.RefundTicket, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `refundticket.Intercept(f(g(h())))`.
+func (c *RefundTicketClient) Intercept(interceptors ...Interceptor) {
+	c.inters.RefundTicket = append(c.inters.RefundTicket, interceptors...)
+}
+
+// Create returns a builder for creating a RefundTicket entity.
+func (c *RefundTicketClient) Create() *RefundTicketCreate {
+	mutation := newRefundTicketMutation(c.config, OpCreate)
+	return &RefundTicketCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of RefundTicket entities.
+func (c *RefundTicketClient) CreateBulk(builders ...*RefundTicketCreate) *RefundTicketCreateBulk {
+	return &RefundTicketCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *RefundTicketClient) MapCreateBulk(slice any, setFunc func(*RefundTicketCreate, int)) *RefundTicketCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &RefundTicketCreateBulk{err: fmt.Errorf("calling to RefundTicketClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*RefundTicketCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &RefundTicketCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for RefundTicket.
+func (c *RefundTicketClient) Update() *RefundTicketUpdate {
+	mutation := newRefundTicketMutation(c.config, OpUpdate)
+	return &RefundTicketUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *RefundTicketClient) UpdateOne(_m *RefundTicket) *RefundTicketUpdateOne {
+	mutation := newRefundTicketMutation(c.config, OpUpdateOne, withRefundTicket(_m))
+	return &RefundTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *RefundTicketClient) UpdateOneID(id uuid.UUID) *RefundTicketUpdateOne {
+	mutation := newRefundTicketMutation(c.config, OpUpdateOne, withRefundTicketID(id))
+	return &RefundTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for RefundTicket.
+func (c *RefundTicketClient) Delete() *RefundTicketDelete {
+	mutation := newRefundTicketMutation(c.config, OpDelete)
+	return &RefundTicketDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *RefundTicketClient) DeleteOne(_m *RefundTicket) *RefundTicketDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *RefundTicketClient) DeleteOneID(id uuid.UUID) *RefundTicketDeleteOne {
+	builder := c.Delete().Where(refundticket.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &RefundTicketDeleteOne{builder}
+}
+
+// Query returns a query builder for RefundTicket.
+func (c *RefundTicketClient) Query() *RefundTicketQuery {
+	return &RefundTicketQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeRefundTicket},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a RefundTicket entity by its id.
+func (c *RefundTicketClient) Get(ctx context.Context, id uuid.UUID) (*RefundTicket, error) {
+	return c.Query().Where(refundticket.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *RefundTicketClient) GetX(ctx context.Context, id uuid.UUID) *RefundTicket {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *RefundTicketClient) Hooks() []Hook {
+	return c.hooks.RefundTicket
+}
+
+// Interceptors returns the client interceptors.
+func (c *RefundTicketClient) Interceptors() []Interceptor {
+	return c.inters.RefundTicket
+}
+
+func (c *RefundTicketClient) mutate(ctx context.Context, m *RefundTicketMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&RefundTicketCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&RefundTicketUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&RefundTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&RefundTicketDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown RefundTicket mutation op: %q", m.Op())
+	}
+}
+
 // RegistrationClient is a client for the Registration schema.
 type RegistrationClient struct {
 	config
@@ -1756,11 +1897,11 @@ func (c *WaitlistClient) mutate(ctx context.Context, m *WaitlistMutation) (Value
 type (
 	hooks struct {
 		AddOnService, Admin, Event, EventGroup, Order, OrderItem, Payment, Player,
-		Registration, Season, Waitlist []ent.Hook
+		RefundTicket, Registration, Season, Waitlist []ent.Hook
 	}
 	inters struct {
 		AddOnService, Admin, Event, EventGroup, Order, OrderItem, Payment, Player,
-		Registration, Season, Waitlist []ent.Interceptor
+		RefundTicket, Registration, Season, Waitlist []ent.Interceptor
 	}
 )
 

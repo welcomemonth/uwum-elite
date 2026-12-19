@@ -20,6 +20,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/waitlist"
@@ -91,6 +92,7 @@ func checkColumn(t, c string) error {
 			orderitem.Table:    orderitem.ValidColumn,
 			payment.Table:      payment.ValidColumn,
 			player.Table:       player.ValidColumn,
+			refundticket.Table: refundticket.ValidColumn,
 			registration.Table: registration.ValidColumn,
 			season.Table:       season.ValidColumn,
 			waitlist.Table:     waitlist.ValidColumn,
