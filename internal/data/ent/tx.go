@@ -26,6 +26,8 @@ type Tx struct {
 	Order *OrderClient
 	// OrderItem is the client for interacting with the OrderItem builders.
 	OrderItem *OrderItemClient
+	// Payment is the client for interacting with the Payment builders.
+	Payment *PaymentClient
 	// Player is the client for interacting with the Player builders.
 	Player *PlayerClient
 	// Registration is the client for interacting with the Registration builders.
@@ -171,6 +173,7 @@ func (tx *Tx) init() {
 	tx.EventGroup = NewEventGroupClient(tx.config)
 	tx.Order = NewOrderClient(tx.config)
 	tx.OrderItem = NewOrderItemClient(tx.config)
+	tx.Payment = NewPaymentClient(tx.config)
 	tx.Player = NewPlayerClient(tx.config)
 	tx.Registration = NewRegistrationClient(tx.config)
 	tx.Season = NewSeasonClient(tx.config)

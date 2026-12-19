@@ -18,6 +18,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
@@ -88,6 +89,7 @@ func checkColumn(t, c string) error {
 			eventgroup.Table:   eventgroup.ValidColumn,
 			order.Table:        order.ValidColumn,
 			orderitem.Table:    orderitem.ValidColumn,
+			payment.Table:      payment.ValidColumn,
 			player.Table:       player.ValidColumn,
 			registration.Table: registration.ValidColumn,
 			season.Table:       season.ValidColumn,

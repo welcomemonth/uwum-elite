@@ -248,6 +248,52 @@ var (
 			},
 		},
 	}
+	// PaymentsColumns holds the columns for the "payments" table.
+	PaymentsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "order_id", Type: field.TypeUUID},
+		{Name: "type", Type: field.TypeString},
+		{Name: "prepay_id", Type: field.TypeString, Nullable: true},
+		{Name: "transaction_id", Type: field.TypeString, Nullable: true},
+		{Name: "refund_id", Type: field.TypeString, Nullable: true},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "status", Type: field.TypeString},
+		{Name: "raw_callback", Type: field.TypeString, Nullable: true},
+		{Name: "notified_at", Type: field.TypeTime, Nullable: true},
+	}
+	// PaymentsTable holds the schema information for the "payments" table.
+	PaymentsTable = &schema.Table{
+		Name:       "payments",
+		Columns:    PaymentsColumns,
+		PrimaryKey: []*schema.Column{PaymentsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "payment_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{PaymentsColumns[2]},
+			},
+			{
+				Name:    "uq_payments_transaction",
+				Unique:  true,
+				Columns: []*schema.Column{PaymentsColumns[6]},
+			},
+			{
+				Name:    "uq_payments_refund_id",
+				Unique:  true,
+				Columns: []*schema.Column{PaymentsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "refund_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "idx_payments_order",
+				Unique:  false,
+				Columns: []*schema.Column{PaymentsColumns[3]},
+			},
+		},
+	}
 	// PlayersColumns holds the columns for the "players" table.
 	PlayersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -451,6 +497,7 @@ var (
 		EventGroupsTable,
 		OrdersTable,
 		OrderItemsTable,
+		PaymentsTable,
 		PlayersTable,
 		RegistrationsTable,
 		SeasonsTable,
@@ -484,5 +531,11 @@ func init() {
 		"amount_non_negative":     "amount >= 0",
 		"quantity_positive":       "quantity > 0",
 		"unit_price_non_negative": "unit_price >= 0",
+	}
+	PaymentsTable.Annotation = &entsql.Annotation{
+		Table: "payments",
+	}
+	PaymentsTable.Annotation.Checks = map[string]string{
+		"amount_non_negative": "amount >= 0",
 	}
 }
