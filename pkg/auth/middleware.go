@@ -45,8 +45,8 @@ func Middleware() httpm.FilterFunc {
 				next.ServeHTTP(w, r)
 				return
 			}
-			// 静态资源（资料文件、头像副本）通过不可枚举路径公开访问
-			if strings.HasPrefix(r.URL.Path, "/static/") {
+			// 静态资源（资料文件、头像副本）与 H5 免登录页通过不可枚举路径公开访问
+			if strings.HasPrefix(r.URL.Path, "/static/") || strings.HasPrefix(r.URL.Path, "/h5/") {
 				next.ServeHTTP(w, r)
 				return
 			}

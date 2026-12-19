@@ -320,26 +320,13 @@ func (s *MaterialService) UploadMaterialHTTP(ctx httpk.Context) error {
 		return materialbiz.ErrInvalidMaterialKind
 	}
 
-	r := ctx.Request()
-	r.Body = http.MaxBytesReader(ctx.Response(), r.Body, maxSize+multipartOverhead)
-	if err := r.ParseMultipartForm(32 << 20); err != nil {
-		return materialbiz.ErrInvalidMaterialFile
-	}
-	if r.MultipartForm != nil {
-		defer r.MultipartForm.RemoveAll()
-	}
-	file, header, err := r.FormFile(kind)
+	data, filename, err := readMultipartFile(ctx, kind, maxSize)
 	if err != nil {
-		return materialbiz.ErrInvalidMaterialFile
-	}
-	defer file.Close()
-	data, err := io.ReadAll(io.LimitReader(file, maxSize+1))
-	if err != nil || len(data) == 0 || int64(len(data)) > maxSize {
 		return materialbiz.ErrInvalidMaterialFile
 	}
 
 	// 鉴权信息位于原始请求上下文
-	reqCtx := r.Context()
+	reqCtx := ctx.Request().Context()
 	var adminID *uuid.UUID
 	if a, ok := auth.FromContext(reqCtx); ok {
 		v := a.UserID
@@ -348,7 +335,7 @@ func (s *MaterialService) UploadMaterialHTTP(ctx httpk.Context) error {
 	snap, err := s.uc.UploadMaterial(reqCtx, &materialbiz.UploadInput{
 		RegistrationID:    regID,
 		Kind:              kind,
-		OriginalName:      header.Filename,
+		OriginalName:      filename,
 		Data:              data,
 		UploadedByAdminID: adminID,
 	})
@@ -358,7 +345,33 @@ func (s *MaterialService) UploadMaterialHTTP(ctx httpk.Context) error {
 	return ctx.Result(http.StatusOK, convertMaterialSnapshot(snap))
 }
 
-// NewMaterialStaticHandler 返回上传文件的静态访问处理器（仅允许 materials/ 与 avatars/）。
+// readMultipartFile 从 multipart/form-data 请求读取指定字段文件并限制大小。
+// 上传失败（格式/字段缺失/超限）返回错误，由调用方映射为各自领域错误。
+func readMultipartFile(ctx httpk.Context, field string, maxSize int64) ([]byte, string, error) {
+	r := ctx.Request()
+	r.Body = http.MaxBytesReader(ctx.Response(), r.Body, maxSize+multipartOverhead)
+	if err := r.ParseMultipartForm(32 << 20); err != nil {
+		return nil, "", err
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
+	}
+	file, header, err := r.FormFile(field)
+	if err != nil {
+		return nil, "", err
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, maxSize+1))
+	if err != nil {
+		return nil, "", err
+	}
+	if len(data) == 0 || int64(len(data)) > maxSize {
+		return nil, "", io.ErrUnexpectedEOF
+	}
+	return data, header.Filename, nil
+}
+
+// NewMaterialStaticHandler 返回上传文件的静态访问处理器（允许 materials/、avatars/、audio-review/）。
 // 不提供目录列表，未命中文件返回 404。
 func NewMaterialStaticHandler() http.Handler {
 	root := materialbiz.UploadDir()
@@ -378,7 +391,8 @@ func NewMaterialStaticHandler() http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		if !strings.HasPrefix(clean, "materials/") && !strings.HasPrefix(clean, "avatars/") {
+		if !strings.HasPrefix(clean, "materials/") && !strings.HasPrefix(clean, "avatars/") &&
+			!strings.HasPrefix(clean, "audio-review/") {
 			http.NotFound(w, r)
 			return
 		}

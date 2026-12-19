@@ -10,6 +10,7 @@ import (
 	"github.com/go-kratos/kratos/v3"
 	"github.com/welcomemonth/uwum-elite/internal/biz/addon"
 	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
+	"github.com/welcomemonth/uwum-elite/internal/biz/audioreview"
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
 	"github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	"github.com/welcomemonth/uwum-elite/internal/biz/material"
@@ -82,8 +83,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	materialRepo := data.NewMaterialRepo(dataData)
 	materialUsecase := material.NewMaterialUsecase(materialRepo, registrationRepo, eventRepo, playerRepo)
 	materialService := service.NewMaterialService(materialUsecase)
-	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService)
-	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService)
+	audioReviewRepo := data.NewAudioReviewRepo(dataData)
+	audioReviewUsecase := audioreview.NewAudioReviewUsecase(audioReviewRepo, eventRepo)
+	audioReviewService := service.NewAudioReviewService(audioReviewUsecase)
+	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService)
+	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
