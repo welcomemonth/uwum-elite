@@ -7,10 +7,14 @@ import (
 	"github.com/google/uuid"
 )
 
-// 访问身份类型。
+// 访问身份类型（后台角色复用 Access 字段存储）。
 const (
-	// AccessAdmin 表示后台管理员身份。
+	// AccessSuperAdmin 超级管理员。
+	AccessSuperAdmin = "super_admin"
+	// AccessAdmin 管理员。
 	AccessAdmin = "admin"
+	// AccessCS 客服。
+	AccessCS = "cs"
 	// AccessUser 表示小程序/微信用户身份。
 	AccessUser = "user"
 )
@@ -23,9 +27,19 @@ type Auth struct {
 	jwt.RegisteredClaims
 }
 
-// HasAdminAccess checks if the user has admin access.
+// HasAdminAccess 判断后台管理员权限（admin / super_admin）。
 func (a *Auth) HasAdminAccess() bool {
-	return a.Access == AccessAdmin
+	return a.Access == AccessAdmin || a.Access == AccessSuperAdmin
+}
+
+// HasStaffAccess 判断是否具备后台工作人员身份（含 cs 客服）。
+func (a *Auth) HasStaffAccess() bool {
+	return a.HasAdminAccess() || a.Access == AccessCS
+}
+
+// IsSuperAdmin 判断是否为超级管理员。
+func (a *Auth) IsSuperAdmin() bool {
+	return a.Access == AccessSuperAdmin
 }
 
 // HasUserAccess 判断是否为普通微信用户身份。
@@ -43,6 +57,39 @@ func RequireAdmin(ctx context.Context) error {
 		return ErrPermissionDenied
 	}
 	return nil
+}
+
+// RequireStaff 校验当前上下文为后台工作人员（super_admin / admin / cs）。
+func RequireStaff(ctx context.Context) error {
+	a, ok := FromContext(ctx)
+	if !ok {
+		return ErrUnauthenticated
+	}
+	if !a.HasStaffAccess() {
+		return ErrPermissionDenied
+	}
+	return nil
+}
+
+// RequireSuperAdmin 校验当前上下文为超级管理员。
+func RequireSuperAdmin(ctx context.Context) error {
+	a, ok := FromContext(ctx)
+	if !ok {
+		return ErrUnauthenticated
+	}
+	if !a.IsSuperAdmin() {
+		return ErrPermissionDenied
+	}
+	return nil
+}
+
+// AdminRole 返回当前后台角色；非工作人员返回空串。
+func AdminRole(ctx context.Context) string {
+	a, ok := FromContext(ctx)
+	if !ok || !a.HasStaffAccess() {
+		return ""
+	}
+	return a.Access
 }
 
 // RequireUser 校验当前上下文已登录为普通微信用户。
@@ -70,7 +117,7 @@ func UserID(ctx context.Context) *uuid.UUID {
 // AdminID 返回当前上下文中的管理员 ID；未登录或非管理员返回 nil。
 func AdminID(ctx context.Context) *uuid.UUID {
 	a, ok := FromContext(ctx)
-	if !ok || !a.HasAdminAccess() {
+	if !ok || !a.HasStaffAccess() {
 		return nil
 	}
 	id := a.UserID

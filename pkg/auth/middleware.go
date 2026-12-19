@@ -52,8 +52,10 @@ func Middleware() httpm.FilterFunc {
 				next.ServeHTTP(w, r)
 				return
 			}
-			// 静态资源（资料文件、头像副本）与 H5 免登录页通过不可枚举路径公开访问
-			if strings.HasPrefix(r.URL.Path, "/static/") || strings.HasPrefix(r.URL.Path, "/h5/") || strings.HasPrefix(r.URL.Path, "/v1/dancers/") {
+			// 静态资源、H5 免登录页、公开榜单与公开内容（仅 GET）免登录访问
+			if strings.HasPrefix(r.URL.Path, "/static/") || strings.HasPrefix(r.URL.Path, "/h5/") ||
+				strings.HasPrefix(r.URL.Path, "/v1/dancers/") ||
+				(strings.HasPrefix(r.URL.Path, "/v1/contents/") && r.Method == http.MethodGet) {
 				next.ServeHTTP(w, r)
 				return
 			}

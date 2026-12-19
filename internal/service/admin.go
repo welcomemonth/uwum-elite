@@ -4,14 +4,12 @@ import (
 	"context"
 	"time"
 
-	"github.com/go-kratos/kratos/v3/errors"
+	"github.com/google/uuid"
 	v1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	adminbiz "github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
-
-	"github.com/google/uuid"
 	"go.einride.tech/aip/fieldmask"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
@@ -21,37 +19,38 @@ import (
 )
 
 func convertAdmin(m *adminbiz.Admin) *v1.Admin {
+	if m == nil {
+		return nil
+	}
 	return &v1.Admin{
-		Id:        m.ID.String(),
-		Name:      m.Name,
-		Email:     m.Email,
-		Avatar:    m.Avatar,
-		Access:    m.Access,
-		Status:    v1.Admin_Status(m.Status),
-		CreatedAt: timestamppb.New(m.CreatedAt),
-		UpdatedAt: timestamppb.New(m.UpdatedAt),
+		Id:          m.ID.String(),
+		Username:    m.Username,
+		Name:        m.Name,
+		Role:        m.Role,
+		Status:      m.Status,
+		LastLoginAt: conv.TimestampOrNil(m.LastLoginAt),
+		CreatedAt:   timestamppb.New(m.CreatedAt),
+		UpdatedAt:   timestamppb.New(m.UpdatedAt),
 	}
 }
 
-// parseAdminID turns a wire ID into a UUID, reporting a bad one as a typed
-// error so callers see a 400 instead of a not-found.
 func parseAdminID(id string) (uuid.UUID, error) {
 	return conv.ParseUUIDOrErr(id, adminbiz.ErrInvalidAdminID)
 }
 
-// AdminService is a greeter service.
+// AdminService 是后台管理员账号服务的传输层适配器。
 type AdminService struct {
 	v1.UnimplementedAdminServiceServer
 
 	uc *adminbiz.AdminUsecase
 }
 
-// NewAdminService new a greeter service.
+// NewAdminService 构造管理员服务。
 func NewAdminService(uc *adminbiz.AdminUsecase) *AdminService {
 	return &AdminService{uc: uc}
 }
 
-// Current implements auth current admin retrieval.
+// Current 返回当前登录管理员。
 func (s *AdminService) Current(ctx context.Context, req *emptypb.Empty) (*v1.Admin, error) {
 	a, ok := auth.FromContext(ctx)
 	if !ok {
@@ -64,33 +63,19 @@ func (s *AdminService) Current(ctx context.Context, req *emptypb.Empty) (*v1.Adm
 	return convertAdmin(admin), nil
 }
 
-// Login implements auth login.
+// Login 账号密码登录并写入 cookie。
 func (s *AdminService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.Admin, error) {
-	var (
-		err   error
-		admin *adminbiz.Admin
-	)
-	switch v := req.Identity.(type) {
-	case *v1.LoginRequest_Username:
-		admin, err = s.uc.LoginByUsername(ctx, v.Username, req.Password)
-		if err != nil {
-			return nil, err
-		}
-	case *v1.LoginRequest_Email:
-		admin, err = s.uc.LoginByEmail(ctx, v.Email, req.Password)
-		if err != nil {
-			return nil, err
-		}
-	default:
-		return nil, errors.BadRequest(v1.ErrorReason_INVALID_IDENTITY_TYPE.String(), "unsupported identity type")
+	admin, err := s.uc.LoginByUsername(ctx, req.Username, req.Password)
+	if err != nil {
+		return nil, err
 	}
-	if err := auth.SetCookie(ctx, admin.ID, admin.Access, time.Now().Add(7*24*time.Hour)); err != nil {
+	if err := auth.SetCookie(ctx, admin.ID, admin.Role, time.Now().Add(7*24*time.Hour)); err != nil {
 		return nil, err
 	}
 	return convertAdmin(admin), nil
 }
 
-// Logout implements auth logout.
+// Logout 退出登录。
 func (s *AdminService) Logout(ctx context.Context, req *emptypb.Empty) (*emptypb.Empty, error) {
 	a, ok := auth.FromContext(ctx)
 	if !ok {
@@ -105,22 +90,19 @@ func (s *AdminService) Logout(ctx context.Context, req *emptypb.Empty) (*emptypb
 	return &emptypb.Empty{}, nil
 }
 
-// CreateAdmin implements admin creation.
+// CreateAdmin 创建管理员账号（仅 super_admin）。
 func (s *AdminService) CreateAdmin(ctx context.Context, req *v1.CreateAdminRequest) (*v1.Admin, error) {
-	a, ok := auth.FromContext(ctx)
-	if !ok {
-		return nil, auth.ErrUnauthenticated
+	if err := auth.RequireSuperAdmin(ctx); err != nil {
+		return nil, err
 	}
-	if !a.HasAdminAccess() {
-		return nil, auth.ErrPermissionDenied
+	if req.Admin == nil {
+		return nil, adminbiz.ErrInvalidAdminParameter
 	}
 	admin, err := s.uc.CreateAdmin(ctx, &adminbiz.Admin{
+		Username: req.Admin.Username,
 		Name:     req.Admin.Name,
-		Email:    req.Admin.Email,
+		Role:     req.Admin.Role,
 		Password: req.Admin.Password,
-		Avatar:   req.Admin.Avatar,
-		Access:   req.Admin.Access,
-		Status:   adminbiz.AdminStatus(req.Admin.Status),
 	})
 	if err != nil {
 		return nil, err
@@ -128,32 +110,36 @@ func (s *AdminService) CreateAdmin(ctx context.Context, req *v1.CreateAdminReque
 	return convertAdmin(admin), nil
 }
 
-// UpdateAdmin implements admin update.
+// UpdateAdmin 更新管理员账号（仅 super_admin）。
 func (s *AdminService) UpdateAdmin(ctx context.Context, req *v1.UpdateAdminRequest) (*v1.Admin, error) {
-	a, ok := auth.FromContext(ctx)
-	if !ok {
-		return nil, auth.ErrUnauthenticated
+	if err := auth.RequireSuperAdmin(ctx); err != nil {
+		return nil, err
 	}
-	if !a.HasAdminAccess() {
-		return nil, auth.ErrPermissionDenied
+	if req.Admin == nil {
+		return nil, adminbiz.ErrInvalidAdminParameter
 	}
-	admin, err := s.GetAdmin(ctx, &v1.GetAdminRequest{Id: req.Admin.Id})
+	id, err := parseAdminID(req.Admin.Id)
 	if err != nil {
 		return nil, err
 	}
-	fieldmask.Update(req.UpdateMask, admin, req.Admin)
-	id, err := parseAdminID(admin.Id)
+	existing, err := s.uc.GetAdmin(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+	merged := convertAdmin(existing)
+	if req.UpdateMask != nil && len(req.UpdateMask.Paths) > 0 {
+		fieldmask.Update(req.UpdateMask, merged, req.Admin)
+	} else {
+		merged = req.Admin
+	}
+	merged.Id = id.String()
 	updated, err := s.uc.UpdateAdmin(ctx, &adminbiz.Admin{
 		ID:       id,
-		Name:     admin.Name,
-		Email:    admin.Email,
-		Password: admin.Password,
-		Avatar:   admin.Avatar,
-		Access:   admin.Access,
-		Status:   adminbiz.AdminStatus(admin.Status),
+		Username: merged.Username,
+		Name:     merged.Name,
+		Role:     merged.Role,
+		Password: merged.Password,
+		Status:   merged.Status,
 	})
 	if err != nil {
 		return nil, err
@@ -161,14 +147,10 @@ func (s *AdminService) UpdateAdmin(ctx context.Context, req *v1.UpdateAdminReque
 	return convertAdmin(updated), nil
 }
 
-// DeleteAdmin implements admin deletion.
+// DeleteAdmin 停用管理员账号（仅 super_admin）。
 func (s *AdminService) DeleteAdmin(ctx context.Context, req *v1.DeleteAdminRequest) (*emptypb.Empty, error) {
-	a, ok := auth.FromContext(ctx)
-	if !ok {
-		return nil, auth.ErrUnauthenticated
-	}
-	if !a.HasAdminAccess() {
-		return nil, auth.ErrPermissionDenied
+	if err := auth.RequireSuperAdmin(ctx); err != nil {
+		return nil, err
 	}
 	id, err := parseAdminID(req.Id)
 	if err != nil {
@@ -180,14 +162,10 @@ func (s *AdminService) DeleteAdmin(ctx context.Context, req *v1.DeleteAdminReque
 	return &emptypb.Empty{}, nil
 }
 
-// GetAdmin implements admin retrieval.
+// GetAdmin 查询管理员详情。
 func (s *AdminService) GetAdmin(ctx context.Context, req *v1.GetAdminRequest) (*v1.Admin, error) {
-	a, ok := auth.FromContext(ctx)
-	if !ok {
-		return nil, auth.ErrUnauthenticated
-	}
-	if !a.HasAdminAccess() {
-		return nil, auth.ErrPermissionDenied
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
 	}
 	id, err := parseAdminID(req.Id)
 	if err != nil {
@@ -200,19 +178,17 @@ func (s *AdminService) GetAdmin(ctx context.Context, req *v1.GetAdminRequest) (*
 	return convertAdmin(admin), nil
 }
 
-// ListAdmins implements admin listing with filtering, ordering, and pagination.
+// ListAdmins 查询管理员列表。
 func (s *AdminService) ListAdmins(ctx context.Context, req *v1.ListAdminsRequest) (*v1.AdminSet, error) {
-	a, ok := auth.FromContext(ctx)
-	if !ok {
-		return nil, auth.ErrUnauthenticated
-	}
-	if !a.HasAdminAccess() {
-		return nil, auth.ErrPermissionDenied
+	if err := requireAdmin(ctx); err != nil {
+		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
 		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("username", filtering.TypeString),
 		filtering.DeclareIdent("name", filtering.TypeString),
-		filtering.DeclareIdent("email", filtering.TypeString),
+		filtering.DeclareIdent("role", filtering.TypeString),
+		filtering.DeclareIdent("status", filtering.TypeString),
 		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
 	)
 	if err != nil {
@@ -242,14 +218,12 @@ func (s *AdminService) ListAdmins(ctx context.Context, req *v1.ListAdminsRequest
 	if err != nil {
 		return nil, err
 	}
-	adminSet := &v1.AdminSet{
-		Admins: make([]*v1.Admin, 0, len(admins)),
-	}
+	set := &v1.AdminSet{Admins: make([]*v1.Admin, 0, len(admins))}
 	if len(admins) >= int(req.PageSize) {
-		adminSet.NextPageToken = pageToken.Next(req).String()
+		set.NextPageToken = pageToken.Next(req).String()
 	}
 	for _, admin := range admins {
-		adminSet.Admins = append(adminSet.Admins, convertAdmin(admin))
+		set.Admins = append(set.Admins, convertAdmin(admin))
 	}
-	return adminSet, nil
+	return set, nil
 }
