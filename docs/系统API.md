@@ -2410,7 +2410,7 @@ curl -X POST https://api.example.com/api/v1/admin/events/12/publish \
 - 后台手动操作仍然有效：手动「关闭报名」可提前把赛事置为 `reg_closed`，时间线不会把它推导回 `registering`；`offline` 为终止态。
 - 后台 `10.1` 的 `status` 筛选作用于落库状态（最长滞后一个调度周期，约 60 秒）；小程序端展示态实时推导，不受影响。
 - `finished` 后赛事不可再编辑、调名额、开关组别；赛后媒体清理以该状态为触发依据。
-- 同一调度器还执行赛后媒体清理（S5-3）：赛事 `finished` 且超过 `scheduler.material_cleanup_delay_hours`（默认 72 小时）后，删除 `uploads/{event_id}/`、把报名单 `photo_path`/`audio_path` 置 NULL（文本资料与 `uploads/avatars/` 保留），写审计日志（`admin.event.materials_cleaned`，`admin_id` 为空），并标记 `events.materials_cleaned_at` 保证幂等。**清理前请先用 12.6 导出媒体资源归档。**
+- 同一调度器还执行赛后媒体清理（S5-3）：赛事 `finished` 且超过 `scheduler.material_cleanup_delay_hours`（默认 72 小时）后，删除 `uploads/materials/{event_id}/`（兼容历史 `uploads/{event_id}/`）、把关联报名单的 `registration_materials` 置 `cleaned/cleaned_at`（文本资料与 `uploads/avatars/` 保留），写审计日志（`admin.event.materials_cleaned`，`admin_id` 为空），并标记 `events.materials_cleaned_at` 保证幂等。**清理前请先用 12.6 导出媒体资源归档。**
 - 同一调度器还执行两轮兜底任务（同为无接口的系统动作）：
   - **待支付订单超时回收**：扫描 `status='pending_payment'` 且 `expire_at`（缺省按 `created_at` + `scheduler.order_expire_minutes`）已过的订单，先向微信查单——SUCCESS 补结账、失败终态取消（`pay_failed`）、确认未支付才系统取消（`cancel_reason=system`），查询失败本轮跳过不取消。
   - **退款看门狗**：`refund_tickets.status` 为 `processing` / `approved` 且超过 `scheduler.refund_watchdog_minutes`（默认 10 分钟）无回调时主动查微信退款单——SUCCESS 完成退款、CLOSED/ABNORMAL 置 `refund_failed` 并回退订单为 `paid`（可重试）、PROCESSING 或查询失败留待下轮。mock 网关下跳过（无真实退款单）。
@@ -3300,7 +3300,7 @@ curl "https://api.example.com/api/v1/admin/events/12/materials/archive?player_no
 - 导出名由服务端生成（原文件名未入库）：`选手姓名_player_no/`，文件用资料类型/节目名命名；中文名设置 zip UTF-8 标志。
 - 仅导出 `active` 报名（可选含已取消）；无资料时返回空 zip。
 - 导出记操作日志（导出人、赛事、选手数、文件数）。
-- 建议在赛事媒体清理（T33）前先执行本导出归档。
+- 建议在赛事媒体清理（T20，`scheduler.material_cleanup_delay_hours` 默认 72 小时）前先执行本导出归档；清理后资料行置 `cleaned`，本接口只导出 `active` 资料，归档结果为空 zip。
 
 ---
 
