@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package registration.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/registration/v1;registrationv1";
+option java_multiple_files = true;
+option java_package = "api.registration.v1";
+
+// Registration 是报名单，只表达参赛关系与状态。
+message Registration {
+  string id = 1;
+  string event_id = 2;
+  string group_id = 3;
+  string player_id = 4;
+  // user_id 为提交人，人工报名为空
+  string user_id = 5;
+  // level / dance_type 是创建时从 event_groups 复制的快照
+  string level = 6;
+  string dance_type = 7;
+  string contact_phone = 8;
+  // status 取值：pending_payment / active / canceled / withdrawn
+  string status = 9;
+  // source 取值：miniapp / manual
+  string source = 10;
+  string created_by_admin_id = 11;
+  google.protobuf.Timestamp submitted_at = 12;
+  google.protobuf.Timestamp confirmed_at = 13;
+  google.protobuf.Timestamp canceled_at = 14;
+  google.protobuf.Timestamp withdrawn_at = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp updated_at = 17;
+}
+
+message RegistrationSet {
+  repeated Registration registrations = 1;
+  string next_page_token = 2;
+}
+
+message ListRegistrationsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：event_id、group_id、player_id、user_id、level、dance_type、status、source、created_at
+  string filter = 3;
+  // order_by 支持字段：submitted_at、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetRegistrationRequest {
+  string id = 1;
+}
+
+message CreateRegistrationRequest {
+  string event_id = 1;
+  string group_id = 2;
+  string player_id = 3;
+  string user_id = 4;
+  string contact_phone = 5;
+  // source 为空时，后台创建默认记为 manual
+  string source = 6;
+}
+
+message ConfirmRegistrationRequest {
+  string id = 1;
+}
+
+message CancelRegistrationRequest {
+  string id = 1;
+}
+
+message WithdrawRegistrationRequest {
+  string id = 1;
+}
+
+message RegistrationStatusResponse {
+  string registration_id = 1;
+  string status = 2;
+  // released 表示本次操作是否释放了组别名额
+  bool released = 3;
+}
+
+// RegistrationService 是报名领域契约，不带 HTTP 注解。
+service RegistrationService {
+  rpc ListRegistrations(ListRegistrationsRequest) returns (RegistrationSet) {}
+  rpc GetRegistration(GetRegistrationRequest) returns (Registration) {}
+  rpc CreateRegistration(CreateRegistrationRequest) returns (Registration) {}
+  rpc ConfirmRegistration(ConfirmRegistrationRequest) returns (Registration) {}
+  rpc CancelRegistration(CancelRegistrationRequest) returns (RegistrationStatusResponse) {}
+  rpc WithdrawRegistration(WithdrawRegistrationRequest) returns (RegistrationStatusResponse) {}
+}

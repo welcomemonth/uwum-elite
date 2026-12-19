@@ -1033,6 +1033,220 @@ export type playerv1_MergePlayerResponse = {
   mergedInto: string | undefined;
 };
 
+// RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
+export interface RegistrationService {
+  ListRegistrations(request: registrationv1_ListRegistrationsRequest): Promise<registrationv1_RegistrationSet>;
+  GetRegistration(request: registrationv1_GetRegistrationRequest): Promise<registrationv1_Registration>;
+  CreateRegistration(request: registrationv1_CreateRegistrationRequest): Promise<registrationv1_Registration>;
+  ConfirmRegistration(request: registrationv1_ConfirmRegistrationRequest): Promise<registrationv1_Registration>;
+  CancelRegistration(request: registrationv1_CancelRegistrationRequest): Promise<registrationv1_RegistrationStatusResponse>;
+  WithdrawRegistration(request: registrationv1_WithdrawRegistrationRequest): Promise<registrationv1_RegistrationStatusResponse>;
+}
+
+export function createRegistrationServiceClient(
+  handler: RequestHandler
+): RegistrationService {
+  return {
+    ListRegistrations(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/registrations`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RegistrationService",
+        method: "ListRegistrations",
+      }) as Promise<registrationv1_RegistrationSet>;
+    },
+    GetRegistration(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/registrations/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RegistrationService",
+        method: "GetRegistration",
+      }) as Promise<registrationv1_Registration>;
+    },
+    CreateRegistration(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/registrations`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RegistrationService",
+        method: "CreateRegistration",
+      }) as Promise<registrationv1_Registration>;
+    },
+    ConfirmRegistration(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/registrations/${request.id}/confirm`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RegistrationService",
+        method: "ConfirmRegistration",
+      }) as Promise<registrationv1_Registration>;
+    },
+    CancelRegistration(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/registrations/${request.id}/cancel`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RegistrationService",
+        method: "CancelRegistration",
+      }) as Promise<registrationv1_RegistrationStatusResponse>;
+    },
+    WithdrawRegistration(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/registrations/${request.id}/withdraw`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "RegistrationService",
+        method: "WithdrawRegistration",
+      }) as Promise<registrationv1_RegistrationStatusResponse>;
+    },
+  };
+}
+export type registrationv1_ListRegistrationsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：event_id、group_id、player_id、user_id、level、dance_type、status、source、created_at
+  filter: string | undefined;
+  // order_by 支持字段：submitted_at、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type registrationv1_RegistrationSet = {
+  registrations: registrationv1_Registration[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// Registration 是报名单，只表达参赛关系与状态。
+export type registrationv1_Registration = {
+  id: string | undefined;
+  eventId: string | undefined;
+  groupId: string | undefined;
+  playerId: string | undefined;
+  // user_id 为提交人，人工报名为空
+  userId: string | undefined;
+  // level / dance_type 是创建时从 event_groups 复制的快照
+  level: string | undefined;
+  danceType: string | undefined;
+  contactPhone: string | undefined;
+  // status 取值：pending_payment / active / canceled / withdrawn
+  status: string | undefined;
+  // source 取值：miniapp / manual
+  source: string | undefined;
+  createdByAdminId: string | undefined;
+  submittedAt: wellKnownTimestamp | undefined;
+  confirmedAt: wellKnownTimestamp | undefined;
+  canceledAt: wellKnownTimestamp | undefined;
+  withdrawnAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type registrationv1_GetRegistrationRequest = {
+  id: string | undefined;
+};
+
+export type registrationv1_CreateRegistrationRequest = {
+  eventId: string | undefined;
+  groupId: string | undefined;
+  playerId: string | undefined;
+  userId: string | undefined;
+  contactPhone: string | undefined;
+  // source 为空时，后台创建默认记为 manual
+  source: string | undefined;
+};
+
+export type registrationv1_ConfirmRegistrationRequest = {
+  id: string | undefined;
+};
+
+export type registrationv1_CancelRegistrationRequest = {
+  id: string | undefined;
+};
+
+export type registrationv1_RegistrationStatusResponse = {
+  registrationId: string | undefined;
+  status: string | undefined;
+  // released 表示本次操作是否释放了组别名额
+  released: boolean | undefined;
+};
+
+export type registrationv1_WithdrawRegistrationRequest = {
+  id: string | undefined;
+};
+
 // SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
 export interface SeasonService {
   ListSeasons(request: seasonv1_ListSeasonsRequest): Promise<seasonv1_SeasonSet>;

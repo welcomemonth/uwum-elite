@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "registration/v1/registration.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
+service RegistrationService {
+  rpc ListRegistrations (registration.v1.ListRegistrationsRequest) returns (registration.v1.RegistrationSet) {
+    option (google.api.http) = {
+      get: "/v1/registrations"
+    };
+  }
+
+  rpc GetRegistration (registration.v1.GetRegistrationRequest) returns (registration.v1.Registration) {
+    option (google.api.http) = {
+      get: "/v1/registrations/{id}"
+    };
+  }
+
+  rpc CreateRegistration (registration.v1.CreateRegistrationRequest) returns (registration.v1.Registration) {
+    option (google.api.http) = {
+      post: "/v1/registrations"
+      body: "*"
+    };
+  }
+
+  rpc ConfirmRegistration (registration.v1.ConfirmRegistrationRequest) returns (registration.v1.Registration) {
+    option (google.api.http) = {
+      post: "/v1/registrations/{id}/confirm"
+      body: "*"
+    };
+  }
+
+  rpc CancelRegistration (registration.v1.CancelRegistrationRequest) returns (registration.v1.RegistrationStatusResponse) {
+    option (google.api.http) = {
+      post: "/v1/registrations/{id}/cancel"
+      body: "*"
+    };
+  }
+
+  rpc WithdrawRegistration (registration.v1.WithdrawRegistrationRequest) returns (registration.v1.RegistrationStatusResponse) {
+    option (google.api.http) = {
+      post: "/v1/registrations/{id}/withdraw"
+      body: "*"
+    };
+  }
+}

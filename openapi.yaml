@@ -621,6 +621,145 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/player.v1.MergePlayerResponse'
+    /v1/registrations:
+        get:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_ListRegistrations
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：event_id、group_id、player_id、user_id、level、dance_type、status、source、created_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：submitted_at、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/registration.v1.RegistrationSet'
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_CreateRegistration
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/registration.v1.CreateRegistrationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/registration.v1.Registration'
+    /v1/registrations/{id}:
+        get:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_GetRegistration
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/registration.v1.Registration'
+    /v1/registrations/{id}/cancel:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_CancelRegistration
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/registration.v1.CancelRegistrationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/registration.v1.RegistrationStatusResponse'
+    /v1/registrations/{id}/confirm:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_ConfirmRegistration
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/registration.v1.ConfirmRegistrationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/registration.v1.Registration'
+    /v1/registrations/{id}/withdraw:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_WithdrawRegistration
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/registration.v1.WithdrawRegistrationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/registration.v1.RegistrationStatusResponse'
     /v1/seasons:
         get:
             tags:
@@ -1118,6 +1257,104 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        registration.v1.CancelRegistrationRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        registration.v1.ConfirmRegistrationRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        registration.v1.CreateRegistrationRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                groupId:
+                    type: string
+                playerId:
+                    type: string
+                userId:
+                    type: string
+                contactPhone:
+                    type: string
+                source:
+                    type: string
+                    description: source 为空时，后台创建默认记为 manual
+        registration.v1.Registration:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                groupId:
+                    type: string
+                playerId:
+                    type: string
+                userId:
+                    type: string
+                    description: user_id 为提交人，人工报名为空
+                level:
+                    type: string
+                    description: level / dance_type 是创建时从 event_groups 复制的快照
+                danceType:
+                    type: string
+                contactPhone:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：pending_payment / active / canceled / withdrawn
+                source:
+                    type: string
+                    description: source 取值：miniapp / manual
+                createdByAdminId:
+                    type: string
+                submittedAt:
+                    type: string
+                    format: date-time
+                confirmedAt:
+                    type: string
+                    format: date-time
+                canceledAt:
+                    type: string
+                    format: date-time
+                withdrawnAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Registration 是报名单，只表达参赛关系与状态。
+        registration.v1.RegistrationSet:
+            type: object
+            properties:
+                registrations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/registration.v1.Registration'
+                nextPageToken:
+                    type: string
+        registration.v1.RegistrationStatusResponse:
+            type: object
+            properties:
+                registrationId:
+                    type: string
+                status:
+                    type: string
+                released:
+                    type: boolean
+                    description: released 表示本次操作是否释放了组别名额
+        registration.v1.WithdrawRegistrationRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         season.v1.ActivateSeasonRequest:
             type: object
             properties:
@@ -1192,5 +1429,7 @@ tags:
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
     - name: PlayerService
       description: PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
+    - name: RegistrationService
+      description: RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
     - name: SeasonService
       description: SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。

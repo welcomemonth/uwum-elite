@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package registration.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/registration/v1;registrationv1";
+option java_multiple_files = true;
+option java_package = "api.registration.v1";
+
+// ErrorReason 是报名域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 报名单不存在
+  REGISTRATION_NOT_FOUND = 1;
+  // 报名单 ID 不是合法 UUID
+  INVALID_REGISTRATION_ID = 2;
+  // 报名字段校验失败
+  INVALID_REGISTRATION_PARAMETER = 3;
+  // 同一报名单元已有进行中报名
+  REGISTRATION_GROUP_CONFLICT = 4;
+  // 同一赛事同一选手同一组别级别已有进行中报名
+  REGISTRATION_LEVEL_CONFLICT = 5;
+  // 当前状态不允许执行该操作
+  INVALID_REGISTRATION_STATUS = 6;
+}
