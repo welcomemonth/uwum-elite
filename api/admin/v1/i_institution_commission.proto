@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "institution/v1/institution_commission.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// InstitutionCommissionService 是机构返点佣金后台查询的 BFF，只声明 HTTP 绑定。
+service InstitutionCommissionService {
+  rpc ListInstitutionCommissions (institution.v1.ListInstitutionCommissionsRequest) returns (institution.v1.InstitutionCommissionSet) {
+    option (google.api.http) = {
+      get: "/v1/institution-commissions"
+    };
+  }
+
+  rpc GetInstitutionCommission (institution.v1.GetInstitutionCommissionRequest) returns (institution.v1.InstitutionCommission) {
+    option (google.api.http) = {
+      get: "/v1/institution-commissions/{id}"
+    };
+  }
+}

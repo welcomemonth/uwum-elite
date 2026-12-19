@@ -293,7 +293,7 @@ func newMaterialTestEnv(t *testing.T, status regbiz.RegistrationStatus, deadline
 			reg.ContactPhone = phone
 		}
 	}
-	uc := NewMaterialUsecase(repo, regs, events, players)
+	uc := NewMaterialUsecase(repo, regs, events, players, nil, nil)
 	return &materialTestEnv{
 		uc: uc, repo: repo, regs: regs,
 		regID: regID, eventID: eventID, player: playerID, adminID: adminID,

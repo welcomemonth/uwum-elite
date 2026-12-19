@@ -290,7 +290,11 @@ export type ErrorReason =
   // Admin fields failed validation (username, password, role, status...).
   | "INVALID_ADMIN_PARAMETER"
   // The admin account is disabled.
-  | "ADMIN_DISABLED";
+  | "ADMIN_DISABLED"
+  // The admin account is temporarily locked after consecutive failed logins.
+  | "ADMIN_LOGIN_LOCKED"
+  // Too many requests were received in a short window.
+  | "TOO_MANY_REQUESTS";
 // AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
 export interface AddOnServiceService {
   ListAddOnServices(request: addonv1_ListAddOnServicesRequest): Promise<addonv1_AddOnServiceSet>;
@@ -1499,6 +1503,1385 @@ export type institutionv1_UpdateInstitutionStatusRequest = {
   status: string | undefined;
 };
 
+// InstitutionAccountService 是机构账号与机构端独立登录的 BFF，只声明 HTTP 绑定。
+// 机构端登录/登出/current 使用 /v1/institution/auth/*（仅 login 免登录）；
+// 后台账号管理使用 /v1/institution-accounts*（仅 admin / super_admin）。
+export interface InstitutionAccountService {
+  Login(request: institutionv1_InstitutionLoginRequest): Promise<institutionv1_InstitutionLoginResponse>;
+  Logout(request: wellKnownEmpty): Promise<wellKnownEmpty>;
+  Current(request: wellKnownEmpty): Promise<institutionv1_InstitutionCurrentResponse>;
+  ListInstitutionAccounts(request: institutionv1_ListInstitutionAccountsRequest): Promise<institutionv1_InstitutionAccountSet>;
+  GetInstitutionAccount(request: institutionv1_GetInstitutionAccountRequest): Promise<institutionv1_InstitutionAccount>;
+  CreateInstitutionAccount(request: institutionv1_CreateInstitutionAccountRequest): Promise<institutionv1_InstitutionAccount>;
+  UpdateInstitutionAccount(request: institutionv1_UpdateInstitutionAccountRequest): Promise<institutionv1_InstitutionAccount>;
+  DisableInstitutionAccount(request: institutionv1_DisableInstitutionAccountRequest): Promise<institutionv1_InstitutionAccount>;
+  EnableInstitutionAccount(request: institutionv1_EnableInstitutionAccountRequest): Promise<institutionv1_InstitutionAccount>;
+  ResetInstitutionAccountPassword(request: institutionv1_ResetInstitutionAccountPasswordRequest): Promise<wellKnownEmpty>;
+}
+
+export function createInstitutionAccountServiceClient(
+  handler: RequestHandler
+): InstitutionAccountService {
+  return {
+    Login(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/auth/login`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "Login",
+      }) as Promise<institutionv1_InstitutionLoginResponse>;
+    },
+    Logout(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/auth/logout`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "Logout",
+      }) as Promise<wellKnownEmpty>;
+    },
+    Current(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/auth/current`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "Current",
+      }) as Promise<institutionv1_InstitutionCurrentResponse>;
+    },
+    ListInstitutionAccounts(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-accounts`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "ListInstitutionAccounts",
+      }) as Promise<institutionv1_InstitutionAccountSet>;
+    },
+    GetInstitutionAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-accounts/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "GetInstitutionAccount",
+      }) as Promise<institutionv1_InstitutionAccount>;
+    },
+    CreateInstitutionAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-accounts`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "CreateInstitutionAccount",
+      }) as Promise<institutionv1_InstitutionAccount>;
+    },
+    UpdateInstitutionAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-accounts/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "UpdateInstitutionAccount",
+      }) as Promise<institutionv1_InstitutionAccount>;
+    },
+    DisableInstitutionAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-accounts/${request.id}/disable`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "DisableInstitutionAccount",
+      }) as Promise<institutionv1_InstitutionAccount>;
+    },
+    EnableInstitutionAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-accounts/${request.id}/enable`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "EnableInstitutionAccount",
+      }) as Promise<institutionv1_InstitutionAccount>;
+    },
+    ResetInstitutionAccountPassword(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-accounts/${request.id}/reset-password`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "ResetInstitutionAccountPassword",
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+// InstitutionLoginRequest 是机构端独立登录请求（手机号 + 密码）。
+export type institutionv1_InstitutionLoginRequest = {
+  loginPhone: string | undefined;
+  password: string | undefined;
+};
+
+// InstitutionLoginResponse 是机构端登录响应，token 仅通过 Authorization: Bearer 传递。
+export type institutionv1_InstitutionLoginResponse = {
+  token: string | undefined;
+  expiresIn: number | undefined;
+  account: institutionv1_InstitutionAccount | undefined;
+  institution: institutionv1_Institution | undefined;
+};
+
+// InstitutionAccount 是机构登录账号（对应数据库文档 3.11 节 institution_accounts 表）。
+export type institutionv1_InstitutionAccount = {
+  id: string | undefined;
+  // institution_id 所属机构 ID（不可变更）
+  institutionId: string | undefined;
+  // login_phone 仅创建/更新时明文传入；响应不返回明文，见 login_phone_masked
+  loginPhone: string | undefined;
+  // login_phone_masked 脱敏后的登录手机号
+  loginPhoneMasked: string | undefined;
+  // password 仅创建时明文传入；响应不返回
+  password: string | undefined;
+  displayName: string | undefined;
+  // status 取值：active / disabled
+  status: string | undefined;
+  lastLoginAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+// InstitutionCurrentResponse 是机构端当前登录身份。
+export type institutionv1_InstitutionCurrentResponse = {
+  account: institutionv1_InstitutionAccount | undefined;
+  institution: institutionv1_Institution | undefined;
+};
+
+export type institutionv1_ListInstitutionAccountsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、login_phone、display_name、status、last_login_at、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：login_phone、display_name、status、last_login_at、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type institutionv1_InstitutionAccountSet = {
+  accounts: institutionv1_InstitutionAccount[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type institutionv1_GetInstitutionAccountRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_CreateInstitutionAccountRequest = {
+  account: institutionv1_InstitutionAccount | undefined;
+};
+
+export type institutionv1_UpdateInstitutionAccountRequest = {
+  id: string | undefined;
+  account: institutionv1_InstitutionAccount | undefined;
+  updateMask: wellKnownFieldMask | undefined;
+};
+
+export type institutionv1_DisableInstitutionAccountRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_EnableInstitutionAccountRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_ResetInstitutionAccountPasswordRequest = {
+  id: string | undefined;
+  // password 新明文密码，仅用于写入，不落库
+  password: string | undefined;
+};
+
+// InstitutionAttributionService 是机构归属后台管理的 BFF，只声明 HTTP 绑定。
+export interface InstitutionAttributionService {
+  ListEventStudentInstitutions(request: institutionv1_ListEventStudentInstitutionsRequest): Promise<institutionv1_EventStudentInstitutionSet>;
+  GetEventStudentInstitution(request: institutionv1_GetEventStudentInstitutionRequest): Promise<institutionv1_EventStudentInstitution>;
+  GetActiveEventStudentInstitution(request: institutionv1_GetActiveEventStudentInstitutionRequest): Promise<institutionv1_EventStudentInstitution>;
+  AssignEventStudentInstitution(request: institutionv1_AssignEventStudentInstitutionRequest): Promise<institutionv1_EventStudentInstitution>;
+  RevokeEventStudentInstitution(request: institutionv1_RevokeEventStudentInstitutionRequest): Promise<institutionv1_EventStudentInstitution>;
+  ChangeEventStudentInstitution(request: institutionv1_ChangeEventStudentInstitutionRequest): Promise<institutionv1_EventStudentInstitution>;
+}
+
+export function createInstitutionAttributionServiceClient(
+  handler: RequestHandler
+): InstitutionAttributionService {
+  return {
+    ListEventStudentInstitutions(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-attributions`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAttributionService",
+        method: "ListEventStudentInstitutions",
+      }) as Promise<institutionv1_EventStudentInstitutionSet>;
+    },
+    GetEventStudentInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-attributions/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAttributionService",
+        method: "GetEventStudentInstitution",
+      }) as Promise<institutionv1_EventStudentInstitution>;
+    },
+    GetActiveEventStudentInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.playerId) {
+        throw new Error("missing required field request.player_id");
+      }
+      const path = `v1/events/${request.eventId}/players/${request.playerId}/institution-attribution`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAttributionService",
+        method: "GetActiveEventStudentInstitution",
+      }) as Promise<institutionv1_EventStudentInstitution>;
+    },
+    AssignEventStudentInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.playerId) {
+        throw new Error("missing required field request.player_id");
+      }
+      const path = `v1/events/${request.eventId}/players/${request.playerId}/institution-attribution`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAttributionService",
+        method: "AssignEventStudentInstitution",
+      }) as Promise<institutionv1_EventStudentInstitution>;
+    },
+    RevokeEventStudentInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-attributions/${request.id}/revoke`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAttributionService",
+        method: "RevokeEventStudentInstitution",
+      }) as Promise<institutionv1_EventStudentInstitution>;
+    },
+    ChangeEventStudentInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.playerId) {
+        throw new Error("missing required field request.player_id");
+      }
+      const path = `v1/events/${request.eventId}/players/${request.playerId}/institution-attribution`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "InstitutionAttributionService",
+        method: "ChangeEventStudentInstitution",
+      }) as Promise<institutionv1_EventStudentInstitution>;
+    },
+  };
+}
+export type institutionv1_ListEventStudentInstitutionsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：event_id、player_id、institution_id、source、claim_id、status、
+  // created_by_user_id、created_by_admin_id、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：created_at、updated_at、event_id、player_id、institution_id、status
+  orderBy: string | undefined;
+};
+
+export type institutionv1_EventStudentInstitutionSet = {
+  attributions: institutionv1_EventStudentInstitution[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// EventStudentInstitution 是赛事×选手的机构归属（唯一事实来源）。
+export type institutionv1_EventStudentInstitution = {
+  id: string | undefined;
+  eventId: string | undefined;
+  playerId: string | undefined;
+  institutionId: string | undefined;
+  // source 取值：self_selected / institution_referral / claim_approved / admin
+  source: string | undefined;
+  // claim_id 审批来源（source=claim_approved 时），可空
+  claimId: string | undefined;
+  // status 取值：active / revoked
+  status: string | undefined;
+  // created_by_user_id 家长自助选择时记录，可空
+  createdByUserId: string | undefined;
+  // created_by_admin_id 后台指定时记录，可空
+  createdByAdminId: string | undefined;
+  revokedAt: wellKnownTimestamp | undefined;
+  revokeReason: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_GetEventStudentInstitutionRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_GetActiveEventStudentInstitutionRequest = {
+  eventId: string | undefined;
+  playerId: string | undefined;
+};
+
+export type institutionv1_AssignEventStudentInstitutionRequest = {
+  eventId: string | undefined;
+  playerId: string | undefined;
+  institutionId: string | undefined;
+};
+
+export type institutionv1_RevokeEventStudentInstitutionRequest = {
+  id: string | undefined;
+  reason: string | undefined;
+};
+
+// ChangeEventStudentInstitutionRequest 以事件+选手+新机构原子换机构：
+// 事务内撤销旧 active 归属并新建新归属。
+export type institutionv1_ChangeEventStudentInstitutionRequest = {
+  eventId: string | undefined;
+  playerId: string | undefined;
+  institutionId: string | undefined;
+  reason: string | undefined;
+};
+
+// InstitutionClaimService 是机构申请学生与审核的 BFF，只声明 HTTP 绑定。
+// 机构端使用 /v1/institution/claims*（仅机构 Bearer token，且账号与机构均须 active）；
+// 后台管理使用 /v1/institution-claims*（仅 admin / super_admin，cs 403）。
+export interface InstitutionClaimService {
+  ApplyInstitutionStudentClaim(request: institutionv1_ApplyInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
+  CancelInstitutionStudentClaim(request: institutionv1_CancelInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
+  ListInstitutionClaims(request: institutionv1_ListInstitutionClaimsRequest): Promise<institutionv1_InstitutionStudentClaimSet>;
+  GetInstitutionClaim(request: institutionv1_GetInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
+  ListInstitutionStudentClaims(request: institutionv1_ListInstitutionStudentClaimsRequest): Promise<institutionv1_InstitutionStudentClaimSet>;
+  GetInstitutionStudentClaim(request: institutionv1_GetInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
+  ApproveInstitutionStudentClaim(request: institutionv1_ApproveInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
+  RejectInstitutionStudentClaim(request: institutionv1_RejectInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
+}
+
+export function createInstitutionClaimServiceClient(
+  handler: RequestHandler
+): InstitutionClaimService {
+  return {
+    ApplyInstitutionStudentClaim(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/claims`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "ApplyInstitutionStudentClaim",
+      }) as Promise<institutionv1_InstitutionStudentClaim>;
+    },
+    CancelInstitutionStudentClaim(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution/claims/${request.id}/cancel`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "CancelInstitutionStudentClaim",
+      }) as Promise<institutionv1_InstitutionStudentClaim>;
+    },
+    ListInstitutionClaims(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/claims`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      if (request.eventId) {
+        queryParams.push(`eventId=${encodeURIComponent(request.eventId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "ListInstitutionClaims",
+      }) as Promise<institutionv1_InstitutionStudentClaimSet>;
+    },
+    GetInstitutionClaim(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution/claims/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "GetInstitutionClaim",
+      }) as Promise<institutionv1_InstitutionStudentClaim>;
+    },
+    ListInstitutionStudentClaims(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-claims`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "ListInstitutionStudentClaims",
+      }) as Promise<institutionv1_InstitutionStudentClaimSet>;
+    },
+    GetInstitutionStudentClaim(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-claims/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "GetInstitutionStudentClaim",
+      }) as Promise<institutionv1_InstitutionStudentClaim>;
+    },
+    ApproveInstitutionStudentClaim(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-claims/${request.id}/approve`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "ApproveInstitutionStudentClaim",
+      }) as Promise<institutionv1_InstitutionStudentClaim>;
+    },
+    RejectInstitutionStudentClaim(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-claims/${request.id}/reject`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "RejectInstitutionStudentClaim",
+      }) as Promise<institutionv1_InstitutionStudentClaim>;
+    },
+  };
+}
+// ApplyInstitutionStudentClaimRequest 是机构端提交认领申请请求。
+// 机构 ID 与操作账号取自机构 Bearer token；证件号仅用于匹配，不落库。
+export type institutionv1_ApplyInstitutionStudentClaimRequest = {
+  eventId: string | undefined;
+  // player_name 选手姓名，去除首尾空白后与已有档案姓名完全一致
+  playerName: string | undefined;
+  // id_card 证件号明文，仅在内存归一化后计算 HMAC 检索
+  idCard: string | undefined;
+  // id_type 证件类型：id_card（默认）/ passport / hk_macau / other
+  idType: string | undefined;
+};
+
+// InstitutionStudentClaim 是机构申请学生（后台审核）记录。
+// 对应数据库文档 3.11 节 institution_student_claims 表。
+export type institutionv1_InstitutionStudentClaim = {
+  id: string | undefined;
+  institutionId: string | undefined;
+  eventId: string | undefined;
+  // player_id 按证件号哈希匹配到的已有选手档案 ID
+  playerId: string | undefined;
+  // name_snapshot 提交时的选手姓名快照
+  nameSnapshot: string | undefined;
+  // status 取值：pending / approved / rejected / canceled
+  status: string | undefined;
+  // applied_by_account_id 提交申请的机构操作员账号 ID
+  appliedByAccountId: string | undefined;
+  // reviewed_by_admin_id 审核管理员 ID，未审核为空
+  reviewedByAdminId: string | undefined;
+  reviewedAt: wellKnownTimestamp | undefined;
+  rejectReason: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_CancelInstitutionStudentClaimRequest = {
+  id: string | undefined;
+};
+
+// ListInstitutionClaimsRequest 是机构端认领申请列表请求（固定限本机构）。
+export type institutionv1_ListInstitutionClaimsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // status 可选按状态过滤：pending / approved / rejected / canceled
+  status: string | undefined;
+  // event_id 可选按赛事过滤
+  eventId: string | undefined;
+};
+
+export type institutionv1_InstitutionStudentClaimSet = {
+  claims: institutionv1_InstitutionStudentClaim[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type institutionv1_GetInstitutionStudentClaimRequest = {
+  id: string | undefined;
+};
+
+// ListInstitutionStudentClaimsRequest 是后台认领申请列表请求（AIP 过滤/排序/分页）。
+export type institutionv1_ListInstitutionStudentClaimsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、event_id、player_id、name_snapshot、status、
+  // applied_by_account_id、reviewed_by_admin_id、reviewed_at、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：created_at、updated_at、reviewed_at
+  orderBy: string | undefined;
+};
+
+export type institutionv1_ApproveInstitutionStudentClaimRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_RejectInstitutionStudentClaimRequest = {
+  id: string | undefined;
+  // reject_reason 驳回原因（必填）
+  rejectReason: string | undefined;
+};
+
+// InstitutionCommissionService 是机构返点佣金后台查询的 BFF，只声明 HTTP 绑定。
+export interface InstitutionCommissionService {
+  ListInstitutionCommissions(request: institutionv1_ListInstitutionCommissionsRequest): Promise<institutionv1_InstitutionCommissionSet>;
+  GetInstitutionCommission(request: institutionv1_GetInstitutionCommissionRequest): Promise<institutionv1_InstitutionCommission>;
+}
+
+export function createInstitutionCommissionServiceClient(
+  handler: RequestHandler
+): InstitutionCommissionService {
+  return {
+    ListInstitutionCommissions(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution-commissions`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      if (request.institutionId) {
+        queryParams.push(`institutionId=${encodeURIComponent(request.institutionId.toString())}`)
+      }
+      if (request.eventId) {
+        queryParams.push(`eventId=${encodeURIComponent(request.eventId.toString())}`)
+      }
+      if (request.status) {
+        queryParams.push(`status=${encodeURIComponent(request.status.toString())}`)
+      }
+      if (request.orderId) {
+        queryParams.push(`orderId=${encodeURIComponent(request.orderId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionCommissionService",
+        method: "ListInstitutionCommissions",
+      }) as Promise<institutionv1_InstitutionCommissionSet>;
+    },
+    GetInstitutionCommission(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution-commissions/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionCommissionService",
+        method: "GetInstitutionCommission",
+      }) as Promise<institutionv1_InstitutionCommission>;
+    },
+  };
+}
+export type institutionv1_ListInstitutionCommissionsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、attribution_id、event_id、order_id、order_item_id、status、created_at、updated_at
+  filter: string | undefined;
+  orderBy: string | undefined;
+  // 便捷筛选参数（与 filter 取交集）
+  institutionId: string | undefined;
+  eventId: string | undefined;
+  status: string | undefined;
+  orderId: string | undefined;
+};
+
+export type institutionv1_InstitutionCommissionSet = {
+  commissions: institutionv1_InstitutionCommission[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// InstitutionCommission 是机构返点佣金明细（一条订单明细最多一笔佣金）。
+export type institutionv1_InstitutionCommission = {
+  id: string | undefined;
+  institutionId: string | undefined;
+  attributionId: string | undefined;
+  eventId: string | undefined;
+  registrationId: string | undefined;
+  orderId: string | undefined;
+  orderItemId: string | undefined;
+  playerNameSnapshot: string | undefined;
+  // base_amount 计佣基数（分）
+  baseAmount: number | undefined;
+  // commission_rate 万分比快照
+  commissionRate: number | undefined;
+  // commission_amount 应计佣金（分）
+  commissionAmount: number | undefined;
+  // reversed_amount 已冲正金额（分）
+  reversedAmount: number | undefined;
+  // status 取值：pending / settled / canceled / partially_reversed / reversed
+  status: string | undefined;
+  settledAt: wellKnownTimestamp | undefined;
+  canceledAt: wellKnownTimestamp | undefined;
+  cancelReason: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_GetInstitutionCommissionRequest = {
+  id: string | undefined;
+};
+
+// InstitutionPayoutAccountService 是机构收款账户的 BFF，只声明 HTTP 绑定。
+// 机构端自助接口使用机构 Bearer token（/v1/institution/payout-accounts*）；
+// 后台查询与核验使用管理员 cookie（/v1/payout-accounts*，仅 admin / super_admin）。
+export interface InstitutionPayoutAccountService {
+  ListMyInstitutionPayoutAccounts(request: institutionv1_ListInstitutionPayoutAccountsRequest): Promise<institutionv1_InstitutionPayoutAccountSet>;
+  GetMyInstitutionPayoutAccount(request: institutionv1_GetInstitutionPayoutAccountRequest): Promise<institutionv1_InstitutionPayoutAccount>;
+  CreateMyInstitutionPayoutAccount(request: institutionv1_CreateInstitutionPayoutAccountRequest): Promise<institutionv1_InstitutionPayoutAccount>;
+  UpdateMyInstitutionPayoutAccount(request: institutionv1_UpdateInstitutionPayoutAccountRequest): Promise<institutionv1_InstitutionPayoutAccount>;
+  DisableMyInstitutionPayoutAccount(request: institutionv1_DisableInstitutionPayoutAccountRequest): Promise<institutionv1_InstitutionPayoutAccount>;
+  SetDefaultMyInstitutionPayoutAccount(request: institutionv1_SetDefaultInstitutionPayoutAccountRequest): Promise<institutionv1_InstitutionPayoutAccount>;
+  ListInstitutionPayoutAccounts(request: institutionv1_ListInstitutionPayoutAccountsRequest): Promise<institutionv1_InstitutionPayoutAccountSet>;
+  GetInstitutionPayoutAccount(request: institutionv1_GetInstitutionPayoutAccountRequest): Promise<institutionv1_InstitutionPayoutAccount>;
+  VerifyInstitutionPayoutAccount(request: institutionv1_VerifyInstitutionPayoutAccountRequest): Promise<institutionv1_InstitutionPayoutAccount>;
+}
+
+export function createInstitutionPayoutAccountServiceClient(
+  handler: RequestHandler
+): InstitutionPayoutAccountService {
+  return {
+    ListMyInstitutionPayoutAccounts(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/payout-accounts`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "ListMyInstitutionPayoutAccounts",
+      }) as Promise<institutionv1_InstitutionPayoutAccountSet>;
+    },
+    GetMyInstitutionPayoutAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution/payout-accounts/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "GetMyInstitutionPayoutAccount",
+      }) as Promise<institutionv1_InstitutionPayoutAccount>;
+    },
+    CreateMyInstitutionPayoutAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/payout-accounts`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "CreateMyInstitutionPayoutAccount",
+      }) as Promise<institutionv1_InstitutionPayoutAccount>;
+    },
+    UpdateMyInstitutionPayoutAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution/payout-accounts/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "UpdateMyInstitutionPayoutAccount",
+      }) as Promise<institutionv1_InstitutionPayoutAccount>;
+    },
+    DisableMyInstitutionPayoutAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution/payout-accounts/${request.id}/disable`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "DisableMyInstitutionPayoutAccount",
+      }) as Promise<institutionv1_InstitutionPayoutAccount>;
+    },
+    SetDefaultMyInstitutionPayoutAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institution/payout-accounts/${request.id}/set-default`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "SetDefaultMyInstitutionPayoutAccount",
+      }) as Promise<institutionv1_InstitutionPayoutAccount>;
+    },
+    ListInstitutionPayoutAccounts(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/payout-accounts`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "ListInstitutionPayoutAccounts",
+      }) as Promise<institutionv1_InstitutionPayoutAccountSet>;
+    },
+    GetInstitutionPayoutAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/payout-accounts/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "GetInstitutionPayoutAccount",
+      }) as Promise<institutionv1_InstitutionPayoutAccount>;
+    },
+    VerifyInstitutionPayoutAccount(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/payout-accounts/${request.id}/verify`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionPayoutAccountService",
+        method: "VerifyInstitutionPayoutAccount",
+      }) as Promise<institutionv1_InstitutionPayoutAccount>;
+    },
+  };
+}
+export type institutionv1_ListInstitutionPayoutAccountsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、channel、status、verified、is_default、wx_app_id、bank_name、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：channel、status、verified、is_default、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type institutionv1_InstitutionPayoutAccountSet = {
+  accounts: institutionv1_InstitutionPayoutAccount[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// InstitutionPayoutAccount 是机构收款账户（对应数据库文档 3.11 节 institution_payout_accounts 表）。
+// 收款敏感字段仅创建/更新请求明文传入；响应不返回明文，只返回 *_masked 脱敏字段。
+export type institutionv1_InstitutionPayoutAccount = {
+  id: string | undefined;
+  institutionId: string | undefined;
+  // channel 收款渠道：wx_transfer（微信商家转账）/ bank_transfer（对公）
+  channel: string | undefined;
+  // wx_app_id 微信转账所用 AppID
+  wxAppId: string | undefined;
+  // wx_openid 仅创建/更新时明文传入；响应不返回明文，见 wx_openid_masked
+  wxOpenid: string | undefined;
+  // wx_openid_masked 脱敏后的 openid（保留前 4 位与后 4 位）
+  wxOpenidMasked: string | undefined;
+  // payee_name 收款人实名姓名，仅创建/更新时明文传入；响应见 payee_name_masked
+  payeeName: string | undefined;
+  // payee_name_masked 脱敏后的收款人姓名（保留首字）
+  payeeNameMasked: string | undefined;
+  // bank_name 开户行
+  bankName: string | undefined;
+  // bank_account 仅创建/更新时明文传入；响应见 bank_account_masked
+  bankAccount: string | undefined;
+  // bank_account_masked 脱敏后的银行账号（仅保留后 4 位）
+  bankAccountMasked: string | undefined;
+  // bank_holder 仅创建/更新时明文传入；响应见 bank_holder_masked
+  bankHolder: string | undefined;
+  // bank_holder_masked 脱敏后的对公户名（保留首字）
+  bankHolderMasked: string | undefined;
+  // verified 后台是否已核验（机构端不可写）
+  verified: boolean | undefined;
+  // is_default 是否默认收款账户（同一机构最多一条 active 默认）
+  isDefault: boolean | undefined;
+  // status 取值：active / disabled
+  status: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_GetInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_CreateInstitutionPayoutAccountRequest = {
+  account: institutionv1_InstitutionPayoutAccount | undefined;
+};
+
+export type institutionv1_UpdateInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+  account: institutionv1_InstitutionPayoutAccount | undefined;
+  updateMask: wellKnownFieldMask | undefined;
+};
+
+export type institutionv1_DisableInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_SetDefaultInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_VerifyInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+  // verified 目标核验状态
+  verified: boolean | undefined;
+};
+
+// InstitutionRateService 是赛事专属返点比例后台管理的 BFF，只声明 HTTP 绑定。
+export interface InstitutionRateService {
+  ListInstitutionEventRatesByEvent(request: institutionv1_ListInstitutionEventRatesByEventRequest): Promise<institutionv1_InstitutionEventRateSet>;
+  GetInstitutionEventRate(request: institutionv1_GetInstitutionEventRateRequest): Promise<institutionv1_InstitutionEventRate>;
+  SetInstitutionEventRate(request: institutionv1_SetInstitutionEventRateRequest): Promise<institutionv1_InstitutionEventRate>;
+  DeleteInstitutionEventRate(request: institutionv1_DeleteInstitutionEventRateRequest): Promise<wellKnownEmpty>;
+  ListInstitutionEventRatesByInstitution(request: institutionv1_ListInstitutionEventRatesByInstitutionRequest): Promise<institutionv1_InstitutionEventRateSet>;
+}
+
+export function createInstitutionRateServiceClient(
+  handler: RequestHandler
+): InstitutionRateService {
+  return {
+    ListInstitutionEventRatesByEvent(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      const path = `v1/events/${request.eventId}/institution-rates`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionRateService",
+        method: "ListInstitutionEventRatesByEvent",
+      }) as Promise<institutionv1_InstitutionEventRateSet>;
+    },
+    GetInstitutionEventRate(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.institutionId) {
+        throw new Error("missing required field request.institution_id");
+      }
+      const path = `v1/events/${request.eventId}/institution-rates/${request.institutionId}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionRateService",
+        method: "GetInstitutionEventRate",
+      }) as Promise<institutionv1_InstitutionEventRate>;
+    },
+    SetInstitutionEventRate(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.institutionId) {
+        throw new Error("missing required field request.institution_id");
+      }
+      const path = `v1/events/${request.eventId}/institution-rates/${request.institutionId}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "InstitutionRateService",
+        method: "SetInstitutionEventRate",
+      }) as Promise<institutionv1_InstitutionEventRate>;
+    },
+    DeleteInstitutionEventRate(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.eventId) {
+        throw new Error("missing required field request.event_id");
+      }
+      if (!request.institutionId) {
+        throw new Error("missing required field request.institution_id");
+      }
+      const path = `v1/events/${request.eventId}/institution-rates/${request.institutionId}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "DELETE",
+        body,
+      }, {
+        service: "InstitutionRateService",
+        method: "DeleteInstitutionEventRate",
+      }) as Promise<wellKnownEmpty>;
+    },
+    ListInstitutionEventRatesByInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.institutionId) {
+        throw new Error("missing required field request.institution_id");
+      }
+      const path = `v1/institutions/${request.institutionId}/event-rates`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionRateService",
+        method: "ListInstitutionEventRatesByInstitution",
+      }) as Promise<institutionv1_InstitutionEventRateSet>;
+    },
+  };
+}
+export type institutionv1_ListInstitutionEventRatesByEventRequest = {
+  eventId: string | undefined;
+};
+
+export type institutionv1_InstitutionEventRateSet = {
+  rates: institutionv1_InstitutionEventRate[] | undefined;
+};
+
+// InstitutionEventRate 是赛事专属返点比例（可选覆盖机构默认返点比例）。
+// 比例优先级：institution_event_rates > institutions.commission_rate。
+export type institutionv1_InstitutionEventRate = {
+  id: string | undefined;
+  // event_id 赛事 UUID
+  eventId: string | undefined;
+  // institution_id 机构 UUID
+  institutionId: string | undefined;
+  // commission_rate 赛事专属返点比例（万分比，0-10000）
+  commissionRate: number | undefined;
+  // created_by_admin_id 最近一次设置该比例的管理员 UUID，可空
+  createdByAdminId: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_GetInstitutionEventRateRequest = {
+  eventId: string | undefined;
+  institutionId: string | undefined;
+};
+
+export type institutionv1_SetInstitutionEventRateRequest = {
+  eventId: string | undefined;
+  institutionId: string | undefined;
+  // commission_rate 万分比，0-10000
+  commissionRate: number | undefined;
+};
+
+export type institutionv1_DeleteInstitutionEventRateRequest = {
+  eventId: string | undefined;
+  institutionId: string | undefined;
+};
+
+export type institutionv1_ListInstitutionEventRatesByInstitutionRequest = {
+  institutionId: string | undefined;
+};
+
 // LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
 export interface LotterySessionService {
   ListLotterySessions(request: lotteryv1_ListLotterySessionsRequest): Promise<lotteryv1_LotterySessionSet>;
@@ -2471,6 +3854,9 @@ export type orderv1_CancelOrderRequest = {
 export interface PaymentService {
   ListPayments(request: paymentv1_ListPaymentsRequest): Promise<paymentv1_PaymentSet>;
   GetPayment(request: paymentv1_GetPaymentRequest): Promise<paymentv1_Payment>;
+  PrepayOrder(request: paymentv1_PrepayOrderRequest): Promise<paymentv1_PrepayOrderResponse>;
+  QueryPaymentOrder(request: paymentv1_QueryPaymentOrderRequest): Promise<paymentv1_QueryPaymentOrderResponse>;
+  // NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
   NotifyPayment(request: paymentv1_NotifyPaymentRequest): Promise<paymentv1_Payment>;
 }
 
@@ -2526,6 +3912,43 @@ export function createPaymentServiceClient(
         service: "PaymentService",
         method: "GetPayment",
       }) as Promise<paymentv1_Payment>;
+    },
+    PrepayOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/payments/prepay`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "PaymentService",
+        method: "PrepayOrder",
+      }) as Promise<paymentv1_PrepayOrderResponse>;
+    },
+    QueryPaymentOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.orderId) {
+        throw new Error("missing required field request.order_id");
+      }
+      const path = `v1/payments/orders/${request.orderId}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PaymentService",
+        method: "QueryPaymentOrder",
+      }) as Promise<paymentv1_QueryPaymentOrderResponse>;
     },
     NotifyPayment(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
       const path = `v1/payments/notify`; // eslint-disable-line quotes
@@ -2583,6 +4006,56 @@ export type paymentv1_Payment = {
 
 export type paymentv1_GetPaymentRequest = {
   id: string | undefined;
+};
+
+export type paymentv1_PrepayOrderRequest = {
+  orderId: string | undefined;
+  // request_id 为可选幂等键；幂等以 order_id 为主键，重复调用复用已持久化的 prepay_id。
+  requestId: string | undefined;
+};
+
+export type paymentv1_PrepayOrderResponse = {
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  prepayId: string | undefined;
+  payParams: paymentv1_PayParams | undefined;
+  // reused 为 true 表示本次复用了已持久化的 prepay_id，未重新向微信下单。
+  reused: boolean | undefined;
+  timeExpire: wellKnownTimestamp | undefined;
+};
+
+// PayParams 是小程序/JSAPI 调起微信支付所需参数；protojson 序列化为 camelCase：
+// timeStamp / nonceStr / package / signType / paySign / appId。
+export type paymentv1_PayParams = {
+  appId: string | undefined;
+  timeStamp: string | undefined;
+  nonceStr: string | undefined;
+  package: string | undefined;
+  signType: string | undefined;
+  paySign: string | undefined;
+};
+
+export type paymentv1_QueryPaymentOrderRequest = {
+  orderId: string | undefined;
+};
+
+export type paymentv1_QueryPaymentOrderResponse = {
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  // order_status 是本地订单状态
+  orderStatus: string | undefined;
+  // trade_state 是微信侧交易状态：SUCCESS / NOTPAY / CLOSED / USERPAYING / PAYERROR 等
+  tradeState: string | undefined;
+  tradeStateDesc: string | undefined;
+  transactionId: string | undefined;
+  amountTotal: number | undefined;
+  payerOpenId: string | undefined;
+  // wechat_paid 表示微信侧是否已支付成功
+  wechatPaid: boolean | undefined;
+  // local_paid 表示本地订单是否已支付
+  localPaid: boolean | undefined;
+  // settled 表示本次查单是否触发结账（T14 接入真实结账事务）
+  settled: boolean | undefined;
 };
 
 export type paymentv1_NotifyPaymentRequest = {
@@ -3055,6 +4528,10 @@ export interface RankingService {
   CreateQualification(request: rankingv1_CreateQualificationRequest): Promise<rankingv1_FinalQualification>;
   CancelQualification(request: rankingv1_CancelQualificationRequest): Promise<rankingv1_FinalQualification>;
   ListInstitutionPoints(request: rankingv1_ListInstitutionPointsRequest): Promise<rankingv1_InstitutionPointSet>;
+  GetSeasonScoreRules(request: rankingv1_GetSeasonScoreRulesRequest): Promise<rankingv1_SeasonScoreRules>;
+  UpdateSeasonScoreRules(request: rankingv1_UpdateSeasonScoreRulesRequest): Promise<rankingv1_SeasonScoreRules>;
+  GetSeasonPrizeRules(request: rankingv1_GetSeasonPrizeRulesRequest): Promise<rankingv1_SeasonPrizeRules>;
+  UpdateSeasonPrizeRules(request: rankingv1_UpdateSeasonPrizeRulesRequest): Promise<rankingv1_SeasonPrizeRules>;
   ListPrizes(request: rankingv1_ListPrizesRequest): Promise<rankingv1_PrizeSet>;
   UpdatePrize(request: rankingv1_UpdatePrizeRequest): Promise<rankingv1_Prize>;
   GrantPrize(request: rankingv1_GrantPrizeRequest): Promise<rankingv1_Prize>;
@@ -3337,6 +4814,86 @@ export function createRankingServiceClient(
         service: "RankingService",
         method: "ListInstitutionPoints",
       }) as Promise<rankingv1_InstitutionPointSet>;
+    },
+    GetSeasonScoreRules(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/seasons/${request.id}/score-rules`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "GetSeasonScoreRules",
+      }) as Promise<rankingv1_SeasonScoreRules>;
+    },
+    UpdateSeasonScoreRules(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/seasons/${request.id}/score-rules`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "RankingService",
+        method: "UpdateSeasonScoreRules",
+      }) as Promise<rankingv1_SeasonScoreRules>;
+    },
+    GetSeasonPrizeRules(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/seasons/${request.id}/prize-rules`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RankingService",
+        method: "GetSeasonPrizeRules",
+      }) as Promise<rankingv1_SeasonPrizeRules>;
+    },
+    UpdateSeasonPrizeRules(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/seasons/${request.id}/prize-rules`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "RankingService",
+        method: "UpdateSeasonPrizeRules",
+      }) as Promise<rankingv1_SeasonPrizeRules>;
     },
     ListPrizes(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
       const path = `v1/prizes`; // eslint-disable-line quotes
@@ -3696,6 +5253,44 @@ export type rankingv1_InstitutionPoint = {
   playerCount: number | undefined;
   rank?: number;
   computedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_GetSeasonScoreRulesRequest = {
+  id: string | undefined;
+};
+
+export type rankingv1_SeasonScoreRules = {
+  seasonId: string | undefined;
+  // score_rules 是积分规则 JSON 文本；未配置时返回内置默认模板
+  scoreRules: string | undefined;
+  // source 取值：season / default
+  source: string | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_UpdateSeasonScoreRulesRequest = {
+  id: string | undefined;
+  // score_rules 必须是合法 JSON 结构
+  scoreRules: string | undefined;
+};
+
+export type rankingv1_GetSeasonPrizeRulesRequest = {
+  id: string | undefined;
+};
+
+export type rankingv1_SeasonPrizeRules = {
+  seasonId: string | undefined;
+  // prize_rules 是奖金规则 JSON 文本（金额单位：分）；未配置时返回内置默认模板
+  prizeRules: string | undefined;
+  // source 取值：season / default
+  source: string | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type rankingv1_UpdateSeasonPrizeRulesRequest = {
+  id: string | undefined;
+  // prize_rules 必须是合法 JSON 结构
+  prizeRules: string | undefined;
 };
 
 export type rankingv1_ListPrizesRequest = {

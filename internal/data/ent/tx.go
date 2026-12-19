@@ -32,12 +32,24 @@ type Tx struct {
 	Event *EventClient
 	// EventGroup is the client for interacting with the EventGroup builders.
 	EventGroup *EventGroupClient
+	// EventStudentInstitution is the client for interacting with the EventStudentInstitution builders.
+	EventStudentInstitution *EventStudentInstitutionClient
 	// FinalQualification is the client for interacting with the FinalQualification builders.
 	FinalQualification *FinalQualificationClient
 	// Institution is the client for interacting with the Institution builders.
 	Institution *InstitutionClient
+	// InstitutionAccount is the client for interacting with the InstitutionAccount builders.
+	InstitutionAccount *InstitutionAccountClient
+	// InstitutionCommission is the client for interacting with the InstitutionCommission builders.
+	InstitutionCommission *InstitutionCommissionClient
+	// InstitutionEventRate is the client for interacting with the InstitutionEventRate builders.
+	InstitutionEventRate *InstitutionEventRateClient
+	// InstitutionPayoutAccount is the client for interacting with the InstitutionPayoutAccount builders.
+	InstitutionPayoutAccount *InstitutionPayoutAccountClient
 	// InstitutionPoint is the client for interacting with the InstitutionPoint builders.
 	InstitutionPoint *InstitutionPointClient
+	// InstitutionStudentClaim is the client for interacting with the InstitutionStudentClaim builders.
+	InstitutionStudentClaim *InstitutionStudentClaimClient
 	// LotteryEntry is the client for interacting with the LotteryEntry builders.
 	LotteryEntry *LotteryEntryClient
 	// LotteryGroup is the client for interacting with the LotteryGroup builders.
@@ -224,9 +236,15 @@ func (tx *Tx) init() {
 	tx.CSTicket = NewCSTicketClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.EventGroup = NewEventGroupClient(tx.config)
+	tx.EventStudentInstitution = NewEventStudentInstitutionClient(tx.config)
 	tx.FinalQualification = NewFinalQualificationClient(tx.config)
 	tx.Institution = NewInstitutionClient(tx.config)
+	tx.InstitutionAccount = NewInstitutionAccountClient(tx.config)
+	tx.InstitutionCommission = NewInstitutionCommissionClient(tx.config)
+	tx.InstitutionEventRate = NewInstitutionEventRateClient(tx.config)
+	tx.InstitutionPayoutAccount = NewInstitutionPayoutAccountClient(tx.config)
 	tx.InstitutionPoint = NewInstitutionPointClient(tx.config)
+	tx.InstitutionStudentClaim = NewInstitutionStudentClaimClient(tx.config)
 	tx.LotteryEntry = NewLotteryEntryClient(tx.config)
 	tx.LotteryGroup = NewLotteryGroupClient(tx.config)
 	tx.LotterySession = NewLotterySessionClient(tx.config)

@@ -1,7 +1,16 @@
 package system
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"fmt"
+	"image"
+	"image/color"
+	"image/jpeg"
+	"image/png"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +29,8 @@ type fakeSystemRepo struct {
 	listLogsQ []*ListLogsQuery
 	listTickQ []*ListCSTicketsQuery
 	ticketSeq int
+	// createLogErr 非空时模拟审计日志写入失败。
+	createLogErr error
 }
 
 func newFakeSystemRepo() *fakeSystemRepo {
@@ -51,6 +62,9 @@ func (r *fakeSystemRepo) SaveSetting(_ context.Context, key, value string, now t
 }
 
 func (r *fakeSystemRepo) CreateAdminLog(_ context.Context, l *AdminLog) (*AdminLog, error) {
+	if r.createLogErr != nil {
+		return nil, r.createLogErr
+	}
 	cp := *l
 	if cp.ID == uuid.Nil {
 		cp.ID = uuid.New()
@@ -155,8 +169,9 @@ func strPtr(s string) *string { return &s }
 
 func newSystemUCs() (*ContentUsecase, *CSTicketUsecase, *AuditUsecase, *fakeSystemRepo) {
 	repo := newFakeSystemRepo()
-	audit := NewAuditUsecase(repo)
-	return NewContentUsecase(repo, audit), NewCSTicketUsecase(repo, audit), audit, repo
+	auditUC := NewAuditUsecase(repo)
+	recorder := NewAuditRecorder(auditUC, nil)
+	return NewContentUsecase(repo, recorder), NewCSTicketUsecase(repo, recorder), auditUC, repo
 }
 
 func TestContent_GetUpdateAndAudit(t *testing.T) {
@@ -354,4 +369,259 @@ func TestCSTicket_CreateUpdateAndList(t *testing.T) {
 	}
 	_, err = tickets.GetCSTicket(ctx, uuid.New())
 	requireSystemReason(t, err, systemv1.ErrorReason_CS_TICKET_NOT_FOUND.String())
+}
+
+// ---- 内容图片上传（T24） ----
+
+func testContentImage(t *testing.T, format string) []byte {
+	t.Helper()
+	img := image.NewRGBA(image.Rect(0, 0, 8, 8))
+	img.Set(0, 0, color.RGBA{R: 200, G: 30, B: 30, A: 255})
+	var buf bytes.Buffer
+	var err error
+	switch format {
+	case "png":
+		err = png.Encode(&buf, img)
+	case "jpg":
+		err = jpeg.Encode(&buf, img, nil)
+	default:
+		t.Fatalf("未知测试图片格式 %s", format)
+	}
+	if err != nil {
+		t.Fatalf("生成测试图片失败: %v", err)
+	}
+	return buf.Bytes()
+}
+
+func contentImageFileCount(t *testing.T, uploadDir string) int {
+	t.Helper()
+	entries, err := os.ReadDir(filepath.Join(uploadDir, "content"))
+	if err != nil {
+		if os.IsNotExist(err) {
+			return 0
+		}
+		t.Fatalf("读取 content 上传目录失败: %v", err)
+	}
+	return len(entries)
+}
+
+func TestUploadContentImage_SuccessAndAudit(t *testing.T) {
+	uploadDir := t.TempDir()
+	t.Setenv("UWUM_UPLOAD_DIR", uploadDir)
+	content, _, _, repo := newSystemUCs()
+	ctx := context.Background()
+	adminID := uuid.New()
+
+	// 预置 official_account：保留其他字段
+	repo.settings[ContentKeyOfficialAccount] = &Content{
+		Key:   ContentKeyOfficialAccount,
+		Value: `{"title":"优舞盟公众号","image_url":"/static/content/old.png","enabled":true}`,
+	}
+	// 非 official_account 的已注册 key 不支持上传
+	pngData := testContentImage(t, "png")
+	_, err := content.UploadContentImage(ctx, "announcement", "image/png", pngData, &adminID)
+	requireSystemReason(t, err, systemv1.ErrorReason_INVALID_CONTENT_PARAMETER.String())
+	// 未注册 key 返回 404
+	_, err = content.UploadContentImage(ctx, "unknown", "image/png", pngData, &adminID)
+	requireSystemReason(t, err, systemv1.ErrorReason_CONTENT_NOT_FOUND.String())
+	// 失败请求不应写文件或改配置
+	if n := contentImageFileCount(t, uploadDir); n != 0 {
+		t.Fatalf("非法 key 不应落盘文件，实际=%d", n)
+	}
+	if got := repo.settings[ContentKeyOfficialAccount].Value; !strings.Contains(got, "old.png") {
+		t.Fatalf("非法 key 不应修改配置: %s", got)
+	}
+
+	// 上传 PNG 成功
+	updated, err := content.UploadContentImage(ctx, " official_account ", "image/png", pngData, &adminID)
+	if err != nil {
+		t.Fatalf("上传 PNG 失败: %v", err)
+	}
+	if updated.Key != ContentKeyOfficialAccount || updated.UpdatedAt == nil {
+		t.Fatalf("返回配置异常: %+v", updated)
+	}
+	var obj map[string]any
+	if err := json.Unmarshal([]byte(updated.Value), &obj); err != nil {
+		t.Fatalf("返回 value 不是合法 JSON: %v (%s)", err, updated.Value)
+	}
+	imageURL, _ := obj["image_url"].(string)
+	if !strings.HasPrefix(imageURL, "/static/content/") || !strings.HasSuffix(imageURL, ".png") {
+		t.Fatalf("image_url 异常: %q", imageURL)
+	}
+	if obj["title"] != "优舞盟公众号" || obj["enabled"] != true {
+		t.Fatalf("应保留原有字段: %+v", obj)
+	}
+	fileName := strings.TrimPrefix(imageURL, "/static/content/")
+	if fileName == "old.png" || strings.Contains(fileName, "..") || strings.Contains(fileName, "/") {
+		t.Fatalf("落盘文件名为随机名: %q", fileName)
+	}
+	saved, err := os.ReadFile(filepath.Join(uploadDir, "content", fileName))
+	if err != nil || !bytes.Equal(saved, pngData) {
+		t.Fatalf("落盘文件内容异常: err=%v len=%d", err, len(saved))
+	}
+	// 审计日志
+	if len(repo.logs) != 1 {
+		t.Fatalf("应写入 1 条审计日志，实际=%d", len(repo.logs))
+	}
+	log := repo.logs[0]
+	if log.Action != ActionContentUploadImage || log.AdminID == nil || *log.AdminID != adminID ||
+		log.TargetType == nil || *log.TargetType != "settings" ||
+		log.TargetID == nil || *log.TargetID != ContentKeyOfficialAccount || log.Detail == nil {
+		t.Fatalf("审计日志异常: %+v", log)
+	}
+	var detail map[string]string
+	if err := json.Unmarshal([]byte(*log.Detail), &detail); err != nil {
+		t.Fatalf("审计 detail 不是合法 JSON: %v (%s)", err, *log.Detail)
+	}
+	if detail["old_image_url"] != "/static/content/old.png" || detail["new_image_url"] != imageURL ||
+		detail["file_name"] != fileName {
+		t.Fatalf("审计 detail 字段异常: %+v", detail)
+	}
+
+	// 上传 JPEG：扩展名按内容判定，审计记录上一次 image_url
+	jpgData := testContentImage(t, "jpg")
+	updated2, err := content.UploadContentImage(ctx, ContentKeyOfficialAccount, "image/jpeg", jpgData, &adminID)
+	if err != nil {
+		t.Fatalf("上传 JPEG 失败: %v", err)
+	}
+	var obj2 map[string]any
+	if err := json.Unmarshal([]byte(updated2.Value), &obj2); err != nil {
+		t.Fatalf("返回 value 不是合法 JSON: %v", err)
+	}
+	imageURL2, _ := obj2["image_url"].(string)
+	if !strings.HasPrefix(imageURL2, "/static/content/") || !strings.HasSuffix(imageURL2, ".jpg") || imageURL2 == imageURL {
+		t.Fatalf("JPEG image_url 异常: %q", imageURL2)
+	}
+	if obj2["title"] != "优舞盟公众号" || obj2["enabled"] != true {
+		t.Fatalf("第二次上传应保留原有字段: %+v", obj2)
+	}
+	fileName2 := strings.TrimPrefix(imageURL2, "/static/content/")
+	if _, err := os.Stat(filepath.Join(uploadDir, "content", fileName2)); err != nil {
+		t.Fatalf("JPEG 未落盘: %v", err)
+	}
+	if len(repo.logs) != 2 {
+		t.Fatalf("应写入 2 条审计日志，实际=%d", len(repo.logs))
+	}
+	var detail2 map[string]string
+	if err := json.Unmarshal([]byte(*repo.logs[1].Detail), &detail2); err != nil {
+		t.Fatalf("第二次审计 detail 非法: %v", err)
+	}
+	if detail2["old_image_url"] != imageURL || detail2["new_image_url"] != imageURL2 {
+		t.Fatalf("第二次审计新旧 URL 异常: %+v", detail2)
+	}
+
+	// 种子行缺失时创建仅含 image_url 的对象
+	delete(repo.settings, ContentKeyOfficialAccount)
+	created, err := content.UploadContentImage(ctx, ContentKeyOfficialAccount, "image/png", pngData, &adminID)
+	if err != nil {
+		t.Fatalf("配置缺失时上传失败: %v", err)
+	}
+	var obj3 map[string]any
+	if err := json.Unmarshal([]byte(created.Value), &obj3); err != nil {
+		t.Fatalf("缺失配置上传 value 非法: %v", err)
+	}
+	if len(obj3) != 1 || !strings.HasPrefix(obj3["image_url"].(string), "/static/content/") {
+		t.Fatalf("缺失配置应只生成 image_url: %+v", obj3)
+	}
+}
+
+func TestUploadContentImage_Validation(t *testing.T) {
+	uploadDir := t.TempDir()
+	t.Setenv("UWUM_UPLOAD_DIR", uploadDir)
+	content, _, _, repo := newSystemUCs()
+	ctx := context.Background()
+	adminID := uuid.New()
+	repo.settings[ContentKeyOfficialAccount] = &Content{Key: ContentKeyOfficialAccount, Value: `{"image_url":"/static/content/keep.png"}`}
+	pngData := testContentImage(t, "png")
+	jpgData := testContentImage(t, "jpg")
+	bigData := make([]byte, MaxContentImageSize+1)
+	copy(bigData, pngData)
+
+	cases := []struct {
+		name        string
+		contentType string
+		data        []byte
+	}{
+		{"空文件", "image/png", nil},
+		{"超过 2MB", "image/png", bigData},
+		{"缺少 Content-Type", "", pngData},
+		{"非图片 Content-Type", "text/plain", pngData},
+		{"Content-Type 与魔数不一致", "image/jpeg", pngData},
+		{"JPEG 声明为 PNG", "image/png", jpgData},
+		{"伪造 PNG 魔数", "image/png", []byte("\x89PNG\r\n\x1a\nnot-a-real-png")},
+		{"伪造 JPEG 魔数", "image/jpeg", []byte("\xff\xd8\xffnot-a-real-jpeg")},
+		{"GIF 不支持", "image/gif", []byte("GIF89a")},
+		{"带参数 Content-Type 且类型不支持", "image/gif; charset=utf-8", pngData},
+	}
+	for _, tc := range cases {
+		_, err := content.UploadContentImage(ctx, ContentKeyOfficialAccount, tc.contentType, tc.data, &adminID)
+		requireSystemReason(t, err, systemv1.ErrorReason_INVALID_CONTENT_PARAMETER.String())
+	}
+	if n := contentImageFileCount(t, uploadDir); n != 0 {
+		t.Fatalf("校验失败不应落盘文件，实际=%d", n)
+	}
+	if got := repo.settings[ContentKeyOfficialAccount].Value; !strings.Contains(got, "keep.png") {
+		t.Fatalf("校验失败不应修改配置: %s", got)
+	}
+
+	// 带参数的合法 Content-Type 应允许
+	if _, err := content.UploadContentImage(ctx, ContentKeyOfficialAccount, "image/png; charset=binary", pngData, &adminID); err != nil {
+		t.Fatalf("带参数 image/png 应允许: %v", err)
+	}
+}
+
+func TestUploadContentImage_ExistingInvalidJSON(t *testing.T) {
+	uploadDir := t.TempDir()
+	t.Setenv("UWUM_UPLOAD_DIR", uploadDir)
+	content, _, _, repo := newSystemUCs()
+	ctx := context.Background()
+	adminID := uuid.New()
+	pngData := testContentImage(t, "png")
+
+	// 现有 value 不是合法 JSON 或不是 JSON 对象时拒绝上传，避免覆盖损坏数据
+	for _, invalid := range []string{"not-json", `[1,2]`, `"text"`, "null", "  "} {
+		repo.settings[ContentKeyOfficialAccount] = &Content{Key: ContentKeyOfficialAccount, Value: invalid}
+		_, err := content.UploadContentImage(ctx, ContentKeyOfficialAccount, "image/png", pngData, &adminID)
+		requireSystemReason(t, err, systemv1.ErrorReason_INVALID_CONTENT_PARAMETER.String())
+		if got := repo.settings[ContentKeyOfficialAccount].Value; got != invalid {
+			t.Fatalf("非法 JSON 配置不应被修改: %q -> %q", invalid, got)
+		}
+	}
+	if n := contentImageFileCount(t, uploadDir); n != 0 {
+		t.Fatalf("非法 JSON 配置不应落盘文件，实际=%d", n)
+	}
+	if len(repo.logs) != 0 {
+		t.Fatalf("失败上传不应写审计日志，实际=%d", len(repo.logs))
+	}
+}
+
+func TestUploadContentImage_AuditFailureDoesNotFail(t *testing.T) {
+	uploadDir := t.TempDir()
+	t.Setenv("UWUM_UPLOAD_DIR", uploadDir)
+	content, _, _, repo := newSystemUCs()
+	ctx := context.Background()
+	adminID := uuid.New()
+	repo.settings[ContentKeyOfficialAccount] = &Content{Key: ContentKeyOfficialAccount, Value: `{"title":"公众号"}`}
+	repo.createLogErr = fmt.Errorf("audit database down")
+
+	pngData := testContentImage(t, "png")
+	updated, err := content.UploadContentImage(ctx, ContentKeyOfficialAccount, "image/png", pngData, &adminID)
+	if err != nil {
+		t.Fatalf("审计失败不应影响主流程: %v", err)
+	}
+	var obj map[string]any
+	if err := json.Unmarshal([]byte(updated.Value), &obj); err != nil {
+		t.Fatalf("返回 value 非法: %v", err)
+	}
+	imageURL, _ := obj["image_url"].(string)
+	if !strings.HasPrefix(imageURL, "/static/content/") || obj["title"] != "公众号" {
+		t.Fatalf("返回配置异常: %+v", obj)
+	}
+	fileName := strings.TrimPrefix(imageURL, "/static/content/")
+	if _, err := os.Stat(filepath.Join(uploadDir, "content", fileName)); err != nil {
+		t.Fatalf("文件应已落盘: %v", err)
+	}
+	if got, _ := repo.FindSetting(ctx, ContentKeyOfficialAccount); got == nil || !strings.Contains(got.Value, imageURL) {
+		t.Fatalf("配置应已更新: %+v", got)
+	}
 }

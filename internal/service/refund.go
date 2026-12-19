@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"strings"
 
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
@@ -71,7 +72,7 @@ func NewRefundTicketService(uc *refundbiz.RefundTicketUsecase) *RefundTicketServ
 
 // ListRefundTickets 实现工单列表查询，支持 AIP 过滤、排序、分页。
 func (s *RefundTicketService) ListRefundTickets(ctx context.Context, req *refundv1.ListRefundTicketsRequest) (*refundv1.RefundTicketSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -79,12 +80,27 @@ func (s *RefundTicketService) ListRefundTickets(ctx context.Context, req *refund
 		filtering.DeclareIdent("ticket_no", filtering.TypeString),
 		filtering.DeclareIdent("order_id", filtering.TypeString),
 		filtering.DeclareIdent("status", filtering.TypeString),
+		filtering.DeclareIdent("created_by_admin_id", filtering.TypeString),
 		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
 	)
 	if err != nil {
 		return nil, err
 	}
-	filter, err := filtering.ParseFilter(req, declarations)
+	filterStr := strings.TrimSpace(req.Filter)
+	// 客服仅可查看自己登记的退款工单。
+	if auth.AdminRole(ctx) == auth.AccessCS {
+		adminID := auth.AdminID(ctx)
+		if adminID == nil {
+			return nil, auth.ErrUnauthenticated
+		}
+		own := `created_by_admin_id = "` + adminID.String() + `"`
+		if filterStr == "" {
+			filterStr = own
+		} else {
+			filterStr = "(" + filterStr + ") AND " + own
+		}
+	}
+	filter, err := filtering.ParseFilterString(filterStr, declarations)
 	if err != nil {
 		return nil, err
 	}
@@ -120,7 +136,7 @@ func (s *RefundTicketService) ListRefundTickets(ctx context.Context, req *refund
 
 // GetRefundTicket 实现工单详情查询。
 func (s *RefundTicketService) GetRefundTicket(ctx context.Context, req *refundv1.GetRefundTicketRequest) (*refundv1.RefundTicket, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRefundTicketID(req.Id)
@@ -131,12 +147,19 @@ func (s *RefundTicketService) GetRefundTicket(ctx context.Context, req *refundv1
 	if err != nil {
 		return nil, err
 	}
+	// 客服仅可查看自己登记的退款工单，越权按无权限处理。
+	if auth.AdminRole(ctx) == auth.AccessCS {
+		adminID := auth.AdminID(ctx)
+		if adminID == nil || t.CreatedByAdminID == nil || *t.CreatedByAdminID != *adminID {
+			return nil, auth.ErrPermissionDenied
+		}
+	}
 	return convertRefundTicket(t), nil
 }
 
 // CreateRefundTicket 实现工单登记。
 func (s *RefundTicketService) CreateRefundTicket(ctx context.Context, req *refundv1.CreateRefundTicketRequest) (*refundv1.RefundTicket, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return nil, err
 	}
 	orderID, err := parseOrderID(req.OrderId)
@@ -159,7 +182,7 @@ func (s *RefundTicketService) CreateRefundTicket(ctx context.Context, req *refun
 
 // ApproveRefund 实现同意退款。
 func (s *RefundTicketService) ApproveRefund(ctx context.Context, req *refundv1.ApproveRefundRequest) (*refundv1.RefundTicket, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRefundTicketID(req.Id)
@@ -175,7 +198,7 @@ func (s *RefundTicketService) ApproveRefund(ctx context.Context, req *refundv1.A
 
 // RejectRefund 实现驳回退款。
 func (s *RefundTicketService) RejectRefund(ctx context.Context, req *refundv1.RejectRefundRequest) (*refundv1.RefundTicket, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRefundTicketID(req.Id)
@@ -191,7 +214,7 @@ func (s *RefundTicketService) RejectRefund(ctx context.Context, req *refundv1.Re
 
 // FailRefund 实现退款失败标记。
 func (s *RefundTicketService) FailRefund(ctx context.Context, req *refundv1.FailRefundRequest) (*refundv1.RefundTicket, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRefundTicketID(req.Id)
@@ -207,7 +230,7 @@ func (s *RefundTicketService) FailRefund(ctx context.Context, req *refundv1.Fail
 
 // CompleteRefund 实现退款完成（模拟微信退款成功回调）。
 func (s *RefundTicketService) CompleteRefund(ctx context.Context, req *refundv1.CompleteRefundRequest) (*refundv1.RefundTicket, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRefundTicketID(req.Id)

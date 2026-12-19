@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 )
 
 // EventStatus 表示赛事状态，取值与数据库及接口层的 lowercase 字符串保持一致。
@@ -76,12 +77,21 @@ type EventRepo interface {
 
 // EventUsecase 负责赛事的业务规则与状态流转。
 type EventUsecase struct {
-	repo EventRepo
+	repo     EventRepo
+	recorder audit.Recorder
 }
 
 // NewEventUsecase 创建赛事用例。
-func NewEventUsecase(repo EventRepo) *EventUsecase {
-	return &EventUsecase{repo: repo}
+func NewEventUsecase(repo EventRepo, recorder audit.Recorder) *EventUsecase {
+	return &EventUsecase{repo: repo, recorder: recorder}
+}
+
+// eventAuditView 提取写入审计日志的赛事摘要字段。
+func eventAuditView(e *Event) map[string]any {
+	return map[string]any{
+		"name": e.Name, "season_id": e.SeasonID.String(), "level": e.Level,
+		"status": string(e.Status), "fee": e.Fee, "city": e.City, "venue": e.Venue,
+	}
 }
 
 // ListEvents 按给定的过滤、排序、分页条件查询赛事列表。
@@ -100,7 +110,13 @@ func (uc *EventUsecase) CreateEvent(ctx context.Context, e *Event) (*Event, erro
 	if err := validateEvent(e); err != nil {
 		return nil, err
 	}
-	return uc.repo.CreateEvent(ctx, e)
+	created, err := uc.repo.CreateEvent(ctx, e)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionEventCreate, "event", created.ID.String(),
+		audit.Change(nil, eventAuditView(created))))
+	return created, nil
 }
 
 // UpdateEvent 更新赛事基础信息。
@@ -119,7 +135,13 @@ func (uc *EventUsecase) UpdateEvent(ctx context.Context, e *Event) (*Event, erro
 	// 状态与创建时间从当前记录继承
 	e.Status = current.Status
 	e.CreatedAt = current.CreatedAt
-	return uc.repo.UpdateEvent(ctx, e)
+	updated, err := uc.repo.UpdateEvent(ctx, e)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionEventUpdate, "event", updated.ID.String(),
+		audit.Change(eventAuditView(current), eventAuditView(updated))))
+	return updated, nil
 }
 
 // PublishEvent 将 draft / unpublished 赛事置为 registering。
@@ -134,8 +156,18 @@ func (uc *EventUsecase) PublishEvent(ctx context.Context, id uuid.UUID) (*Event,
 	if err := validateEvent(current); err != nil {
 		return nil, err
 	}
+	beforeStatus := current.Status
 	current.Status = EventStatusRegistering
-	return uc.repo.UpdateEvent(ctx, current)
+	updated, err := uc.repo.UpdateEvent(ctx, current)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionEventPublish, "event", updated.ID.String(),
+		audit.Change(
+			map[string]any{"status": string(beforeStatus)},
+			map[string]any{"status": string(updated.Status)},
+		)))
+	return updated, nil
 }
 
 // OfflineEvent 将 registering / reg_closed 赛事下架为 offline。
@@ -147,8 +179,18 @@ func (uc *EventUsecase) OfflineEvent(ctx context.Context, id uuid.UUID) (*Event,
 	if current.Status != EventStatusRegistering && current.Status != EventStatusRegClosed {
 		return nil, invalidEventStatus("当前状态 %q 不允许下架赛事", current.Status)
 	}
+	beforeStatus := current.Status
 	current.Status = EventStatusOffline
-	return uc.repo.UpdateEvent(ctx, current)
+	updated, err := uc.repo.UpdateEvent(ctx, current)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionEventOffline, "event", updated.ID.String(),
+		audit.Change(
+			map[string]any{"status": string(beforeStatus)},
+			map[string]any{"status": string(updated.Status)},
+		)))
+	return updated, nil
 }
 
 // DeleteEvent 删除赛事。仅 draft / unpublished 可删除，已发布赛事只能下架。
@@ -160,7 +202,12 @@ func (uc *EventUsecase) DeleteEvent(ctx context.Context, id uuid.UUID) error {
 	if !eventEditable(current.Status) {
 		return invalidEventStatus("当前状态 %q 不允许删除赛事", current.Status)
 	}
-	return uc.repo.DeleteEvent(ctx, id)
+	if err := uc.repo.DeleteEvent(ctx, id); err != nil {
+		return err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionEventDelete, "event", id.String(),
+		audit.Change(eventAuditView(current), nil)))
+	return nil
 }
 
 // eventEditable 判断赛事是否处于可编辑、可删除状态。

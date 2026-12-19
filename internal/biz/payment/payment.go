@@ -3,13 +3,16 @@ package payment
 import (
 	"context"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/wechatpay"
 )
 
 // 流水类型枚举。
@@ -51,15 +54,36 @@ type PaymentRepo interface {
 	RecordPayment(context.Context, *Payment, time.Time) (*Payment, bool, error)
 }
 
-// PaymentUsecase 负责支付流水的业务规则。
+// PaymentUsecase 负责支付流水与微信支付预下单/查单的业务规则。
 type PaymentUsecase struct {
-	repo   PaymentRepo
-	orders orderbiz.OrderRepo
+	repo     PaymentRepo
+	orders   orderbiz.OrderRepo
+	gateway  wechatpay.PaymentGateway
+	payer    PayerResolver
+	options  PrepayOptions
+	recorder audit.Recorder
+
+	// prepayMu 串行化本进程内的预下单，保证同一订单并发请求只调用一次网关。
+	prepayMu sync.Mutex
 }
 
 // NewPaymentUsecase 创建支付用例。
-func NewPaymentUsecase(repo PaymentRepo, orders orderbiz.OrderRepo) *PaymentUsecase {
-	return &PaymentUsecase{repo: repo, orders: orders}
+func NewPaymentUsecase(
+	repo PaymentRepo,
+	orders orderbiz.OrderRepo,
+	gateway wechatpay.PaymentGateway,
+	payer PayerResolver,
+	options PrepayOptions,
+	recorder audit.Recorder,
+) *PaymentUsecase {
+	return &PaymentUsecase{
+		repo:     repo,
+		orders:   orders,
+		gateway:  gateway,
+		payer:    payer,
+		options:  options,
+		recorder: recorder,
+	}
 }
 
 // ListPayments 按给定的过滤、排序、分页条件查询流水列表。
@@ -134,7 +158,7 @@ func (uc *PaymentUsecase) NotifyPayment(ctx context.Context, p *Payment) (*Payme
 
 	now := time.Now().UTC()
 	p.NotifiedAt = &now
-	payment, _, err := uc.repo.RecordPayment(ctx, p, now)
+	payment, created, err := uc.repo.RecordPayment(ctx, p, now)
 	if err != nil {
 		// 并发回调导致的唯一约束冲突：返回已入账流水
 		if errors.Is(err, ErrPaymentTransactionDuplicate) {
@@ -143,6 +167,14 @@ func (uc *PaymentUsecase) NotifyPayment(ctx context.Context, p *Payment) (*Payme
 			}
 		}
 		return nil, err
+	}
+	if created {
+		detail := map[string]any{
+			"order_id": payment.OrderID.String(), "transaction_id": payment.TransactionID,
+			"type": payment.Type, "amount": payment.Amount, "status": payment.Status,
+		}
+		audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionPaymentNotify, "payment", payment.ID.String(),
+			audit.Change(nil, detail)))
 	}
 	return payment, nil
 }

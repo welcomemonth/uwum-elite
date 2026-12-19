@@ -21,17 +21,24 @@ const _ = http.SupportPackageIsVersion3
 const OperationPaymentServiceGetPayment = "/admin.v1.PaymentService/GetPayment"
 const OperationPaymentServiceListPayments = "/admin.v1.PaymentService/ListPayments"
 const OperationPaymentServiceNotifyPayment = "/admin.v1.PaymentService/NotifyPayment"
+const OperationPaymentServicePrepayOrder = "/admin.v1.PaymentService/PrepayOrder"
+const OperationPaymentServiceQueryPaymentOrder = "/admin.v1.PaymentService/QueryPaymentOrder"
 
 type PaymentServiceHTTPServer interface {
 	GetPayment(context.Context, *v1.GetPaymentRequest) (*v1.Payment, error)
 	ListPayments(context.Context, *v1.ListPaymentsRequest) (*v1.PaymentSet, error)
+	// NotifyPayment NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
 	NotifyPayment(context.Context, *v1.NotifyPaymentRequest) (*v1.Payment, error)
+	PrepayOrder(context.Context, *v1.PrepayOrderRequest) (*v1.PrepayOrderResponse, error)
+	QueryPaymentOrder(context.Context, *v1.QueryPaymentOrderRequest) (*v1.QueryPaymentOrderResponse, error)
 }
 
 func RegisterPaymentServiceHTTPServer(s *http.Server, srv PaymentServiceHTTPServer) {
 	r := s.Route("/")
 	r.Handle("GET", "/v1/payments", _PaymentService_ListPayments0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/payments/{id}", _PaymentService_GetPayment0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/payments/prepay", _PaymentService_PrepayOrder0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/payments/orders/{order_id}", _PaymentService_QueryPaymentOrder0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/payments/notify", _PaymentService_NotifyPayment0_HTTP_Handler(srv))
 }
 
@@ -76,6 +83,47 @@ func _PaymentService_GetPayment0_HTTP_Handler(srv PaymentServiceHTTPServer) func
 	}
 }
 
+func _PaymentService_PrepayOrder0_HTTP_Handler(srv PaymentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.PrepayOrderRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPaymentServicePrepayOrder)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.PrepayOrder(ctx, req.(*v1.PrepayOrderRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.PrepayOrderResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PaymentService_QueryPaymentOrder0_HTTP_Handler(srv PaymentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.QueryPaymentOrderRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPaymentServiceQueryPaymentOrder)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.QueryPaymentOrder(ctx, req.(*v1.QueryPaymentOrderRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.QueryPaymentOrderResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _PaymentService_NotifyPayment0_HTTP_Handler(srv PaymentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.NotifyPaymentRequest
@@ -98,7 +146,10 @@ func _PaymentService_NotifyPayment0_HTTP_Handler(srv PaymentServiceHTTPServer) f
 type PaymentServiceHTTPClient interface {
 	GetPayment(ctx context.Context, req *v1.GetPaymentRequest, opts ...http.CallOption) (rsp *v1.Payment, err error)
 	ListPayments(ctx context.Context, req *v1.ListPaymentsRequest, opts ...http.CallOption) (rsp *v1.PaymentSet, err error)
+	// NotifyPayment NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
 	NotifyPayment(ctx context.Context, req *v1.NotifyPaymentRequest, opts ...http.CallOption) (rsp *v1.Payment, err error)
+	PrepayOrder(ctx context.Context, req *v1.PrepayOrderRequest, opts ...http.CallOption) (rsp *v1.PrepayOrderResponse, err error)
+	QueryPaymentOrder(ctx context.Context, req *v1.QueryPaymentOrderRequest, opts ...http.CallOption) (rsp *v1.QueryPaymentOrderResponse, err error)
 }
 
 type PaymentServiceHTTPClientImpl struct {
@@ -141,6 +192,7 @@ func (c *PaymentServiceHTTPClientImpl) ListPayments(ctx context.Context, in *v1.
 	return &out, nil
 }
 
+// NotifyPayment NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
 func (c *PaymentServiceHTTPClientImpl) NotifyPayment(ctx context.Context, in *v1.NotifyPaymentRequest, opts ...http.CallOption) (*v1.Payment, error) {
 	var out v1.Payment
 	pattern := "/v1/payments/notify"
@@ -152,6 +204,39 @@ func (c *PaymentServiceHTTPClientImpl) NotifyPayment(ctx context.Context, in *v1
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PaymentServiceHTTPClientImpl) PrepayOrder(ctx context.Context, in *v1.PrepayOrderRequest, opts ...http.CallOption) (*v1.PrepayOrderResponse, error) {
+	var out v1.PrepayOrderResponse
+	pattern := "/v1/payments/prepay"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationPaymentServicePrepayOrder),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PaymentServiceHTTPClientImpl) QueryPaymentOrder(ctx context.Context, in *v1.QueryPaymentOrderRequest, opts ...http.CallOption) (*v1.QueryPaymentOrderResponse, error) {
+	var out v1.QueryPaymentOrderResponse
+	pattern := "/v1/payments/orders/{order_id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationPaymentServiceQueryPaymentOrder),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

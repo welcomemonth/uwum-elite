@@ -15,9 +15,15 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/csticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventstudentinstitution"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institution"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionaccount"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioncommission"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioneventrate"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -393,6 +399,37 @@ func init() {
 	eventgroupDescID := eventgroupMixinFields0[0].Descriptor()
 	// eventgroup.DefaultID holds the default value on creation for the id field.
 	eventgroup.DefaultID = eventgroupDescID.Default.(func() uuid.UUID)
+	eventstudentinstitutionMixin := schema.EventStudentInstitution{}.Mixin()
+	eventstudentinstitutionMixinFields0 := eventstudentinstitutionMixin[0].Fields()
+	_ = eventstudentinstitutionMixinFields0
+	eventstudentinstitutionMixinFields1 := eventstudentinstitutionMixin[1].Fields()
+	_ = eventstudentinstitutionMixinFields1
+	eventstudentinstitutionFields := schema.EventStudentInstitution{}.Fields()
+	_ = eventstudentinstitutionFields
+	// eventstudentinstitutionDescCreatedAt is the schema descriptor for created_at field.
+	eventstudentinstitutionDescCreatedAt := eventstudentinstitutionMixinFields1[0].Descriptor()
+	// eventstudentinstitution.DefaultCreatedAt holds the default value on creation for the created_at field.
+	eventstudentinstitution.DefaultCreatedAt = eventstudentinstitutionDescCreatedAt.Default.(func() time.Time)
+	// eventstudentinstitutionDescUpdatedAt is the schema descriptor for updated_at field.
+	eventstudentinstitutionDescUpdatedAt := eventstudentinstitutionMixinFields1[1].Descriptor()
+	// eventstudentinstitution.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	eventstudentinstitution.DefaultUpdatedAt = eventstudentinstitutionDescUpdatedAt.Default.(func() time.Time)
+	// eventstudentinstitution.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	eventstudentinstitution.UpdateDefaultUpdatedAt = eventstudentinstitutionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// eventstudentinstitutionDescSource is the schema descriptor for source field.
+	eventstudentinstitutionDescSource := eventstudentinstitutionFields[3].Descriptor()
+	// eventstudentinstitution.SourceValidator is a validator for the "source" field. It is called by the builders before save.
+	eventstudentinstitution.SourceValidator = eventstudentinstitutionDescSource.Validators[0].(func(string) error)
+	// eventstudentinstitutionDescStatus is the schema descriptor for status field.
+	eventstudentinstitutionDescStatus := eventstudentinstitutionFields[5].Descriptor()
+	// eventstudentinstitution.DefaultStatus holds the default value on creation for the status field.
+	eventstudentinstitution.DefaultStatus = eventstudentinstitutionDescStatus.Default.(string)
+	// eventstudentinstitution.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	eventstudentinstitution.StatusValidator = eventstudentinstitutionDescStatus.Validators[0].(func(string) error)
+	// eventstudentinstitutionDescID is the schema descriptor for id field.
+	eventstudentinstitutionDescID := eventstudentinstitutionMixinFields0[0].Descriptor()
+	// eventstudentinstitution.DefaultID holds the default value on creation for the id field.
+	eventstudentinstitution.DefaultID = eventstudentinstitutionDescID.Default.(func() uuid.UUID)
 	finalqualificationMixin := schema.FinalQualification{}.Mixin()
 	finalqualificationMixinFields0 := finalqualificationMixin[0].Fields()
 	_ = finalqualificationMixinFields0
@@ -461,6 +498,166 @@ func init() {
 	institutionDescID := institutionMixinFields0[0].Descriptor()
 	// institution.DefaultID holds the default value on creation for the id field.
 	institution.DefaultID = institutionDescID.Default.(func() uuid.UUID)
+	institutionaccountMixin := schema.InstitutionAccount{}.Mixin()
+	institutionaccountMixinFields0 := institutionaccountMixin[0].Fields()
+	_ = institutionaccountMixinFields0
+	institutionaccountMixinFields1 := institutionaccountMixin[1].Fields()
+	_ = institutionaccountMixinFields1
+	institutionaccountFields := schema.InstitutionAccount{}.Fields()
+	_ = institutionaccountFields
+	// institutionaccountDescCreatedAt is the schema descriptor for created_at field.
+	institutionaccountDescCreatedAt := institutionaccountMixinFields1[0].Descriptor()
+	// institutionaccount.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutionaccount.DefaultCreatedAt = institutionaccountDescCreatedAt.Default.(func() time.Time)
+	// institutionaccountDescUpdatedAt is the schema descriptor for updated_at field.
+	institutionaccountDescUpdatedAt := institutionaccountMixinFields1[1].Descriptor()
+	// institutionaccount.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutionaccount.DefaultUpdatedAt = institutionaccountDescUpdatedAt.Default.(func() time.Time)
+	// institutionaccount.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutionaccount.UpdateDefaultUpdatedAt = institutionaccountDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutionaccountDescLoginPhone is the schema descriptor for login_phone field.
+	institutionaccountDescLoginPhone := institutionaccountFields[1].Descriptor()
+	// institutionaccount.LoginPhoneValidator is a validator for the "login_phone" field. It is called by the builders before save.
+	institutionaccount.LoginPhoneValidator = institutionaccountDescLoginPhone.Validators[0].(func(string) error)
+	// institutionaccountDescPasswordHash is the schema descriptor for password_hash field.
+	institutionaccountDescPasswordHash := institutionaccountFields[2].Descriptor()
+	// institutionaccount.PasswordHashValidator is a validator for the "password_hash" field. It is called by the builders before save.
+	institutionaccount.PasswordHashValidator = institutionaccountDescPasswordHash.Validators[0].(func(string) error)
+	// institutionaccountDescStatus is the schema descriptor for status field.
+	institutionaccountDescStatus := institutionaccountFields[4].Descriptor()
+	// institutionaccount.DefaultStatus holds the default value on creation for the status field.
+	institutionaccount.DefaultStatus = institutionaccountDescStatus.Default.(string)
+	// institutionaccount.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	institutionaccount.StatusValidator = institutionaccountDescStatus.Validators[0].(func(string) error)
+	// institutionaccountDescID is the schema descriptor for id field.
+	institutionaccountDescID := institutionaccountMixinFields0[0].Descriptor()
+	// institutionaccount.DefaultID holds the default value on creation for the id field.
+	institutionaccount.DefaultID = institutionaccountDescID.Default.(func() uuid.UUID)
+	institutioncommissionMixin := schema.InstitutionCommission{}.Mixin()
+	institutioncommissionMixinFields0 := institutioncommissionMixin[0].Fields()
+	_ = institutioncommissionMixinFields0
+	institutioncommissionMixinFields1 := institutioncommissionMixin[1].Fields()
+	_ = institutioncommissionMixinFields1
+	institutioncommissionFields := schema.InstitutionCommission{}.Fields()
+	_ = institutioncommissionFields
+	// institutioncommissionDescCreatedAt is the schema descriptor for created_at field.
+	institutioncommissionDescCreatedAt := institutioncommissionMixinFields1[0].Descriptor()
+	// institutioncommission.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutioncommission.DefaultCreatedAt = institutioncommissionDescCreatedAt.Default.(func() time.Time)
+	// institutioncommissionDescUpdatedAt is the schema descriptor for updated_at field.
+	institutioncommissionDescUpdatedAt := institutioncommissionMixinFields1[1].Descriptor()
+	// institutioncommission.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutioncommission.DefaultUpdatedAt = institutioncommissionDescUpdatedAt.Default.(func() time.Time)
+	// institutioncommission.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutioncommission.UpdateDefaultUpdatedAt = institutioncommissionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutioncommissionDescBaseAmount is the schema descriptor for base_amount field.
+	institutioncommissionDescBaseAmount := institutioncommissionFields[7].Descriptor()
+	// institutioncommission.DefaultBaseAmount holds the default value on creation for the base_amount field.
+	institutioncommission.DefaultBaseAmount = institutioncommissionDescBaseAmount.Default.(int64)
+	// institutioncommissionDescCommissionRate is the schema descriptor for commission_rate field.
+	institutioncommissionDescCommissionRate := institutioncommissionFields[8].Descriptor()
+	// institutioncommission.DefaultCommissionRate holds the default value on creation for the commission_rate field.
+	institutioncommission.DefaultCommissionRate = institutioncommissionDescCommissionRate.Default.(int)
+	// institutioncommissionDescCommissionAmount is the schema descriptor for commission_amount field.
+	institutioncommissionDescCommissionAmount := institutioncommissionFields[9].Descriptor()
+	// institutioncommission.DefaultCommissionAmount holds the default value on creation for the commission_amount field.
+	institutioncommission.DefaultCommissionAmount = institutioncommissionDescCommissionAmount.Default.(int64)
+	// institutioncommissionDescReversedAmount is the schema descriptor for reversed_amount field.
+	institutioncommissionDescReversedAmount := institutioncommissionFields[10].Descriptor()
+	// institutioncommission.DefaultReversedAmount holds the default value on creation for the reversed_amount field.
+	institutioncommission.DefaultReversedAmount = institutioncommissionDescReversedAmount.Default.(int64)
+	// institutioncommissionDescStatus is the schema descriptor for status field.
+	institutioncommissionDescStatus := institutioncommissionFields[11].Descriptor()
+	// institutioncommission.DefaultStatus holds the default value on creation for the status field.
+	institutioncommission.DefaultStatus = institutioncommissionDescStatus.Default.(string)
+	// institutioncommission.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	institutioncommission.StatusValidator = institutioncommissionDescStatus.Validators[0].(func(string) error)
+	// institutioncommissionDescID is the schema descriptor for id field.
+	institutioncommissionDescID := institutioncommissionMixinFields0[0].Descriptor()
+	// institutioncommission.DefaultID holds the default value on creation for the id field.
+	institutioncommission.DefaultID = institutioncommissionDescID.Default.(func() uuid.UUID)
+	institutioneventrateMixin := schema.InstitutionEventRate{}.Mixin()
+	institutioneventrateMixinFields0 := institutioneventrateMixin[0].Fields()
+	_ = institutioneventrateMixinFields0
+	institutioneventrateMixinFields1 := institutioneventrateMixin[1].Fields()
+	_ = institutioneventrateMixinFields1
+	institutioneventrateFields := schema.InstitutionEventRate{}.Fields()
+	_ = institutioneventrateFields
+	// institutioneventrateDescCreatedAt is the schema descriptor for created_at field.
+	institutioneventrateDescCreatedAt := institutioneventrateMixinFields1[0].Descriptor()
+	// institutioneventrate.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutioneventrate.DefaultCreatedAt = institutioneventrateDescCreatedAt.Default.(func() time.Time)
+	// institutioneventrateDescUpdatedAt is the schema descriptor for updated_at field.
+	institutioneventrateDescUpdatedAt := institutioneventrateMixinFields1[1].Descriptor()
+	// institutioneventrate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutioneventrate.DefaultUpdatedAt = institutioneventrateDescUpdatedAt.Default.(func() time.Time)
+	// institutioneventrate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutioneventrate.UpdateDefaultUpdatedAt = institutioneventrateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutioneventrateDescCommissionRate is the schema descriptor for commission_rate field.
+	institutioneventrateDescCommissionRate := institutioneventrateFields[2].Descriptor()
+	// institutioneventrate.CommissionRateValidator is a validator for the "commission_rate" field. It is called by the builders before save.
+	institutioneventrate.CommissionRateValidator = institutioneventrateDescCommissionRate.Validators[0].(func(int) error)
+	// institutioneventrateDescID is the schema descriptor for id field.
+	institutioneventrateDescID := institutioneventrateMixinFields0[0].Descriptor()
+	// institutioneventrate.DefaultID holds the default value on creation for the id field.
+	institutioneventrate.DefaultID = institutioneventrateDescID.Default.(func() uuid.UUID)
+	institutionpayoutaccountMixin := schema.InstitutionPayoutAccount{}.Mixin()
+	institutionpayoutaccountMixinFields0 := institutionpayoutaccountMixin[0].Fields()
+	_ = institutionpayoutaccountMixinFields0
+	institutionpayoutaccountMixinFields1 := institutionpayoutaccountMixin[1].Fields()
+	_ = institutionpayoutaccountMixinFields1
+	institutionpayoutaccountFields := schema.InstitutionPayoutAccount{}.Fields()
+	_ = institutionpayoutaccountFields
+	// institutionpayoutaccountDescCreatedAt is the schema descriptor for created_at field.
+	institutionpayoutaccountDescCreatedAt := institutionpayoutaccountMixinFields1[0].Descriptor()
+	// institutionpayoutaccount.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutionpayoutaccount.DefaultCreatedAt = institutionpayoutaccountDescCreatedAt.Default.(func() time.Time)
+	// institutionpayoutaccountDescUpdatedAt is the schema descriptor for updated_at field.
+	institutionpayoutaccountDescUpdatedAt := institutionpayoutaccountMixinFields1[1].Descriptor()
+	// institutionpayoutaccount.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutionpayoutaccount.DefaultUpdatedAt = institutionpayoutaccountDescUpdatedAt.Default.(func() time.Time)
+	// institutionpayoutaccount.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutionpayoutaccount.UpdateDefaultUpdatedAt = institutionpayoutaccountDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutionpayoutaccountDescChannel is the schema descriptor for channel field.
+	institutionpayoutaccountDescChannel := institutionpayoutaccountFields[1].Descriptor()
+	// institutionpayoutaccount.ChannelValidator is a validator for the "channel" field. It is called by the builders before save.
+	institutionpayoutaccount.ChannelValidator = func() func(string) error {
+		validators := institutionpayoutaccountDescChannel.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(channel string) error {
+			for _, fn := range fns {
+				if err := fn(channel); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// institutionpayoutaccountDescPayeeName is the schema descriptor for payee_name field.
+	institutionpayoutaccountDescPayeeName := institutionpayoutaccountFields[4].Descriptor()
+	// institutionpayoutaccount.PayeeNameValidator is a validator for the "payee_name" field. It is called by the builders before save.
+	institutionpayoutaccount.PayeeNameValidator = institutionpayoutaccountDescPayeeName.Validators[0].(func(string) error)
+	// institutionpayoutaccountDescVerified is the schema descriptor for verified field.
+	institutionpayoutaccountDescVerified := institutionpayoutaccountFields[8].Descriptor()
+	// institutionpayoutaccount.DefaultVerified holds the default value on creation for the verified field.
+	institutionpayoutaccount.DefaultVerified = institutionpayoutaccountDescVerified.Default.(bool)
+	// institutionpayoutaccountDescIsDefault is the schema descriptor for is_default field.
+	institutionpayoutaccountDescIsDefault := institutionpayoutaccountFields[9].Descriptor()
+	// institutionpayoutaccount.DefaultIsDefault holds the default value on creation for the is_default field.
+	institutionpayoutaccount.DefaultIsDefault = institutionpayoutaccountDescIsDefault.Default.(bool)
+	// institutionpayoutaccountDescStatus is the schema descriptor for status field.
+	institutionpayoutaccountDescStatus := institutionpayoutaccountFields[10].Descriptor()
+	// institutionpayoutaccount.DefaultStatus holds the default value on creation for the status field.
+	institutionpayoutaccount.DefaultStatus = institutionpayoutaccountDescStatus.Default.(string)
+	// institutionpayoutaccount.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	institutionpayoutaccount.StatusValidator = institutionpayoutaccountDescStatus.Validators[0].(func(string) error)
+	// institutionpayoutaccountDescID is the schema descriptor for id field.
+	institutionpayoutaccountDescID := institutionpayoutaccountMixinFields0[0].Descriptor()
+	// institutionpayoutaccount.DefaultID holds the default value on creation for the id field.
+	institutionpayoutaccount.DefaultID = institutionpayoutaccountDescID.Default.(func() uuid.UUID)
 	institutionpointMixin := schema.InstitutionPoint{}.Mixin()
 	institutionpointMixinFields0 := institutionpointMixin[0].Fields()
 	_ = institutionpointMixinFields0
@@ -496,6 +693,37 @@ func init() {
 	institutionpointDescID := institutionpointMixinFields0[0].Descriptor()
 	// institutionpoint.DefaultID holds the default value on creation for the id field.
 	institutionpoint.DefaultID = institutionpointDescID.Default.(func() uuid.UUID)
+	institutionstudentclaimMixin := schema.InstitutionStudentClaim{}.Mixin()
+	institutionstudentclaimMixinFields0 := institutionstudentclaimMixin[0].Fields()
+	_ = institutionstudentclaimMixinFields0
+	institutionstudentclaimMixinFields1 := institutionstudentclaimMixin[1].Fields()
+	_ = institutionstudentclaimMixinFields1
+	institutionstudentclaimFields := schema.InstitutionStudentClaim{}.Fields()
+	_ = institutionstudentclaimFields
+	// institutionstudentclaimDescCreatedAt is the schema descriptor for created_at field.
+	institutionstudentclaimDescCreatedAt := institutionstudentclaimMixinFields1[0].Descriptor()
+	// institutionstudentclaim.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutionstudentclaim.DefaultCreatedAt = institutionstudentclaimDescCreatedAt.Default.(func() time.Time)
+	// institutionstudentclaimDescUpdatedAt is the schema descriptor for updated_at field.
+	institutionstudentclaimDescUpdatedAt := institutionstudentclaimMixinFields1[1].Descriptor()
+	// institutionstudentclaim.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutionstudentclaim.DefaultUpdatedAt = institutionstudentclaimDescUpdatedAt.Default.(func() time.Time)
+	// institutionstudentclaim.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutionstudentclaim.UpdateDefaultUpdatedAt = institutionstudentclaimDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutionstudentclaimDescNameSnapshot is the schema descriptor for name_snapshot field.
+	institutionstudentclaimDescNameSnapshot := institutionstudentclaimFields[3].Descriptor()
+	// institutionstudentclaim.NameSnapshotValidator is a validator for the "name_snapshot" field. It is called by the builders before save.
+	institutionstudentclaim.NameSnapshotValidator = institutionstudentclaimDescNameSnapshot.Validators[0].(func(string) error)
+	// institutionstudentclaimDescStatus is the schema descriptor for status field.
+	institutionstudentclaimDescStatus := institutionstudentclaimFields[4].Descriptor()
+	// institutionstudentclaim.DefaultStatus holds the default value on creation for the status field.
+	institutionstudentclaim.DefaultStatus = institutionstudentclaimDescStatus.Default.(string)
+	// institutionstudentclaim.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	institutionstudentclaim.StatusValidator = institutionstudentclaimDescStatus.Validators[0].(func(string) error)
+	// institutionstudentclaimDescID is the schema descriptor for id field.
+	institutionstudentclaimDescID := institutionstudentclaimMixinFields0[0].Descriptor()
+	// institutionstudentclaim.DefaultID holds the default value on creation for the id field.
+	institutionstudentclaim.DefaultID = institutionstudentclaimDescID.Default.(func() uuid.UUID)
 	lotteryentryMixin := schema.LotteryEntry{}.Mixin()
 	lotteryentryMixinFields0 := lotteryentryMixin[0].Fields()
 	_ = lotteryentryMixinFields0

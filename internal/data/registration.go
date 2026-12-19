@@ -5,14 +5,21 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/aip-go/ents"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
+	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
+	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	entorderitem "github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
+	entform "github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
+	entmaterial "github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
 // toBizRegistration 将 Ent 的 PO 转换为报名单领域模型 DO。
@@ -346,4 +353,123 @@ func (r *registrationRepo) WithdrawRegistration(ctx context.Context, id uuid.UUI
 		return nil, false, err
 	}
 	return toBizRegistration(updated), affected > 0, nil
+}
+
+// NewRegistrationExportRepo 创建报名名单导出只读仓储。
+func NewRegistrationExportRepo(data *Data) regbiz.RegistrationExportRepo {
+	return &registrationRepo{data: data}
+}
+
+// ListRegistrationExports 查询指定赛事的报名名单并聚合选手、订单与资料完成度。
+// 默认仅返回 active 报名；includeCanceled 为 true 时包含 canceled。
+func (r *registrationRepo) ListRegistrationExports(ctx context.Context, eventID uuid.UUID, includeCanceled bool) ([]*regbiz.RegistrationExportRow, error) {
+	statuses := []string{string(regbiz.StatusActive)}
+	if includeCanceled {
+		statuses = append(statuses, string(regbiz.StatusCanceled))
+	}
+	regs, err := r.data.db.Registration.Query().
+		Where(
+			registration.EventIDEQ(eventID),
+			registration.StatusIn(statuses...),
+		).
+		Order(registration.ByCreatedAt(sql.OrderAsc()), registration.ByID(sql.OrderAsc())).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]*regbiz.RegistrationExportRow, 0, len(regs))
+	for _, reg := range regs {
+		row := &regbiz.RegistrationExportRow{
+			Level:       reg.Level,
+			DanceType:   reg.DanceType,
+			Status:      regbiz.RegistrationStatus(reg.Status),
+			CreatedAt:   reg.CreatedAt,
+			Institution: "", // 机构归属由后续机构域（event_student_institutions）提供，当前为空
+		}
+
+		// 选手姓名与编号
+		playerPO, err := r.data.db.Player.Get(ctx, reg.PlayerID)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return nil, err
+			}
+		} else {
+			row.PlayerName = playerPO.Name
+			row.PlayerNo = playerPO.PlayerNo
+		}
+
+		// 关联订单号：取该报名最近一条报名费明细所属订单
+		itemPO, err := r.data.db.OrderItem.Query().
+			Where(
+				entorderitem.ItemTypeEQ(orderbiz.ItemTypeRegistrationFee),
+				entorderitem.RefIDEQ(reg.ID),
+			).
+			Order(entorderitem.ByCreatedAt(sql.OrderDesc()), entorderitem.ByID(sql.OrderDesc())).
+			First(ctx)
+		if err != nil && !ent.IsNotFound(err) {
+			return nil, err
+		}
+		if err == nil {
+			orderPO, err := r.data.db.Order.Get(ctx, itemPO.OrderID)
+			if err != nil {
+				if !ent.IsNotFound(err) {
+					return nil, err
+				}
+			} else {
+				row.OrderNo = orderPO.OrderNo
+			}
+		}
+
+		// 联系电话：报名单未填时回退到提交用户手机号
+		phone := reg.ContactPhone
+		if !conv.NonEmptyString(phone) && reg.UserID != nil {
+			userPO, err := r.data.db.User.Get(ctx, *reg.UserID)
+			if err != nil {
+				if !ent.IsNotFound(err) {
+					return nil, err
+				}
+			} else if conv.NonEmptyString(userPO.Phone) {
+				phone = userPO.Phone
+			}
+		}
+		row.ContactPhone = conv.DerefString(phone)
+
+		// 资料完成度：文本资料 + 当前有效照片/音频 + 联系电话
+		var form *materialbiz.RegistrationForm
+		formPO, err := r.data.db.RegistrationForm.Query().
+			Where(entform.IDEQ(reg.ID)).
+			Only(ctx)
+		if err != nil && !ent.IsNotFound(err) {
+			return nil, err
+		}
+		if err == nil {
+			form = toBizRegistrationForm(formPO)
+		}
+		materialPOs, err := r.data.db.RegistrationMaterial.Query().
+			Where(
+				entmaterial.RegistrationIDEQ(reg.ID),
+				entmaterial.StatusEQ(materialbiz.StatusActive),
+			).
+			All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		var photo, audio *materialbiz.RegistrationMaterial
+		for _, m := range materialPOs {
+			switch m.Kind {
+			case materialbiz.KindPhoto:
+				photo = toBizRegistrationMaterial(m)
+			case materialbiz.KindAudio:
+				audio = toBizRegistrationMaterial(m)
+			}
+		}
+		status := materialbiz.EvaluateMaterialStatus(phone, form, photo, audio)
+		row.Completed = status.Completed
+		row.Total = status.Total
+		row.MissingItems = append([]string(nil), status.Missing...)
+
+		out = append(out, row)
+	}
+	return out, nil
 }

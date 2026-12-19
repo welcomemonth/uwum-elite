@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package miniapp.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/miniapp/v1;miniappv1";
+option java_multiple_files = true;
+option java_package = "api.miniapp.v1";
+
+// SubmitMiniappRegistrationRequest 是小程序提交报名请求。
+// 证件号明文仅在本次请求内存中使用，服务端立即归一化并计算 HMAC-SHA256 哈希，不落明文、不写日志。
+message SubmitMiniappRegistrationRequest {
+  // event_id 是赛事 ID
+  string event_id = 1;
+  // group_id 是报名单元（赛事×组别×舞种）ID
+  string group_id = 2;
+  // dance_type 舞种：classical / folk，须与组别舞种一致
+  string dance_type = 3;
+  // player_name 选手姓名（≤30 字）
+  string player_name = 4;
+  // id_type 证件类型：id_card（默认）/ passport / hk_macau / other
+  string id_type = 5;
+  // id_card_no 证件号明文（仅本次传输使用，服务端立即哈希，不落明文）
+  string id_card_no = 6;
+  // institution 机构名称（预留字段，当前不落库）
+  string institution = 7;
+  // contact_phone 11 位手机号；为空时回退用户已绑定手机号
+  string contact_phone = 8;
+  // add_on_ids 选中的增值服务 ID 列表（服务端校验启用并按目录单价计价）
+  repeated string add_on_ids = 9;
+  // request_id 是提交幂等键，由客户端生成并在重试时复用
+  string request_id = 10;
+}
+
+// MiniappRegistrationInfo 是报名单摘要信息。
+message MiniappRegistrationInfo {
+  string registration_id = 1;
+  string event_id = 2;
+  string group_id = 3;
+  string player_id = 4;
+  string player_no = 5;
+  string level = 6;
+  string dance_type = 7;
+  // status 取值：pending_payment / active / canceled / withdrawn
+  string status = 8;
+}
+
+// MiniappOrderItemInfo 是订单明细快照。
+message MiniappOrderItemInfo {
+  // item_type 取值：registration_fee / add_on
+  string item_type = 1;
+  string ref_id = 2;
+  string name_snapshot = 3;
+  int64 unit_price = 4;
+  int32 quantity = 5;
+  int64 amount = 6;
+}
+
+// MiniappOrderInfo 是订单摘要与明细。
+message MiniappOrderInfo {
+  string order_id = 1;
+  string order_no = 2;
+  // status 取值：pending_payment / paid / canceled / ...
+  string status = 3;
+  int64 amount = 4;
+  google.protobuf.Timestamp expire_at = 5;
+  repeated MiniappOrderItemInfo items = 6;
+}
+
+// MiniappRegistrationCheckout 是提交报名结果：报名单、订单与支付有效期。
+message MiniappRegistrationCheckout {
+  MiniappRegistrationInfo registration = 1;
+  MiniappOrderInfo order = 2;
+  // material_deadline 是资料上传截止时间（= 赛事核对舞蹈音频时间）
+  google.protobuf.Timestamp material_deadline = 3;
+  // reused 为 true 表示命中 request_id 幂等返回已有报名/订单
+  bool reused = 4;
+  // status 是订单待支付状态，固定 pending_payment
+  string status = 5;
+}
+
+// MiniappRegistrationService 是小程序报名下单接口。
+service MiniappRegistrationService {
+  rpc SubmitRegistration (SubmitMiniappRegistrationRequest) returns (MiniappRegistrationCheckout) {
+    option (google.api.http) = {
+      post: "/v1/miniapp/registrations"
+      body: "*"
+    };
+  }
+}

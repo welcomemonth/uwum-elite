@@ -158,6 +158,20 @@ func (_c *WaitlistCreate) SetNillableConvertedRegistrationID(v *uuid.UUID) *Wait
 	return _c
 }
 
+// SetRequestID sets the "request_id" field.
+func (_c *WaitlistCreate) SetRequestID(v string) *WaitlistCreate {
+	_c.mutation.SetRequestID(v)
+	return _c
+}
+
+// SetNillableRequestID sets the "request_id" field if the given value is not nil.
+func (_c *WaitlistCreate) SetNillableRequestID(v *string) *WaitlistCreate {
+	if v != nil {
+		_c.SetRequestID(*v)
+	}
+	return _c
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (_c *WaitlistCreate) SetNotifiedAt(v time.Time) *WaitlistCreate {
 	_c.mutation.SetNotifiedAt(v)
@@ -395,6 +409,10 @@ func (_c *WaitlistCreate) createSpec() (*Waitlist, *sqlgraph.CreateSpec) {
 		_spec.SetField(waitlist.FieldConvertedRegistrationID, field.TypeUUID, value)
 		_node.ConvertedRegistrationID = &value
 	}
+	if value, ok := _c.mutation.RequestID(); ok {
+		_spec.SetField(waitlist.FieldRequestID, field.TypeString, value)
+		_node.RequestID = &value
+	}
 	if value, ok := _c.mutation.NotifiedAt(); ok {
 		_spec.SetField(waitlist.FieldNotifiedAt, field.TypeTime, value)
 		_node.NotifiedAt = &value
@@ -626,6 +644,24 @@ func (u *WaitlistUpsert) UpdateConvertedRegistrationID() *WaitlistUpsert {
 // ClearConvertedRegistrationID clears the value of the "converted_registration_id" field.
 func (u *WaitlistUpsert) ClearConvertedRegistrationID() *WaitlistUpsert {
 	u.SetNull(waitlist.FieldConvertedRegistrationID)
+	return u
+}
+
+// SetRequestID sets the "request_id" field.
+func (u *WaitlistUpsert) SetRequestID(v string) *WaitlistUpsert {
+	u.Set(waitlist.FieldRequestID, v)
+	return u
+}
+
+// UpdateRequestID sets the "request_id" field to the value that was provided on create.
+func (u *WaitlistUpsert) UpdateRequestID() *WaitlistUpsert {
+	u.SetExcluded(waitlist.FieldRequestID)
+	return u
+}
+
+// ClearRequestID clears the value of the "request_id" field.
+func (u *WaitlistUpsert) ClearRequestID() *WaitlistUpsert {
+	u.SetNull(waitlist.FieldRequestID)
 	return u
 }
 
@@ -916,6 +952,27 @@ func (u *WaitlistUpsertOne) UpdateConvertedRegistrationID() *WaitlistUpsertOne {
 func (u *WaitlistUpsertOne) ClearConvertedRegistrationID() *WaitlistUpsertOne {
 	return u.Update(func(s *WaitlistUpsert) {
 		s.ClearConvertedRegistrationID()
+	})
+}
+
+// SetRequestID sets the "request_id" field.
+func (u *WaitlistUpsertOne) SetRequestID(v string) *WaitlistUpsertOne {
+	return u.Update(func(s *WaitlistUpsert) {
+		s.SetRequestID(v)
+	})
+}
+
+// UpdateRequestID sets the "request_id" field to the value that was provided on create.
+func (u *WaitlistUpsertOne) UpdateRequestID() *WaitlistUpsertOne {
+	return u.Update(func(s *WaitlistUpsert) {
+		s.UpdateRequestID()
+	})
+}
+
+// ClearRequestID clears the value of the "request_id" field.
+func (u *WaitlistUpsertOne) ClearRequestID() *WaitlistUpsertOne {
+	return u.Update(func(s *WaitlistUpsert) {
+		s.ClearRequestID()
 	})
 }
 
@@ -1379,6 +1436,27 @@ func (u *WaitlistUpsertBulk) UpdateConvertedRegistrationID() *WaitlistUpsertBulk
 func (u *WaitlistUpsertBulk) ClearConvertedRegistrationID() *WaitlistUpsertBulk {
 	return u.Update(func(s *WaitlistUpsert) {
 		s.ClearConvertedRegistrationID()
+	})
+}
+
+// SetRequestID sets the "request_id" field.
+func (u *WaitlistUpsertBulk) SetRequestID(v string) *WaitlistUpsertBulk {
+	return u.Update(func(s *WaitlistUpsert) {
+		s.SetRequestID(v)
+	})
+}
+
+// UpdateRequestID sets the "request_id" field to the value that was provided on create.
+func (u *WaitlistUpsertBulk) UpdateRequestID() *WaitlistUpsertBulk {
+	return u.Update(func(s *WaitlistUpsert) {
+		s.UpdateRequestID()
+	})
+}
+
+// ClearRequestID clears the value of the "request_id" field.
+func (u *WaitlistUpsertBulk) ClearRequestID() *WaitlistUpsertBulk {
+	return u.Update(func(s *WaitlistUpsert) {
+		s.ClearRequestID()
 	})
 }
 

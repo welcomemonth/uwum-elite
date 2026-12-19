@@ -95,7 +95,7 @@ func strPtr(s string) *string { return &s }
 var tokenPattern = regexp.MustCompile(`^[A-Za-z0-9]{16,}$`)
 
 func TestCreatePublicLink_PoliciesAndToken(t *testing.T) {
-	uc := NewPublicLinkUsecase(newFakeLinkRepo())
+	uc := NewPublicLinkUsecase(newFakeLinkRepo(), nil)
 	adminID := uuid.New()
 
 	// lottery 默认 wechat_oauth
@@ -129,7 +129,7 @@ func TestCreatePublicLink_PoliciesAndToken(t *testing.T) {
 }
 
 func TestCreatePublicLink_Validation(t *testing.T) {
-	uc := NewPublicLinkUsecase(newFakeLinkRepo())
+	uc := NewPublicLinkUsecase(newFakeLinkRepo(), nil)
 	past := time.Now().Add(-time.Hour).UTC()
 	future := time.Now().Add(time.Hour).UTC()
 	cases := []struct {
@@ -162,7 +162,7 @@ func TestCreatePublicLink_Validation(t *testing.T) {
 
 func TestUpdatePublicLink_ImmutableFields(t *testing.T) {
 	repo := newFakeLinkRepo()
-	uc := NewPublicLinkUsecase(repo)
+	uc := NewPublicLinkUsecase(repo, nil)
 	created, err := uc.CreatePublicLink(context.Background(), &PublicLink{
 		Kind: KindLottery, Title: strPtr("旧标题"), Config: strPtr(`{"a":1}`),
 	})
@@ -197,7 +197,7 @@ func TestUpdatePublicLink_ImmutableFields(t *testing.T) {
 }
 
 func TestDisableEnableAndRegenerateToken(t *testing.T) {
-	uc := NewPublicLinkUsecase(newFakeLinkRepo())
+	uc := NewPublicLinkUsecase(newFakeLinkRepo(), nil)
 	created, err := uc.CreatePublicLink(context.Background(), &PublicLink{Kind: KindLottery})
 	if err != nil {
 		t.Fatal(err)
@@ -227,7 +227,7 @@ func TestDisableEnableAndRegenerateToken(t *testing.T) {
 }
 
 func TestResolvePublicLink(t *testing.T) {
-	uc := NewPublicLinkUsecase(newFakeLinkRepo())
+	uc := NewPublicLinkUsecase(newFakeLinkRepo(), nil)
 	created, err := uc.CreatePublicLink(context.Background(), &PublicLink{Kind: KindLottery})
 	if err != nil {
 		t.Fatal(err)
@@ -261,7 +261,7 @@ func TestResolvePublicLink(t *testing.T) {
 }
 
 func TestGetListNotFound(t *testing.T) {
-	uc := NewPublicLinkUsecase(newFakeLinkRepo())
+	uc := NewPublicLinkUsecase(newFakeLinkRepo(), nil)
 	_, err := uc.GetPublicLink(context.Background(), uuid.New())
 	requireLinkReason(t, err, publiclinkv1.ErrorReason_PUBLIC_LINK_NOT_FOUND.String())
 	_, err = uc.DisablePublicLink(context.Background(), uuid.New())

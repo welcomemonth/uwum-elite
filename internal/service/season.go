@@ -7,7 +7,6 @@ import (
 	seasonv1 "github.com/welcomemonth/uwum-elite/api/season/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	seasonbiz "github.com/welcomemonth/uwum-elite/internal/biz/season"
-	"github.com/welcomemonth/uwum-elite/pkg/auth"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	"github.com/google/uuid"
@@ -53,12 +52,6 @@ func parseSeasonID(id string) (uuid.UUID, error) {
 	return conv.ParseUUIDOrErr(id, seasonbiz.ErrInvalidSeasonID)
 }
 
-// requireAdmin 校验当前请求携带的管理员身份且具备管理员权限。
-// 与 admin.go 中的鉴权逻辑一致，后续可以抽成公共 helper。
-func requireAdmin(ctx context.Context) error {
-	return auth.RequireAdmin(ctx)
-}
-
 // SeasonService 是后台赛季管理服务的传输层适配器。
 type SeasonService struct {
 	adminv1.UnimplementedSeasonServiceServer
@@ -73,7 +66,7 @@ func NewSeasonService(uc *seasonbiz.SeasonUsecase) *SeasonService {
 
 // ListSeasons 实现赛季列表查询，支持 AIP 过滤、排序、分页。
 func (s *SeasonService) ListSeasons(ctx context.Context, req *seasonv1.ListSeasonsRequest) (*seasonv1.SeasonSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	// 声明允许过滤的字段，前端传入未声明字段会被 AIP 解析拒绝
@@ -126,7 +119,7 @@ func (s *SeasonService) ListSeasons(ctx context.Context, req *seasonv1.ListSeaso
 
 // GetSeason 实现赛季详情查询。
 func (s *SeasonService) GetSeason(ctx context.Context, req *seasonv1.GetSeasonRequest) (*seasonv1.Season, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseSeasonID(req.Id)
@@ -142,7 +135,7 @@ func (s *SeasonService) GetSeason(ctx context.Context, req *seasonv1.GetSeasonRe
 
 // CreateSeason 实现赛季创建。
 func (s *SeasonService) CreateSeason(ctx context.Context, req *seasonv1.CreateSeasonRequest) (*seasonv1.Season, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	created, err := s.uc.CreateSeason(ctx, convertSeasonDO(req.Season))
@@ -154,7 +147,7 @@ func (s *SeasonService) CreateSeason(ctx context.Context, req *seasonv1.CreateSe
 
 // UpdateSeason 实现赛季更新，支持 field mask 局部更新。
 func (s *SeasonService) UpdateSeason(ctx context.Context, req *seasonv1.UpdateSeasonRequest) (*seasonv1.Season, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseSeasonID(req.Id)
@@ -188,7 +181,7 @@ func (s *SeasonService) UpdateSeason(ctx context.Context, req *seasonv1.UpdateSe
 
 // DeleteSeason 实现赛季删除。
 func (s *SeasonService) DeleteSeason(ctx context.Context, req *seasonv1.DeleteSeasonRequest) (*emptypb.Empty, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseSeasonID(req.Id)
@@ -203,7 +196,7 @@ func (s *SeasonService) DeleteSeason(ctx context.Context, req *seasonv1.DeleteSe
 
 // ActivateSeason 将赛季置为 active，并自动归档原 active 赛季。
 func (s *SeasonService) ActivateSeason(ctx context.Context, req *seasonv1.ActivateSeasonRequest) (*seasonv1.Season, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseSeasonID(req.Id)
@@ -219,7 +212,7 @@ func (s *SeasonService) ActivateSeason(ctx context.Context, req *seasonv1.Activa
 
 // ArchiveSeason 将赛季置为 archived。
 func (s *SeasonService) ArchiveSeason(ctx context.Context, req *seasonv1.ArchiveSeasonRequest) (*seasonv1.Season, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseSeasonID(req.Id)

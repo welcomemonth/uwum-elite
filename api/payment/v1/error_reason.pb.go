@@ -36,6 +36,12 @@ const (
 	ErrorReason_INVALID_PAYMENT_STATUS ErrorReason = 4
 	// 交易号/退款单号重复
 	ErrorReason_PAYMENT_TRANSACTION_DUPLICATE ErrorReason = 5
+	// 订单已超过 expire_at 有效期（未支付已取消）
+	ErrorReason_PAYMENT_ORDER_EXPIRED ErrorReason = 6
+	// 订单用户未绑定微信小程序 openid
+	ErrorReason_PAYMENT_OPENID_MISSING ErrorReason = 7
+	// 微信支付网关调用失败
+	ErrorReason_PAYMENT_GATEWAY_FAILED ErrorReason = 8
 )
 
 // Enum value maps for ErrorReason.
@@ -47,6 +53,9 @@ var (
 		3: "INVALID_PAYMENT_PARAMETER",
 		4: "INVALID_PAYMENT_STATUS",
 		5: "PAYMENT_TRANSACTION_DUPLICATE",
+		6: "PAYMENT_ORDER_EXPIRED",
+		7: "PAYMENT_OPENID_MISSING",
+		8: "PAYMENT_GATEWAY_FAILED",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":      0,
@@ -55,6 +64,9 @@ var (
 		"INVALID_PAYMENT_PARAMETER":     3,
 		"INVALID_PAYMENT_STATUS":        4,
 		"PAYMENT_TRANSACTION_DUPLICATE": 5,
+		"PAYMENT_ORDER_EXPIRED":         6,
+		"PAYMENT_OPENID_MISSING":        7,
+		"PAYMENT_GATEWAY_FAILED":        8,
 	}
 )
 
@@ -90,14 +102,17 @@ var File_payment_v1_error_reason_proto protoreflect.FileDescriptor
 const file_payment_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
 	"\x1dpayment/v1/error_reason.proto\x12\n" +
-	"payment.v1*\xb8\x01\n" +
+	"payment.v1*\x8b\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11PAYMENT_NOT_FOUND\x10\x01\x12\x16\n" +
 	"\x12INVALID_PAYMENT_ID\x10\x02\x12\x1d\n" +
 	"\x19INVALID_PAYMENT_PARAMETER\x10\x03\x12\x1a\n" +
 	"\x16INVALID_PAYMENT_STATUS\x10\x04\x12!\n" +
-	"\x1dPAYMENT_TRANSACTION_DUPLICATE\x10\x05BO\n" +
+	"\x1dPAYMENT_TRANSACTION_DUPLICATE\x10\x05\x12\x19\n" +
+	"\x15PAYMENT_ORDER_EXPIRED\x10\x06\x12\x1a\n" +
+	"\x16PAYMENT_OPENID_MISSING\x10\a\x12\x1a\n" +
+	"\x16PAYMENT_GATEWAY_FAILED\x10\bBO\n" +
 	"\x0eapi.payment.v1P\x01Z;github.com/welcomemonth/uwum-elite/api/payment/v1;paymentv1b\x06proto3"
 
 var (

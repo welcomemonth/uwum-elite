@@ -44,6 +44,8 @@ type Waitlist struct {
 	PositionNo int `json:"position_no,omitempty"`
 	// 转为正式报名的报名单 ID
 	ConvertedRegistrationID *uuid.UUID `json:"converted_registration_id,omitempty"`
+	// 客户端幂等键（同用户内唯一）
+	RequestID *string `json:"request_id,omitempty"`
 	// 通知时间
 	NotifiedAt *time.Time `json:"notified_at,omitempty"`
 	// 处理时间
@@ -60,7 +62,7 @@ func (*Waitlist) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case waitlist.FieldPositionNo:
 			values[i] = new(sql.NullInt64)
-		case waitlist.FieldDanceType, waitlist.FieldName, waitlist.FieldInstitution, waitlist.FieldPhone, waitlist.FieldStatus:
+		case waitlist.FieldDanceType, waitlist.FieldName, waitlist.FieldInstitution, waitlist.FieldPhone, waitlist.FieldStatus, waitlist.FieldRequestID:
 			values[i] = new(sql.NullString)
 		case waitlist.FieldCreatedAt, waitlist.FieldUpdatedAt, waitlist.FieldNotifiedAt, waitlist.FieldHandledAt:
 			values[i] = new(sql.NullTime)
@@ -169,6 +171,13 @@ func (_m *Waitlist) assignValues(columns []string, values []any) error {
 				_m.ConvertedRegistrationID = new(uuid.UUID)
 				*_m.ConvertedRegistrationID = *value.S.(*uuid.UUID)
 			}
+		case waitlist.FieldRequestID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field request_id", values[i])
+			} else if value.Valid {
+				_m.RequestID = new(string)
+				*_m.RequestID = value.String
+			}
 		case waitlist.FieldNotifiedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field notified_at", values[i])
@@ -264,6 +273,11 @@ func (_m *Waitlist) String() string {
 	if v := _m.ConvertedRegistrationID; v != nil {
 		builder.WriteString("converted_registration_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.RequestID; v != nil {
+		builder.WriteString("request_id=")
+		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
 	if v := _m.NotifiedAt; v != nil {

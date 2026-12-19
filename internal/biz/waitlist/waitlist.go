@@ -12,6 +12,8 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
+	"github.com/welcomemonth/uwum-elite/pkg/mask"
 )
 
 // 候补状态枚举，与数据库及接口层的 lowercase 字符串保持一致。
@@ -40,10 +42,27 @@ type Waitlist struct {
 	Status                  WaitlistStatus
 	PositionNo              int
 	ConvertedRegistrationID *uuid.UUID
+	RequestID               *string
 	NotifiedAt              *time.Time
 	HandledAt               *time.Time
 	CreatedAt               time.Time
 	UpdatedAt               time.Time
+}
+
+// WaitlistExportRow 是候补名单导出的聚合行。
+type WaitlistExportRow struct {
+	PositionNo   int
+	Name         string
+	IDCardMasked string
+	Institution  *string
+	Phone        string
+	Status       WaitlistStatus
+	EventName    string
+	Level        string
+	DanceType    string
+	CreatedAt    time.Time
+	NotifiedAt   *time.Time
+	HandledAt    *time.Time
 }
 
 // WaitlistRepo 是候补队列的持久化接口，由 data 层实现。
@@ -62,6 +81,7 @@ type WaitlistUsecase struct {
 	groups        eventbiz.EventGroupRepo
 	players       playerbiz.PlayerRepo
 	registrations regbiz.RegistrationRepo
+	recorder      audit.Recorder
 }
 
 // NewWaitlistUsecase 创建候补用例。
@@ -71,6 +91,7 @@ func NewWaitlistUsecase(
 	groups eventbiz.EventGroupRepo,
 	players playerbiz.PlayerRepo,
 	registrations regbiz.RegistrationRepo,
+	recorder audit.Recorder,
 ) *WaitlistUsecase {
 	return &WaitlistUsecase{
 		repo:          repo,
@@ -78,12 +99,101 @@ func NewWaitlistUsecase(
 		groups:        groups,
 		players:       players,
 		registrations: registrations,
+		recorder:      recorder,
+	}
+}
+
+// waitlistAuditView 提取候补审计摘要，联系电话脱敏。
+func waitlistAuditView(w *Waitlist) map[string]any {
+	return map[string]any{
+		"event_id": w.EventID.String(), "group_id": w.GroupID.String(), "dance_type": w.DanceType,
+		"name": w.Name, "phone_masked": mask.Phone(w.Phone), "status": string(w.Status),
+		"position_no": w.PositionNo, "converted_registration_id": w.ConvertedRegistrationID,
 	}
 }
 
 // ListWaitlists 按给定的过滤、排序、分页条件查询候补列表。
 func (uc *WaitlistUsecase) ListWaitlists(ctx context.Context, opts ...biz.ListOption) ([]*Waitlist, error) {
 	return uc.repo.ListWaitlists(ctx, opts...)
+}
+
+// ListWaitlistExports 查询候补导出数据（不分页），补充赛事名称、组别与脱敏证件号占位。
+// 筛选/排序参数与候补列表一致，复用 ListWaitlists 的仓储查询。
+func (uc *WaitlistUsecase) ListWaitlistExports(ctx context.Context, opts ...biz.ListOption) ([]*WaitlistExportRow, error) {
+	// 导出不分页：追加无上限选项，覆盖默认分页大小
+	listOpts := append([]biz.ListOption{}, opts...)
+	listOpts = append(listOpts, biz.ListUnlimited())
+	waitlists, err := uc.repo.ListWaitlists(ctx, listOpts...)
+	if err != nil {
+		return nil, err
+	}
+
+	eventNames := make(map[uuid.UUID]string)
+	groupLevels := make(map[uuid.UUID]string)
+	playerIDCard := make(map[uuid.UUID]string)
+
+	rows := make([]*WaitlistExportRow, 0, len(waitlists))
+	for _, w := range waitlists {
+		eventName, ok := eventNames[w.EventID]
+		if !ok {
+			event, err := uc.events.FindByID(ctx, w.EventID)
+			if err != nil {
+				if !errors.Is(err, eventbiz.ErrEventNotFound) {
+					return nil, err
+				}
+			} else {
+				eventName = event.Name
+			}
+			eventNames[w.EventID] = eventName
+		}
+
+		level, ok := groupLevels[w.GroupID]
+		if !ok {
+			group, err := uc.groups.FindEventGroupByID(ctx, w.GroupID)
+			if err != nil {
+				if !errors.Is(err, eventbiz.ErrEventGroupNotFound) {
+					return nil, err
+				}
+			} else {
+				level = group.Level
+			}
+			groupLevels[w.GroupID] = level
+		}
+
+		maskedIDCard := ""
+		if w.PlayerID != nil {
+			playerID := *w.PlayerID
+			if cached, ok := playerIDCard[playerID]; ok {
+				maskedIDCard = cached
+			} else {
+				player, err := uc.players.FindByID(ctx, playerID)
+				if err != nil {
+					if !errors.Is(err, playerbiz.ErrPlayerNotFound) {
+						return nil, err
+					}
+				} else {
+					maskedIDCard = mask.IDCardMaskedFromHash(player.IDCardHash)
+				}
+				playerIDCard[playerID] = maskedIDCard
+			}
+		}
+
+		rows = append(rows, &WaitlistExportRow{
+			PositionNo:   w.PositionNo,
+			Name:         w.Name,
+			IDCardMasked: maskedIDCard,
+			Institution:  w.Institution,
+			Phone:        w.Phone,
+			Status:       w.Status,
+			EventName:    eventName,
+			Level:        level,
+			DanceType:    w.DanceType,
+			CreatedAt:    w.CreatedAt,
+			NotifiedAt:   w.NotifiedAt,
+			HandledAt:    w.HandledAt,
+		})
+	}
+	return rows, nil
 }
 
 // GetWaitlist 按 ID 查询候补记录。
@@ -150,7 +260,13 @@ func (uc *WaitlistUsecase) CreateWaitlist(ctx context.Context, w *Waitlist) (*Wa
 	w.ConvertedRegistrationID = nil
 	w.NotifiedAt = nil
 	w.HandledAt = nil
-	return uc.repo.CreateWaitlist(ctx, w)
+	created, err := uc.repo.CreateWaitlist(ctx, w)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionWaitlistCreate, "waitlist", created.ID.String(),
+		audit.Change(nil, waitlistAuditView(created))))
+	return created, nil
 }
 
 // NotifyWaitlist 标记候补已通知（waiting → notified）。
@@ -163,33 +279,47 @@ func (uc *WaitlistUsecase) NotifyWaitlist(ctx context.Context, id uuid.UUID) (*W
 		return nil, invalidWaitlistStatus("只有等待中的候补可以标记已通知，当前状态：%s", current.Status)
 	}
 	now := time.Now().UTC()
+	before := *current
 	current.Status = StatusNotified
 	current.NotifiedAt = &now
-	return uc.repo.UpdateWaitlist(ctx, current)
+	updated, err := uc.repo.UpdateWaitlist(ctx, current)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionWaitlistNotify, "waitlist", id.String(),
+		audit.Change(waitlistAuditView(&before), waitlistAuditView(updated))))
+	return updated, nil
 }
 
 // RemoveWaitlist 将候补移出队列（waiting/notified → removed）。
 func (uc *WaitlistUsecase) RemoveWaitlist(ctx context.Context, id uuid.UUID) (*Waitlist, error) {
-	return uc.closeWaitlist(ctx, id, StatusRemoved, "移出队列")
+	return uc.closeWaitlist(ctx, id, StatusRemoved, "移出队列", audit.ActionWaitlistRemove)
 }
 
 // GiveUpWaitlist 将候补标记为放弃（waiting/notified → given_up）。
 func (uc *WaitlistUsecase) GiveUpWaitlist(ctx context.Context, id uuid.UUID) (*Waitlist, error) {
-	return uc.closeWaitlist(ctx, id, StatusGivenUp, "放弃候补")
+	return uc.closeWaitlist(ctx, id, StatusGivenUp, "放弃候补", audit.ActionWaitlistGiveUp)
 }
 
-func (uc *WaitlistUsecase) closeWaitlist(ctx context.Context, id uuid.UUID, target WaitlistStatus, action string) (*Waitlist, error) {
+func (uc *WaitlistUsecase) closeWaitlist(ctx context.Context, id uuid.UUID, target WaitlistStatus, label, auditAction string) (*Waitlist, error) {
 	current, err := uc.repo.FindByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 	if current.Status != StatusWaiting && current.Status != StatusNotified {
-		return nil, invalidWaitlistStatus("当前状态 %s 不允许%s", current.Status, action)
+		return nil, invalidWaitlistStatus("当前状态 %s 不允许%s", current.Status, label)
 	}
 	now := time.Now().UTC()
+	before := *current
 	current.Status = target
 	current.HandledAt = &now
-	return uc.repo.UpdateWaitlist(ctx, current)
+	updated, err := uc.repo.UpdateWaitlist(ctx, current)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, auditAction, "waitlist", id.String(),
+		audit.Change(waitlistAuditView(&before), waitlistAuditView(updated))))
+	return updated, nil
 }
 
 // ConvertWaitlist 将候补转为正式报名：校验报名单归属、选手与进行中状态后回填 converted_registration_id。
@@ -215,8 +345,15 @@ func (uc *WaitlistUsecase) ConvertWaitlist(ctx context.Context, waitlistID, regi
 		return nil, invalidWaitlistParam("只有进行中的报名单可以关联候补")
 	}
 	now := time.Now().UTC()
+	before := *current
 	current.Status = StatusConverted
 	current.ConvertedRegistrationID = &registrationID
 	current.HandledAt = &now
-	return uc.repo.UpdateWaitlist(ctx, current)
+	updated, err := uc.repo.UpdateWaitlist(ctx, current)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionWaitlistConvert, "waitlist", waitlistID.String(),
+		audit.Change(waitlistAuditView(&before), waitlistAuditView(updated))))
+	return updated, nil
 }

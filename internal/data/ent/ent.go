@@ -21,9 +21,15 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/csticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventstudentinstitution"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institution"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionaccount"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioncommission"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutioneventrate"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -107,41 +113,47 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			addonservice.Table:         addonservice.ValidColumn,
-			admin.Table:                admin.ValidColumn,
-			adminlog.Table:             adminlog.ValidColumn,
-			audioreviewitem.Table:      audioreviewitem.ValidColumn,
-			audioreviewsession.Table:   audioreviewsession.ValidColumn,
-			board.Table:                board.ValidColumn,
-			csticket.Table:             csticket.ValidColumn,
-			event.Table:                event.ValidColumn,
-			eventgroup.Table:           eventgroup.ValidColumn,
-			finalqualification.Table:   finalqualification.ValidColumn,
-			institution.Table:          institution.ValidColumn,
-			institutionpoint.Table:     institutionpoint.ValidColumn,
-			lotteryentry.Table:         lotteryentry.ValidColumn,
-			lotterygroup.Table:         lotterygroup.ValidColumn,
-			lotterysession.Table:       lotterysession.ValidColumn,
-			materialcontact.Table:      materialcontact.ValidColumn,
-			messagelog.Table:           messagelog.ValidColumn,
-			order.Table:                order.ValidColumn,
-			orderitem.Table:            orderitem.ValidColumn,
-			payment.Table:              payment.ValidColumn,
-			player.Table:               player.ValidColumn,
-			playerpoint.Table:          playerpoint.ValidColumn,
-			prize.Table:                prize.ValidColumn,
-			publiclink.Table:           publiclink.ValidColumn,
-			refundticket.Table:         refundticket.ValidColumn,
-			registration.Table:         registration.ValidColumn,
-			registrationform.Table:     registrationform.ValidColumn,
-			registrationmaterial.Table: registrationmaterial.ValidColumn,
-			result.Table:               result.ValidColumn,
-			resultscore.Table:          resultscore.ValidColumn,
-			season.Table:               season.ValidColumn,
-			settings.Table:             settings.ValidColumn,
-			user.Table:                 user.ValidColumn,
-			userwechatidentity.Table:   userwechatidentity.ValidColumn,
-			waitlist.Table:             waitlist.ValidColumn,
+			addonservice.Table:             addonservice.ValidColumn,
+			admin.Table:                    admin.ValidColumn,
+			adminlog.Table:                 adminlog.ValidColumn,
+			audioreviewitem.Table:          audioreviewitem.ValidColumn,
+			audioreviewsession.Table:       audioreviewsession.ValidColumn,
+			board.Table:                    board.ValidColumn,
+			csticket.Table:                 csticket.ValidColumn,
+			event.Table:                    event.ValidColumn,
+			eventgroup.Table:               eventgroup.ValidColumn,
+			eventstudentinstitution.Table:  eventstudentinstitution.ValidColumn,
+			finalqualification.Table:       finalqualification.ValidColumn,
+			institution.Table:              institution.ValidColumn,
+			institutionaccount.Table:       institutionaccount.ValidColumn,
+			institutioncommission.Table:    institutioncommission.ValidColumn,
+			institutioneventrate.Table:     institutioneventrate.ValidColumn,
+			institutionpayoutaccount.Table: institutionpayoutaccount.ValidColumn,
+			institutionpoint.Table:         institutionpoint.ValidColumn,
+			institutionstudentclaim.Table:  institutionstudentclaim.ValidColumn,
+			lotteryentry.Table:             lotteryentry.ValidColumn,
+			lotterygroup.Table:             lotterygroup.ValidColumn,
+			lotterysession.Table:           lotterysession.ValidColumn,
+			materialcontact.Table:          materialcontact.ValidColumn,
+			messagelog.Table:               messagelog.ValidColumn,
+			order.Table:                    order.ValidColumn,
+			orderitem.Table:                orderitem.ValidColumn,
+			payment.Table:                  payment.ValidColumn,
+			player.Table:                   player.ValidColumn,
+			playerpoint.Table:              playerpoint.ValidColumn,
+			prize.Table:                    prize.ValidColumn,
+			publiclink.Table:               publiclink.ValidColumn,
+			refundticket.Table:             refundticket.ValidColumn,
+			registration.Table:             registration.ValidColumn,
+			registrationform.Table:         registrationform.ValidColumn,
+			registrationmaterial.Table:     registrationmaterial.ValidColumn,
+			result.Table:                   result.ValidColumn,
+			resultscore.Table:              resultscore.ValidColumn,
+			season.Table:                   season.ValidColumn,
+			settings.Table:                 settings.ValidColumn,
+			user.Table:                     user.ValidColumn,
+			userwechatidentity.Table:       userwechatidentity.ValidColumn,
+			waitlist.Table:                 waitlist.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

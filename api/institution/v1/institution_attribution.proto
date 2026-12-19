@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package institution.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// EventStudentInstitution 是赛事×选手的机构归属（唯一事实来源）。
+message EventStudentInstitution {
+  string id = 1;
+  string event_id = 2;
+  string player_id = 3;
+  string institution_id = 4;
+  // source 取值：self_selected / institution_referral / claim_approved / admin
+  string source = 5;
+  // claim_id 审批来源（source=claim_approved 时），可空
+  string claim_id = 6;
+  // status 取值：active / revoked
+  string status = 7;
+  // created_by_user_id 家长自助选择时记录，可空
+  string created_by_user_id = 8;
+  // created_by_admin_id 后台指定时记录，可空
+  string created_by_admin_id = 9;
+  google.protobuf.Timestamp revoked_at = 10;
+  string revoke_reason = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message EventStudentInstitutionSet {
+  repeated EventStudentInstitution attributions = 1;
+  string next_page_token = 2;
+}
+
+message ListEventStudentInstitutionsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：event_id、player_id、institution_id、source、claim_id、status、
+  // created_by_user_id、created_by_admin_id、created_at、updated_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：created_at、updated_at、event_id、player_id、institution_id、status
+  string order_by = 4;
+}
+
+message GetEventStudentInstitutionRequest {
+  string id = 1;
+}
+
+message GetActiveEventStudentInstitutionRequest {
+  string event_id = 1;
+  string player_id = 2;
+}
+
+message AssignEventStudentInstitutionRequest {
+  string event_id = 1;
+  string player_id = 2;
+  string institution_id = 3;
+}
+
+message RevokeEventStudentInstitutionRequest {
+  string id = 1;
+  string reason = 2;
+}
+
+// ChangeEventStudentInstitutionRequest 以事件+选手+新机构原子换机构：
+// 事务内撤销旧 active 归属并新建新归属。
+message ChangeEventStudentInstitutionRequest {
+  string event_id = 1;
+  string player_id = 2;
+  string institution_id = 3;
+  string reason = 4;
+}
+
+// InstitutionAttributionService 是赛事×选手机构归属契约，不带 HTTP 注解。
+service InstitutionAttributionService {
+  rpc ListEventStudentInstitutions(ListEventStudentInstitutionsRequest) returns (EventStudentInstitutionSet) {}
+  rpc GetEventStudentInstitution(GetEventStudentInstitutionRequest) returns (EventStudentInstitution) {}
+  rpc GetActiveEventStudentInstitution(GetActiveEventStudentInstitutionRequest) returns (EventStudentInstitution) {}
+  rpc AssignEventStudentInstitution(AssignEventStudentInstitutionRequest) returns (EventStudentInstitution) {}
+  rpc RevokeEventStudentInstitution(RevokeEventStudentInstitutionRequest) returns (EventStudentInstitution) {}
+  rpc ChangeEventStudentInstitution(ChangeEventStudentInstitutionRequest) returns (EventStudentInstitution) {}
+}

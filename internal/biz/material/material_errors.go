@@ -18,6 +18,8 @@ var (
 	ErrInvalidMaterialFile = errors.BadRequest(materialv1.ErrorReason_INVALID_MATERIAL_FILE.String(), "上传文件不合法")
 	// ErrMaterialActiveConflict 表示同一报名同一资料类型存在并发 active 冲突。
 	ErrMaterialActiveConflict = errors.Conflict(materialv1.ErrorReason_MATERIAL_ACTIVE_CONFLICT.String(), "该资料类型存在并发上传冲突")
+	// ErrMaterialSensitiveWord 表示文本资料命中敏感词配置。
+	ErrMaterialSensitiveWord = errors.BadRequest(materialv1.ErrorReason_MATERIAL_CONTAINS_SENSITIVE_WORD.String(), "文本资料包含敏感词")
 )
 
 // invalidMaterialParam 构造参数校验错误。

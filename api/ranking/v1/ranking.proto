@@ -355,6 +355,47 @@ message PublicDancerResponse {
   DancerQualification qualification = 11;
 }
 
+
+// ---- 赛季级积分/奖金规则（settings 存储，admin 接口） ----
+
+message SeasonScoreRules {
+  string season_id = 1;
+  // score_rules 是积分规则 JSON 文本；未配置时返回内置默认模板
+  string score_rules = 2;
+  // source 取值：season / default
+  string source = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message GetSeasonScoreRulesRequest {
+  string id = 1;
+}
+
+message UpdateSeasonScoreRulesRequest {
+  string id = 1;
+  // score_rules 必须是合法 JSON 结构
+  string score_rules = 2;
+}
+
+message SeasonPrizeRules {
+  string season_id = 1;
+  // prize_rules 是奖金规则 JSON 文本（金额单位：分）；未配置时返回内置默认模板
+  string prize_rules = 2;
+  // source 取值：season / default
+  string source = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message GetSeasonPrizeRulesRequest {
+  string id = 1;
+}
+
+message UpdateSeasonPrizeRulesRequest {
+  string id = 1;
+  // prize_rules 必须是合法 JSON 结构
+  string prize_rules = 2;
+}
+
 // RankingService 是榜单、成绩、积分与奖金领域契约，不带 HTTP 注解。
 service RankingService {
   rpc CreateBoard(CreateBoardRequest) returns (Board) {}

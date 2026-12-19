@@ -9,7 +9,9 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/mask"
 )
 
 // 内容配置已注册 key（公开读取仅暴露这些 key）。
@@ -32,11 +34,18 @@ const (
 	StatusDone       = "done"
 )
 
-// 操作日志动作常量。
+// 操作日志动作常量，与 pkg/audit 约定保持一致。
 const (
-	ActionContentUpdate  = "admin.content.update"
-	ActionCSTicketCreate = "admin.cs_ticket.create"
-	ActionCSTicketUpdate = "admin.cs_ticket.update"
+	ActionContentUpdate      = audit.ActionContentUpdate
+	ActionCSTicketCreate     = audit.ActionCSTicketCreate
+	ActionCSTicketUpdate     = audit.ActionCSTicketUpdate
+	ActionRegistrationExport = "admin.registration.export"
+	ActionOrderExport        = "admin.order.export"
+	ActionWaitlistExport     = "admin.waitlist.export"
+	ActionMaterialExport     = "admin.material.export"
+	ActionLotteryImport      = audit.ActionLotteryImport
+	ActionLotteryExport      = audit.ActionLotteryExport
+	ActionMaterialsArchive   = audit.ActionEventMaterialsArchive
 )
 
 const (
@@ -144,13 +153,13 @@ type SettingRepo interface {
 
 // ContentUsecase 负责公开内容配置读写。
 type ContentUsecase struct {
-	repo  SettingRepo
-	audit *AuditUsecase
+	repo     SettingRepo
+	recorder audit.Recorder
 }
 
 // NewContentUsecase 创建内容配置用例。
-func NewContentUsecase(repo SettingRepo, audit *AuditUsecase) *ContentUsecase {
-	return &ContentUsecase{repo: repo, audit: audit}
+func NewContentUsecase(repo SettingRepo, recorder audit.Recorder) *ContentUsecase {
+	return &ContentUsecase{repo: repo, recorder: recorder}
 }
 
 // GetContent 读取已注册 key 的内容；种子行缺失时返回空对象 "{}"。
@@ -183,21 +192,27 @@ func (uc *ContentUsecase) UpdateContent(ctx context.Context, key, value string, 
 	if err := json.Unmarshal([]byte(value), &obj); err != nil || obj == nil {
 		return nil, invalidContentParam("value 必须是 JSON 对象")
 	}
+	old, err := uc.repo.FindSetting(ctx, key)
+	if err != nil {
+		return nil, err
+	}
 	saved, err := uc.repo.SaveSetting(ctx, key, value, time.Now().UTC())
 	if err != nil {
 		return nil, err
 	}
-	if uc.audit != nil {
-		targetType := "settings"
-		detailBytes, _ := json.Marshal(map[string]string{"key": key})
-		detail := string(detailBytes)
-		if _, err := uc.audit.Record(ctx, &AdminLog{
-			AdminID: adminID, Action: ActionContentUpdate,
-			TargetType: &targetType, TargetID: &key, Detail: &detail,
-		}); err != nil {
-			return nil, err
-		}
+	var beforeValue any
+	if old != nil {
+		beforeValue = old.Value
 	}
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: adminID, Action: ActionContentUpdate,
+		TargetType: "settings", TargetID: key,
+		Detail: map[string]any{
+			"key":    key,
+			"before": map[string]any{"value": beforeValue},
+			"after":  map[string]any{"value": value},
+		},
+	})
 	return saved, nil
 }
 
@@ -239,13 +254,13 @@ type CSTicketRepo interface {
 
 // CSTicketUsecase 负责客服工单登记、流转与查询。
 type CSTicketUsecase struct {
-	repo  CSTicketRepo
-	audit *AuditUsecase
+	repo     CSTicketRepo
+	recorder audit.Recorder
 }
 
 // NewCSTicketUsecase 创建客服工单用例。
-func NewCSTicketUsecase(repo CSTicketRepo, audit *AuditUsecase) *CSTicketUsecase {
-	return &CSTicketUsecase{repo: repo, audit: audit}
+func NewCSTicketUsecase(repo CSTicketRepo, recorder audit.Recorder) *CSTicketUsecase {
+	return &CSTicketUsecase{repo: repo, recorder: recorder}
 }
 
 // CreateCSTicket 登记客服工单并记录操作日志。
@@ -273,18 +288,15 @@ func (uc *CSTicketUsecase) CreateCSTicket(ctx context.Context, t *CSTicket, admi
 	if err != nil {
 		return nil, err
 	}
-	if uc.audit != nil {
-		targetType := "cs_ticket"
-		targetID := created.ID.String()
-		detailBytes, _ := json.Marshal(map[string]string{"type": created.Type, "status": created.Status})
-		detail := string(detailBytes)
-		if _, err := uc.audit.Record(ctx, &AdminLog{
-			AdminID: adminID, Action: ActionCSTicketCreate,
-			TargetType: &targetType, TargetID: &targetID, Detail: &detail,
-		}); err != nil {
-			return nil, err
-		}
-	}
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: adminID, Action: ActionCSTicketCreate,
+		TargetType: "cs_ticket", TargetID: created.ID.String(),
+		Detail: audit.Change(nil, map[string]any{
+			"type":         created.Type,
+			"status":       created.Status,
+			"phone_masked": mask.Phone(created.Phone),
+		}),
+	})
 	return created, nil
 }
 
@@ -310,18 +322,14 @@ func (uc *CSTicketUsecase) UpdateCSTicket(ctx context.Context, id uuid.UUID, sta
 	if err != nil {
 		return nil, err
 	}
-	if uc.audit != nil {
-		targetType := "cs_ticket"
-		targetID := id.String()
-		detailBytes, _ := json.Marshal(map[string]string{"fromStatus": current.Status, "toStatus": status})
-		detail := string(detailBytes)
-		if _, err := uc.audit.Record(ctx, &AdminLog{
-			AdminID: adminID, Action: ActionCSTicketUpdate,
-			TargetType: &targetType, TargetID: &targetID, Detail: &detail,
-		}); err != nil {
-			return nil, err
-		}
-	}
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: adminID, Action: ActionCSTicketUpdate,
+		TargetType: "cs_ticket", TargetID: id.String(),
+		Detail: audit.Change(
+			map[string]any{"status": current.Status, "remark": current.Remark},
+			map[string]any{"status": saved.Status, "remark": saved.Remark},
+		),
+	})
 	return saved, nil
 }
 

@@ -95,17 +95,10 @@ func NewOrderService(uc *orderbiz.OrderUsecase) *OrderService {
 
 // ListOrders 实现订单列表查询，支持 AIP 过滤、排序、分页。
 func (s *OrderService) ListOrders(ctx context.Context, req *orderv1.ListOrdersRequest) (*orderv1.OrderSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
-	declarations, err := filtering.NewDeclarations(
-		filtering.DeclareStandardFunctions(),
-		filtering.DeclareIdent("order_no", filtering.TypeString),
-		filtering.DeclareIdent("user_id", filtering.TypeString),
-		filtering.DeclareIdent("source", filtering.TypeString),
-		filtering.DeclareIdent("status", filtering.TypeString),
-		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
-	)
+	declarations, err := orderListDeclarations()
 	if err != nil {
 		return nil, err
 	}
@@ -145,7 +138,7 @@ func (s *OrderService) ListOrders(ctx context.Context, req *orderv1.ListOrdersRe
 
 // GetOrder 实现订单详情查询。
 func (s *OrderService) GetOrder(ctx context.Context, req *orderv1.GetOrderRequest) (*orderv1.Order, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseOrderID(req.Id)
@@ -161,7 +154,7 @@ func (s *OrderService) GetOrder(ctx context.Context, req *orderv1.GetOrderReques
 
 // CreateOrder 实现后台创建订单（source 为空默认 manual）。
 func (s *OrderService) CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.Order, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	var userID *uuid.UUID
@@ -214,7 +207,7 @@ func (s *OrderService) CreateOrder(ctx context.Context, req *orderv1.CreateOrder
 
 // PayOrder 确认订单支付。
 func (s *OrderService) PayOrder(ctx context.Context, req *orderv1.PayOrderRequest) (*orderv1.Order, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseOrderID(req.Id)
@@ -230,7 +223,7 @@ func (s *OrderService) PayOrder(ctx context.Context, req *orderv1.PayOrderReques
 
 // CancelOrder 取消订单。
 func (s *OrderService) CancelOrder(ctx context.Context, req *orderv1.CancelOrderRequest) (*orderv1.Order, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseOrderID(req.Id)
@@ -242,4 +235,16 @@ func (s *OrderService) CancelOrder(ctx context.Context, req *orderv1.CancelOrder
 		return nil, err
 	}
 	return convertOrder(updated), nil
+}
+
+// orderListDeclarations 返回订单列表与导出共用的 AIP 过滤字段声明。
+func orderListDeclarations() (*filtering.Declarations, error) {
+	return filtering.NewDeclarations(
+		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("order_no", filtering.TypeString),
+		filtering.DeclareIdent("user_id", filtering.TypeString),
+		filtering.DeclareIdent("source", filtering.TypeString),
+		filtering.DeclareIdent("status", filtering.TypeString),
+		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
+	)
 }

@@ -67,6 +67,10 @@ func (Waitlist) Fields() []ent.Field {
 			Comment("转为正式报名的报名单 ID").
 			Optional().
 			Nillable(),
+		field.String("request_id").
+			Comment("客户端幂等键（同用户内唯一）").
+			Optional().
+			Nillable(),
 		field.Time("notified_at").
 			Comment("通知时间").
 			Optional().
@@ -86,6 +90,10 @@ func (Waitlist) Indexes() []ent.Index {
 			Unique().
 			StorageKey("uq_waitlists_waiting").
 			Annotations(entsql.IndexWhere("status = 'waiting' AND player_id IS NOT NULL")),
+		index.Fields("user_id", "request_id").
+			Unique().
+			StorageKey("uq_waitlists_user_request").
+			Annotations(entsql.IndexWhere("request_id IS NOT NULL")),
 		index.Fields("event_id", "group_id", "status", "position_no").
 			StorageKey("idx_waitlists_queue"),
 		index.Fields("user_id").StorageKey("idx_waitlists_user"),

@@ -13,7 +13,10 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
+	systembiz "github.com/welcomemonth/uwum-elite/internal/biz/system"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/mask"
 )
 
 // 资料类型枚举。
@@ -249,6 +252,8 @@ type MaterialUsecase struct {
 	registrations regbiz.RegistrationRepo
 	events        eventbiz.EventRepo
 	players       playerbiz.PlayerRepo
+	settings      systembiz.SettingRepo
+	recorder      audit.Recorder
 }
 
 // NewMaterialUsecase 创建报名资料用例。
@@ -257,12 +262,48 @@ func NewMaterialUsecase(
 	registrations regbiz.RegistrationRepo,
 	events eventbiz.EventRepo,
 	players playerbiz.PlayerRepo,
+	settings systembiz.SettingRepo,
+	recorder audit.Recorder,
 ) *MaterialUsecase {
 	return &MaterialUsecase{
 		repo:          repo,
 		registrations: registrations,
 		events:        events,
 		players:       players,
+		settings:      settings,
+		recorder:      recorder,
+	}
+}
+
+// maskPhonePtr 手机号脱敏，空指针返回空串。
+func maskPhonePtr(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return mask.Phone(*p)
+}
+
+// materialFormAuditView 提取文本资料审计摘要。
+func materialFormAuditView(form *RegistrationForm, contactPhone *string) map[string]any {
+	view := map[string]any{"contact_phone_masked": maskPhonePtr(contactPhone)}
+	if form != nil {
+		view["program_name"] = form.ProgramName
+		view["teacher_name"] = form.TeacherName
+		view["express_address"] = form.ExpressAddress
+		view["work_intro"] = form.WorkIntro
+		view["special_req"] = form.SpecialReq
+	}
+	return view
+}
+
+// materialFileAuditView 提取资料文件审计摘要（不记录原始文件名）。
+func materialFileAuditView(m *RegistrationMaterial) map[string]any {
+	if m == nil {
+		return nil
+	}
+	return map[string]any{
+		"id": m.ID.String(), "kind": m.Kind, "size_bytes": m.SizeBytes,
+		"mime_type": m.MimeType, "status": m.Status,
 	}
 }
 
@@ -272,7 +313,21 @@ func (uc *MaterialUsecase) GetMaterialSnapshot(ctx context.Context, registration
 	if err != nil {
 		return nil, err
 	}
-	bundle, err := uc.repo.GetMaterialBundle(ctx, registrationID)
+	return uc.getMaterialSnapshot(ctx, reg, event)
+}
+
+// GetMyMaterialSnapshot 返回小程序本人报名资料快照；非本人按报名不存在处理。
+func (uc *MaterialUsecase) GetMyMaterialSnapshot(ctx context.Context, registrationID, userID uuid.UUID) (*MaterialSnapshot, error) {
+	reg, event, err := uc.loadOwnedRegistrationAndEvent(ctx, registrationID, userID)
+	if err != nil {
+		return nil, err
+	}
+	return uc.getMaterialSnapshot(ctx, reg, event)
+}
+
+// getMaterialSnapshot 基于已加载的报名单与赛事组装资料快照。
+func (uc *MaterialUsecase) getMaterialSnapshot(ctx context.Context, reg *regbiz.Registration, event *eventbiz.Event) (*MaterialSnapshot, error) {
+	bundle, err := uc.repo.GetMaterialBundle(ctx, reg.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -285,6 +340,21 @@ func (uc *MaterialUsecase) UpdateMaterialText(ctx context.Context, registrationI
 	if err != nil {
 		return nil, err
 	}
+	return uc.updateMaterialText(ctx, reg, event, update)
+}
+
+// UpdateMyMaterialText 供小程序本人更新文本资料；校验归属、有效状态与截止时间。
+func (uc *MaterialUsecase) UpdateMyMaterialText(ctx context.Context, registrationID, userID uuid.UUID, update *TextUpdate) (*MaterialSnapshot, error) {
+	reg, event, err := uc.loadOwnedRegistrationAndEvent(ctx, registrationID, userID)
+	if err != nil {
+		return nil, err
+	}
+	return uc.updateMaterialText(ctx, reg, event, update)
+}
+
+// updateMaterialText 在已校验归属的资料上下文内执行局部文本更新。
+func (uc *MaterialUsecase) updateMaterialText(ctx context.Context, reg *regbiz.Registration, event *eventbiz.Event, update *TextUpdate) (*MaterialSnapshot, error) {
+	registrationID := reg.ID
 	now := time.Now().UTC()
 	if err := ensureMaterialEditable(reg, event, now); err != nil {
 		return nil, err
@@ -336,6 +406,17 @@ func (uc *MaterialUsecase) UpdateMaterialText(ctx context.Context, registrationI
 		}
 	}
 
+	// 文本资料过滤 settings.sensitive_words（命中直接拦截，不落库）
+	if err := uc.checkSensitiveWords(ctx,
+		materialTextField{label: "节目名称", value: derefString(programName)},
+		materialTextField{label: "指导教师", value: derefString(teacherName)},
+		materialTextField{label: "快递地址", value: derefString(expressAddress)},
+		materialTextField{label: "作品说明", value: derefString(workIntro)},
+		materialTextField{label: "特殊要求", value: derefString(specialReq)},
+	); err != nil {
+		return nil, err
+	}
+
 	bundle, err := uc.repo.GetMaterialBundle(ctx, registrationID)
 	if err != nil {
 		return nil, err
@@ -361,9 +442,16 @@ func (uc *MaterialUsecase) UpdateMaterialText(ctx context.Context, registrationI
 	if update.SpecialReq != nil {
 		form.SpecialReq = specialReq
 	}
+	before := materialFormAuditView(bundle.Form, reg.ContactPhone)
 	if _, err := uc.repo.SaveMaterialText(ctx, registrationID, form, setPhone, contactPhone, now); err != nil {
 		return nil, err
 	}
+	afterPhone := reg.ContactPhone
+	if setPhone {
+		afterPhone = contactPhone
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionMaterialUpdate, "registration", registrationID.String(),
+		audit.Change(before, materialFormAuditView(form, afterPhone))))
 	return uc.GetMaterialSnapshot(ctx, registrationID)
 }
 
@@ -381,6 +469,33 @@ func (uc *MaterialUsecase) UploadMaterial(ctx context.Context, input *UploadInpu
 	if err != nil {
 		return nil, err
 	}
+	return uc.uploadMaterial(ctx, reg, event, input)
+}
+
+// UploadMyMaterial 供小程序本人上传/替换证件照或舞蹈音频；
+// 校验归属、有效状态与截止时间，并记录 uploaded_by_user_id。
+func (uc *MaterialUsecase) UploadMyMaterial(ctx context.Context, registrationID, userID uuid.UUID, kind, originalName string, data []byte) (*MaterialSnapshot, error) {
+	switch kind {
+	case KindPhoto, KindAudio:
+	default:
+		return nil, ErrInvalidMaterialKind
+	}
+	reg, event, err := uc.loadOwnedRegistrationAndEvent(ctx, registrationID, userID)
+	if err != nil {
+		return nil, err
+	}
+	owner := userID
+	return uc.uploadMaterial(ctx, reg, event, &UploadInput{
+		RegistrationID:   registrationID,
+		Kind:             kind,
+		OriginalName:     originalName,
+		Data:             data,
+		UploadedByUserID: &owner,
+	})
+}
+
+// uploadMaterial 在已加载的报名上下文内执行文件校验与替换落库。
+func (uc *MaterialUsecase) uploadMaterial(ctx context.Context, reg *regbiz.Registration, event *eventbiz.Event, input *UploadInput) (*MaterialSnapshot, error) {
 	now := time.Now().UTC()
 	if err := ensureMaterialEditable(reg, event, now); err != nil {
 		return nil, err
@@ -440,15 +555,27 @@ func (uc *MaterialUsecase) UploadMaterial(ctx context.Context, input *UploadInpu
 		Status:            StatusActive,
 		UploadedAt:        now,
 	}
-	if _, err := uc.repo.ReplaceMaterial(ctx, &MaterialUpload{
+	beforeBundle, _ := uc.repo.GetMaterialBundle(ctx, input.RegistrationID)
+	var beforeMaterial *RegistrationMaterial
+	if beforeBundle != nil {
+		if input.Kind == KindPhoto {
+			beforeMaterial = beforeBundle.Photo
+		} else {
+			beforeMaterial = beforeBundle.Audio
+		}
+	}
+	uploaded, err := uc.repo.ReplaceMaterial(ctx, &MaterialUpload{
 		Material:      material,
 		Content:       input.Data,
 		AvatarContent: avatar,
 		AvatarPath:    avatarPath,
 		PlayerID:      reg.PlayerID,
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, err
 	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionMaterialUpload, "registration", input.RegistrationID.String(),
+		audit.Change(materialFileAuditView(beforeMaterial), materialFileAuditView(uploaded))))
 	return uc.GetMaterialSnapshot(ctx, input.RegistrationID)
 }
 
@@ -472,12 +599,23 @@ func (uc *MaterialUsecase) AddContact(ctx context.Context, registrationID uuid.U
 			cleaned = &v
 		}
 	}
-	return uc.repo.CreateContact(ctx, &MaterialContact{
+	contact, err := uc.repo.CreateContact(ctx, &MaterialContact{
 		RegistrationID:   registrationID,
 		Note:             cleaned,
 		CreatedByAdminID: adminID,
 		CreatedAt:        now,
 	})
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: adminID, Action: audit.ActionMaterialContact,
+		TargetType: "registration", TargetID: registrationID.String(),
+		Detail: audit.Change(nil, map[string]any{
+			"contact_id": contact.ID.String(), "note": contact.Note,
+		}),
+	})
+	return contact, nil
 }
 
 // ListContacts 查询报名催收历史（按时间倒序）。
@@ -556,17 +694,17 @@ func (uc *MaterialUsecase) ListMissingMaterials(ctx context.Context, q *MissingQ
 		offset = 0
 	}
 	limit := q.Limit
-	if limit <= 0 {
+	if limit == 0 {
 		limit = 20
 	}
 	if offset >= len(filtered) {
 		return []*MissingItem{}, total, nil
 	}
-	end := offset + limit
-	if end > len(filtered) {
-		end = len(filtered)
+	// Limit < 0 表示导出等非分页场景，返回全部满足条件的记录
+	if limit < 0 || offset+limit > len(filtered) {
+		return filtered[offset:], total, nil
 	}
-	return filtered[offset:end], total, nil
+	return filtered[offset : offset+limit], total, nil
 }
 
 // loadRegistrationAndEvent 加载报名单及其所属赛事。
@@ -574,6 +712,23 @@ func (uc *MaterialUsecase) loadRegistrationAndEvent(ctx context.Context, registr
 	reg, err := uc.registrations.FindByID(ctx, registrationID)
 	if err != nil {
 		return nil, nil, err
+	}
+	event, err := uc.events.FindByID(ctx, reg.EventID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return reg, event, nil
+}
+
+// loadOwnedRegistrationAndEvent 加载报名单及其所属赛事，并校验归属当前用户。
+// 非本人或人工报名（user_id 为空）统一按报名不存在处理，不泄露他人报名存在性。
+func (uc *MaterialUsecase) loadOwnedRegistrationAndEvent(ctx context.Context, registrationID, userID uuid.UUID) (*regbiz.Registration, *eventbiz.Event, error) {
+	reg, err := uc.registrations.FindByID(ctx, registrationID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if userID == uuid.Nil || reg.UserID == nil || *reg.UserID != userID {
+		return nil, nil, regbiz.ErrRegistrationNotFound
 	}
 	event, err := uc.events.FindByID(ctx, reg.EventID)
 	if err != nil {
@@ -623,6 +778,11 @@ func activeMaterial(m *RegistrationMaterial, kind string) *RegistrationMaterial 
 		return nil
 	}
 	return m
+}
+
+// EvaluateMaterialStatus 计算 8 项资料完成度，供报名名单导出等跨域查询复用。
+func EvaluateMaterialStatus(contactPhone *string, form *RegistrationForm, photo, audio *RegistrationMaterial) MaterialStatus {
+	return computeMaterialStatus(contactPhone, form, photo, audio)
 }
 
 // computeMaterialStatus 实时计算 8 项资料完成度。
@@ -762,4 +922,12 @@ func containsItem(items []string, target string) bool {
 		}
 	}
 	return false
+}
+
+// derefString 返回字符串指针的值，nil 返回空串。
+func derefString(v *string) string {
+	if v == nil {
+		return ""
+	}
+	return *v
 }

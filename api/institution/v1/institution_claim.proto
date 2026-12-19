@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package institution.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// InstitutionStudentClaim 是机构申请学生（后台审核）记录。
+// 对应数据库文档 3.11 节 institution_student_claims 表。
+message InstitutionStudentClaim {
+  string id = 1;
+  string institution_id = 2;
+  string event_id = 3;
+  // player_id 按证件号哈希匹配到的已有选手档案 ID
+  string player_id = 4;
+  // name_snapshot 提交时的选手姓名快照
+  string name_snapshot = 5;
+  // status 取值：pending / approved / rejected / canceled
+  string status = 6;
+  // applied_by_account_id 提交申请的机构操作员账号 ID
+  string applied_by_account_id = 7;
+  // reviewed_by_admin_id 审核管理员 ID，未审核为空
+  string reviewed_by_admin_id = 8;
+  google.protobuf.Timestamp reviewed_at = 9;
+  string reject_reason = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message InstitutionStudentClaimSet {
+  repeated InstitutionStudentClaim claims = 1;
+  string next_page_token = 2;
+}
+
+// ApplyInstitutionStudentClaimRequest 是机构端提交认领申请请求。
+// 机构 ID 与操作账号取自机构 Bearer token；证件号仅用于匹配，不落库。
+message ApplyInstitutionStudentClaimRequest {
+  string event_id = 1;
+  // player_name 选手姓名，去除首尾空白后与已有档案姓名完全一致
+  string player_name = 2;
+  // id_card 证件号明文，仅在内存归一化后计算 HMAC 检索
+  string id_card = 3;
+  // id_type 证件类型：id_card（默认）/ passport / hk_macau / other
+  string id_type = 4;
+}
+
+message CancelInstitutionStudentClaimRequest {
+  string id = 1;
+}
+
+message GetInstitutionStudentClaimRequest {
+  string id = 1;
+}
+
+// ListInstitutionClaimsRequest 是机构端认领申请列表请求（固定限本机构）。
+message ListInstitutionClaimsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // status 可选按状态过滤：pending / approved / rejected / canceled
+  string status = 3;
+  // event_id 可选按赛事过滤
+  string event_id = 4;
+}
+
+// ListInstitutionStudentClaimsRequest 是后台认领申请列表请求（AIP 过滤/排序/分页）。
+message ListInstitutionStudentClaimsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：institution_id、event_id、player_id、name_snapshot、status、
+  // applied_by_account_id、reviewed_by_admin_id、reviewed_at、created_at、updated_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：created_at、updated_at、reviewed_at
+  string order_by = 4;
+}
+
+message ApproveInstitutionStudentClaimRequest {
+  string id = 1;
+}
+
+message RejectInstitutionStudentClaimRequest {
+  string id = 1;
+  // reject_reason 驳回原因（必填）
+  string reject_reason = 2;
+}
+
+// InstitutionClaimService 是机构申请学生与审核领域契约，不带 HTTP 注解。
+service InstitutionClaimService {
+  // 机构端：提交认领申请
+  rpc ApplyInstitutionStudentClaim(ApplyInstitutionStudentClaimRequest) returns (InstitutionStudentClaim) {}
+  // 机构端：取消待审核申请
+  rpc CancelInstitutionStudentClaim(CancelInstitutionStudentClaimRequest) returns (InstitutionStudentClaim) {}
+  // 机构端：分页查询本机构申请
+  rpc ListInstitutionClaims(ListInstitutionClaimsRequest) returns (InstitutionStudentClaimSet) {}
+  // 机构端：查询本机构申请详情
+  rpc GetInstitutionClaim(GetInstitutionStudentClaimRequest) returns (InstitutionStudentClaim) {}
+  // 后台：分页查询全部申请
+  rpc ListInstitutionStudentClaims(ListInstitutionStudentClaimsRequest) returns (InstitutionStudentClaimSet) {}
+  // 后台：查询申请详情
+  rpc GetInstitutionStudentClaim(GetInstitutionStudentClaimRequest) returns (InstitutionStudentClaim) {}
+  // 后台：审核通过（同事务写归属并补建佣金）
+  rpc ApproveInstitutionStudentClaim(ApproveInstitutionStudentClaimRequest) returns (InstitutionStudentClaim) {}
+  // 后台：审核驳回
+  rpc RejectInstitutionStudentClaim(RejectInstitutionStudentClaimRequest) returns (InstitutionStudentClaim) {}
+}

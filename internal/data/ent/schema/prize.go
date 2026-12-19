@@ -27,7 +27,7 @@ func (Prize) Annotations() []schema.Annotation {
 		entsql.Annotation{
 			Table: "prizes",
 			Checks: map[string]string{
-				"amount_non_negative":      "amount >= 0",
+				"amount_non_negative":     "amount >= 0",
 				"prize_grantee_exclusive": "((player_id IS NOT NULL AND institution_name IS NULL) OR (player_id IS NULL AND institution_name IS NOT NULL))",
 			},
 		},

@@ -379,6 +379,44 @@ export type PublicDancerResponse = {
   qualification: DancerQualification | undefined;
 };
 
+export type SeasonScoreRules = {
+  seasonId: string | undefined;
+  // score_rules 是积分规则 JSON 文本；未配置时返回内置默认模板
+  scoreRules: string | undefined;
+  // source 取值：season / default
+  source: string | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type GetSeasonScoreRulesRequest = {
+  id: string | undefined;
+};
+
+export type UpdateSeasonScoreRulesRequest = {
+  id: string | undefined;
+  // score_rules 必须是合法 JSON 结构
+  scoreRules: string | undefined;
+};
+
+export type SeasonPrizeRules = {
+  seasonId: string | undefined;
+  // prize_rules 是奖金规则 JSON 文本（金额单位：分）；未配置时返回内置默认模板
+  prizeRules: string | undefined;
+  // source 取值：season / default
+  source: string | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type GetSeasonPrizeRulesRequest = {
+  id: string | undefined;
+};
+
+export type UpdateSeasonPrizeRulesRequest = {
+  id: string | undefined;
+  // prize_rules 必须是合法 JSON 结构
+  prizeRules: string | undefined;
+};
+
 // RankingService 是榜单、成绩、积分与奖金领域契约，不带 HTTP 注解。
 export interface RankingService {
 }

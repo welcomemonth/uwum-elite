@@ -40,6 +40,8 @@ const (
 	FieldPositionNo = "position_no"
 	// FieldConvertedRegistrationID holds the string denoting the converted_registration_id field in the database.
 	FieldConvertedRegistrationID = "converted_registration_id"
+	// FieldRequestID holds the string denoting the request_id field in the database.
+	FieldRequestID = "request_id"
 	// FieldNotifiedAt holds the string denoting the notified_at field in the database.
 	FieldNotifiedAt = "notified_at"
 	// FieldHandledAt holds the string denoting the handled_at field in the database.
@@ -64,6 +66,7 @@ var Columns = []string{
 	FieldStatus,
 	FieldPositionNo,
 	FieldConvertedRegistrationID,
+	FieldRequestID,
 	FieldNotifiedAt,
 	FieldHandledAt,
 }
@@ -172,6 +175,11 @@ func ByPositionNo(opts ...sql.OrderTermOption) OrderOption {
 // ByConvertedRegistrationID orders the results by the converted_registration_id field.
 func ByConvertedRegistrationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConvertedRegistrationID, opts...).ToFunc()
+}
+
+// ByRequestID orders the results by the request_id field.
+func ByRequestID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequestID, opts...).ToFunc()
 }
 
 // ByNotifiedAt orders the results by the notified_at field.

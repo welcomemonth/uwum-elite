@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 )
 
 // 组别与舞种枚举，与数据库及接口层的 lowercase 字符串保持一致。
@@ -56,13 +57,23 @@ type EventGroupRepo interface {
 
 // EventGroupUsecase 负责赛事组别的业务规则。
 type EventGroupUsecase struct {
-	repo   EventGroupRepo
-	events EventRepo
+	repo     EventGroupRepo
+	events   EventRepo
+	recorder audit.Recorder
 }
 
 // NewEventGroupUsecase 创建赛事组别用例。
-func NewEventGroupUsecase(repo EventGroupRepo, events EventRepo) *EventGroupUsecase {
-	return &EventGroupUsecase{repo: repo, events: events}
+func NewEventGroupUsecase(repo EventGroupRepo, events EventRepo, recorder audit.Recorder) *EventGroupUsecase {
+	return &EventGroupUsecase{repo: repo, events: events, recorder: recorder}
+}
+
+// eventGroupAuditView 提取写入审计日志的组别摘要字段。
+func eventGroupAuditView(g *EventGroup) map[string]any {
+	return map[string]any{
+		"event_id": g.EventID.String(), "level": g.Level, "dance_type": g.DanceType,
+		"birth_year_from": g.BirthYearFrom, "birth_year_to": g.BirthYearTo,
+		"quota": g.Quota, "taken": g.Taken, "enabled": g.Enabled,
+	}
 }
 
 // 系统默认组别出生年份规则。
@@ -108,7 +119,13 @@ func (uc *EventGroupUsecase) CreateEventGroup(ctx context.Context, eventID uuid.
 	if err := validateEventGroup(g); err != nil {
 		return nil, err
 	}
-	return uc.repo.CreateEventGroup(ctx, g)
+	created, err := uc.repo.CreateEventGroup(ctx, g)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionEventGroupCreate, "event_group", created.ID.String(),
+		audit.Change(nil, eventGroupAuditView(created))))
+	return created, nil
 }
 
 // DeleteEventGroup 删除草稿/未发布赛事下的组别。
@@ -127,7 +144,12 @@ func (uc *EventGroupUsecase) DeleteEventGroup(ctx context.Context, eventID, grou
 	if group.EventID != eventID {
 		return ErrEventGroupNotFound
 	}
-	return uc.repo.DeleteEventGroup(ctx, groupID)
+	if err := uc.repo.DeleteEventGroup(ctx, groupID); err != nil {
+		return err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionEventGroupDelete, "event_group", groupID.String(),
+		audit.Change(eventGroupAuditView(group), nil)))
+	return nil
 }
 
 // UpdateEventGroupQuota 调整组别名额：只能调大，且不得小于已占名额。
@@ -152,20 +174,29 @@ func (uc *EventGroupUsecase) UpdateEventGroupQuota(ctx context.Context, eventID,
 	if quota < group.Taken {
 		return nil, invalidEventGroupParam("名额不能小于已占名额 %d", group.Taken)
 	}
-	return uc.repo.UpdateEventGroupQuota(ctx, groupID, quota)
+	updated, err := uc.repo.UpdateEventGroupQuota(ctx, groupID, quota)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionEventGroupQuota, "event_group", groupID.String(),
+		audit.Change(
+			map[string]any{"quota": group.Quota, "taken": group.Taken},
+			map[string]any{"quota": updated.Quota, "taken": updated.Taken},
+		)))
+	return updated, nil
 }
 
 // CloseEventGroup 关闭组别（幂等），结束后该组别不可再报名。
 func (uc *EventGroupUsecase) CloseEventGroup(ctx context.Context, eventID, groupID uuid.UUID) (*EventGroup, error) {
-	return uc.setGroupEnabled(ctx, eventID, groupID, false)
+	return uc.setGroupEnabled(ctx, eventID, groupID, false, audit.ActionEventGroupClose)
 }
 
 // ReopenEventGroup 重新开放组别（幂等）。
 func (uc *EventGroupUsecase) ReopenEventGroup(ctx context.Context, eventID, groupID uuid.UUID) (*EventGroup, error) {
-	return uc.setGroupEnabled(ctx, eventID, groupID, true)
+	return uc.setGroupEnabled(ctx, eventID, groupID, true, audit.ActionEventGroupReopen)
 }
 
-func (uc *EventGroupUsecase) setGroupEnabled(ctx context.Context, eventID, groupID uuid.UUID, enabled bool) (*EventGroup, error) {
+func (uc *EventGroupUsecase) setGroupEnabled(ctx context.Context, eventID, groupID uuid.UUID, enabled bool, action string) (*EventGroup, error) {
 	current, err := uc.events.FindByID(ctx, eventID)
 	if err != nil {
 		return nil, err
@@ -180,7 +211,16 @@ func (uc *EventGroupUsecase) setGroupEnabled(ctx context.Context, eventID, group
 	if group.Enabled == enabled {
 		return group, nil
 	}
-	return uc.repo.SetEventGroupEnabled(ctx, groupID, enabled)
+	updated, err := uc.repo.SetEventGroupEnabled(ctx, groupID, enabled)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, action, "event_group", groupID.String(),
+		audit.Change(
+			map[string]any{"enabled": group.Enabled},
+			map[string]any{"enabled": updated.Enabled},
+		)))
+	return updated, nil
 }
 
 // ReserveSeat 原子占用一个组别名额。

@@ -3151,6 +3151,340 @@ func (x *PublicDancerResponse) GetQualification() *DancerQualification {
 	return nil
 }
 
+type SeasonScoreRules struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId string                 `protobuf:"bytes,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	// score_rules 是积分规则 JSON 文本；未配置时返回内置默认模板
+	ScoreRules string `protobuf:"bytes,2,opt,name=score_rules,json=scoreRules,proto3" json:"score_rules,omitempty"`
+	// source 取值：season / default
+	Source        string                 `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SeasonScoreRules) Reset() {
+	*x = SeasonScoreRules{}
+	mi := &file_ranking_v1_ranking_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SeasonScoreRules) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SeasonScoreRules) ProtoMessage() {}
+
+func (x *SeasonScoreRules) ProtoReflect() protoreflect.Message {
+	mi := &file_ranking_v1_ranking_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SeasonScoreRules.ProtoReflect.Descriptor instead.
+func (*SeasonScoreRules) Descriptor() ([]byte, []int) {
+	return file_ranking_v1_ranking_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *SeasonScoreRules) GetSeasonId() string {
+	if x != nil {
+		return x.SeasonId
+	}
+	return ""
+}
+
+func (x *SeasonScoreRules) GetScoreRules() string {
+	if x != nil {
+		return x.ScoreRules
+	}
+	return ""
+}
+
+func (x *SeasonScoreRules) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *SeasonScoreRules) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type GetSeasonScoreRulesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSeasonScoreRulesRequest) Reset() {
+	*x = GetSeasonScoreRulesRequest{}
+	mi := &file_ranking_v1_ranking_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSeasonScoreRulesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSeasonScoreRulesRequest) ProtoMessage() {}
+
+func (x *GetSeasonScoreRulesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ranking_v1_ranking_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSeasonScoreRulesRequest.ProtoReflect.Descriptor instead.
+func (*GetSeasonScoreRulesRequest) Descriptor() ([]byte, []int) {
+	return file_ranking_v1_ranking_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *GetSeasonScoreRulesRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type UpdateSeasonScoreRulesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// score_rules 必须是合法 JSON 结构
+	ScoreRules    string `protobuf:"bytes,2,opt,name=score_rules,json=scoreRules,proto3" json:"score_rules,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateSeasonScoreRulesRequest) Reset() {
+	*x = UpdateSeasonScoreRulesRequest{}
+	mi := &file_ranking_v1_ranking_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSeasonScoreRulesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSeasonScoreRulesRequest) ProtoMessage() {}
+
+func (x *UpdateSeasonScoreRulesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ranking_v1_ranking_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateSeasonScoreRulesRequest.ProtoReflect.Descriptor instead.
+func (*UpdateSeasonScoreRulesRequest) Descriptor() ([]byte, []int) {
+	return file_ranking_v1_ranking_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *UpdateSeasonScoreRulesRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UpdateSeasonScoreRulesRequest) GetScoreRules() string {
+	if x != nil {
+		return x.ScoreRules
+	}
+	return ""
+}
+
+type SeasonPrizeRules struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId string                 `protobuf:"bytes,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	// prize_rules 是奖金规则 JSON 文本（金额单位：分）；未配置时返回内置默认模板
+	PrizeRules string `protobuf:"bytes,2,opt,name=prize_rules,json=prizeRules,proto3" json:"prize_rules,omitempty"`
+	// source 取值：season / default
+	Source        string                 `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SeasonPrizeRules) Reset() {
+	*x = SeasonPrizeRules{}
+	mi := &file_ranking_v1_ranking_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SeasonPrizeRules) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SeasonPrizeRules) ProtoMessage() {}
+
+func (x *SeasonPrizeRules) ProtoReflect() protoreflect.Message {
+	mi := &file_ranking_v1_ranking_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SeasonPrizeRules.ProtoReflect.Descriptor instead.
+func (*SeasonPrizeRules) Descriptor() ([]byte, []int) {
+	return file_ranking_v1_ranking_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *SeasonPrizeRules) GetSeasonId() string {
+	if x != nil {
+		return x.SeasonId
+	}
+	return ""
+}
+
+func (x *SeasonPrizeRules) GetPrizeRules() string {
+	if x != nil {
+		return x.PrizeRules
+	}
+	return ""
+}
+
+func (x *SeasonPrizeRules) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *SeasonPrizeRules) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type GetSeasonPrizeRulesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSeasonPrizeRulesRequest) Reset() {
+	*x = GetSeasonPrizeRulesRequest{}
+	mi := &file_ranking_v1_ranking_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSeasonPrizeRulesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSeasonPrizeRulesRequest) ProtoMessage() {}
+
+func (x *GetSeasonPrizeRulesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ranking_v1_ranking_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSeasonPrizeRulesRequest.ProtoReflect.Descriptor instead.
+func (*GetSeasonPrizeRulesRequest) Descriptor() ([]byte, []int) {
+	return file_ranking_v1_ranking_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *GetSeasonPrizeRulesRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type UpdateSeasonPrizeRulesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// prize_rules 必须是合法 JSON 结构
+	PrizeRules    string `protobuf:"bytes,2,opt,name=prize_rules,json=prizeRules,proto3" json:"prize_rules,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateSeasonPrizeRulesRequest) Reset() {
+	*x = UpdateSeasonPrizeRulesRequest{}
+	mi := &file_ranking_v1_ranking_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSeasonPrizeRulesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSeasonPrizeRulesRequest) ProtoMessage() {}
+
+func (x *UpdateSeasonPrizeRulesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ranking_v1_ranking_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateSeasonPrizeRulesRequest.ProtoReflect.Descriptor instead.
+func (*UpdateSeasonPrizeRulesRequest) Descriptor() ([]byte, []int) {
+	return file_ranking_v1_ranking_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *UpdateSeasonPrizeRulesRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UpdateSeasonPrizeRulesRequest) GetPrizeRules() string {
+	if x != nil {
+		return x.PrizeRules
+	}
+	return ""
+}
+
 var File_ranking_v1_ranking_proto protoreflect.FileDescriptor
 
 const file_ranking_v1_ranking_proto_rawDesc = "" +
@@ -3447,7 +3781,33 @@ const file_ranking_v1_ranking_proto_rawDesc = "" +
 	"\x06honors\x18\n" +
 	" \x03(\tR\x06honors\x12E\n" +
 	"\rqualification\x18\v \x01(\v2\x1f.ranking.v1.DancerQualificationR\rqualificationB\a\n" +
-	"\x05_rank2\x80\f\n" +
+	"\x05_rank\"\xa3\x01\n" +
+	"\x10SeasonScoreRules\x12\x1b\n" +
+	"\tseason_id\x18\x01 \x01(\tR\bseasonId\x12\x1f\n" +
+	"\vscore_rules\x18\x02 \x01(\tR\n" +
+	"scoreRules\x12\x16\n" +
+	"\x06source\x18\x03 \x01(\tR\x06source\x129\n" +
+	"\n" +
+	"updated_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\",\n" +
+	"\x1aGetSeasonScoreRulesRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"P\n" +
+	"\x1dUpdateSeasonScoreRulesRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
+	"\vscore_rules\x18\x02 \x01(\tR\n" +
+	"scoreRules\"\xa3\x01\n" +
+	"\x10SeasonPrizeRules\x12\x1b\n" +
+	"\tseason_id\x18\x01 \x01(\tR\bseasonId\x12\x1f\n" +
+	"\vprize_rules\x18\x02 \x01(\tR\n" +
+	"prizeRules\x12\x16\n" +
+	"\x06source\x18\x03 \x01(\tR\x06source\x129\n" +
+	"\n" +
+	"updated_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\",\n" +
+	"\x1aGetSeasonPrizeRulesRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"P\n" +
+	"\x1dUpdateSeasonPrizeRulesRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
+	"\vprize_rules\x18\x02 \x01(\tR\n" +
+	"prizeRules2\x80\f\n" +
 	"\x0eRankingService\x12B\n" +
 	"\vCreateBoard\x12\x1e.ranking.v1.CreateBoardRequest\x1a\x11.ranking.v1.Board\"\x00\x12C\n" +
 	"\n" +
@@ -3484,7 +3844,7 @@ func file_ranking_v1_ranking_proto_rawDescGZIP() []byte {
 	return file_ranking_v1_ranking_proto_rawDescData
 }
 
-var file_ranking_v1_ranking_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
+var file_ranking_v1_ranking_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_ranking_v1_ranking_proto_goTypes = []any{
 	(*Board)(nil),                            // 0: ranking.v1.Board
 	(*CreateBoardRequest)(nil),               // 1: ranking.v1.CreateBoardRequest
@@ -3529,87 +3889,95 @@ var file_ranking_v1_ranking_proto_goTypes = []any{
 	(*DancerEvent)(nil),                      // 40: ranking.v1.DancerEvent
 	(*DancerQualification)(nil),              // 41: ranking.v1.DancerQualification
 	(*PublicDancerResponse)(nil),             // 42: ranking.v1.PublicDancerResponse
-	(*timestamppb.Timestamp)(nil),            // 43: google.protobuf.Timestamp
+	(*SeasonScoreRules)(nil),                 // 43: ranking.v1.SeasonScoreRules
+	(*GetSeasonScoreRulesRequest)(nil),       // 44: ranking.v1.GetSeasonScoreRulesRequest
+	(*UpdateSeasonScoreRulesRequest)(nil),    // 45: ranking.v1.UpdateSeasonScoreRulesRequest
+	(*SeasonPrizeRules)(nil),                 // 46: ranking.v1.SeasonPrizeRules
+	(*GetSeasonPrizeRulesRequest)(nil),       // 47: ranking.v1.GetSeasonPrizeRulesRequest
+	(*UpdateSeasonPrizeRulesRequest)(nil),    // 48: ranking.v1.UpdateSeasonPrizeRulesRequest
+	(*timestamppb.Timestamp)(nil),            // 49: google.protobuf.Timestamp
 }
 var file_ranking_v1_ranking_proto_depIdxs = []int32{
-	43, // 0: ranking.v1.Board.published_at:type_name -> google.protobuf.Timestamp
-	43, // 1: ranking.v1.Board.created_at:type_name -> google.protobuf.Timestamp
-	43, // 2: ranking.v1.Board.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 0: ranking.v1.Board.published_at:type_name -> google.protobuf.Timestamp
+	49, // 1: ranking.v1.Board.created_at:type_name -> google.protobuf.Timestamp
+	49, // 2: ranking.v1.Board.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: ranking.v1.BoardSet.boards:type_name -> ranking.v1.Board
-	43, // 4: ranking.v1.ResultScore.created_at:type_name -> google.protobuf.Timestamp
+	49, // 4: ranking.v1.ResultScore.created_at:type_name -> google.protobuf.Timestamp
 	5,  // 5: ranking.v1.Result.scores:type_name -> ranking.v1.ResultScore
-	43, // 6: ranking.v1.Result.created_at:type_name -> google.protobuf.Timestamp
-	43, // 7: ranking.v1.Result.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 6: ranking.v1.Result.created_at:type_name -> google.protobuf.Timestamp
+	49, // 7: ranking.v1.Result.updated_at:type_name -> google.protobuf.Timestamp
 	7,  // 8: ranking.v1.ScoreRow.scores:type_name -> ranking.v1.ScoreInput
 	6,  // 9: ranking.v1.ResultSet.results:type_name -> ranking.v1.Result
 	8,  // 10: ranking.v1.PublishEventScoresRequest.rows:type_name -> ranking.v1.ScoreRow
 	6,  // 11: ranking.v1.PublishEventScoresResponse.results:type_name -> ranking.v1.Result
 	7,  // 12: ranking.v1.CorrectResultRequest.scores:type_name -> ranking.v1.ScoreInput
-	43, // 13: ranking.v1.PlayerPoint.computed_at:type_name -> google.protobuf.Timestamp
-	43, // 14: ranking.v1.PlayerPoint.created_at:type_name -> google.protobuf.Timestamp
-	43, // 15: ranking.v1.PlayerPoint.updated_at:type_name -> google.protobuf.Timestamp
-	43, // 16: ranking.v1.PlayerPointView.computed_at:type_name -> google.protobuf.Timestamp
+	49, // 13: ranking.v1.PlayerPoint.computed_at:type_name -> google.protobuf.Timestamp
+	49, // 14: ranking.v1.PlayerPoint.created_at:type_name -> google.protobuf.Timestamp
+	49, // 15: ranking.v1.PlayerPoint.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 16: ranking.v1.PlayerPointView.computed_at:type_name -> google.protobuf.Timestamp
 	15, // 17: ranking.v1.PlayerPointSet.points:type_name -> ranking.v1.PlayerPointView
-	43, // 18: ranking.v1.FinalQualification.created_at:type_name -> google.protobuf.Timestamp
-	43, // 19: ranking.v1.FinalQualification.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 18: ranking.v1.FinalQualification.created_at:type_name -> google.protobuf.Timestamp
+	49, // 19: ranking.v1.FinalQualification.updated_at:type_name -> google.protobuf.Timestamp
 	19, // 20: ranking.v1.QualificationSet.qualifications:type_name -> ranking.v1.FinalQualification
-	43, // 21: ranking.v1.InstitutionPoint.computed_at:type_name -> google.protobuf.Timestamp
+	49, // 21: ranking.v1.InstitutionPoint.computed_at:type_name -> google.protobuf.Timestamp
 	24, // 22: ranking.v1.InstitutionPointSet.institutions:type_name -> ranking.v1.InstitutionPoint
-	43, // 23: ranking.v1.Prize.granted_at:type_name -> google.protobuf.Timestamp
-	43, // 24: ranking.v1.Prize.created_at:type_name -> google.protobuf.Timestamp
-	43, // 25: ranking.v1.Prize.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 23: ranking.v1.Prize.granted_at:type_name -> google.protobuf.Timestamp
+	49, // 24: ranking.v1.Prize.created_at:type_name -> google.protobuf.Timestamp
+	49, // 25: ranking.v1.Prize.updated_at:type_name -> google.protobuf.Timestamp
 	27, // 26: ranking.v1.PrizeSet.prizes:type_name -> ranking.v1.Prize
-	43, // 27: ranking.v1.PublicRankingResponse.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 27: ranking.v1.PublicRankingResponse.updated_at:type_name -> google.protobuf.Timestamp
 	33, // 28: ranking.v1.PublicRankingResponse.direct:type_name -> ranking.v1.PublicRankingEntry
 	33, // 29: ranking.v1.PublicRankingResponse.ranking:type_name -> ranking.v1.PublicRankingEntry
-	43, // 30: ranking.v1.PublicInstitutionRankingResponse.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 30: ranking.v1.PublicInstitutionRankingResponse.updated_at:type_name -> google.protobuf.Timestamp
 	36, // 31: ranking.v1.PublicInstitutionRankingResponse.institutions:type_name -> ranking.v1.PublicInstitutionRow
-	43, // 32: ranking.v1.DancerEvent.event_date:type_name -> google.protobuf.Timestamp
+	49, // 32: ranking.v1.DancerEvent.event_date:type_name -> google.protobuf.Timestamp
 	39, // 33: ranking.v1.PublicDancerResponse.board:type_name -> ranking.v1.DancerBoardRef
 	40, // 34: ranking.v1.PublicDancerResponse.counted_events:type_name -> ranking.v1.DancerEvent
 	40, // 35: ranking.v1.PublicDancerResponse.history:type_name -> ranking.v1.DancerEvent
 	41, // 36: ranking.v1.PublicDancerResponse.qualification:type_name -> ranking.v1.DancerQualification
-	1,  // 37: ranking.v1.RankingService.CreateBoard:input_type -> ranking.v1.CreateBoardRequest
-	2,  // 38: ranking.v1.RankingService.ListBoards:input_type -> ranking.v1.ListBoardsRequest
-	4,  // 39: ranking.v1.RankingService.PublishBoard:input_type -> ranking.v1.PublishBoardRequest
-	9,  // 40: ranking.v1.RankingService.ListResults:input_type -> ranking.v1.ListResultsRequest
-	11, // 41: ranking.v1.RankingService.PublishEventScores:input_type -> ranking.v1.PublishEventScoresRequest
-	13, // 42: ranking.v1.RankingService.CorrectResult:input_type -> ranking.v1.CorrectResultRequest
-	16, // 43: ranking.v1.RankingService.ListBoardPoints:input_type -> ranking.v1.ListBoardPointsRequest
-	18, // 44: ranking.v1.RankingService.UpdatePointVisibility:input_type -> ranking.v1.UpdatePointVisibilityRequest
-	20, // 45: ranking.v1.RankingService.ListQualifications:input_type -> ranking.v1.ListQualificationsRequest
-	22, // 46: ranking.v1.RankingService.CreateQualification:input_type -> ranking.v1.CreateQualificationRequest
-	23, // 47: ranking.v1.RankingService.CancelQualification:input_type -> ranking.v1.CancelQualificationRequest
-	25, // 48: ranking.v1.RankingService.ListInstitutionPoints:input_type -> ranking.v1.ListInstitutionPointsRequest
-	28, // 49: ranking.v1.RankingService.ListPrizes:input_type -> ranking.v1.ListPrizesRequest
-	30, // 50: ranking.v1.RankingService.UpdatePrize:input_type -> ranking.v1.UpdatePrizeRequest
-	31, // 51: ranking.v1.RankingService.GrantPrize:input_type -> ranking.v1.GrantPrizeRequest
-	32, // 52: ranking.v1.RankingService.PublicRanking:input_type -> ranking.v1.PublicRankingRequest
-	35, // 53: ranking.v1.RankingService.PublicInstitutionRanking:input_type -> ranking.v1.PublicInstitutionRankingRequest
-	38, // 54: ranking.v1.RankingService.PublicDancer:input_type -> ranking.v1.PublicDancerRequest
-	0,  // 55: ranking.v1.RankingService.CreateBoard:output_type -> ranking.v1.Board
-	3,  // 56: ranking.v1.RankingService.ListBoards:output_type -> ranking.v1.BoardSet
-	0,  // 57: ranking.v1.RankingService.PublishBoard:output_type -> ranking.v1.Board
-	10, // 58: ranking.v1.RankingService.ListResults:output_type -> ranking.v1.ResultSet
-	12, // 59: ranking.v1.RankingService.PublishEventScores:output_type -> ranking.v1.PublishEventScoresResponse
-	6,  // 60: ranking.v1.RankingService.CorrectResult:output_type -> ranking.v1.Result
-	17, // 61: ranking.v1.RankingService.ListBoardPoints:output_type -> ranking.v1.PlayerPointSet
-	14, // 62: ranking.v1.RankingService.UpdatePointVisibility:output_type -> ranking.v1.PlayerPoint
-	21, // 63: ranking.v1.RankingService.ListQualifications:output_type -> ranking.v1.QualificationSet
-	19, // 64: ranking.v1.RankingService.CreateQualification:output_type -> ranking.v1.FinalQualification
-	19, // 65: ranking.v1.RankingService.CancelQualification:output_type -> ranking.v1.FinalQualification
-	26, // 66: ranking.v1.RankingService.ListInstitutionPoints:output_type -> ranking.v1.InstitutionPointSet
-	29, // 67: ranking.v1.RankingService.ListPrizes:output_type -> ranking.v1.PrizeSet
-	27, // 68: ranking.v1.RankingService.UpdatePrize:output_type -> ranking.v1.Prize
-	27, // 69: ranking.v1.RankingService.GrantPrize:output_type -> ranking.v1.Prize
-	34, // 70: ranking.v1.RankingService.PublicRanking:output_type -> ranking.v1.PublicRankingResponse
-	37, // 71: ranking.v1.RankingService.PublicInstitutionRanking:output_type -> ranking.v1.PublicInstitutionRankingResponse
-	42, // 72: ranking.v1.RankingService.PublicDancer:output_type -> ranking.v1.PublicDancerResponse
-	55, // [55:73] is the sub-list for method output_type
-	37, // [37:55] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	49, // 37: ranking.v1.SeasonScoreRules.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 38: ranking.v1.SeasonPrizeRules.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 39: ranking.v1.RankingService.CreateBoard:input_type -> ranking.v1.CreateBoardRequest
+	2,  // 40: ranking.v1.RankingService.ListBoards:input_type -> ranking.v1.ListBoardsRequest
+	4,  // 41: ranking.v1.RankingService.PublishBoard:input_type -> ranking.v1.PublishBoardRequest
+	9,  // 42: ranking.v1.RankingService.ListResults:input_type -> ranking.v1.ListResultsRequest
+	11, // 43: ranking.v1.RankingService.PublishEventScores:input_type -> ranking.v1.PublishEventScoresRequest
+	13, // 44: ranking.v1.RankingService.CorrectResult:input_type -> ranking.v1.CorrectResultRequest
+	16, // 45: ranking.v1.RankingService.ListBoardPoints:input_type -> ranking.v1.ListBoardPointsRequest
+	18, // 46: ranking.v1.RankingService.UpdatePointVisibility:input_type -> ranking.v1.UpdatePointVisibilityRequest
+	20, // 47: ranking.v1.RankingService.ListQualifications:input_type -> ranking.v1.ListQualificationsRequest
+	22, // 48: ranking.v1.RankingService.CreateQualification:input_type -> ranking.v1.CreateQualificationRequest
+	23, // 49: ranking.v1.RankingService.CancelQualification:input_type -> ranking.v1.CancelQualificationRequest
+	25, // 50: ranking.v1.RankingService.ListInstitutionPoints:input_type -> ranking.v1.ListInstitutionPointsRequest
+	28, // 51: ranking.v1.RankingService.ListPrizes:input_type -> ranking.v1.ListPrizesRequest
+	30, // 52: ranking.v1.RankingService.UpdatePrize:input_type -> ranking.v1.UpdatePrizeRequest
+	31, // 53: ranking.v1.RankingService.GrantPrize:input_type -> ranking.v1.GrantPrizeRequest
+	32, // 54: ranking.v1.RankingService.PublicRanking:input_type -> ranking.v1.PublicRankingRequest
+	35, // 55: ranking.v1.RankingService.PublicInstitutionRanking:input_type -> ranking.v1.PublicInstitutionRankingRequest
+	38, // 56: ranking.v1.RankingService.PublicDancer:input_type -> ranking.v1.PublicDancerRequest
+	0,  // 57: ranking.v1.RankingService.CreateBoard:output_type -> ranking.v1.Board
+	3,  // 58: ranking.v1.RankingService.ListBoards:output_type -> ranking.v1.BoardSet
+	0,  // 59: ranking.v1.RankingService.PublishBoard:output_type -> ranking.v1.Board
+	10, // 60: ranking.v1.RankingService.ListResults:output_type -> ranking.v1.ResultSet
+	12, // 61: ranking.v1.RankingService.PublishEventScores:output_type -> ranking.v1.PublishEventScoresResponse
+	6,  // 62: ranking.v1.RankingService.CorrectResult:output_type -> ranking.v1.Result
+	17, // 63: ranking.v1.RankingService.ListBoardPoints:output_type -> ranking.v1.PlayerPointSet
+	14, // 64: ranking.v1.RankingService.UpdatePointVisibility:output_type -> ranking.v1.PlayerPoint
+	21, // 65: ranking.v1.RankingService.ListQualifications:output_type -> ranking.v1.QualificationSet
+	19, // 66: ranking.v1.RankingService.CreateQualification:output_type -> ranking.v1.FinalQualification
+	19, // 67: ranking.v1.RankingService.CancelQualification:output_type -> ranking.v1.FinalQualification
+	26, // 68: ranking.v1.RankingService.ListInstitutionPoints:output_type -> ranking.v1.InstitutionPointSet
+	29, // 69: ranking.v1.RankingService.ListPrizes:output_type -> ranking.v1.PrizeSet
+	27, // 70: ranking.v1.RankingService.UpdatePrize:output_type -> ranking.v1.Prize
+	27, // 71: ranking.v1.RankingService.GrantPrize:output_type -> ranking.v1.Prize
+	34, // 72: ranking.v1.RankingService.PublicRanking:output_type -> ranking.v1.PublicRankingResponse
+	37, // 73: ranking.v1.RankingService.PublicInstitutionRanking:output_type -> ranking.v1.PublicInstitutionRankingResponse
+	42, // 74: ranking.v1.RankingService.PublicDancer:output_type -> ranking.v1.PublicDancerResponse
+	57, // [57:75] is the sub-list for method output_type
+	39, // [39:57] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_ranking_v1_ranking_proto_init() }
@@ -3633,7 +4001,7 @@ func file_ranking_v1_ranking_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ranking_v1_ranking_proto_rawDesc), len(file_ranking_v1_ranking_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   43,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

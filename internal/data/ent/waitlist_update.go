@@ -220,6 +220,26 @@ func (_u *WaitlistUpdate) ClearConvertedRegistrationID() *WaitlistUpdate {
 	return _u
 }
 
+// SetRequestID sets the "request_id" field.
+func (_u *WaitlistUpdate) SetRequestID(v string) *WaitlistUpdate {
+	_u.mutation.SetRequestID(v)
+	return _u
+}
+
+// SetNillableRequestID sets the "request_id" field if the given value is not nil.
+func (_u *WaitlistUpdate) SetNillableRequestID(v *string) *WaitlistUpdate {
+	if v != nil {
+		_u.SetRequestID(*v)
+	}
+	return _u
+}
+
+// ClearRequestID clears the value of the "request_id" field.
+func (_u *WaitlistUpdate) ClearRequestID() *WaitlistUpdate {
+	_u.mutation.ClearRequestID()
+	return _u
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (_u *WaitlistUpdate) SetNotifiedAt(v time.Time) *WaitlistUpdate {
 	_u.mutation.SetNotifiedAt(v)
@@ -393,6 +413,12 @@ func (_u *WaitlistUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ConvertedRegistrationIDCleared() {
 		_spec.ClearField(waitlist.FieldConvertedRegistrationID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.RequestID(); ok {
+		_spec.SetField(waitlist.FieldRequestID, field.TypeString, value)
+	}
+	if _u.mutation.RequestIDCleared() {
+		_spec.ClearField(waitlist.FieldRequestID, field.TypeString)
 	}
 	if value, ok := _u.mutation.NotifiedAt(); ok {
 		_spec.SetField(waitlist.FieldNotifiedAt, field.TypeTime, value)
@@ -617,6 +643,26 @@ func (_u *WaitlistUpdateOne) ClearConvertedRegistrationID() *WaitlistUpdateOne {
 	return _u
 }
 
+// SetRequestID sets the "request_id" field.
+func (_u *WaitlistUpdateOne) SetRequestID(v string) *WaitlistUpdateOne {
+	_u.mutation.SetRequestID(v)
+	return _u
+}
+
+// SetNillableRequestID sets the "request_id" field if the given value is not nil.
+func (_u *WaitlistUpdateOne) SetNillableRequestID(v *string) *WaitlistUpdateOne {
+	if v != nil {
+		_u.SetRequestID(*v)
+	}
+	return _u
+}
+
+// ClearRequestID clears the value of the "request_id" field.
+func (_u *WaitlistUpdateOne) ClearRequestID() *WaitlistUpdateOne {
+	_u.mutation.ClearRequestID()
+	return _u
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (_u *WaitlistUpdateOne) SetNotifiedAt(v time.Time) *WaitlistUpdateOne {
 	_u.mutation.SetNotifiedAt(v)
@@ -820,6 +866,12 @@ func (_u *WaitlistUpdateOne) sqlSave(ctx context.Context) (_node *Waitlist, err 
 	}
 	if _u.mutation.ConvertedRegistrationIDCleared() {
 		_spec.ClearField(waitlist.FieldConvertedRegistrationID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.RequestID(); ok {
+		_spec.SetField(waitlist.FieldRequestID, field.TypeString, value)
+	}
+	if _u.mutation.RequestIDCleared() {
+		_spec.ClearField(waitlist.FieldRequestID, field.TypeString)
 	}
 	if value, ok := _u.mutation.NotifiedAt(); ok {
 		_spec.SetField(waitlist.FieldNotifiedAt, field.TypeTime, value)

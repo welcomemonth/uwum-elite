@@ -32,6 +32,10 @@ const (
 	RankingService_CreateQualification_FullMethodName      = "/admin.v1.RankingService/CreateQualification"
 	RankingService_CancelQualification_FullMethodName      = "/admin.v1.RankingService/CancelQualification"
 	RankingService_ListInstitutionPoints_FullMethodName    = "/admin.v1.RankingService/ListInstitutionPoints"
+	RankingService_GetSeasonScoreRules_FullMethodName      = "/admin.v1.RankingService/GetSeasonScoreRules"
+	RankingService_UpdateSeasonScoreRules_FullMethodName   = "/admin.v1.RankingService/UpdateSeasonScoreRules"
+	RankingService_GetSeasonPrizeRules_FullMethodName      = "/admin.v1.RankingService/GetSeasonPrizeRules"
+	RankingService_UpdateSeasonPrizeRules_FullMethodName   = "/admin.v1.RankingService/UpdateSeasonPrizeRules"
 	RankingService_ListPrizes_FullMethodName               = "/admin.v1.RankingService/ListPrizes"
 	RankingService_UpdatePrize_FullMethodName              = "/admin.v1.RankingService/UpdatePrize"
 	RankingService_GrantPrize_FullMethodName               = "/admin.v1.RankingService/GrantPrize"
@@ -58,6 +62,10 @@ type RankingServiceClient interface {
 	CreateQualification(ctx context.Context, in *v1.CreateQualificationRequest, opts ...grpc.CallOption) (*v1.FinalQualification, error)
 	CancelQualification(ctx context.Context, in *v1.CancelQualificationRequest, opts ...grpc.CallOption) (*v1.FinalQualification, error)
 	ListInstitutionPoints(ctx context.Context, in *v1.ListInstitutionPointsRequest, opts ...grpc.CallOption) (*v1.InstitutionPointSet, error)
+	GetSeasonScoreRules(ctx context.Context, in *v1.GetSeasonScoreRulesRequest, opts ...grpc.CallOption) (*v1.SeasonScoreRules, error)
+	UpdateSeasonScoreRules(ctx context.Context, in *v1.UpdateSeasonScoreRulesRequest, opts ...grpc.CallOption) (*v1.SeasonScoreRules, error)
+	GetSeasonPrizeRules(ctx context.Context, in *v1.GetSeasonPrizeRulesRequest, opts ...grpc.CallOption) (*v1.SeasonPrizeRules, error)
+	UpdateSeasonPrizeRules(ctx context.Context, in *v1.UpdateSeasonPrizeRulesRequest, opts ...grpc.CallOption) (*v1.SeasonPrizeRules, error)
 	ListPrizes(ctx context.Context, in *v1.ListPrizesRequest, opts ...grpc.CallOption) (*v1.PrizeSet, error)
 	UpdatePrize(ctx context.Context, in *v1.UpdatePrizeRequest, opts ...grpc.CallOption) (*v1.Prize, error)
 	GrantPrize(ctx context.Context, in *v1.GrantPrizeRequest, opts ...grpc.CallOption) (*v1.Prize, error)
@@ -195,6 +203,46 @@ func (c *rankingServiceClient) ListInstitutionPoints(ctx context.Context, in *v1
 	return out, nil
 }
 
+func (c *rankingServiceClient) GetSeasonScoreRules(ctx context.Context, in *v1.GetSeasonScoreRulesRequest, opts ...grpc.CallOption) (*v1.SeasonScoreRules, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SeasonScoreRules)
+	err := c.cc.Invoke(ctx, RankingService_GetSeasonScoreRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *rankingServiceClient) UpdateSeasonScoreRules(ctx context.Context, in *v1.UpdateSeasonScoreRulesRequest, opts ...grpc.CallOption) (*v1.SeasonScoreRules, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SeasonScoreRules)
+	err := c.cc.Invoke(ctx, RankingService_UpdateSeasonScoreRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *rankingServiceClient) GetSeasonPrizeRules(ctx context.Context, in *v1.GetSeasonPrizeRulesRequest, opts ...grpc.CallOption) (*v1.SeasonPrizeRules, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SeasonPrizeRules)
+	err := c.cc.Invoke(ctx, RankingService_GetSeasonPrizeRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *rankingServiceClient) UpdateSeasonPrizeRules(ctx context.Context, in *v1.UpdateSeasonPrizeRulesRequest, opts ...grpc.CallOption) (*v1.SeasonPrizeRules, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SeasonPrizeRules)
+	err := c.cc.Invoke(ctx, RankingService_UpdateSeasonPrizeRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *rankingServiceClient) ListPrizes(ctx context.Context, in *v1.ListPrizesRequest, opts ...grpc.CallOption) (*v1.PrizeSet, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(v1.PrizeSet)
@@ -273,6 +321,10 @@ type RankingServiceServer interface {
 	CreateQualification(context.Context, *v1.CreateQualificationRequest) (*v1.FinalQualification, error)
 	CancelQualification(context.Context, *v1.CancelQualificationRequest) (*v1.FinalQualification, error)
 	ListInstitutionPoints(context.Context, *v1.ListInstitutionPointsRequest) (*v1.InstitutionPointSet, error)
+	GetSeasonScoreRules(context.Context, *v1.GetSeasonScoreRulesRequest) (*v1.SeasonScoreRules, error)
+	UpdateSeasonScoreRules(context.Context, *v1.UpdateSeasonScoreRulesRequest) (*v1.SeasonScoreRules, error)
+	GetSeasonPrizeRules(context.Context, *v1.GetSeasonPrizeRulesRequest) (*v1.SeasonPrizeRules, error)
+	UpdateSeasonPrizeRules(context.Context, *v1.UpdateSeasonPrizeRulesRequest) (*v1.SeasonPrizeRules, error)
 	ListPrizes(context.Context, *v1.ListPrizesRequest) (*v1.PrizeSet, error)
 	UpdatePrize(context.Context, *v1.UpdatePrizeRequest) (*v1.Prize, error)
 	GrantPrize(context.Context, *v1.GrantPrizeRequest) (*v1.Prize, error)
@@ -325,6 +377,18 @@ func (UnimplementedRankingServiceServer) CancelQualification(context.Context, *v
 }
 func (UnimplementedRankingServiceServer) ListInstitutionPoints(context.Context, *v1.ListInstitutionPointsRequest) (*v1.InstitutionPointSet, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListInstitutionPoints not implemented")
+}
+func (UnimplementedRankingServiceServer) GetSeasonScoreRules(context.Context, *v1.GetSeasonScoreRulesRequest) (*v1.SeasonScoreRules, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSeasonScoreRules not implemented")
+}
+func (UnimplementedRankingServiceServer) UpdateSeasonScoreRules(context.Context, *v1.UpdateSeasonScoreRulesRequest) (*v1.SeasonScoreRules, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateSeasonScoreRules not implemented")
+}
+func (UnimplementedRankingServiceServer) GetSeasonPrizeRules(context.Context, *v1.GetSeasonPrizeRulesRequest) (*v1.SeasonPrizeRules, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSeasonPrizeRules not implemented")
+}
+func (UnimplementedRankingServiceServer) UpdateSeasonPrizeRules(context.Context, *v1.UpdateSeasonPrizeRulesRequest) (*v1.SeasonPrizeRules, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateSeasonPrizeRules not implemented")
 }
 func (UnimplementedRankingServiceServer) ListPrizes(context.Context, *v1.ListPrizesRequest) (*v1.PrizeSet, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListPrizes not implemented")
@@ -581,6 +645,78 @@ func _RankingService_ListInstitutionPoints_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RankingService_GetSeasonScoreRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.GetSeasonScoreRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RankingServiceServer).GetSeasonScoreRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RankingService_GetSeasonScoreRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RankingServiceServer).GetSeasonScoreRules(ctx, req.(*v1.GetSeasonScoreRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RankingService_UpdateSeasonScoreRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.UpdateSeasonScoreRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RankingServiceServer).UpdateSeasonScoreRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RankingService_UpdateSeasonScoreRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RankingServiceServer).UpdateSeasonScoreRules(ctx, req.(*v1.UpdateSeasonScoreRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RankingService_GetSeasonPrizeRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.GetSeasonPrizeRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RankingServiceServer).GetSeasonPrizeRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RankingService_GetSeasonPrizeRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RankingServiceServer).GetSeasonPrizeRules(ctx, req.(*v1.GetSeasonPrizeRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RankingService_UpdateSeasonPrizeRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.UpdateSeasonPrizeRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RankingServiceServer).UpdateSeasonPrizeRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RankingService_UpdateSeasonPrizeRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RankingServiceServer).UpdateSeasonPrizeRules(ctx, req.(*v1.UpdateSeasonPrizeRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _RankingService_ListPrizes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(v1.ListPrizesRequest)
 	if err := dec(in); err != nil {
@@ -743,6 +879,22 @@ var RankingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListInstitutionPoints",
 			Handler:    _RankingService_ListInstitutionPoints_Handler,
+		},
+		{
+			MethodName: "GetSeasonScoreRules",
+			Handler:    _RankingService_GetSeasonScoreRules_Handler,
+		},
+		{
+			MethodName: "UpdateSeasonScoreRules",
+			Handler:    _RankingService_UpdateSeasonScoreRules_Handler,
+		},
+		{
+			MethodName: "GetSeasonPrizeRules",
+			Handler:    _RankingService_GetSeasonPrizeRules_Handler,
+		},
+		{
+			MethodName: "UpdateSeasonPrizeRules",
+			Handler:    _RankingService_UpdateSeasonPrizeRules_Handler,
 		},
 		{
 			MethodName: "ListPrizes",

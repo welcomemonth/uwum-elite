@@ -79,7 +79,7 @@ func requireEventReason(t *testing.T, err error, want string) {
 
 func TestCreateEvent_DefaultsToDraft(t *testing.T) {
 	repo := newFakeEventRepo()
-	uc := NewEventUsecase(repo)
+	uc := NewEventUsecase(repo, nil)
 
 	got, err := uc.CreateEvent(context.Background(), &Event{
 		SeasonID: uuid.New(),
@@ -96,7 +96,7 @@ func TestCreateEvent_DefaultsToDraft(t *testing.T) {
 }
 
 func TestCreateEvent_Validation(t *testing.T) {
-	uc := NewEventUsecase(newFakeEventRepo())
+	uc := NewEventUsecase(newFakeEventRepo(), nil)
 
 	t1 := time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
 	t2 := time.Date(2027, 2, 1, 0, 0, 0, 0, time.UTC)
@@ -129,7 +129,7 @@ func TestCreateEvent_Validation(t *testing.T) {
 }
 
 func TestCreateEvent_TimelineOrderOK(t *testing.T) {
-	uc := NewEventUsecase(newFakeEventRepo())
+	uc := NewEventUsecase(newFakeEventRepo(), nil)
 	d := func(day int) *time.Time {
 		v := time.Date(2027, 1, day, 0, 0, 0, 0, time.UTC)
 		return &v
@@ -159,7 +159,7 @@ func TestUpdateEvent_StatusRules(t *testing.T) {
 	repo.items[registeringID] = &Event{
 		ID: registeringID, Name: "旧", Level: EventLevelGradeA, Status: EventStatusRegistering,
 	}
-	uc := NewEventUsecase(repo)
+	uc := NewEventUsecase(repo, nil)
 
 	// draft 可编辑，且状态不被客户端修改
 	got, err := uc.UpdateEvent(context.Background(), &Event{
@@ -185,7 +185,7 @@ func TestPublishEvent(t *testing.T) {
 	repo.items[draftID] = &Event{
 		ID: draftID, SeasonID: uuid.New(), Name: "赛事", Level: EventLevelFinal, Status: EventStatusDraft,
 	}
-	uc := NewEventUsecase(repo)
+	uc := NewEventUsecase(repo, nil)
 
 	got, err := uc.PublishEvent(context.Background(), draftID)
 	if err != nil {
@@ -210,7 +210,7 @@ func TestOfflineEvent(t *testing.T) {
 	repo.items[draftID] = &Event{
 		ID: draftID, Name: "草稿", Level: EventLevelSuper, Status: EventStatusDraft,
 	}
-	uc := NewEventUsecase(repo)
+	uc := NewEventUsecase(repo, nil)
 
 	got, err := uc.OfflineEvent(context.Background(), registeringID)
 	if err != nil {
@@ -231,7 +231,7 @@ func TestDeleteEvent_OnlyDraftOrUnpublished(t *testing.T) {
 	registeringID := uuid.New()
 	repo.items[draftID] = &Event{ID: draftID, Status: EventStatusDraft}
 	repo.items[registeringID] = &Event{ID: registeringID, Status: EventStatusRegistering}
-	uc := NewEventUsecase(repo)
+	uc := NewEventUsecase(repo, nil)
 
 	err := uc.DeleteEvent(context.Background(), registeringID)
 	requireEventReason(t, err, eventv1.ErrorReason_INVALID_EVENT_STATUS.String())
@@ -248,7 +248,7 @@ func TestDeleteEvent_OnlyDraftOrUnpublished(t *testing.T) {
 }
 
 func TestEventOperation_NotFound(t *testing.T) {
-	uc := NewEventUsecase(newFakeEventRepo())
+	uc := NewEventUsecase(newFakeEventRepo(), nil)
 	_, err := uc.GetEvent(context.Background(), uuid.New())
 	requireEventReason(t, err, eventv1.ErrorReason_EVENT_NOT_FOUND.String())
 }

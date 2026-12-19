@@ -1,0 +1,158 @@
+syntax = "proto3";
+
+package miniapp.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/miniapp/v1;miniappv1";
+option java_multiple_files = true;
+option java_package = "api.miniapp.v1";
+
+// PublicGroupSummary 是赛事列表中各组别×舞种的名额热度摘要。
+message PublicGroupSummary {
+  string level = 1;
+  string dance_type = 2;
+  int32 registered = 3;
+  int32 quota = 4;
+  int32 remaining = 5;
+}
+
+// PublicEventSummary 是小程序赛事列表的公开摘要。
+message PublicEventSummary {
+  string id = 1;
+  string season_id = 2;
+  string season_name = 3;
+  string name = 4;
+  // level 取值：grade_a / super / final
+  string level = 5;
+  // status 是展示态：registering / upcoming / reg_closed / finished
+  string status = 6;
+  string city = 7;
+  string venue = 8;
+  google.protobuf.Timestamp event_date = 9;
+  // cover_url 是封面图公开访问地址
+  string cover_url = 10;
+  // fee 是报名费，单位分
+  int64 fee = 11;
+  google.protobuf.Timestamp reg_end_at = 12;
+  string process_desc = 13;
+  string honor_desc = 14;
+  repeated PublicGroupSummary group_summary = 15;
+  // registered_by_me 仅在请求携带有效用户 token 时可能为 true
+  bool registered_by_me = 16;
+}
+
+message PublicEventSet {
+  repeated PublicEventSummary list = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ListPublicEventsRequest {
+  // status 可选展示态筛选：registering / upcoming / reg_closed / finished
+  string status = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message PublicEventTimeline {
+  google.protobuf.Timestamp reg_start_at = 1;
+  google.protobuf.Timestamp reg_end_at = 2;
+  google.protobuf.Timestamp lottery_at = 3;
+  google.protobuf.Timestamp material_check_at = 4;
+  google.protobuf.Timestamp start_at = 5;
+}
+
+// PublicEventGroup 是赛事详情中的报名单元公开信息。
+message PublicEventGroup {
+  string group_id = 1;
+  string level = 2;
+  string dance_type = 3;
+  int32 birth_year_from = 4;
+  int32 birth_year_to = 5;
+  int32 quota = 6;
+  int32 registered = 7;
+  int32 remaining = 8;
+  bool enabled = 9;
+}
+
+// PublicEventDetail 是小程序赛事详情的公开字段集合。
+message PublicEventDetail {
+  string id = 1;
+  string season_id = 2;
+  string season_name = 3;
+  string name = 4;
+  string level = 5;
+  string status = 6;
+  string city = 7;
+  string venue = 8;
+  google.protobuf.Timestamp event_date = 9;
+  string cover_url = 10;
+  int64 fee = 11;
+  PublicEventTimeline timeline = 12;
+  repeated PublicEventGroup groups = 13;
+  string refund_policy = 14;
+  string work_duration_limit = 15;
+  string process_desc = 16;
+  string honor_desc = 17;
+  bool registered_by_me = 18;
+}
+
+message GetPublicEventRequest {
+  string id = 1;
+}
+
+// ConfigOption 是公开配置中的下拉选项。
+message ConfigOption {
+  string value = 1;
+  string label = 2;
+}
+
+// PublicContentSummary 是四个公开内容 key 的摘要与更新时间。
+message PublicContentSummary {
+  // key 取值：points_rules_desc / event_faq / official_account / announcement
+  string key = 1;
+  // summary 是内容文本/标题摘要（超长截断）
+  string summary = 2;
+  google.protobuf.Timestamp updated_at = 3;
+}
+
+// PublicConfig 是小程序公开配置聚合（赛季/选项/晋级名额/公开内容摘要）。
+message PublicConfig {
+  string season = 1;
+  string season_id = 2;
+  string title = 3;
+  string subtitle = 4;
+  repeated ConfigOption levels = 5;
+  repeated ConfigOption dance_styles = 6;
+  repeated ConfigOption event_levels = 7;
+  int32 advance_quota = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  // contents 固定按 points_rules_desc / event_faq / official_account / announcement 顺序返回
+  repeated PublicContentSummary contents = 10;
+}
+
+message GetPublicConfigRequest {}
+
+// MiniappService 是小程序公开只读接口的 BFF；小程序用户接口沿用 /v1/miniapp 前缀。
+service MiniappService {
+  rpc ListEvents (ListPublicEventsRequest) returns (PublicEventSet) {
+    option (google.api.http) = {
+      get: "/v1/miniapp/events"
+    };
+  }
+
+  rpc GetEvent (GetPublicEventRequest) returns (PublicEventDetail) {
+    option (google.api.http) = {
+      get: "/v1/miniapp/events/{id}"
+    };
+  }
+
+  rpc GetConfig (GetPublicConfigRequest) returns (PublicConfig) {
+    option (google.api.http) = {
+      get: "/v1/config"
+    };
+  }
+}

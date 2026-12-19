@@ -9,6 +9,7 @@ import (
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"github.com/welcomemonth/uwum-elite/pkg/token"
 )
@@ -63,12 +64,22 @@ type PublicLinkRepo interface {
 
 // PublicLinkUsecase 负责公共链接的业务规则。
 type PublicLinkUsecase struct {
-	repo PublicLinkRepo
+	repo     PublicLinkRepo
+	recorder audit.Recorder
 }
 
 // NewPublicLinkUsecase 创建公共链接用例。
-func NewPublicLinkUsecase(repo PublicLinkRepo) *PublicLinkUsecase {
-	return &PublicLinkUsecase{repo: repo}
+func NewPublicLinkUsecase(repo PublicLinkRepo, recorder audit.Recorder) *PublicLinkUsecase {
+	return &PublicLinkUsecase{repo: repo, recorder: recorder}
+}
+
+// publicLinkAuditView 提取公共链接审计摘要（不含 token）。
+func publicLinkAuditView(l *PublicLink) map[string]any {
+	return map[string]any{
+		"kind": l.Kind, "title": l.Title, "status": l.Status,
+		"start_at": l.StartAt, "end_at": l.EndAt,
+		"share_desc": l.ShareDesc, "share_image": l.ShareImage,
+	}
 }
 
 // ListPublicLinks 按给定的过滤、排序、分页条件查询公共链接列表。
@@ -137,6 +148,8 @@ func (uc *PublicLinkUsecase) CreatePublicLink(ctx context.Context, l *PublicLink
 		l.Token = token
 		created, err := uc.repo.CreatePublicLink(ctx, l)
 		if err == nil {
+			audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionPublicLinkCreate, "public_link", created.ID.String(),
+				audit.Change(nil, publicLinkAuditView(created))))
 			return created, nil
 		}
 		if errors.Is(err, ErrPublicLinkTokenConflict) {
@@ -163,20 +176,26 @@ func (uc *PublicLinkUsecase) UpdatePublicLink(ctx context.Context, l *PublicLink
 	if err := normalizeAndValidateLink(l); err != nil {
 		return nil, err
 	}
-	return uc.repo.UpdatePublicLink(ctx, l)
+	updated, err := uc.repo.UpdatePublicLink(ctx, l)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionPublicLinkUpdate, "public_link", updated.ID.String(),
+		audit.Change(publicLinkAuditView(current), publicLinkAuditView(updated))))
+	return updated, nil
 }
 
 // DisablePublicLink 停用链接（幂等）。
 func (uc *PublicLinkUsecase) DisablePublicLink(ctx context.Context, id uuid.UUID) (*PublicLink, error) {
-	return uc.setStatus(ctx, id, StatusDisabled)
+	return uc.setStatus(ctx, id, StatusDisabled, audit.ActionPublicLinkDisable)
 }
 
 // EnablePublicLink 重新启用链接（幂等）。
 func (uc *PublicLinkUsecase) EnablePublicLink(ctx context.Context, id uuid.UUID) (*PublicLink, error) {
-	return uc.setStatus(ctx, id, StatusActive)
+	return uc.setStatus(ctx, id, StatusActive, audit.ActionPublicLinkEnable)
 }
 
-func (uc *PublicLinkUsecase) setStatus(ctx context.Context, id uuid.UUID, status string) (*PublicLink, error) {
+func (uc *PublicLinkUsecase) setStatus(ctx context.Context, id uuid.UUID, status, action string) (*PublicLink, error) {
 	current, err := uc.repo.FindByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -184,8 +203,18 @@ func (uc *PublicLinkUsecase) setStatus(ctx context.Context, id uuid.UUID, status
 	if current.Status == status {
 		return current, nil
 	}
+	beforeStatus := current.Status
 	current.Status = status
-	return uc.repo.UpdatePublicLink(ctx, current)
+	updated, err := uc.repo.UpdatePublicLink(ctx, current)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, action, "public_link", id.String(),
+		audit.Change(
+			map[string]any{"status": beforeStatus},
+			map[string]any{"status": updated.Status},
+		)))
+	return updated, nil
 }
 
 // RegeneratePublicLinkToken 重新生成 token，旧 token 立即失效。
@@ -202,6 +231,11 @@ func (uc *PublicLinkUsecase) RegenerateToken(ctx context.Context, id uuid.UUID) 
 		current.Token = token
 		updated, err := uc.repo.UpdatePublicLink(ctx, current)
 		if err == nil {
+			audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionPublicLinkRegenerate, "public_link", updated.ID.String(),
+				audit.Change(
+					map[string]any{"status": current.Status},
+					map[string]any{"status": updated.Status, "token_regenerated": true},
+				)))
 			return updated, nil
 		}
 		if errors.Is(err, ErrPublicLinkTokenConflict) {

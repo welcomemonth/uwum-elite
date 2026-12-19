@@ -8,6 +8,8 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
 	seasonbiz "github.com/welcomemonth/uwum-elite/internal/biz/season"
+	systembiz "github.com/welcomemonth/uwum-elite/internal/biz/system"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 )
 
 // 组别与舞种枚举（与 event_groups 保持一致）。
@@ -381,10 +383,12 @@ type RankingRepo interface {
 
 // RankingUsecase 负责榜单、成绩、积分计算、晋级与奖金业务规则。
 type RankingUsecase struct {
-	repo    RankingRepo
-	seasons seasonbiz.SeasonRepo
-	events  eventbiz.EventRepo
-	players playerbiz.PlayerRepo
+	repo     RankingRepo
+	seasons  seasonbiz.SeasonRepo
+	events   eventbiz.EventRepo
+	players  playerbiz.PlayerRepo
+	settings systembiz.SettingRepo
+	recorder audit.Recorder
 }
 
 // NewRankingUsecase 创建榜单用例。
@@ -393,6 +397,11 @@ func NewRankingUsecase(
 	seasons seasonbiz.SeasonRepo,
 	events eventbiz.EventRepo,
 	players playerbiz.PlayerRepo,
+	settings systembiz.SettingRepo,
+	recorder audit.Recorder,
 ) *RankingUsecase {
-	return &RankingUsecase{repo: repo, seasons: seasons, events: events, players: players}
+	return &RankingUsecase{
+		repo: repo, seasons: seasons, events: events, players: players,
+		settings: settings, recorder: recorder,
+	}
 }

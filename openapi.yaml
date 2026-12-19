@@ -620,6 +620,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ranking.v1.Board'
+    /v1/config:
+        get:
+            tags:
+                - MiniappService
+            operationId: MiniappService_GetConfig
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.PublicConfig'
     /v1/contents/{key}:
         get:
             tags:
@@ -988,6 +1000,173 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/event.v1.EventGroupEnabledResponse'
+    /v1/events/{eventId}/institution-rates:
+        get:
+            tags:
+                - InstitutionRateService
+            operationId: InstitutionRateService_ListInstitutionEventRatesByEvent
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionEventRateSet'
+    /v1/events/{eventId}/institution-rates/{institutionId}:
+        get:
+            tags:
+                - InstitutionRateService
+            operationId: InstitutionRateService_GetInstitutionEventRate
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionEventRate'
+        put:
+            tags:
+                - InstitutionRateService
+            operationId: InstitutionRateService_SetInstitutionEventRate
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.SetInstitutionEventRateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionEventRate'
+        delete:
+            tags:
+                - InstitutionRateService
+            operationId: InstitutionRateService_DeleteInstitutionEventRate
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/events/{eventId}/players/{playerId}/institution-attribution:
+        get:
+            tags:
+                - InstitutionAttributionService
+            operationId: InstitutionAttributionService_GetActiveEventStudentInstitution
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: playerId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
+        put:
+            tags:
+                - InstitutionAttributionService
+            operationId: InstitutionAttributionService_ChangeEventStudentInstitution
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: playerId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.ChangeEventStudentInstitutionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
+        post:
+            tags:
+                - InstitutionAttributionService
+            operationId: InstitutionAttributionService_AssignEventStudentInstitution
+            parameters:
+                - name: eventId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: playerId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.AssignEventStudentInstitutionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
     /v1/events/{eventId}/scores:
         get:
             tags:
@@ -1152,6 +1331,679 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/event.v1.Event'
+    /v1/institution-accounts:
+        get:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_ListInstitutionAccounts
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：institution_id、login_phone、display_name、status、last_login_at、created_at、updated_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：login_phone、display_name、status、last_login_at、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionAccountSet'
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_CreateInstitutionAccount
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.CreateInstitutionAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+    /v1/institution-accounts/{id}:
+        get:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_GetInstitutionAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+        put:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_UpdateInstitutionAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.UpdateInstitutionAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+    /v1/institution-accounts/{id}/disable:
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_DisableInstitutionAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.DisableInstitutionAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+    /v1/institution-accounts/{id}/enable:
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_EnableInstitutionAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.EnableInstitutionAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+    /v1/institution-accounts/{id}/reset-password:
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_ResetInstitutionAccountPassword
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.ResetInstitutionAccountPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/institution-attributions:
+        get:
+            tags:
+                - InstitutionAttributionService
+            operationId: InstitutionAttributionService_ListEventStudentInstitutions
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: |-
+                    filter 支持字段：event_id、player_id、institution_id、source、claim_id、status、
+                     created_by_user_id、created_by_admin_id、created_at、updated_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：created_at、updated_at、event_id、player_id、institution_id、status
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.EventStudentInstitutionSet'
+    /v1/institution-attributions/{id}:
+        get:
+            tags:
+                - InstitutionAttributionService
+            operationId: InstitutionAttributionService_GetEventStudentInstitution
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
+    /v1/institution-attributions/{id}/revoke:
+        post:
+            tags:
+                - InstitutionAttributionService
+            operationId: InstitutionAttributionService_RevokeEventStudentInstitution
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.RevokeEventStudentInstitutionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
+    /v1/institution-claims:
+        get:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_ListInstitutionStudentClaims
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: |-
+                    filter 支持字段：institution_id、event_id、player_id、name_snapshot、status、
+                     applied_by_account_id、reviewed_by_admin_id、reviewed_at、created_at、updated_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：created_at、updated_at、reviewed_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionStudentClaimSet'
+    /v1/institution-claims/{id}:
+        get:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_GetInstitutionStudentClaim
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
+    /v1/institution-claims/{id}/approve:
+        post:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_ApproveInstitutionStudentClaim
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.ApproveInstitutionStudentClaimRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
+    /v1/institution-claims/{id}/reject:
+        post:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_RejectInstitutionStudentClaim
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.RejectInstitutionStudentClaimRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
+    /v1/institution-commissions:
+        get:
+            tags:
+                - InstitutionCommissionService
+            operationId: InstitutionCommissionService_ListInstitutionCommissions
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：institution_id、attribution_id、event_id、order_id、order_item_id、status、created_at、updated_at
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+                - name: institutionId
+                  in: query
+                  description: 便捷筛选参数（与 filter 取交集）
+                  schema:
+                    type: string
+                - name: eventId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: orderId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionCommissionSet'
+    /v1/institution-commissions/{id}:
+        get:
+            tags:
+                - InstitutionCommissionService
+            operationId: InstitutionCommissionService_GetInstitutionCommission
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionCommission'
+    /v1/institution/auth/current:
+        get:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_Current
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionCurrentResponse'
+    /v1/institution/auth/login:
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_Login
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.InstitutionLoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionLoginResponse'
+    /v1/institution/auth/logout:
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_Logout
+            requestBody:
+                content:
+                    application/json: {}
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/institution/claims:
+        get:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_ListInstitutionClaims
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  description: status 可选按状态过滤：pending / approved / rejected / canceled
+                  schema:
+                    type: string
+                - name: eventId
+                  in: query
+                  description: event_id 可选按赛事过滤
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionStudentClaimSet'
+        post:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_ApplyInstitutionStudentClaim
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.ApplyInstitutionStudentClaimRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
+    /v1/institution/claims/{id}:
+        get:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_GetInstitutionClaim
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
+    /v1/institution/claims/{id}/cancel:
+        post:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_CancelInstitutionStudentClaim
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.CancelInstitutionStudentClaimRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
+    /v1/institution/payout-accounts:
+        get:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_ListMyInstitutionPayoutAccounts
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：institution_id、channel、status、verified、is_default、wx_app_id、bank_name、created_at、updated_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：channel、status、verified、is_default、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccountSet'
+        post:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_CreateMyInstitutionPayoutAccount
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.CreateInstitutionPayoutAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
+    /v1/institution/payout-accounts/{id}:
+        get:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_GetMyInstitutionPayoutAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
+        put:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_UpdateMyInstitutionPayoutAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.UpdateInstitutionPayoutAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
+    /v1/institution/payout-accounts/{id}/disable:
+        post:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_DisableMyInstitutionPayoutAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.DisableInstitutionPayoutAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
+    /v1/institution/payout-accounts/{id}/set-default:
+        post:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_SetDefaultMyInstitutionPayoutAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.SetDefaultInstitutionPayoutAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
     /v1/institution/ranking:
         get:
             tags:
@@ -1301,6 +2153,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/institution.v1.Institution'
+    /v1/institutions/{institutionId}/event-rates:
+        get:
+            tags:
+                - InstitutionRateService
+            operationId: InstitutionRateService_ListInstitutionEventRatesByInstitution
+            parameters:
+                - name: institutionId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionEventRateSet'
     /v1/lottery-sessions:
         get:
             tags:
@@ -1620,6 +2490,194 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/message.v1.MessageLog'
+    /v1/miniapp/events:
+        get:
+            tags:
+                - MiniappService
+            operationId: MiniappService_ListEvents
+            parameters:
+                - name: status
+                  in: query
+                  description: status 可选展示态筛选：registering / upcoming / reg_closed / finished
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.PublicEventSet'
+    /v1/miniapp/events/{id}:
+        get:
+            tags:
+                - MiniappService
+            operationId: MiniappService_GetEvent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.PublicEventDetail'
+    /v1/miniapp/orders/{id}:
+        get:
+            tags:
+                - MiniappAccountService
+            operationId: MiniappAccountService_GetMyOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.GetMyOrderResponse'
+    /v1/miniapp/registrations:
+        post:
+            tags:
+                - MiniappRegistrationService
+            operationId: MiniappRegistrationService_SubmitRegistration
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/miniapp.v1.SubmitMiniappRegistrationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.MiniappRegistrationCheckout'
+    /v1/miniapp/registrations/mine:
+        get:
+            tags:
+                - MiniappAccountService
+            operationId: MiniappAccountService_ListMyRegistrations
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.ListMyRegistrationsResponse'
+    /v1/miniapp/registrations/{id}:
+        get:
+            tags:
+                - MiniappAccountService
+            operationId: MiniappAccountService_GetMyRegistration
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.GetMyRegistrationResponse'
+    /v1/miniapp/waitlists:
+        post:
+            tags:
+                - MiniappAccountService
+            operationId: MiniappAccountService_SubmitMyWaitlist
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/miniapp.v1.SubmitMyWaitlistRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.SubmitMyWaitlistResponse'
+    /v1/miniapp/waitlists/mine:
+        get:
+            tags:
+                - MiniappAccountService
+            operationId: MiniappAccountService_ListMyWaitlists
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.ListMyWaitlistsResponse'
+    /v1/miniapp/waitlists/{id}/cancel:
+        post:
+            tags:
+                - MiniappAccountService
+            operationId: MiniappAccountService_CancelMyWaitlist
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/miniapp.v1.CancelMyWaitlistRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.MyWaitlist'
     /v1/orders:
         get:
             tags:
@@ -1771,6 +2829,7 @@ paths:
         post:
             tags:
                 - PaymentService
+            description: NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
             operationId: PaymentService_NotifyPayment
             requestBody:
                 content:
@@ -1785,6 +2844,42 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/payment.v1.Payment'
+    /v1/payments/orders/{orderId}:
+        get:
+            tags:
+                - PaymentService
+            operationId: PaymentService_QueryPaymentOrder
+            parameters:
+                - name: orderId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/payment.v1.QueryPaymentOrderResponse'
+    /v1/payments/prepay:
+        post:
+            tags:
+                - PaymentService
+            operationId: PaymentService_PrepayOrder
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/payment.v1.PrepayOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/payment.v1.PrepayOrderResponse'
     /v1/payments/{id}:
         get:
             tags:
@@ -1803,6 +2898,80 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/payment.v1.Payment'
+    /v1/payout-accounts:
+        get:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_ListInstitutionPayoutAccounts
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：institution_id、channel、status、verified、is_default、wx_app_id、bank_name、created_at、updated_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：channel、status、verified、is_default、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccountSet'
+    /v1/payout-accounts/{id}:
+        get:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_GetInstitutionPayoutAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
+    /v1/payout-accounts/{id}/verify:
+        post:
+            tags:
+                - InstitutionPayoutAccountService
+            operationId: InstitutionPayoutAccountService_VerifyInstitutionPayoutAccount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.VerifyInstitutionPayoutAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
     /v1/player-points/{id}/visibility:
         put:
             tags:
@@ -2799,6 +3968,88 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/season.v1.Season'
+    /v1/seasons/{id}/prize-rules:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_GetSeasonPrizeRules
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.SeasonPrizeRules'
+        put:
+            tags:
+                - RankingService
+            operationId: RankingService_UpdateSeasonPrizeRules
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.UpdateSeasonPrizeRulesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.SeasonPrizeRules'
+    /v1/seasons/{id}/score-rules:
+        get:
+            tags:
+                - RankingService
+            operationId: RankingService_GetSeasonScoreRules
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.SeasonScoreRules'
+        put:
+            tags:
+                - RankingService
+            operationId: RankingService_UpdateSeasonScoreRules
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ranking.v1.UpdateSeasonScoreRulesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ranking.v1.SeasonScoreRules'
     /v1/seasons/{seasonId}/institution-ranking:
         get:
             tags:
@@ -3637,6 +4888,66 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        institution.v1.ApplyInstitutionStudentClaimRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                playerName:
+                    type: string
+                    description: player_name 选手姓名，去除首尾空白后与已有档案姓名完全一致
+                idCard:
+                    type: string
+                    description: id_card 证件号明文，仅在内存归一化后计算 HMAC 检索
+                idType:
+                    type: string
+                    description: id_type 证件类型：id_card（默认）/ passport / hk_macau / other
+            description: |-
+                ApplyInstitutionStudentClaimRequest 是机构端提交认领申请请求。
+                 机构 ID 与操作账号取自机构 Bearer token；证件号仅用于匹配，不落库。
+        institution.v1.ApproveInstitutionStudentClaimRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        institution.v1.AssignEventStudentInstitutionRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                playerId:
+                    type: string
+                institutionId:
+                    type: string
+        institution.v1.CancelInstitutionStudentClaimRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        institution.v1.ChangeEventStudentInstitutionRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                playerId:
+                    type: string
+                institutionId:
+                    type: string
+                reason:
+                    type: string
+            description: |-
+                ChangeEventStudentInstitutionRequest 以事件+选手+新机构原子换机构：
+                 事务内撤销旧 active 归属并新建新归属。
+        institution.v1.CreateInstitutionAccountRequest:
+            type: object
+            properties:
+                account:
+                    $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+        institution.v1.CreateInstitutionPayoutAccountRequest:
+            type: object
+            properties:
+                account:
+                    $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
         institution.v1.CreateInstitutionRequest:
             type: object
             properties:
@@ -3654,6 +4965,68 @@ components:
                     type: integer
                     description: commission_rate 省略时默认 1000；显式 0 表示 0%
                     format: int32
+        institution.v1.DisableInstitutionAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        institution.v1.DisableInstitutionPayoutAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        institution.v1.EnableInstitutionAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        institution.v1.EventStudentInstitution:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                playerId:
+                    type: string
+                institutionId:
+                    type: string
+                source:
+                    type: string
+                    description: source 取值：self_selected / institution_referral / claim_approved / admin
+                claimId:
+                    type: string
+                    description: claim_id 审批来源（source=claim_approved 时），可空
+                status:
+                    type: string
+                    description: status 取值：active / revoked
+                createdByUserId:
+                    type: string
+                    description: created_by_user_id 家长自助选择时记录，可空
+                createdByAdminId:
+                    type: string
+                    description: created_by_admin_id 后台指定时记录，可空
+                revokedAt:
+                    type: string
+                    format: date-time
+                revokeReason:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: EventStudentInstitution 是赛事×选手的机构归属（唯一事实来源）。
+        institution.v1.EventStudentInstitutionSet:
+            type: object
+            properties:
+                attributions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
+                nextPageToken:
+                    type: string
         institution.v1.Institution:
             type: object
             properties:
@@ -3686,6 +5059,235 @@ components:
                     type: string
                     format: date-time
             description: Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
+        institution.v1.InstitutionAccount:
+            type: object
+            properties:
+                id:
+                    type: string
+                institutionId:
+                    type: string
+                    description: institution_id 所属机构 ID（不可变更）
+                loginPhone:
+                    type: string
+                    description: login_phone 仅创建/更新时明文传入；响应不返回明文，见 login_phone_masked
+                loginPhoneMasked:
+                    type: string
+                    description: login_phone_masked 脱敏后的登录手机号
+                password:
+                    type: string
+                    description: password 仅创建时明文传入；响应不返回
+                displayName:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：active / disabled
+                lastLoginAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: InstitutionAccount 是机构登录账号（对应数据库文档 3.11 节 institution_accounts 表）。
+        institution.v1.InstitutionAccountSet:
+            type: object
+            properties:
+                accounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+                nextPageToken:
+                    type: string
+        institution.v1.InstitutionCommission:
+            type: object
+            properties:
+                id:
+                    type: string
+                institutionId:
+                    type: string
+                attributionId:
+                    type: string
+                eventId:
+                    type: string
+                registrationId:
+                    type: string
+                orderId:
+                    type: string
+                orderItemId:
+                    type: string
+                playerNameSnapshot:
+                    type: string
+                baseAmount:
+                    type: string
+                    description: base_amount 计佣基数（分）
+                commissionRate:
+                    type: integer
+                    description: commission_rate 万分比快照
+                    format: int32
+                commissionAmount:
+                    type: string
+                    description: commission_amount 应计佣金（分）
+                reversedAmount:
+                    type: string
+                    description: reversed_amount 已冲正金额（分）
+                status:
+                    type: string
+                    description: status 取值：pending / settled / canceled / partially_reversed / reversed
+                settledAt:
+                    type: string
+                    format: date-time
+                canceledAt:
+                    type: string
+                    format: date-time
+                cancelReason:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: InstitutionCommission 是机构返点佣金明细（一条订单明细最多一笔佣金）。
+        institution.v1.InstitutionCommissionSet:
+            type: object
+            properties:
+                commissions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionCommission'
+                nextPageToken:
+                    type: string
+        institution.v1.InstitutionCurrentResponse:
+            type: object
+            properties:
+                account:
+                    $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+                institution:
+                    $ref: '#/components/schemas/institution.v1.Institution'
+            description: InstitutionCurrentResponse 是机构端当前登录身份。
+        institution.v1.InstitutionEventRate:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                    description: event_id 赛事 UUID
+                institutionId:
+                    type: string
+                    description: institution_id 机构 UUID
+                commissionRate:
+                    type: integer
+                    description: commission_rate 赛事专属返点比例（万分比，0-10000）
+                    format: int32
+                createdByAdminId:
+                    type: string
+                    description: created_by_admin_id 最近一次设置该比例的管理员 UUID，可空
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: |-
+                InstitutionEventRate 是赛事专属返点比例（可选覆盖机构默认返点比例）。
+                 比例优先级：institution_event_rates > institutions.commission_rate。
+        institution.v1.InstitutionEventRateSet:
+            type: object
+            properties:
+                rates:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionEventRate'
+        institution.v1.InstitutionLoginRequest:
+            type: object
+            properties:
+                loginPhone:
+                    type: string
+                password:
+                    type: string
+            description: InstitutionLoginRequest 是机构端独立登录请求（手机号 + 密码）。
+        institution.v1.InstitutionLoginResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                expiresIn:
+                    type: string
+                account:
+                    $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+                institution:
+                    $ref: '#/components/schemas/institution.v1.Institution'
+            description: 'InstitutionLoginResponse 是机构端登录响应，token 仅通过 Authorization: Bearer 传递。'
+        institution.v1.InstitutionPayoutAccount:
+            type: object
+            properties:
+                id:
+                    type: string
+                institutionId:
+                    type: string
+                channel:
+                    type: string
+                    description: channel 收款渠道：wx_transfer（微信商家转账）/ bank_transfer（对公）
+                wxAppId:
+                    type: string
+                    description: wx_app_id 微信转账所用 AppID
+                wxOpenid:
+                    type: string
+                    description: wx_openid 仅创建/更新时明文传入；响应不返回明文，见 wx_openid_masked
+                wxOpenidMasked:
+                    type: string
+                    description: wx_openid_masked 脱敏后的 openid（保留前 4 位与后 4 位）
+                payeeName:
+                    type: string
+                    description: payee_name 收款人实名姓名，仅创建/更新时明文传入；响应见 payee_name_masked
+                payeeNameMasked:
+                    type: string
+                    description: payee_name_masked 脱敏后的收款人姓名（保留首字）
+                bankName:
+                    type: string
+                    description: bank_name 开户行
+                bankAccount:
+                    type: string
+                    description: bank_account 仅创建/更新时明文传入；响应见 bank_account_masked
+                bankAccountMasked:
+                    type: string
+                    description: bank_account_masked 脱敏后的银行账号（仅保留后 4 位）
+                bankHolder:
+                    type: string
+                    description: bank_holder 仅创建/更新时明文传入；响应见 bank_holder_masked
+                bankHolderMasked:
+                    type: string
+                    description: bank_holder_masked 脱敏后的对公户名（保留首字）
+                verified:
+                    type: boolean
+                    description: verified 后台是否已核验（机构端不可写）
+                isDefault:
+                    type: boolean
+                    description: is_default 是否默认收款账户（同一机构最多一条 active 默认）
+                status:
+                    type: string
+                    description: status 取值：active / disabled
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: |-
+                InstitutionPayoutAccount 是机构收款账户（对应数据库文档 3.11 节 institution_payout_accounts 表）。
+                 收款敏感字段仅创建/更新请求明文传入；响应不返回明文，只返回 *_masked 脱敏字段。
+        institution.v1.InstitutionPayoutAccountSet:
+            type: object
+            properties:
+                accounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
+                nextPageToken:
+                    type: string
         institution.v1.InstitutionSet:
             type: object
             properties:
@@ -3695,6 +5297,112 @@ components:
                         $ref: '#/components/schemas/institution.v1.Institution'
                 nextPageToken:
                     type: string
+        institution.v1.InstitutionStudentClaim:
+            type: object
+            properties:
+                id:
+                    type: string
+                institutionId:
+                    type: string
+                eventId:
+                    type: string
+                playerId:
+                    type: string
+                    description: player_id 按证件号哈希匹配到的已有选手档案 ID
+                nameSnapshot:
+                    type: string
+                    description: name_snapshot 提交时的选手姓名快照
+                status:
+                    type: string
+                    description: status 取值：pending / approved / rejected / canceled
+                appliedByAccountId:
+                    type: string
+                    description: applied_by_account_id 提交申请的机构操作员账号 ID
+                reviewedByAdminId:
+                    type: string
+                    description: reviewed_by_admin_id 审核管理员 ID，未审核为空
+                reviewedAt:
+                    type: string
+                    format: date-time
+                rejectReason:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: |-
+                InstitutionStudentClaim 是机构申请学生（后台审核）记录。
+                 对应数据库文档 3.11 节 institution_student_claims 表。
+        institution.v1.InstitutionStudentClaimSet:
+            type: object
+            properties:
+                claims:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
+                nextPageToken:
+                    type: string
+        institution.v1.RejectInstitutionStudentClaimRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                rejectReason:
+                    type: string
+                    description: reject_reason 驳回原因（必填）
+        institution.v1.ResetInstitutionAccountPasswordRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                password:
+                    type: string
+                    description: password 新明文密码，仅用于写入，不落库
+        institution.v1.RevokeEventStudentInstitutionRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                reason:
+                    type: string
+        institution.v1.SetDefaultInstitutionPayoutAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        institution.v1.SetInstitutionEventRateRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                institutionId:
+                    type: string
+                commissionRate:
+                    type: integer
+                    description: commission_rate 万分比，0-10000
+                    format: int32
+        institution.v1.UpdateInstitutionAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                account:
+                    $ref: '#/components/schemas/institution.v1.InstitutionAccount'
+                updateMask:
+                    type: string
+                    format: field-mask
+        institution.v1.UpdateInstitutionPayoutAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                account:
+                    $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
+                updateMask:
+                    type: string
+                    format: field-mask
         institution.v1.UpdateInstitutionRequest:
             type: object
             properties:
@@ -3713,6 +5421,14 @@ components:
                 status:
                     type: string
                     description: status 目标状态：active（审核通过）/ disabled（停用）/ pending（停用后重新启用，需再次审核）
+        institution.v1.VerifyInstitutionPayoutAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                verified:
+                    type: boolean
+                    description: verified 目标核验状态
         lottery.v1.AutoDrawLotterySessionRequest:
             type: object
             properties:
@@ -4240,6 +5956,567 @@ components:
             properties:
                 id:
                     type: string
+        miniapp.v1.CancelMyWaitlistRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        miniapp.v1.ConfigOption:
+            type: object
+            properties:
+                value:
+                    type: string
+                label:
+                    type: string
+            description: ConfigOption 是公开配置中的下拉选项。
+        miniapp.v1.GetMyOrderResponse:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                status:
+                    type: string
+                amount:
+                    type: string
+                registrationId:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.MyOrderItem'
+                expireAt:
+                    type: string
+                    format: date-time
+                paidAt:
+                    type: string
+                    format: date-time
+                canceledAt:
+                    type: string
+                    format: date-time
+                cancelReason:
+                    type: string
+        miniapp.v1.GetMyRegistrationResponse:
+            type: object
+            properties:
+                registration:
+                    $ref: '#/components/schemas/miniapp.v1.MyRegistration'
+                statusDesc:
+                    type: string
+                materialReadonly:
+                    type: boolean
+                materials:
+                    $ref: '#/components/schemas/miniapp.v1.MyRegistrationMaterials'
+                refundTicketNo:
+                    type: string
+                refundStatus:
+                    type: string
+                refundReason:
+                    type: string
+        miniapp.v1.ListMyRegistrationsResponse:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.MyRegistration'
+                total:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        miniapp.v1.ListMyWaitlistsResponse:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.MyWaitlist'
+                total:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        miniapp.v1.MiniappOrderInfo:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：pending_payment / paid / canceled / ...
+                amount:
+                    type: string
+                expireAt:
+                    type: string
+                    format: date-time
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.MiniappOrderItemInfo'
+            description: MiniappOrderInfo 是订单摘要与明细。
+        miniapp.v1.MiniappOrderItemInfo:
+            type: object
+            properties:
+                itemType:
+                    type: string
+                    description: item_type 取值：registration_fee / add_on
+                refId:
+                    type: string
+                nameSnapshot:
+                    type: string
+                unitPrice:
+                    type: string
+                quantity:
+                    type: integer
+                    format: int32
+                amount:
+                    type: string
+            description: MiniappOrderItemInfo 是订单明细快照。
+        miniapp.v1.MiniappRegistrationCheckout:
+            type: object
+            properties:
+                registration:
+                    $ref: '#/components/schemas/miniapp.v1.MiniappRegistrationInfo'
+                order:
+                    $ref: '#/components/schemas/miniapp.v1.MiniappOrderInfo'
+                materialDeadline:
+                    type: string
+                    description: material_deadline 是资料上传截止时间（= 赛事核对舞蹈音频时间）
+                    format: date-time
+                reused:
+                    type: boolean
+                    description: reused 为 true 表示命中 request_id 幂等返回已有报名/订单
+                status:
+                    type: string
+                    description: status 是订单待支付状态，固定 pending_payment
+            description: MiniappRegistrationCheckout 是提交报名结果：报名单、订单与支付有效期。
+        miniapp.v1.MiniappRegistrationInfo:
+            type: object
+            properties:
+                registrationId:
+                    type: string
+                eventId:
+                    type: string
+                groupId:
+                    type: string
+                playerId:
+                    type: string
+                playerNo:
+                    type: string
+                level:
+                    type: string
+                danceType:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：pending_payment / active / canceled / withdrawn
+            description: MiniappRegistrationInfo 是报名单摘要信息。
+        miniapp.v1.MyOrderItem:
+            type: object
+            properties:
+                itemType:
+                    type: string
+                nameSnapshot:
+                    type: string
+                unitPrice:
+                    type: string
+                quantity:
+                    type: integer
+                    format: int32
+                amount:
+                    type: string
+        miniapp.v1.MyRegistration:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                eventName:
+                    type: string
+                groupId:
+                    type: string
+                level:
+                    type: string
+                danceType:
+                    type: string
+                playerId:
+                    type: string
+                playerName:
+                    type: string
+                playerNo:
+                    type: string
+                status:
+                    type: string
+                publicStatus:
+                    type: string
+                statusDesc:
+                    type: string
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                orderStatus:
+                    type: string
+                orderAmount:
+                    type: string
+                materialTotal:
+                    type: integer
+                    format: int32
+                materialCompleted:
+                    type: integer
+                    format: int32
+                missingItems:
+                    type: array
+                    items:
+                        type: string
+                submittedAt:
+                    type: string
+                    format: date-time
+                materialDeadline:
+                    type: string
+                    format: date-time
+        miniapp.v1.MyRegistrationMaterials:
+            type: object
+            properties:
+                programName:
+                    type: string
+                teacherName:
+                    type: string
+                contactPhone:
+                    type: string
+                photoUrl:
+                    type: string
+                photoFilename:
+                    type: string
+                audioUrl:
+                    type: string
+                audioFilename:
+                    type: string
+        miniapp.v1.MyWaitlist:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                groupId:
+                    type: string
+                userId:
+                    type: string
+                playerId:
+                    type: string
+                danceType:
+                    type: string
+                name:
+                    type: string
+                phoneMasked:
+                    type: string
+                status:
+                    type: string
+                positionNo:
+                    type: integer
+                    format: int32
+                eventName:
+                    type: string
+                level:
+                    type: string
+                convertedRegistrationId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: MyWaitlist 是小程序候补条目。
+        miniapp.v1.PublicConfig:
+            type: object
+            properties:
+                season:
+                    type: string
+                seasonId:
+                    type: string
+                title:
+                    type: string
+                subtitle:
+                    type: string
+                levels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.ConfigOption'
+                danceStyles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.ConfigOption'
+                eventLevels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.ConfigOption'
+                advanceQuota:
+                    type: integer
+                    format: int32
+                updatedAt:
+                    type: string
+                    format: date-time
+                contents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.PublicContentSummary'
+                    description: contents 固定按 points_rules_desc / event_faq / official_account / announcement 顺序返回
+            description: PublicConfig 是小程序公开配置聚合（赛季/选项/晋级名额/公开内容摘要）。
+        miniapp.v1.PublicContentSummary:
+            type: object
+            properties:
+                key:
+                    type: string
+                    description: key 取值：points_rules_desc / event_faq / official_account / announcement
+                summary:
+                    type: string
+                    description: summary 是内容文本/标题摘要（超长截断）
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: PublicContentSummary 是四个公开内容 key 的摘要与更新时间。
+        miniapp.v1.PublicEventDetail:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                seasonName:
+                    type: string
+                name:
+                    type: string
+                level:
+                    type: string
+                status:
+                    type: string
+                city:
+                    type: string
+                venue:
+                    type: string
+                eventDate:
+                    type: string
+                    format: date-time
+                coverUrl:
+                    type: string
+                fee:
+                    type: string
+                timeline:
+                    $ref: '#/components/schemas/miniapp.v1.PublicEventTimeline'
+                groups:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.PublicEventGroup'
+                refundPolicy:
+                    type: string
+                workDurationLimit:
+                    type: string
+                processDesc:
+                    type: string
+                honorDesc:
+                    type: string
+                registeredByMe:
+                    type: boolean
+            description: PublicEventDetail 是小程序赛事详情的公开字段集合。
+        miniapp.v1.PublicEventGroup:
+            type: object
+            properties:
+                groupId:
+                    type: string
+                level:
+                    type: string
+                danceType:
+                    type: string
+                birthYearFrom:
+                    type: integer
+                    format: int32
+                birthYearTo:
+                    type: integer
+                    format: int32
+                quota:
+                    type: integer
+                    format: int32
+                registered:
+                    type: integer
+                    format: int32
+                remaining:
+                    type: integer
+                    format: int32
+                enabled:
+                    type: boolean
+            description: PublicEventGroup 是赛事详情中的报名单元公开信息。
+        miniapp.v1.PublicEventSet:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.PublicEventSummary'
+                total:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        miniapp.v1.PublicEventSummary:
+            type: object
+            properties:
+                id:
+                    type: string
+                seasonId:
+                    type: string
+                seasonName:
+                    type: string
+                name:
+                    type: string
+                level:
+                    type: string
+                    description: level 取值：grade_a / super / final
+                status:
+                    type: string
+                    description: status 是展示态：registering / upcoming / reg_closed / finished
+                city:
+                    type: string
+                venue:
+                    type: string
+                eventDate:
+                    type: string
+                    format: date-time
+                coverUrl:
+                    type: string
+                    description: cover_url 是封面图公开访问地址
+                fee:
+                    type: string
+                    description: fee 是报名费，单位分
+                regEndAt:
+                    type: string
+                    format: date-time
+                processDesc:
+                    type: string
+                honorDesc:
+                    type: string
+                groupSummary:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/miniapp.v1.PublicGroupSummary'
+                registeredByMe:
+                    type: boolean
+                    description: registered_by_me 仅在请求携带有效用户 token 时可能为 true
+            description: PublicEventSummary 是小程序赛事列表的公开摘要。
+        miniapp.v1.PublicEventTimeline:
+            type: object
+            properties:
+                regStartAt:
+                    type: string
+                    format: date-time
+                regEndAt:
+                    type: string
+                    format: date-time
+                lotteryAt:
+                    type: string
+                    format: date-time
+                materialCheckAt:
+                    type: string
+                    format: date-time
+                startAt:
+                    type: string
+                    format: date-time
+        miniapp.v1.PublicGroupSummary:
+            type: object
+            properties:
+                level:
+                    type: string
+                danceType:
+                    type: string
+                registered:
+                    type: integer
+                    format: int32
+                quota:
+                    type: integer
+                    format: int32
+                remaining:
+                    type: integer
+                    format: int32
+            description: PublicGroupSummary 是赛事列表中各组别×舞种的名额热度摘要。
+        miniapp.v1.SubmitMiniappRegistrationRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                    description: event_id 是赛事 ID
+                groupId:
+                    type: string
+                    description: group_id 是报名单元（赛事×组别×舞种）ID
+                danceType:
+                    type: string
+                    description: dance_type 舞种：classical / folk，须与组别舞种一致
+                playerName:
+                    type: string
+                    description: player_name 选手姓名（≤30 字）
+                idType:
+                    type: string
+                    description: id_type 证件类型：id_card（默认）/ passport / hk_macau / other
+                idCardNo:
+                    type: string
+                    description: id_card_no 证件号明文（仅本次传输使用，服务端立即哈希，不落明文）
+                institution:
+                    type: string
+                    description: institution 机构名称（预留字段，当前不落库）
+                contactPhone:
+                    type: string
+                    description: contact_phone 11 位手机号；为空时回退用户已绑定手机号
+                addOnIds:
+                    type: array
+                    items:
+                        type: string
+                    description: add_on_ids 选中的增值服务 ID 列表（服务端校验启用并按目录单价计价）
+                requestId:
+                    type: string
+                    description: request_id 是提交幂等键，由客户端生成并在重试时复用
+            description: |-
+                SubmitMiniappRegistrationRequest 是小程序提交报名请求。
+                 证件号明文仅在本次请求内存中使用，服务端立即归一化并计算 HMAC-SHA256 哈希，不落明文、不写日志。
+        miniapp.v1.SubmitMyWaitlistRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+                groupId:
+                    type: string
+                name:
+                    type: string
+                phone:
+                    type: string
+                idCardNo:
+                    type: string
+                requestId:
+                    type: string
+        miniapp.v1.SubmitMyWaitlistResponse:
+            type: object
+            properties:
+                waitlist:
+                    $ref: '#/components/schemas/miniapp.v1.MyWaitlist'
+                eventName:
+                    type: string
+                level:
+                    type: string
+                reused:
+                    type: boolean
         order.v1.CancelOrderRequest:
             type: object
             properties:
@@ -4380,6 +6657,24 @@ components:
                     type: string
                 prepayId:
                     type: string
+        payment.v1.PayParams:
+            type: object
+            properties:
+                appId:
+                    type: string
+                timeStamp:
+                    type: string
+                nonceStr:
+                    type: string
+                package:
+                    type: string
+                signType:
+                    type: string
+                paySign:
+                    type: string
+            description: |-
+                PayParams 是小程序/JSAPI 调起微信支付所需参数；protojson 序列化为 camelCase：
+                 timeStamp / nonceStr / package / signType / paySign / appId。
         payment.v1.Payment:
             type: object
             properties:
@@ -4425,6 +6720,61 @@ components:
                         $ref: '#/components/schemas/payment.v1.Payment'
                 nextPageToken:
                     type: string
+        payment.v1.PrepayOrderRequest:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                requestId:
+                    type: string
+                    description: request_id 为可选幂等键；幂等以 order_id 为主键，重复调用复用已持久化的 prepay_id。
+        payment.v1.PrepayOrderResponse:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                prepayId:
+                    type: string
+                payParams:
+                    $ref: '#/components/schemas/payment.v1.PayParams'
+                reused:
+                    type: boolean
+                    description: reused 为 true 表示本次复用了已持久化的 prepay_id，未重新向微信下单。
+                timeExpire:
+                    type: string
+                    format: date-time
+        payment.v1.QueryPaymentOrderResponse:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                orderStatus:
+                    type: string
+                    description: order_status 是本地订单状态
+                tradeState:
+                    type: string
+                    description: trade_state 是微信侧交易状态：SUCCESS / NOTPAY / CLOSED / USERPAYING / PAYERROR 等
+                tradeStateDesc:
+                    type: string
+                transactionId:
+                    type: string
+                amountTotal:
+                    type: string
+                payerOpenId:
+                    type: string
+                wechatPaid:
+                    type: boolean
+                    description: wechat_paid 表示微信侧是否已支付成功
+                localPaid:
+                    type: boolean
+                    description: local_paid 表示本地订单是否已支付
+                settled:
+                    type: boolean
+                    description: settled 表示本次查单是否触发结账（T14 接入真实结账事务）
         player.v1.CreatePlayerRequest:
             type: object
             properties:
@@ -5128,6 +7478,34 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/ranking.v1.ScoreInput'
+        ranking.v1.SeasonPrizeRules:
+            type: object
+            properties:
+                seasonId:
+                    type: string
+                prizeRules:
+                    type: string
+                    description: prize_rules 是奖金规则 JSON 文本（金额单位：分）；未配置时返回内置默认模板
+                source:
+                    type: string
+                    description: source 取值：season / default
+                updatedAt:
+                    type: string
+                    format: date-time
+        ranking.v1.SeasonScoreRules:
+            type: object
+            properties:
+                seasonId:
+                    type: string
+                scoreRules:
+                    type: string
+                    description: score_rules 是积分规则 JSON 文本；未配置时返回内置默认模板
+                source:
+                    type: string
+                    description: source 取值：season / default
+                updatedAt:
+                    type: string
+                    format: date-time
         ranking.v1.UpdatePointVisibilityRequest:
             type: object
             properties:
@@ -5146,6 +7524,22 @@ components:
                     type: string
                 note:
                     type: string
+        ranking.v1.UpdateSeasonPrizeRulesRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                prizeRules:
+                    type: string
+                    description: prize_rules 必须是合法 JSON 结构
+        ranking.v1.UpdateSeasonScoreRulesRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                scoreRules:
+                    type: string
+                    description: score_rules 必须是合法 JSON 结构
         refund.v1.ApproveRefundRequest:
             type: object
             properties:
@@ -5763,6 +8157,27 @@ tags:
       description: EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
     - name: EventService
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
+    - name: InstitutionAccountService
+      description: |-
+        InstitutionAccountService 是机构账号与机构端独立登录的 BFF，只声明 HTTP 绑定。
+         机构端登录/登出/current 使用 /v1/institution/auth/*（仅 login 免登录）；
+         后台账号管理使用 /v1/institution-accounts*（仅 admin / super_admin）。
+    - name: InstitutionAttributionService
+      description: InstitutionAttributionService 是机构归属后台管理的 BFF，只声明 HTTP 绑定。
+    - name: InstitutionClaimService
+      description: |-
+        InstitutionClaimService 是机构申请学生与审核的 BFF，只声明 HTTP 绑定。
+         机构端使用 /v1/institution/claims*（仅机构 Bearer token，且账号与机构均须 active）；
+         后台管理使用 /v1/institution-claims*（仅 admin / super_admin，cs 403）。
+    - name: InstitutionCommissionService
+      description: InstitutionCommissionService 是机构返点佣金后台查询的 BFF，只声明 HTTP 绑定。
+    - name: InstitutionPayoutAccountService
+      description: |-
+        InstitutionPayoutAccountService 是机构收款账户的 BFF，只声明 HTTP 绑定。
+         机构端自助接口使用机构 Bearer token（/v1/institution/payout-accounts*）；
+         后台查询与核验使用管理员 cookie（/v1/payout-accounts*，仅 admin / super_admin）。
+    - name: InstitutionRateService
+      description: InstitutionRateService 是赛事专属返点比例后台管理的 BFF，只声明 HTTP 绑定。
     - name: InstitutionService
       description: InstitutionService 是机构后台管理的 BFF，只声明 HTTP 绑定。
     - name: LotterySessionService
@@ -5773,6 +8188,12 @@ tags:
          证件照/音频上传接口使用 multipart/form-data，由服务端原始路由注册。
     - name: MessageService
       description: MessageService 是通知记录管理端的 BFF，只声明 HTTP 绑定。
+    - name: MiniappAccountService
+      description: MiniappAccountService 是小程序候补与"我的报名/订单"用户接口。
+    - name: MiniappRegistrationService
+      description: MiniappRegistrationService 是小程序报名下单接口。
+    - name: MiniappService
+      description: MiniappService 是小程序公开只读接口的 BFF；小程序用户接口沿用 /v1/miniapp 前缀。
     - name: OrderService
       description: OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
     - name: PaymentService

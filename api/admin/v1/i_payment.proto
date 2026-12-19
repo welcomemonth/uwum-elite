@@ -24,6 +24,20 @@ service PaymentService {
     };
   }
 
+  rpc PrepayOrder (payment.v1.PrepayOrderRequest) returns (payment.v1.PrepayOrderResponse) {
+    option (google.api.http) = {
+      post: "/v1/payments/prepay"
+      body: "*"
+    };
+  }
+
+  rpc QueryPaymentOrder (payment.v1.QueryPaymentOrderRequest) returns (payment.v1.QueryPaymentOrderResponse) {
+    option (google.api.http) = {
+      get: "/v1/payments/orders/{order_id}"
+    };
+  }
+
+  // NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
   rpc NotifyPayment (payment.v1.NotifyPaymentRequest) returns (payment.v1.Payment) {
     option (google.api.http) = {
       post: "/v1/payments/notify"

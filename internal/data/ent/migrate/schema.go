@@ -310,6 +310,53 @@ var (
 			},
 		},
 	}
+	// EventStudentInstitutionsColumns holds the columns for the "event_student_institutions" table.
+	EventStudentInstitutionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "player_id", Type: field.TypeUUID},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "source", Type: field.TypeString},
+		{Name: "claim_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+		{Name: "created_by_user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoke_reason", Type: field.TypeString, Nullable: true},
+	}
+	// EventStudentInstitutionsTable holds the schema information for the "event_student_institutions" table.
+	EventStudentInstitutionsTable = &schema.Table{
+		Name:       "event_student_institutions",
+		Columns:    EventStudentInstitutionsColumns,
+		PrimaryKey: []*schema.Column{EventStudentInstitutionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "eventstudentinstitution_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{EventStudentInstitutionsColumns[2]},
+			},
+			{
+				Name:    "uq_event_student_institution_active",
+				Unique:  true,
+				Columns: []*schema.Column{EventStudentInstitutionsColumns[3], EventStudentInstitutionsColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status = 'active'",
+				},
+			},
+			{
+				Name:    "idx_event_student_institutions_institution_event",
+				Unique:  false,
+				Columns: []*schema.Column{EventStudentInstitutionsColumns[5], EventStudentInstitutionsColumns[3]},
+			},
+			{
+				Name:    "idx_event_student_institutions_player",
+				Unique:  false,
+				Columns: []*schema.Column{EventStudentInstitutionsColumns[4]},
+			},
+		},
+	}
 	// FinalQualificationsColumns holds the columns for the "final_qualifications" table.
 	FinalQualificationsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -380,6 +427,166 @@ var (
 			},
 		},
 	}
+	// InstitutionAccountsColumns holds the columns for the "institution_accounts" table.
+	InstitutionAccountsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "login_phone", Type: field.TypeString},
+		{Name: "password_hash", Type: field.TypeString},
+		{Name: "display_name", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+		{Name: "last_login_at", Type: field.TypeTime, Nullable: true},
+	}
+	// InstitutionAccountsTable holds the schema information for the "institution_accounts" table.
+	InstitutionAccountsTable = &schema.Table{
+		Name:       "institution_accounts",
+		Columns:    InstitutionAccountsColumns,
+		PrimaryKey: []*schema.Column{InstitutionAccountsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institutionaccount_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionAccountsColumns[2]},
+			},
+			{
+				Name:    "uq_institution_accounts_phone",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionAccountsColumns[4]},
+			},
+			{
+				Name:    "idx_institution_accounts_institution",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionAccountsColumns[3]},
+			},
+		},
+	}
+	// InstitutionCommissionsColumns holds the columns for the "institution_commissions" table.
+	InstitutionCommissionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "attribution_id", Type: field.TypeUUID},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "registration_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "order_id", Type: field.TypeUUID},
+		{Name: "order_item_id", Type: field.TypeUUID},
+		{Name: "player_name_snapshot", Type: field.TypeString, Nullable: true},
+		{Name: "base_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "commission_rate", Type: field.TypeInt, Default: 0},
+		{Name: "commission_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "reversed_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "settled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "canceled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "cancel_reason", Type: field.TypeString, Nullable: true},
+	}
+	// InstitutionCommissionsTable holds the schema information for the "institution_commissions" table.
+	InstitutionCommissionsTable = &schema.Table{
+		Name:       "institution_commissions",
+		Columns:    InstitutionCommissionsColumns,
+		PrimaryKey: []*schema.Column{InstitutionCommissionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institutioncommission_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionCommissionsColumns[2]},
+			},
+			{
+				Name:    "uq_institution_commissions_order_item",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionCommissionsColumns[8]},
+			},
+			{
+				Name:    "idx_institution_commissions_institution_status",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionCommissionsColumns[3], InstitutionCommissionsColumns[14]},
+			},
+			{
+				Name:    "idx_institution_commissions_event_status",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionCommissionsColumns[5], InstitutionCommissionsColumns[14]},
+			},
+		},
+	}
+	// InstitutionEventRatesColumns holds the columns for the "institution_event_rates" table.
+	InstitutionEventRatesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "commission_rate", Type: field.TypeInt},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// InstitutionEventRatesTable holds the schema information for the "institution_event_rates" table.
+	InstitutionEventRatesTable = &schema.Table{
+		Name:       "institution_event_rates",
+		Columns:    InstitutionEventRatesColumns,
+		PrimaryKey: []*schema.Column{InstitutionEventRatesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institutioneventrate_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionEventRatesColumns[2]},
+			},
+			{
+				Name:    "uq_institution_event_rates_event_institution",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionEventRatesColumns[3], InstitutionEventRatesColumns[4]},
+			},
+			{
+				Name:    "idx_institution_event_rates_institution",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionEventRatesColumns[4]},
+			},
+		},
+	}
+	// InstitutionPayoutAccountsColumns holds the columns for the "institution_payout_accounts" table.
+	InstitutionPayoutAccountsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "channel", Type: field.TypeString},
+		{Name: "wx_app_id", Type: field.TypeString, Nullable: true},
+		{Name: "wx_openid", Type: field.TypeString, Nullable: true},
+		{Name: "payee_name", Type: field.TypeString},
+		{Name: "bank_name", Type: field.TypeString, Nullable: true},
+		{Name: "bank_account", Type: field.TypeString, Nullable: true},
+		{Name: "bank_holder", Type: field.TypeString, Nullable: true},
+		{Name: "verified", Type: field.TypeBool, Default: false},
+		{Name: "is_default", Type: field.TypeBool, Default: false},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+	}
+	// InstitutionPayoutAccountsTable holds the schema information for the "institution_payout_accounts" table.
+	InstitutionPayoutAccountsTable = &schema.Table{
+		Name:       "institution_payout_accounts",
+		Columns:    InstitutionPayoutAccountsColumns,
+		PrimaryKey: []*schema.Column{InstitutionPayoutAccountsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institutionpayoutaccount_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionPayoutAccountsColumns[2]},
+			},
+			{
+				Name:    "uq_payout_account_default",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionPayoutAccountsColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "is_default = 1 AND status = 'active'",
+				},
+			},
+			{
+				Name:    "idx_institution_payout_accounts_institution",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionPayoutAccountsColumns[3]},
+			},
+		},
+	}
 	// InstitutionPointsColumns holds the columns for the "institution_points" table.
 	InstitutionPointsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -412,6 +619,57 @@ var (
 				Name:    "idx_institution_points_season_total",
 				Unique:  false,
 				Columns: []*schema.Column{InstitutionPointsColumns[3], InstitutionPointsColumns[5]},
+			},
+		},
+	}
+	// InstitutionStudentClaimsColumns holds the columns for the "institution_student_claims" table.
+	InstitutionStudentClaimsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "player_id", Type: field.TypeUUID},
+		{Name: "name_snapshot", Type: field.TypeString},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "applied_by_account_id", Type: field.TypeUUID},
+		{Name: "reviewed_by_admin_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "reviewed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "reject_reason", Type: field.TypeString, Nullable: true},
+	}
+	// InstitutionStudentClaimsTable holds the schema information for the "institution_student_claims" table.
+	InstitutionStudentClaimsTable = &schema.Table{
+		Name:       "institution_student_claims",
+		Columns:    InstitutionStudentClaimsColumns,
+		PrimaryKey: []*schema.Column{InstitutionStudentClaimsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institutionstudentclaim_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionStudentClaimsColumns[2]},
+			},
+			{
+				Name:    "uq_claims_pending",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionStudentClaimsColumns[3], InstitutionStudentClaimsColumns[4], InstitutionStudentClaimsColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status = 'pending'",
+				},
+			},
+			{
+				Name:    "idx_institution_student_claims_event_status",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionStudentClaimsColumns[4], InstitutionStudentClaimsColumns[7]},
+			},
+			{
+				Name:    "idx_institution_student_claims_institution_status",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionStudentClaimsColumns[3], InstitutionStudentClaimsColumns[7]},
+			},
+			{
+				Name:    "idx_institution_student_claims_player",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionStudentClaimsColumns[5]},
 			},
 		},
 	}
@@ -1332,6 +1590,7 @@ var (
 		{Name: "status", Type: field.TypeString, Default: "waiting"},
 		{Name: "position_no", Type: field.TypeInt},
 		{Name: "converted_registration_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "request_id", Type: field.TypeString, Nullable: true},
 		{Name: "notified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "handled_at", Type: field.TypeTime, Nullable: true},
 	}
@@ -1352,6 +1611,14 @@ var (
 				Columns: []*schema.Column{WaitlistsColumns[3], WaitlistsColumns[4], WaitlistsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "status = 'waiting' AND player_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "uq_waitlists_user_request",
+				Unique:  true,
+				Columns: []*schema.Column{WaitlistsColumns[5], WaitlistsColumns[14]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "request_id IS NOT NULL",
 				},
 			},
 			{
@@ -1377,9 +1644,15 @@ var (
 		CsTicketsTable,
 		EventsTable,
 		EventGroupsTable,
+		EventStudentInstitutionsTable,
 		FinalQualificationsTable,
 		InstitutionsTable,
+		InstitutionAccountsTable,
+		InstitutionCommissionsTable,
+		InstitutionEventRatesTable,
+		InstitutionPayoutAccountsTable,
 		InstitutionPointsTable,
+		InstitutionStudentClaimsTable,
 		LotteryEntriesTable,
 		LotteryGroupsTable,
 		LotterySessionsTable,
@@ -1437,6 +1710,13 @@ func init() {
 		"taken_non_negative": "taken >= 0",
 		"taken_within_quota": "taken <= quota",
 	}
+	EventStudentInstitutionsTable.Annotation = &entsql.Annotation{
+		Table: "event_student_institutions",
+	}
+	EventStudentInstitutionsTable.Annotation.Checks = map[string]string{
+		"attribution_source_valid": "source IN ('self_selected', 'institution_referral', 'claim_approved', 'admin')",
+		"attribution_status_valid": "status IN ('active', 'revoked')",
+	}
 	FinalQualificationsTable.Annotation = &entsql.Annotation{
 		Table: "final_qualifications",
 	}
@@ -1446,8 +1726,42 @@ func init() {
 	InstitutionsTable.Annotation.Checks = map[string]string{
 		"commission_rate_range": "commission_rate >= 0 AND commission_rate <= 10000",
 	}
+	InstitutionAccountsTable.Annotation = &entsql.Annotation{
+		Table: "institution_accounts",
+	}
+	InstitutionCommissionsTable.Annotation = &entsql.Annotation{
+		Table: "institution_commissions",
+	}
+	InstitutionCommissionsTable.Annotation.Checks = map[string]string{
+		"base_amount_non_negative":       "base_amount >= 0",
+		"commission_amount_non_negative": "commission_amount >= 0",
+		"commission_rate_range":          "commission_rate >= 0 AND commission_rate <= 10000",
+		"commission_status_valid":        "status IN ('pending', 'settled', 'canceled', 'partially_reversed', 'reversed')",
+		"reversed_amount_range":          "reversed_amount >= 0 AND reversed_amount <= commission_amount",
+	}
+	InstitutionEventRatesTable.Annotation = &entsql.Annotation{
+		Table: "institution_event_rates",
+	}
+	InstitutionEventRatesTable.Annotation.Checks = map[string]string{
+		"institution_event_rates_commission_rate_range": "commission_rate >= 0 AND commission_rate <= 10000",
+	}
+	InstitutionPayoutAccountsTable.Annotation = &entsql.Annotation{
+		Table: "institution_payout_accounts",
+	}
+	InstitutionPayoutAccountsTable.Annotation.Checks = map[string]string{
+		"payout_account_bank_fields_required": "channel <> 'bank_transfer' OR (bank_name IS NOT NULL AND bank_name <> '' AND bank_account IS NOT NULL AND bank_account <> '' AND bank_holder IS NOT NULL AND bank_holder <> '')",
+		"payout_account_channel_valid":        "channel IN ('wx_transfer', 'bank_transfer')",
+		"payout_account_status_valid":         "status IN ('active', 'disabled')",
+		"payout_account_wx_fields_required":   "channel <> 'wx_transfer' OR (wx_app_id IS NOT NULL AND wx_app_id <> '' AND wx_openid IS NOT NULL AND wx_openid <> '' AND payee_name IS NOT NULL AND payee_name <> '')",
+	}
 	InstitutionPointsTable.Annotation = &entsql.Annotation{
 		Table: "institution_points",
+	}
+	InstitutionStudentClaimsTable.Annotation = &entsql.Annotation{
+		Table: "institution_student_claims",
+	}
+	InstitutionStudentClaimsTable.Annotation.Checks = map[string]string{
+		"claim_status_valid": "status IN ('pending', 'approved', 'rejected', 'canceled')",
 	}
 	LotteryEntriesTable.Annotation = &entsql.Annotation{
 		Table: "lottery_entries",

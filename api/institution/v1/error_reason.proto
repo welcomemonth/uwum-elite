@@ -23,4 +23,74 @@ enum ErrorReason {
   INVALID_INSTITUTION_STATUS = 6;
   // 机构未处于 active 状态，不能参与归属或提现
   INSTITUTION_NOT_ACTIVE = 7;
+  // 赛事专属返点比例不存在
+  INSTITUTION_RATE_NOT_FOUND = 8;
+  // 赛事专属返点比例参数校验失败（比例范围、参数等）
+  INVALID_INSTITUTION_RATE_PARAMETER = 9;
+  // 归属记录不存在
+  ATTRIBUTION_NOT_FOUND = 10;
+  // 归属 ID 不是合法 UUID
+  INVALID_ATTRIBUTION_ID = 11;
+  // 归属字段校验失败
+  INVALID_ATTRIBUTION_PARAMETER = 12;
+  // 该选手在赛事中已有 active 归属
+  ATTRIBUTION_ALREADY_ACTIVE = 13;
+  // 归属已撤销，不能重复撤销
+  ATTRIBUTION_ALREADY_REVOKED = 14;
+  // 赛事状态不允许进行归属操作
+  ATTRIBUTION_EVENT_NOT_AVAILABLE = 15;
+  // 选手档案已合并，不能建立归属
+  ATTRIBUTION_PLAYER_MERGED = 16;
+  // 目标机构与当前归属机构相同
+  ATTRIBUTION_SAME_INSTITUTION = 17;
+  // 机构账号不存在
+  INSTITUTION_ACCOUNT_NOT_FOUND = 18;
+  // 机构账号 ID 不是合法 UUID
+  INVALID_INSTITUTION_ACCOUNT_ID = 19;
+  // 机构账号字段校验失败（手机号、密码、显示名称等）
+  INVALID_INSTITUTION_ACCOUNT_PARAMETER = 20;
+  // 机构登录手机号已被占用
+  INSTITUTION_ACCOUNT_PHONE_EXISTS = 21;
+  // 机构账号已停用
+  INSTITUTION_ACCOUNT_DISABLED = 22;
+  // 机构登录失败（不区分手机号不存在与密码错误）
+  INVALID_INSTITUTION_CREDENTIALS = 23;
+  // 所属机构已停用，禁止登录
+  INSTITUTION_DISABLED = 24;
+  // 机构收款账户不存在
+  INSTITUTION_PAYOUT_ACCOUNT_NOT_FOUND = 25;
+  // 机构收款账户 ID 不是合法 UUID
+  INVALID_INSTITUTION_PAYOUT_ACCOUNT_ID = 26;
+  // 机构收款账户字段校验失败（渠道、必填收款字段等）
+  INVALID_INSTITUTION_PAYOUT_ACCOUNT_PARAMETER = 27;
+  // 机构收款账户已停用
+  INSTITUTION_PAYOUT_ACCOUNT_DISABLED = 28;
+  // 默认收款账户部分唯一约束冲突
+  INSTITUTION_PAYOUT_ACCOUNT_DEFAULT_CONFLICT = 29;
+  // 机构认领申请不存在
+  INSTITUTION_CLAIM_NOT_FOUND = 30;
+  // 机构认领申请 ID 不是合法 UUID
+  INVALID_INSTITUTION_CLAIM_ID = 31;
+  // 机构认领申请字段校验失败（姓名、证件号、状态筛选、驳回原因等）
+  INVALID_INSTITUTION_CLAIM_PARAMETER = 32;
+  // 该机构已为该选手在赛事中提交待审核申请
+  INSTITUTION_CLAIM_ALREADY_PENDING = 33;
+  // 仅待审核（pending）的认领申请可执行该操作
+  INSTITUTION_CLAIM_NOT_PENDING = 34;
+  // 证件号对应的选手尚未建档
+  INSTITUTION_CLAIM_PLAYER_NOT_REGISTERED = 35;
+  // 提交的选手姓名与证件号对应档案不一致
+  INSTITUTION_CLAIM_PLAYER_NAME_MISMATCH = 36;
+  // 选手档案已合并，不能申请认领
+  INSTITUTION_CLAIM_PLAYER_MERGED = 37;
+  // 该选手在赛事中已有其他机构归属，需先撤销后再审批
+  INSTITUTION_CLAIM_ATTRIBUTION_CONFLICT = 38;
+  // 赛事状态不允许申请认领（如已下架）
+  INSTITUTION_CLAIM_EVENT_NOT_AVAILABLE = 39;
+  // 返点佣金记录不存在
+  INSTITUTION_COMMISSION_NOT_FOUND = 40;
+  // 返点佣金 ID 不是合法 UUID
+  INVALID_INSTITUTION_COMMISSION_ID = 41;
+  // 返点佣金参数校验失败
+  INVALID_INSTITUTION_COMMISSION_PARAMETER = 42;
 }

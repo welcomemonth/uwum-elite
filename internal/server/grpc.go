@@ -4,6 +4,7 @@ import (
 	"log/slog"
 
 	v1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
+	miniappv1 "github.com/welcomemonth/uwum-elite/api/miniapp/v1"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/service"
 	servermw "github.com/welcomemonth/uwum-elite/pkg/middleware"
@@ -12,7 +13,7 @@ import (
 )
 
 // NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService, message *service.MessageService, system *service.SystemService, institution *service.InstitutionService) *grpc.Server {
+func NewGRPCServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService, message *service.MessageService, system *service.SystemService, institution *service.InstitutionService, institutionRate *service.InstitutionRateService, institutionAttribution *service.InstitutionAttributionService, miniapp *service.MiniappService, miniappRegistration *service.MiniappRegistrationService, miniappAccount *service.MiniappAccountService, institutionAccount *service.InstitutionAccountService, institutionClaim *service.InstitutionClaimService, institutionCommission *service.InstitutionCommissionService, institutionPayoutAccount *service.InstitutionPayoutAccountService) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(servermw.Default(logger)...),
 	}
@@ -46,5 +47,12 @@ func NewGRPCServer(c *conf.Server, logger *slog.Logger, admin *service.AdminServ
 	v1.RegisterMessageServiceServer(srv, message)
 	v1.RegisterSystemServiceServer(srv, system)
 	v1.RegisterInstitutionServiceServer(srv, institution)
+	v1.RegisterInstitutionRateServiceServer(srv, institutionRate)
+	v1.RegisterInstitutionAttributionServiceServer(srv, institutionAttribution)
+	miniappv1.RegisterMiniappServiceServer(srv, miniapp)
+	miniappv1.RegisterMiniappRegistrationServiceServer(srv, miniappRegistration)
+	v1.RegisterInstitutionAccountServiceServer(srv, institutionAccount)
+	v1.RegisterInstitutionPayoutAccountServiceServer(srv, institutionPayoutAccount)
+	v1.RegisterInstitutionClaimServiceServer(srv, institutionClaim)
 	return srv
 }

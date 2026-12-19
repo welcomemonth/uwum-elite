@@ -350,7 +350,7 @@ func TestUserRepo_ResolveOfficialAccountIdentityFlow(t *testing.T) {
 	d := newTestData(t)
 	ctx := context.Background()
 	repo := NewUserRepo(d)
-	uc := userbiz.NewUserUsecase(repo, nil)
+	uc := userbiz.NewUserUsecase(repo, nil, nil)
 	now := time.Now().UTC().Truncate(time.Microsecond)
 
 	// 1. 先有小程序用户

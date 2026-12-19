@@ -66,6 +66,22 @@ func (r *fakeOrderRepo) CreateOrder(_ context.Context, o *Order) (*Order, error)
 	return cloneOrder(cp), nil
 }
 
+func (r *fakeOrderRepo) SetPrepayID(_ context.Context, id uuid.UUID, prepayID string) (string, bool, error) {
+	o, ok := r.items[id]
+	if !ok {
+		return "", false, ErrOrderNotFound
+	}
+	if o.Status != StatusPendingPayment {
+		return "", false, ErrInvalidOrderStatus
+	}
+	if o.PrepayID != nil && *o.PrepayID != "" {
+		return *o.PrepayID, false, nil
+	}
+	v := prepayID
+	o.PrepayID = &v
+	return prepayID, true, nil
+}
+
 func (r *fakeOrderRepo) PayOrder(_ context.Context, id uuid.UUID, now time.Time) (*Order, error) {
 	r.payCalls++
 	o, ok := r.items[id]
@@ -116,7 +132,7 @@ func requireOrderReason(t *testing.T, err error, want string) {
 
 func TestCreateOrder_ComputesAmountsAndSnapshots(t *testing.T) {
 	repo := newFakeOrderRepo()
-	uc := NewOrderUsecase(repo)
+	uc := NewOrderUsecase(repo, nil)
 	addonRef := uuid.New()
 	regRef := uuid.New()
 
@@ -155,7 +171,7 @@ func TestCreateOrder_ComputesAmountsAndSnapshots(t *testing.T) {
 }
 
 func TestCreateOrder_Validation(t *testing.T) {
-	uc := NewOrderUsecase(newFakeOrderRepo())
+	uc := NewOrderUsecase(newFakeOrderRepo(), nil)
 	ref := uuid.New()
 	cases := []struct {
 		name string
@@ -197,7 +213,7 @@ func TestCreateOrder_Validation(t *testing.T) {
 
 func TestCreateOrder_IdempotentRequest(t *testing.T) {
 	repo := newFakeOrderRepo()
-	uc := NewOrderUsecase(repo)
+	uc := NewOrderUsecase(repo, nil)
 	userID := uuid.New()
 	existing := &Order{
 		ID: uuid.New(), OrderNo: "2027010109300012345678", UserID: &userID,
@@ -235,7 +251,7 @@ func TestCreateOrder_IdempotentRequest(t *testing.T) {
 
 func TestPayOrder(t *testing.T) {
 	repo := newFakeOrderRepo()
-	uc := NewOrderUsecase(repo)
+	uc := NewOrderUsecase(repo, nil)
 	created, err := uc.CreateOrder(context.Background(), &Order{
 		Items: []*OrderItem{{ItemType: ItemTypeAddOn, NameSnapshot: "x", UnitPrice: 100, Quantity: 1}},
 	})
@@ -259,7 +275,7 @@ func TestPayOrder(t *testing.T) {
 
 func TestCancelOrder(t *testing.T) {
 	repo := newFakeOrderRepo()
-	uc := NewOrderUsecase(repo)
+	uc := NewOrderUsecase(repo, nil)
 	created, err := uc.CreateOrder(context.Background(), &Order{
 		Items: []*OrderItem{{ItemType: ItemTypeAddOn, NameSnapshot: "x", UnitPrice: 100, Quantity: 1}},
 	})
@@ -305,7 +321,7 @@ func TestCancelOrder(t *testing.T) {
 }
 
 func TestOrder_NotFound(t *testing.T) {
-	uc := NewOrderUsecase(newFakeOrderRepo())
+	uc := NewOrderUsecase(newFakeOrderRepo(), nil)
 	_, err := uc.GetOrder(context.Background(), uuid.New())
 	requireOrderReason(t, err, orderv1.ErrorReason_ORDER_NOT_FOUND.String())
 	_, err = uc.PayOrder(context.Background(), uuid.New())

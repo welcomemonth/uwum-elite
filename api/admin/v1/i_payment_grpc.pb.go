@@ -20,9 +20,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PaymentService_ListPayments_FullMethodName  = "/admin.v1.PaymentService/ListPayments"
-	PaymentService_GetPayment_FullMethodName    = "/admin.v1.PaymentService/GetPayment"
-	PaymentService_NotifyPayment_FullMethodName = "/admin.v1.PaymentService/NotifyPayment"
+	PaymentService_ListPayments_FullMethodName      = "/admin.v1.PaymentService/ListPayments"
+	PaymentService_GetPayment_FullMethodName        = "/admin.v1.PaymentService/GetPayment"
+	PaymentService_PrepayOrder_FullMethodName       = "/admin.v1.PaymentService/PrepayOrder"
+	PaymentService_QueryPaymentOrder_FullMethodName = "/admin.v1.PaymentService/QueryPaymentOrder"
+	PaymentService_NotifyPayment_FullMethodName     = "/admin.v1.PaymentService/NotifyPayment"
 )
 
 // PaymentServiceClient is the client API for PaymentService service.
@@ -33,6 +35,9 @@ const (
 type PaymentServiceClient interface {
 	ListPayments(ctx context.Context, in *v1.ListPaymentsRequest, opts ...grpc.CallOption) (*v1.PaymentSet, error)
 	GetPayment(ctx context.Context, in *v1.GetPaymentRequest, opts ...grpc.CallOption) (*v1.Payment, error)
+	PrepayOrder(ctx context.Context, in *v1.PrepayOrderRequest, opts ...grpc.CallOption) (*v1.PrepayOrderResponse, error)
+	QueryPaymentOrder(ctx context.Context, in *v1.QueryPaymentOrderRequest, opts ...grpc.CallOption) (*v1.QueryPaymentOrderResponse, error)
+	// NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
 	NotifyPayment(ctx context.Context, in *v1.NotifyPaymentRequest, opts ...grpc.CallOption) (*v1.Payment, error)
 }
 
@@ -64,6 +69,26 @@ func (c *paymentServiceClient) GetPayment(ctx context.Context, in *v1.GetPayment
 	return out, nil
 }
 
+func (c *paymentServiceClient) PrepayOrder(ctx context.Context, in *v1.PrepayOrderRequest, opts ...grpc.CallOption) (*v1.PrepayOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.PrepayOrderResponse)
+	err := c.cc.Invoke(ctx, PaymentService_PrepayOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paymentServiceClient) QueryPaymentOrder(ctx context.Context, in *v1.QueryPaymentOrderRequest, opts ...grpc.CallOption) (*v1.QueryPaymentOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.QueryPaymentOrderResponse)
+	err := c.cc.Invoke(ctx, PaymentService_QueryPaymentOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *paymentServiceClient) NotifyPayment(ctx context.Context, in *v1.NotifyPaymentRequest, opts ...grpc.CallOption) (*v1.Payment, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(v1.Payment)
@@ -82,6 +107,9 @@ func (c *paymentServiceClient) NotifyPayment(ctx context.Context, in *v1.NotifyP
 type PaymentServiceServer interface {
 	ListPayments(context.Context, *v1.ListPaymentsRequest) (*v1.PaymentSet, error)
 	GetPayment(context.Context, *v1.GetPaymentRequest) (*v1.Payment, error)
+	PrepayOrder(context.Context, *v1.PrepayOrderRequest) (*v1.PrepayOrderResponse, error)
+	QueryPaymentOrder(context.Context, *v1.QueryPaymentOrderRequest) (*v1.QueryPaymentOrderResponse, error)
+	// NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
 	NotifyPayment(context.Context, *v1.NotifyPaymentRequest) (*v1.Payment, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
@@ -98,6 +126,12 @@ func (UnimplementedPaymentServiceServer) ListPayments(context.Context, *v1.ListP
 }
 func (UnimplementedPaymentServiceServer) GetPayment(context.Context, *v1.GetPaymentRequest) (*v1.Payment, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPayment not implemented")
+}
+func (UnimplementedPaymentServiceServer) PrepayOrder(context.Context, *v1.PrepayOrderRequest) (*v1.PrepayOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PrepayOrder not implemented")
+}
+func (UnimplementedPaymentServiceServer) QueryPaymentOrder(context.Context, *v1.QueryPaymentOrderRequest) (*v1.QueryPaymentOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method QueryPaymentOrder not implemented")
 }
 func (UnimplementedPaymentServiceServer) NotifyPayment(context.Context, *v1.NotifyPaymentRequest) (*v1.Payment, error) {
 	return nil, status.Error(codes.Unimplemented, "method NotifyPayment not implemented")
@@ -159,6 +193,42 @@ func _PaymentService_GetPayment_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PaymentService_PrepayOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.PrepayOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).PrepayOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_PrepayOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).PrepayOrder(ctx, req.(*v1.PrepayOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PaymentService_QueryPaymentOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.QueryPaymentOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).QueryPaymentOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_QueryPaymentOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).QueryPaymentOrder(ctx, req.(*v1.QueryPaymentOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PaymentService_NotifyPayment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(v1.NotifyPaymentRequest)
 	if err := dec(in); err != nil {
@@ -191,6 +261,14 @@ var PaymentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetPayment",
 			Handler:    _PaymentService_GetPayment_Handler,
+		},
+		{
+			MethodName: "PrepayOrder",
+			Handler:    _PaymentService_PrepayOrder_Handler,
+		},
+		{
+			MethodName: "QueryPaymentOrder",
+			Handler:    _PaymentService_QueryPaymentOrder_Handler,
 		},
 		{
 			MethodName: "NotifyPayment",

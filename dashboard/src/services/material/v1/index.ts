@@ -16,7 +16,9 @@ export type ErrorReason =
   // 上传文件不合法（未选择文件、扩展名/内容不符、大小/时长超限等）
   | "INVALID_MATERIAL_FILE"
   // 同一报名同一资料类型存在并发 active 冲突
-  | "MATERIAL_ACTIVE_CONFLICT";
+  | "MATERIAL_ACTIVE_CONFLICT"
+  // 文本资料包含 settings.sensitive_words 配置的敏感词
+  | "MATERIAL_CONTAINS_SENSITIVE_WORD";
 // MaterialFile 是报名资料文件（证件照 / 舞蹈音频）的当前有效记录。
 export type MaterialFile = {
   id: string | undefined;

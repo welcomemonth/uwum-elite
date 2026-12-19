@@ -14,7 +14,13 @@ export type ErrorReason =
   // 订单当前状态不允许支付入账
   | "INVALID_PAYMENT_STATUS"
   // 交易号/退款单号重复
-  | "PAYMENT_TRANSACTION_DUPLICATE";
+  | "PAYMENT_TRANSACTION_DUPLICATE"
+  // 订单已超过 expire_at 有效期（未支付已取消）
+  | "PAYMENT_ORDER_EXPIRED"
+  // 订单用户未绑定微信小程序 openid
+  | "PAYMENT_OPENID_MISSING"
+  // 微信支付网关调用失败
+  | "PAYMENT_GATEWAY_FAILED";
 // Payment 是支付流水（含支付与退款流水）。
 export type Payment = {
   id: string | undefined;
@@ -57,6 +63,56 @@ export type ListPaymentsRequest = {
 
 export type GetPaymentRequest = {
   id: string | undefined;
+};
+
+// PayParams 是小程序/JSAPI 调起微信支付所需参数；protojson 序列化为 camelCase：
+// timeStamp / nonceStr / package / signType / paySign / appId。
+export type PayParams = {
+  appId: string | undefined;
+  timeStamp: string | undefined;
+  nonceStr: string | undefined;
+  package: string | undefined;
+  signType: string | undefined;
+  paySign: string | undefined;
+};
+
+export type PrepayOrderRequest = {
+  orderId: string | undefined;
+  // request_id 为可选幂等键；幂等以 order_id 为主键，重复调用复用已持久化的 prepay_id。
+  requestId: string | undefined;
+};
+
+export type PrepayOrderResponse = {
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  prepayId: string | undefined;
+  payParams: PayParams | undefined;
+  // reused 为 true 表示本次复用了已持久化的 prepay_id，未重新向微信下单。
+  reused: boolean | undefined;
+  timeExpire: wellKnownTimestamp | undefined;
+};
+
+export type QueryPaymentOrderRequest = {
+  orderId: string | undefined;
+};
+
+export type QueryPaymentOrderResponse = {
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  // order_status 是本地订单状态
+  orderStatus: string | undefined;
+  // trade_state 是微信侧交易状态：SUCCESS / NOTPAY / CLOSED / USERPAYING / PAYERROR 等
+  tradeState: string | undefined;
+  tradeStateDesc: string | undefined;
+  transactionId: string | undefined;
+  amountTotal: number | undefined;
+  payerOpenId: string | undefined;
+  // wechat_paid 表示微信侧是否已支付成功
+  wechatPaid: boolean | undefined;
+  // local_paid 表示本地订单是否已支付
+  localPaid: boolean | undefined;
+  // settled 表示本次查单是否触发结账（T14 接入真实结账事务）
+  settled: boolean | undefined;
 };
 
 export type NotifyPaymentRequest = {

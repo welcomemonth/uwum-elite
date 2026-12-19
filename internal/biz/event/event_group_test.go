@@ -142,7 +142,7 @@ func seedEvent(repo *fakeEventRepo, status EventStatus) uuid.UUID {
 func newGroupUC() (*EventGroupUsecase, *fakeEventGroupRepo, *fakeEventRepo) {
 	events := newFakeEventRepo()
 	groups := newFakeEventGroupRepo()
-	return NewEventGroupUsecase(groups, events), groups, events
+	return NewEventGroupUsecase(groups, events, nil), groups, events
 }
 
 func TestCreateEventGroup_DerivesDefaultBirthYears(t *testing.T) {

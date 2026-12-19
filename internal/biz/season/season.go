@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 )
 
 // SeasonStatus 表示赛季状态，取值与数据库及接口层的 lowercase 字符串保持一致。
@@ -51,12 +52,20 @@ type SeasonRepo interface {
 
 // SeasonUsecase 负责赛季的业务规则与状态流转。
 type SeasonUsecase struct {
-	repo SeasonRepo
+	repo     SeasonRepo
+	recorder audit.Recorder
 }
 
 // NewSeasonUsecase 创建赛季用例。
-func NewSeasonUsecase(repo SeasonRepo) *SeasonUsecase {
-	return &SeasonUsecase{repo: repo}
+func NewSeasonUsecase(repo SeasonRepo, recorder audit.Recorder) *SeasonUsecase {
+	return &SeasonUsecase{repo: repo, recorder: recorder}
+}
+
+// seasonAuditView 提取写入审计日志的赛季摘要字段。
+func seasonAuditView(s *Season) map[string]any {
+	return map[string]any{
+		"name": s.Name, "start_date": s.StartDate, "end_date": s.EndDate, "status": string(s.Status),
+	}
 }
 
 // ListSeasons 按给定的过滤、排序、分页条件查询赛季列表。
@@ -76,7 +85,13 @@ func (uc *SeasonUsecase) CreateSeason(ctx context.Context, s *Season) (*Season, 
 	if err := validateSeason(s); err != nil {
 		return nil, err
 	}
-	return uc.repo.CreateSeason(ctx, s)
+	created, err := uc.repo.CreateSeason(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionSeasonCreate, "season", created.ID.String(),
+		audit.Change(nil, seasonAuditView(created))))
+	return created, nil
 }
 
 // UpdateSeason 更新赛季基础信息。
@@ -97,7 +112,13 @@ func (uc *SeasonUsecase) UpdateSeason(ctx context.Context, s *Season) (*Season, 
 	s.GroupRules = current.GroupRules
 	s.ArchivedAt = current.ArchivedAt
 	s.CreatedAt = current.CreatedAt
-	return uc.repo.UpdateSeason(ctx, s)
+	updated, err := uc.repo.UpdateSeason(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionSeasonUpdate, "season", updated.ID.String(),
+		audit.Change(seasonAuditView(current), seasonAuditView(updated))))
+	return updated, nil
 }
 
 // ActivateSeason 将 upcoming 赛季置为 active。
@@ -110,7 +131,13 @@ func (uc *SeasonUsecase) ActivateSeason(ctx context.Context, id uuid.UUID) (*Sea
 	if current.Status != SeasonStatusUpcoming {
 		return nil, invalidSeasonStatus("只有未开始的赛季可以激活，当前状态：%s", current.Status)
 	}
-	return uc.repo.ActivateSeason(ctx, id, time.Now().UTC())
+	updated, err := uc.repo.ActivateSeason(ctx, id, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionSeasonActivate, "season", id.String(),
+		audit.Change(seasonAuditView(current), seasonAuditView(updated))))
+	return updated, nil
 }
 
 // ArchiveSeason 将未归档赛季置为 archived。
@@ -122,7 +149,13 @@ func (uc *SeasonUsecase) ArchiveSeason(ctx context.Context, id uuid.UUID) (*Seas
 	if current.Status == SeasonStatusArchived {
 		return nil, invalidSeasonStatus("赛季已归档")
 	}
-	return uc.repo.ArchiveSeason(ctx, id, time.Now().UTC())
+	updated, err := uc.repo.ArchiveSeason(ctx, id, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionSeasonArchive, "season", id.String(),
+		audit.Change(seasonAuditView(current), seasonAuditView(updated))))
+	return updated, nil
 }
 
 // DeleteSeason 删除赛季。仅允许删除尚未开始的赛季，历史数据（进行中/已归档）必须保留。
@@ -134,7 +167,12 @@ func (uc *SeasonUsecase) DeleteSeason(ctx context.Context, id uuid.UUID) error {
 	if current.Status != SeasonStatusUpcoming {
 		return invalidSeasonStatus("只有未开始的赛季可以删除，当前状态：%s", current.Status)
 	}
-	return uc.repo.DeleteSeason(ctx, id)
+	if err := uc.repo.DeleteSeason(ctx, id); err != nil {
+		return err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionSeasonDelete, "season", id.String(),
+		audit.Change(seasonAuditView(current), nil)))
+	return nil
 }
 
 // validateSeason 校验赛季基础字段：名称必填，起止日期同时存在时开始日期不得晚于结束日期。

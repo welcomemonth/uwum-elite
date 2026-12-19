@@ -10,8 +10,46 @@ import (
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
+
+// 榜单相关审计摘要构造。
+func boardAuditView(b *Board) map[string]any {
+	return map[string]any{
+		"season_id": b.SeasonID.String(), "level": b.Level, "dance_type": b.DanceType,
+		"status": b.Status, "published_at": b.PublishedAt,
+	}
+}
+
+func resultAuditView(r *Result) map[string]any {
+	return map[string]any{
+		"event_id": r.EventID.String(), "board_id": r.BoardID.String(), "player_id": r.PlayerID.String(),
+		"status": r.Status, "award": r.Award, "points": r.Points, "prize_amount": r.PrizeAmount,
+	}
+}
+
+func playerPointAuditView(p *PlayerPoint) map[string]any {
+	return map[string]any{
+		"season_id": p.SeasonID.String(), "board_id": p.BoardID.String(), "player_id": p.PlayerID.String(),
+		"total_points": p.TotalPoints, "rank": p.Rank, "display_name": p.DisplayName, "hidden": p.Hidden,
+	}
+}
+
+func qualificationAuditView(q *FinalQualification) map[string]any {
+	return map[string]any{
+		"season_id": q.SeasonID.String(), "board_id": q.BoardID.String(), "player_id": q.PlayerID.String(),
+		"source": q.Source, "reason": q.Reason, "status": q.Status,
+	}
+}
+
+func prizeAuditView(p *Prize) map[string]any {
+	return map[string]any{
+		"season_id": p.SeasonID.String(), "event_id": p.EventID, "board_id": p.BoardID,
+		"player_id": p.PlayerID, "institution_name": p.InstitutionName,
+		"award": p.Award, "amount": p.Amount, "status": p.Status, "grantee_note": p.GranteeNote,
+	}
+}
 
 // CreateBoard 创建赛季榜单。
 func (uc *RankingUsecase) CreateBoard(ctx context.Context, b *Board) (*Board, error) {
@@ -33,7 +71,13 @@ func (uc *RankingUsecase) CreateBoard(ctx context.Context, b *Board) (*Board, er
 	}
 	b.Status = BoardStatusActive
 	b.PublishedAt = nil
-	return uc.repo.CreateBoard(ctx, b)
+	created, err := uc.repo.CreateBoard(ctx, b)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRankingBoardCreate, "ranking_board", created.ID.String(),
+		audit.Change(nil, boardAuditView(created))))
+	return created, nil
 }
 
 // ListBoards 查询榜单列表。
@@ -49,7 +93,20 @@ func (uc *RankingUsecase) ListBoards(ctx context.Context, filter *BoardFilter) (
 
 // PublishBoard 发布榜单（公开榜单仅展示已发布榜单）。
 func (uc *RankingUsecase) PublishBoard(ctx context.Context, id uuid.UUID) (*Board, error) {
-	return uc.repo.PublishBoard(ctx, id, time.Now().UTC())
+	before, err := uc.repo.FindBoardByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := uc.repo.PublishBoard(ctx, id, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRankingBoardPublish, "ranking_board", id.String(),
+		audit.Change(
+			map[string]any{"published_at": before.PublishedAt},
+			map[string]any{"published_at": updated.PublishedAt},
+		)))
+	return updated, nil
 }
 
 // ListResults 查询成绩列表。
@@ -79,11 +136,11 @@ func (uc *RankingUsecase) PublishEventScores(ctx context.Context, eventID, board
 	if len(rows) == 0 {
 		return nil, invalidRankingParam("成绩行不能为空")
 	}
-	scoreRules, err := parseScoreRules(eventInfo.ScoreRules)
+	scoreRules, err := uc.resolveScoreRules(ctx, event.SeasonID, eventInfo.ScoreRules)
 	if err != nil {
 		return nil, err
 	}
-	prizeRules, err := parsePrizeRules(eventInfo.PrizeRules)
+	prizeRules, err := uc.resolvePrizeRules(ctx, event.SeasonID, eventInfo.PrizeRules)
 	if err != nil {
 		return nil, err
 	}
@@ -158,6 +215,14 @@ func (uc *RankingUsecase) PublishEventScores(ctx context.Context, eventID, board
 	if err := uc.recalculateBoard(ctx, event.SeasonID, boardID, now); err != nil {
 		return nil, err
 	}
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: adminID, Action: audit.ActionRankingScoresPublish,
+		TargetType: "event", TargetID: eventID.String(),
+		Detail: audit.Change(nil, map[string]any{
+			"event_id": eventID.String(), "board_id": boardID.String(),
+			"result_count": len(created), "import_batch": importBatch,
+		}),
+	})
 	return created, nil
 }
 
@@ -217,11 +282,11 @@ func (uc *RankingUsecase) CorrectResult(ctx context.Context, resultID uuid.UUID,
 		}
 	}
 
-	scoreRules, err := parseScoreRules(eventInfo.ScoreRules)
+	scoreRules, err := uc.resolveScoreRules(ctx, board.SeasonID, eventInfo.ScoreRules)
 	if err != nil {
 		return nil, err
 	}
-	prizeRules, err := parsePrizeRules(eventInfo.PrizeRules)
+	prizeRules, err := uc.resolvePrizeRules(ctx, board.SeasonID, eventInfo.PrizeRules)
 	if err != nil {
 		return nil, err
 	}
@@ -263,6 +328,13 @@ func (uc *RankingUsecase) CorrectResult(ctx context.Context, resultID uuid.UUID,
 	if err := uc.recalculateBoard(ctx, board.SeasonID, old.BoardID, now); err != nil {
 		return nil, err
 	}
+	after := resultAuditView(created)
+	after["new_result_id"] = created.ID.String()
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: adminID, Action: audit.ActionRankingResultCorrect,
+		TargetType: "ranking_result", TargetID: resultID.String(),
+		Detail: audit.Change(resultAuditView(old), after),
+	})
 	return created, nil
 }
 
@@ -542,13 +614,18 @@ func (uc *RankingUsecase) recalculateBoard(ctx context.Context, seasonID, boardI
 		return err
 	}
 
-	// 4. 机构年度奖金：前 3 名
-	top3Amount := int64(1000000)
-	if len(events) > 0 {
-		if rules, err := parsePrizeRules(events[0].PrizeRules); err == nil &&
-			rules.Institution != nil && rules.Institution.Top3 > 0 {
-			top3Amount = rules.Institution.Top3
+	// 4. 机构年度奖金：前 3 名（规则优先级同样为 events > season(settings) > 内置默认）
+	instEventRaw := ""
+	for _, ev := range events {
+		if strings.TrimSpace(ev.PrizeRules) != "" {
+			instEventRaw = ev.PrizeRules
+			break
 		}
+	}
+	top3Amount := int64(1000000)
+	if rules, err := uc.resolvePrizeRules(ctx, seasonID, instEventRaw); err == nil &&
+		rules.Institution != nil && rules.Institution.Top3 > 0 {
+		top3Amount = rules.Institution.Top3
 	}
 	instPrizes := make([]*Prize, 0, 3)
 	for i, row := range instRows {
@@ -647,7 +724,13 @@ func (uc *RankingUsecase) UpdatePointVisibility(ctx context.Context, pointID uui
 	if err := uc.repo.SavePlayerPointsSnapshot(ctx, point.SeasonID, point.BoardID, points); err != nil {
 		return nil, err
 	}
-	return uc.repo.FindPlayerPoint(ctx, pointID)
+	updated, err := uc.repo.FindPlayerPoint(ctx, pointID)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRankingPointUpdate, "player_point", pointID.String(),
+		audit.Change(playerPointAuditView(point), playerPointAuditView(updated))))
+	return updated, nil
 }
 
 // ListQualifications 查询总决赛资格名单。
@@ -685,7 +768,7 @@ func (uc *RankingUsecase) AddManualQualification(ctx context.Context, seasonID, 
 	if trimmed == "" {
 		return nil, invalidRankingParam("手动增补必须填写原因")
 	}
-	return uc.repo.CreateQualification(ctx, &FinalQualification{
+	created, err := uc.repo.CreateQualification(ctx, &FinalQualification{
 		SeasonID:         seasonID,
 		BoardID:          boardID,
 		PlayerID:         playerID,
@@ -694,11 +777,26 @@ func (uc *RankingUsecase) AddManualQualification(ctx context.Context, seasonID, 
 		Status:           QualStatusValid,
 		CreatedByAdminID: adminID,
 	})
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: adminID, Action: audit.ActionRankingQualificationCreate,
+		TargetType: "qualification", TargetID: created.ID.String(),
+		Detail: audit.Change(nil, qualificationAuditView(created)),
+	})
+	return created, nil
 }
 
 // CancelQualification 取消（作废）资格记录。
 func (uc *RankingUsecase) CancelQualification(ctx context.Context, id uuid.UUID) (*FinalQualification, error) {
-	return uc.repo.CancelQualification(ctx, id, time.Now().UTC())
+	updated, err := uc.repo.CancelQualification(ctx, id, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRankingQualificationCancel, "qualification", id.String(),
+		audit.Change(nil, qualificationAuditView(updated))))
+	return updated, nil
 }
 
 // ListInstitutionPoints 查询后台机构年度榜。
@@ -735,7 +833,13 @@ func (uc *RankingUsecase) UpdatePrizeAmount(ctx context.Context, id uuid.UUID, a
 	if prize.Status != PrizeStatusPending {
 		return nil, ErrInvalidPrizeStatus
 	}
-	return uc.repo.UpdatePrizeAmount(ctx, id, amount, conv.TrimStringPtr(note), time.Now().UTC())
+	updated, err := uc.repo.UpdatePrizeAmount(ctx, id, amount, conv.TrimStringPtr(note), time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRankingPrizeUpdate, "prize", id.String(),
+		audit.Change(prizeAuditView(prize), prizeAuditView(updated))))
+	return updated, nil
 }
 
 // GrantPrize 登记奖金发放。
@@ -747,7 +851,13 @@ func (uc *RankingUsecase) GrantPrize(ctx context.Context, id uuid.UUID, note *st
 	if prize.Status != PrizeStatusPending {
 		return nil, ErrInvalidPrizeStatus
 	}
-	return uc.repo.GrantPrize(ctx, id, conv.TrimStringPtr(note), time.Now().UTC())
+	updated, err := uc.repo.GrantPrize(ctx, id, conv.TrimStringPtr(note), time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRankingPrizeGrant, "prize", id.String(),
+		audit.Change(prizeAuditView(prize), prizeAuditView(updated))))
+	return updated, nil
 }
 
 // PublicRanking 公开榜单查询（只读已发布榜单，排除隐藏选手）。

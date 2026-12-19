@@ -47,6 +47,56 @@ message GetPaymentRequest {
   string id = 1;
 }
 
+// PayParams 是小程序/JSAPI 调起微信支付所需参数；protojson 序列化为 camelCase：
+// timeStamp / nonceStr / package / signType / paySign / appId。
+message PayParams {
+  string app_id = 1;
+  string time_stamp = 2;
+  string nonce_str = 3;
+  string package = 4;
+  string sign_type = 5;
+  string pay_sign = 6;
+}
+
+message PrepayOrderRequest {
+  string order_id = 1;
+  // request_id 为可选幂等键；幂等以 order_id 为主键，重复调用复用已持久化的 prepay_id。
+  string request_id = 2;
+}
+
+message PrepayOrderResponse {
+  string order_id = 1;
+  string order_no = 2;
+  string prepay_id = 3;
+  PayParams pay_params = 4;
+  // reused 为 true 表示本次复用了已持久化的 prepay_id，未重新向微信下单。
+  bool reused = 5;
+  google.protobuf.Timestamp time_expire = 6;
+}
+
+message QueryPaymentOrderRequest {
+  string order_id = 1;
+}
+
+message QueryPaymentOrderResponse {
+  string order_id = 1;
+  string order_no = 2;
+  // order_status 是本地订单状态
+  string order_status = 3;
+  // trade_state 是微信侧交易状态：SUCCESS / NOTPAY / CLOSED / USERPAYING / PAYERROR 等
+  string trade_state = 4;
+  string trade_state_desc = 5;
+  string transaction_id = 6;
+  int64 amount_total = 7;
+  string payer_open_id = 8;
+  // wechat_paid 表示微信侧是否已支付成功
+  bool wechat_paid = 9;
+  // local_paid 表示本地订单是否已支付
+  bool local_paid = 10;
+  // settled 表示本次查单是否触发结账（T14 接入真实结账事务）
+  bool settled = 11;
+}
+
 message NotifyPaymentRequest {
   string order_id = 1;
   string transaction_id = 2;

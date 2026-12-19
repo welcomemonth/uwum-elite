@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "institution/v1/institution_account.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// InstitutionAccountService 是机构账号与机构端独立登录的 BFF，只声明 HTTP 绑定。
+// 机构端登录/登出/current 使用 /v1/institution/auth/*（仅 login 免登录）；
+// 后台账号管理使用 /v1/institution-accounts*（仅 admin / super_admin）。
+service InstitutionAccountService {
+  rpc Login (institution.v1.InstitutionLoginRequest) returns (institution.v1.InstitutionLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/institution/auth/login"
+      body: "*"
+    };
+  }
+
+  rpc Logout (google.protobuf.Empty) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/v1/institution/auth/logout"
+      body: "*"
+    };
+  }
+
+  rpc Current (google.protobuf.Empty) returns (institution.v1.InstitutionCurrentResponse) {
+    option (google.api.http) = {
+      get: "/v1/institution/auth/current"
+    };
+  }
+
+  rpc ListInstitutionAccounts (institution.v1.ListInstitutionAccountsRequest) returns (institution.v1.InstitutionAccountSet) {
+    option (google.api.http) = {
+      get: "/v1/institution-accounts"
+    };
+  }
+
+  rpc GetInstitutionAccount (institution.v1.GetInstitutionAccountRequest) returns (institution.v1.InstitutionAccount) {
+    option (google.api.http) = {
+      get: "/v1/institution-accounts/{id}"
+    };
+  }
+
+  rpc CreateInstitutionAccount (institution.v1.CreateInstitutionAccountRequest) returns (institution.v1.InstitutionAccount) {
+    option (google.api.http) = {
+      post: "/v1/institution-accounts"
+      body: "*"
+    };
+  }
+
+  rpc UpdateInstitutionAccount (institution.v1.UpdateInstitutionAccountRequest) returns (institution.v1.InstitutionAccount) {
+    option (google.api.http) = {
+      put: "/v1/institution-accounts/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DisableInstitutionAccount (institution.v1.DisableInstitutionAccountRequest) returns (institution.v1.InstitutionAccount) {
+    option (google.api.http) = {
+      post: "/v1/institution-accounts/{id}/disable"
+      body: "*"
+    };
+  }
+
+  rpc EnableInstitutionAccount (institution.v1.EnableInstitutionAccountRequest) returns (institution.v1.InstitutionAccount) {
+    option (google.api.http) = {
+      post: "/v1/institution-accounts/{id}/enable"
+      body: "*"
+    };
+  }
+
+  rpc ResetInstitutionAccountPassword (institution.v1.ResetInstitutionAccountPasswordRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/v1/institution-accounts/{id}/reset-password"
+      body: "*"
+    };
+  }
+}

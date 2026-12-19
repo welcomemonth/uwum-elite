@@ -66,7 +66,7 @@ func NewPublicLinkService(uc *linkbiz.PublicLinkUsecase) *PublicLinkService {
 
 // ListPublicLinks 实现公共链接列表查询，支持 AIP 过滤、排序、分页。
 func (s *PublicLinkService) ListPublicLinks(ctx context.Context, req *publiclinkv1.ListPublicLinksRequest) (*publiclinkv1.PublicLinkSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -115,7 +115,7 @@ func (s *PublicLinkService) ListPublicLinks(ctx context.Context, req *publiclink
 
 // GetPublicLink 实现公共链接详情查询。
 func (s *PublicLinkService) GetPublicLink(ctx context.Context, req *publiclinkv1.GetPublicLinkRequest) (*publiclinkv1.PublicLink, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePublicLinkID(req.Id)
@@ -131,7 +131,7 @@ func (s *PublicLinkService) GetPublicLink(ctx context.Context, req *publiclinkv1
 
 // ResolvePublicLink 按 token 解析可用链接。
 func (s *PublicLinkService) ResolvePublicLink(ctx context.Context, req *publiclinkv1.ResolvePublicLinkRequest) (*publiclinkv1.PublicLink, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	l, err := s.uc.ResolvePublicLink(ctx, req.Token)
@@ -143,7 +143,7 @@ func (s *PublicLinkService) ResolvePublicLink(ctx context.Context, req *publicli
 
 // CreatePublicLink 实现公共链接创建。
 func (s *PublicLinkService) CreatePublicLink(ctx context.Context, req *publiclinkv1.CreatePublicLinkRequest) (*publiclinkv1.PublicLink, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	adminID := auth.AdminID(ctx)
@@ -166,7 +166,7 @@ func (s *PublicLinkService) CreatePublicLink(ctx context.Context, req *publiclin
 
 // UpdatePublicLink 实现公共链接更新。
 func (s *PublicLinkService) UpdatePublicLink(ctx context.Context, req *publiclinkv1.UpdatePublicLinkRequest) (*publiclinkv1.PublicLink, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePublicLinkID(req.Id)
@@ -190,7 +190,7 @@ func (s *PublicLinkService) UpdatePublicLink(ctx context.Context, req *publiclin
 
 // DisablePublicLink 实现停用公共链接。
 func (s *PublicLinkService) DisablePublicLink(ctx context.Context, req *publiclinkv1.DisablePublicLinkRequest) (*publiclinkv1.PublicLink, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePublicLinkID(req.Id)
@@ -206,7 +206,7 @@ func (s *PublicLinkService) DisablePublicLink(ctx context.Context, req *publicli
 
 // EnablePublicLink 实现启用公共链接。
 func (s *PublicLinkService) EnablePublicLink(ctx context.Context, req *publiclinkv1.EnablePublicLinkRequest) (*publiclinkv1.PublicLink, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePublicLinkID(req.Id)
@@ -222,7 +222,7 @@ func (s *PublicLinkService) EnablePublicLink(ctx context.Context, req *publiclin
 
 // RegeneratePublicLinkToken 实现重新生成 token。
 func (s *PublicLinkService) RegeneratePublicLinkToken(ctx context.Context, req *publiclinkv1.RegeneratePublicLinkTokenRequest) (*publiclinkv1.PublicLink, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePublicLinkID(req.Id)

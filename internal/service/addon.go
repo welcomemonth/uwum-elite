@@ -49,7 +49,7 @@ func NewAddOnServiceService(uc *addonbiz.AddOnServiceUsecase) *AddOnServiceServi
 
 // ListAddOnServices 实现增值服务列表查询，支持 AIP 过滤、排序、分页。
 func (s *AddOnServiceService) ListAddOnServices(ctx context.Context, req *addonv1.ListAddOnServicesRequest) (*addonv1.AddOnServiceSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -99,7 +99,7 @@ func (s *AddOnServiceService) ListAddOnServices(ctx context.Context, req *addonv
 
 // GetAddOnService 实现增值服务详情查询。
 func (s *AddOnServiceService) GetAddOnService(ctx context.Context, req *addonv1.GetAddOnServiceRequest) (*addonv1.AddOnService, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseAddOnServiceID(req.Id)
@@ -115,7 +115,7 @@ func (s *AddOnServiceService) GetAddOnService(ctx context.Context, req *addonv1.
 
 // CreateAddOnService 实现增值服务创建，enabled 缺省为 true。
 func (s *AddOnServiceService) CreateAddOnService(ctx context.Context, req *addonv1.CreateAddOnServiceRequest) (*addonv1.AddOnService, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	enabled := true
@@ -137,7 +137,7 @@ func (s *AddOnServiceService) CreateAddOnService(ctx context.Context, req *addon
 
 // UpdateAddOnService 实现增值服务更新，enabled 缺省保持原值。
 func (s *AddOnServiceService) UpdateAddOnService(ctx context.Context, req *addonv1.UpdateAddOnServiceRequest) (*addonv1.AddOnService, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseAddOnServiceID(req.Id)
@@ -168,7 +168,7 @@ func (s *AddOnServiceService) UpdateAddOnService(ctx context.Context, req *addon
 
 // DeleteAddOnService 实现增值服务删除。
 func (s *AddOnServiceService) DeleteAddOnService(ctx context.Context, req *addonv1.DeleteAddOnServiceRequest) (*emptypb.Empty, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseAddOnServiceID(req.Id)

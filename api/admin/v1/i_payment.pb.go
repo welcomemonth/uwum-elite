@@ -26,30 +26,40 @@ var File_admin_v1_i_payment_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_payment_proto_rawDesc = "" +
 	"\n" +
-	"\x18admin/v1/i_payment.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x18payment/v1/payment.proto2\xb4\x02\n" +
+	"\x18admin/v1/i_payment.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x18payment/v1/payment.proto2\xaf\x04\n" +
 	"\x0ePaymentService\x12]\n" +
 	"\fListPayments\x12\x1f.payment.v1.ListPaymentsRequest\x1a\x16.payment.v1.PaymentSet\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/payments\x12[\n" +
 	"\n" +
-	"GetPayment\x12\x1d.payment.v1.GetPaymentRequest\x1a\x13.payment.v1.Payment\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/payments/{id}\x12f\n" +
+	"GetPayment\x12\x1d.payment.v1.GetPaymentRequest\x1a\x13.payment.v1.Payment\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/payments/{id}\x12n\n" +
+	"\vPrepayOrder\x12\x1e.payment.v1.PrepayOrderRequest\x1a\x1f.payment.v1.PrepayOrderResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/payments/prepay\x12\x88\x01\n" +
+	"\x11QueryPaymentOrder\x12$.payment.v1.QueryPaymentOrderRequest\x1a%.payment.v1.QueryPaymentOrderResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/v1/payments/orders/{order_id}\x12f\n" +
 	"\rNotifyPayment\x12 .payment.v1.NotifyPaymentRequest\x1a\x13.payment.v1.Payment\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/payments/notifyBD\n" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var file_admin_v1_i_payment_proto_goTypes = []any{
-	(*v1.ListPaymentsRequest)(nil),  // 0: payment.v1.ListPaymentsRequest
-	(*v1.GetPaymentRequest)(nil),    // 1: payment.v1.GetPaymentRequest
-	(*v1.NotifyPaymentRequest)(nil), // 2: payment.v1.NotifyPaymentRequest
-	(*v1.PaymentSet)(nil),           // 3: payment.v1.PaymentSet
-	(*v1.Payment)(nil),              // 4: payment.v1.Payment
+	(*v1.ListPaymentsRequest)(nil),       // 0: payment.v1.ListPaymentsRequest
+	(*v1.GetPaymentRequest)(nil),         // 1: payment.v1.GetPaymentRequest
+	(*v1.PrepayOrderRequest)(nil),        // 2: payment.v1.PrepayOrderRequest
+	(*v1.QueryPaymentOrderRequest)(nil),  // 3: payment.v1.QueryPaymentOrderRequest
+	(*v1.NotifyPaymentRequest)(nil),      // 4: payment.v1.NotifyPaymentRequest
+	(*v1.PaymentSet)(nil),                // 5: payment.v1.PaymentSet
+	(*v1.Payment)(nil),                   // 6: payment.v1.Payment
+	(*v1.PrepayOrderResponse)(nil),       // 7: payment.v1.PrepayOrderResponse
+	(*v1.QueryPaymentOrderResponse)(nil), // 8: payment.v1.QueryPaymentOrderResponse
 }
 var file_admin_v1_i_payment_proto_depIdxs = []int32{
 	0, // 0: admin.v1.PaymentService.ListPayments:input_type -> payment.v1.ListPaymentsRequest
 	1, // 1: admin.v1.PaymentService.GetPayment:input_type -> payment.v1.GetPaymentRequest
-	2, // 2: admin.v1.PaymentService.NotifyPayment:input_type -> payment.v1.NotifyPaymentRequest
-	3, // 3: admin.v1.PaymentService.ListPayments:output_type -> payment.v1.PaymentSet
-	4, // 4: admin.v1.PaymentService.GetPayment:output_type -> payment.v1.Payment
-	4, // 5: admin.v1.PaymentService.NotifyPayment:output_type -> payment.v1.Payment
-	3, // [3:6] is the sub-list for method output_type
-	0, // [0:3] is the sub-list for method input_type
+	2, // 2: admin.v1.PaymentService.PrepayOrder:input_type -> payment.v1.PrepayOrderRequest
+	3, // 3: admin.v1.PaymentService.QueryPaymentOrder:input_type -> payment.v1.QueryPaymentOrderRequest
+	4, // 4: admin.v1.PaymentService.NotifyPayment:input_type -> payment.v1.NotifyPaymentRequest
+	5, // 5: admin.v1.PaymentService.ListPayments:output_type -> payment.v1.PaymentSet
+	6, // 6: admin.v1.PaymentService.GetPayment:output_type -> payment.v1.Payment
+	7, // 7: admin.v1.PaymentService.PrepayOrder:output_type -> payment.v1.PrepayOrderResponse
+	8, // 8: admin.v1.PaymentService.QueryPaymentOrder:output_type -> payment.v1.QueryPaymentOrderResponse
+	6, // 9: admin.v1.PaymentService.NotifyPayment:output_type -> payment.v1.Payment
+	5, // [5:10] is the sub-list for method output_type
+	0, // [0:5] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

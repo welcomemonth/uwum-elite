@@ -151,7 +151,7 @@ func NewLotterySessionService(uc *lotbiz.LotterySessionUsecase) *LotterySessionS
 
 // ListLotterySessions 实现抽签列表查询，支持 AIP 过滤、排序、分页。
 func (s *LotterySessionService) ListLotterySessions(ctx context.Context, req *lotteryv1.ListLotterySessionsRequest) (*lotteryv1.LotterySessionSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -200,7 +200,7 @@ func (s *LotterySessionService) ListLotterySessions(ctx context.Context, req *lo
 
 // GetLotterySession 实现抽签详情查询。
 func (s *LotterySessionService) GetLotterySession(ctx context.Context, req *lotteryv1.GetLotterySessionRequest) (*lotteryv1.LotterySession, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseLotterySessionID(req.Id)
@@ -216,7 +216,7 @@ func (s *LotterySessionService) GetLotterySession(ctx context.Context, req *lott
 
 // CreateLotterySession 实现创建抽签会话。
 func (s *LotterySessionService) CreateLotterySession(ctx context.Context, req *lotteryv1.CreateLotterySessionRequest) (*lotteryv1.LotterySession, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	var eventID *uuid.UUID
@@ -291,7 +291,7 @@ func (s *LotterySessionService) CreateLotterySession(ctx context.Context, req *l
 
 // UpdateLotterySessionSettings 实现修改抽签设置。
 func (s *LotterySessionService) UpdateLotterySessionSettings(ctx context.Context, req *lotteryv1.UpdateLotterySessionSettingsRequest) (*lotteryv1.LotterySession, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseLotterySessionID(req.Id)
@@ -316,7 +316,7 @@ func (s *LotterySessionService) UpdateLotterySessionSettings(ctx context.Context
 
 // DeleteLotterySession 实现删除抽签会话。
 func (s *LotterySessionService) DeleteLotterySession(ctx context.Context, req *lotteryv1.DeleteLotterySessionRequest) (*emptypb.Empty, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseLotterySessionID(req.Id)
@@ -331,7 +331,7 @@ func (s *LotterySessionService) DeleteLotterySession(ctx context.Context, req *l
 
 // DrawLotteryEntry 实现手动/指定分组抽签。
 func (s *LotterySessionService) DrawLotteryEntry(ctx context.Context, req *lotteryv1.DrawLotteryEntryRequest) (*lotteryv1.LotteryEntry, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	sessionID, err := parseLotterySessionID(req.Id)
@@ -364,7 +364,7 @@ func (s *LotterySessionService) DrawLotteryEntry(ctx context.Context, req *lotte
 
 // AutoDrawLotterySession 实现自动分配全部未抽条目。
 func (s *LotterySessionService) AutoDrawLotterySession(ctx context.Context, req *lotteryv1.AutoDrawLotterySessionRequest) (*lotteryv1.LotterySession, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseLotterySessionID(req.Id)

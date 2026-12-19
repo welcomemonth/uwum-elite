@@ -35,6 +35,10 @@
 
 真实模式要求：`MchID/AppID/APIv3Key(32字节)/MchCertSerialNo/MchPrivateKeyPath` 必填，且三种回调验签材料任选其一。`APP_ENV=dev` 且材料缺失/不可读时 `NewGatewayFromEnv` 自动回退 mock；`APP_ENV=prod` 直接报错。
 
+### 服务接入（T13）
+
+`internal/data/wechatpay.go` 提供 `NewWechatPayGateway()` 并注册进 Wire：`WECHAT_PAY_MOCK=1` 强制 mock；非 `APP_ENV=prod` 且支付材料缺失时回退 mock，保证本地与现有测试脚本可直接启动；`APP_ENV=prod` 缺配置启动失败。预下单接口读取 `WECHAT_PAY_NOTIFY_URL` 作为 `notify_url` 默认值，`prepay_id` 持久化在 `orders.prepay_id`，重复预下单复用并调用 `PayParams` 重新生成调起参数。
+
 ## 接口速览
 
 ```go

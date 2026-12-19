@@ -10,7 +10,9 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/mask"
 )
 
 // 报名状态枚举，与数据库及接口层的 lowercase 字符串保持一致。
@@ -72,10 +74,11 @@ type RegistrationRepo interface {
 
 // RegistrationUsecase 负责报名单的业务规则与状态流转。
 type RegistrationUsecase struct {
-	repo    RegistrationRepo
-	events  eventbiz.EventRepo
-	groups  eventbiz.EventGroupRepo
-	players playerbiz.PlayerRepo
+	repo     RegistrationRepo
+	events   eventbiz.EventRepo
+	groups   eventbiz.EventGroupRepo
+	players  playerbiz.PlayerRepo
+	recorder audit.Recorder
 }
 
 // NewRegistrationUsecase 创建报名单用例。
@@ -84,8 +87,22 @@ func NewRegistrationUsecase(
 	events eventbiz.EventRepo,
 	groups eventbiz.EventGroupRepo,
 	players playerbiz.PlayerRepo,
+	recorder audit.Recorder,
 ) *RegistrationUsecase {
-	return &RegistrationUsecase{repo: repo, events: events, groups: groups, players: players}
+	return &RegistrationUsecase{repo: repo, events: events, groups: groups, players: players, recorder: recorder}
+}
+
+// registrationAuditView 提取报名单审计摘要，联系电话做脱敏处理。
+func registrationAuditView(r *Registration) map[string]any {
+	phone := ""
+	if r.ContactPhone != nil {
+		phone = mask.Phone(*r.ContactPhone)
+	}
+	return map[string]any{
+		"event_id": r.EventID.String(), "group_id": r.GroupID.String(), "player_id": r.PlayerID.String(),
+		"level": r.Level, "dance_type": r.DanceType, "status": string(r.Status),
+		"source": r.Source, "contact_phone_masked": phone,
+	}
 }
 
 // ListRegistrations 按给定的过滤、排序、分页条件查询报名单列表。
@@ -154,7 +171,13 @@ func (uc *RegistrationUsecase) CreateRegistration(ctx context.Context, r *Regist
 	r.CanceledAt = nil
 	r.WithdrawnAt = nil
 	r.ContactPhone = conv.TrimStringPtr(r.ContactPhone)
-	return uc.repo.CreateRegistration(ctx, r)
+	created, err := uc.repo.CreateRegistration(ctx, r)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRegistrationCreate, "registration", created.ID.String(),
+		audit.Change(nil, registrationAuditView(created))))
+	return created, nil
 }
 
 // ConfirmRegistration 将待支付报名确认为已报名。
@@ -166,7 +189,13 @@ func (uc *RegistrationUsecase) ConfirmRegistration(ctx context.Context, id uuid.
 	if current.Status != StatusPendingPayment {
 		return nil, invalidRegistrationStatus("只有待支付报名可以确认，当前状态：%s", current.Status)
 	}
-	return uc.repo.ConfirmRegistration(ctx, id, time.Now().UTC())
+	updated, err := uc.repo.ConfirmRegistration(ctx, id, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRegistrationConfirm, "registration", id.String(),
+		audit.Change(registrationAuditView(current), registrationAuditView(updated))))
+	return updated, nil
 }
 
 // CancelRegistration 取消报名并释放名额；已取消报名幂等返回 released=false。
@@ -181,7 +210,15 @@ func (uc *RegistrationUsecase) CancelRegistration(ctx context.Context, id uuid.U
 	if current.Status == StatusWithdrawn {
 		return nil, false, invalidRegistrationStatus("已退赛的报名不可取消")
 	}
-	return uc.repo.CancelRegistration(ctx, id, time.Now().UTC())
+	updated, released, err := uc.repo.CancelRegistration(ctx, id, time.Now().UTC())
+	if err != nil {
+		return nil, false, err
+	}
+	after := registrationAuditView(updated)
+	after["released"] = released
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRegistrationCancel, "registration", id.String(),
+		audit.Change(registrationAuditView(current), after)))
+	return updated, released, nil
 }
 
 // WithdrawRegistration 将已报名退赛并释放名额；已退赛幂等返回 released=false。
@@ -196,5 +233,13 @@ func (uc *RegistrationUsecase) WithdrawRegistration(ctx context.Context, id uuid
 	if current.Status != StatusActive {
 		return nil, false, invalidRegistrationStatus("只有已报名可以退赛，当前状态：%s", current.Status)
 	}
-	return uc.repo.WithdrawRegistration(ctx, id, time.Now().UTC())
+	updated, released, err := uc.repo.WithdrawRegistration(ctx, id, time.Now().UTC())
+	if err != nil {
+		return nil, false, err
+	}
+	after := registrationAuditView(updated)
+	after["released"] = released
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRegistrationWithdraw, "registration", id.String(),
+		audit.Change(registrationAuditView(current), after)))
+	return updated, released, nil
 }

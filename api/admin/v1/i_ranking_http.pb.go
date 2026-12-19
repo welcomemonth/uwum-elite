@@ -22,6 +22,8 @@ const OperationRankingServiceCancelQualification = "/admin.v1.RankingService/Can
 const OperationRankingServiceCorrectResult = "/admin.v1.RankingService/CorrectResult"
 const OperationRankingServiceCreateBoard = "/admin.v1.RankingService/CreateBoard"
 const OperationRankingServiceCreateQualification = "/admin.v1.RankingService/CreateQualification"
+const OperationRankingServiceGetSeasonPrizeRules = "/admin.v1.RankingService/GetSeasonPrizeRules"
+const OperationRankingServiceGetSeasonScoreRules = "/admin.v1.RankingService/GetSeasonScoreRules"
 const OperationRankingServiceGrantPrize = "/admin.v1.RankingService/GrantPrize"
 const OperationRankingServiceListBoardPoints = "/admin.v1.RankingService/ListBoardPoints"
 const OperationRankingServiceListBoards = "/admin.v1.RankingService/ListBoards"
@@ -36,12 +38,16 @@ const OperationRankingServicePublishBoard = "/admin.v1.RankingService/PublishBoa
 const OperationRankingServicePublishEventScores = "/admin.v1.RankingService/PublishEventScores"
 const OperationRankingServiceUpdatePointVisibility = "/admin.v1.RankingService/UpdatePointVisibility"
 const OperationRankingServiceUpdatePrize = "/admin.v1.RankingService/UpdatePrize"
+const OperationRankingServiceUpdateSeasonPrizeRules = "/admin.v1.RankingService/UpdateSeasonPrizeRules"
+const OperationRankingServiceUpdateSeasonScoreRules = "/admin.v1.RankingService/UpdateSeasonScoreRules"
 
 type RankingServiceHTTPServer interface {
 	CancelQualification(context.Context, *v1.CancelQualificationRequest) (*v1.FinalQualification, error)
 	CorrectResult(context.Context, *v1.CorrectResultRequest) (*v1.Result, error)
 	CreateBoard(context.Context, *v1.CreateBoardRequest) (*v1.Board, error)
 	CreateQualification(context.Context, *v1.CreateQualificationRequest) (*v1.FinalQualification, error)
+	GetSeasonPrizeRules(context.Context, *v1.GetSeasonPrizeRulesRequest) (*v1.SeasonPrizeRules, error)
+	GetSeasonScoreRules(context.Context, *v1.GetSeasonScoreRulesRequest) (*v1.SeasonScoreRules, error)
 	GrantPrize(context.Context, *v1.GrantPrizeRequest) (*v1.Prize, error)
 	ListBoardPoints(context.Context, *v1.ListBoardPointsRequest) (*v1.PlayerPointSet, error)
 	ListBoards(context.Context, *v1.ListBoardsRequest) (*v1.BoardSet, error)
@@ -57,6 +63,8 @@ type RankingServiceHTTPServer interface {
 	PublishEventScores(context.Context, *v1.PublishEventScoresRequest) (*v1.PublishEventScoresResponse, error)
 	UpdatePointVisibility(context.Context, *v1.UpdatePointVisibilityRequest) (*v1.PlayerPoint, error)
 	UpdatePrize(context.Context, *v1.UpdatePrizeRequest) (*v1.Prize, error)
+	UpdateSeasonPrizeRules(context.Context, *v1.UpdateSeasonPrizeRulesRequest) (*v1.SeasonPrizeRules, error)
+	UpdateSeasonScoreRules(context.Context, *v1.UpdateSeasonScoreRulesRequest) (*v1.SeasonScoreRules, error)
 }
 
 func RegisterRankingServiceHTTPServer(s *http.Server, srv RankingServiceHTTPServer) {
@@ -73,6 +81,10 @@ func RegisterRankingServiceHTTPServer(s *http.Server, srv RankingServiceHTTPServ
 	r.Handle("POST", "/v1/seasons/{season_id}/qualifications", _RankingService_CreateQualification0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/qualifications/{id}", _RankingService_CancelQualification0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/seasons/{season_id}/institution-ranking", _RankingService_ListInstitutionPoints0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/seasons/{id}/score-rules", _RankingService_GetSeasonScoreRules0_HTTP_Handler(srv))
+	r.Handle("PUT", "/v1/seasons/{id}/score-rules", _RankingService_UpdateSeasonScoreRules0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/seasons/{id}/prize-rules", _RankingService_GetSeasonPrizeRules0_HTTP_Handler(srv))
+	r.Handle("PUT", "/v1/seasons/{id}/prize-rules", _RankingService_UpdateSeasonPrizeRules0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/prizes", _RankingService_ListPrizes0_HTTP_Handler(srv))
 	r.Handle("PUT", "/v1/prizes/{id}", _RankingService_UpdatePrize0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/prizes/{id}/grant", _RankingService_GrantPrize0_HTTP_Handler(srv))
@@ -339,6 +351,94 @@ func _RankingService_ListInstitutionPoints0_HTTP_Handler(srv RankingServiceHTTPS
 	}
 }
 
+func _RankingService_GetSeasonScoreRules0_HTTP_Handler(srv RankingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GetSeasonScoreRulesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationRankingServiceGetSeasonScoreRules)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetSeasonScoreRules(ctx, req.(*v1.GetSeasonScoreRulesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SeasonScoreRules)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _RankingService_UpdateSeasonScoreRules0_HTTP_Handler(srv RankingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.UpdateSeasonScoreRulesRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationRankingServiceUpdateSeasonScoreRules)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateSeasonScoreRules(ctx, req.(*v1.UpdateSeasonScoreRulesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SeasonScoreRules)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _RankingService_GetSeasonPrizeRules0_HTTP_Handler(srv RankingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GetSeasonPrizeRulesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationRankingServiceGetSeasonPrizeRules)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetSeasonPrizeRules(ctx, req.(*v1.GetSeasonPrizeRulesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SeasonPrizeRules)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _RankingService_UpdateSeasonPrizeRules0_HTTP_Handler(srv RankingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.UpdateSeasonPrizeRulesRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationRankingServiceUpdateSeasonPrizeRules)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateSeasonPrizeRules(ctx, req.(*v1.UpdateSeasonPrizeRulesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SeasonPrizeRules)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _RankingService_ListPrizes0_HTTP_Handler(srv RankingServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.ListPrizesRequest
@@ -467,6 +567,8 @@ type RankingServiceHTTPClient interface {
 	CorrectResult(ctx context.Context, req *v1.CorrectResultRequest, opts ...http.CallOption) (rsp *v1.Result, err error)
 	CreateBoard(ctx context.Context, req *v1.CreateBoardRequest, opts ...http.CallOption) (rsp *v1.Board, err error)
 	CreateQualification(ctx context.Context, req *v1.CreateQualificationRequest, opts ...http.CallOption) (rsp *v1.FinalQualification, err error)
+	GetSeasonPrizeRules(ctx context.Context, req *v1.GetSeasonPrizeRulesRequest, opts ...http.CallOption) (rsp *v1.SeasonPrizeRules, err error)
+	GetSeasonScoreRules(ctx context.Context, req *v1.GetSeasonScoreRulesRequest, opts ...http.CallOption) (rsp *v1.SeasonScoreRules, err error)
 	GrantPrize(ctx context.Context, req *v1.GrantPrizeRequest, opts ...http.CallOption) (rsp *v1.Prize, err error)
 	ListBoardPoints(ctx context.Context, req *v1.ListBoardPointsRequest, opts ...http.CallOption) (rsp *v1.PlayerPointSet, err error)
 	ListBoards(ctx context.Context, req *v1.ListBoardsRequest, opts ...http.CallOption) (rsp *v1.BoardSet, err error)
@@ -482,6 +584,8 @@ type RankingServiceHTTPClient interface {
 	PublishEventScores(ctx context.Context, req *v1.PublishEventScoresRequest, opts ...http.CallOption) (rsp *v1.PublishEventScoresResponse, err error)
 	UpdatePointVisibility(ctx context.Context, req *v1.UpdatePointVisibilityRequest, opts ...http.CallOption) (rsp *v1.PlayerPoint, err error)
 	UpdatePrize(ctx context.Context, req *v1.UpdatePrizeRequest, opts ...http.CallOption) (rsp *v1.Prize, err error)
+	UpdateSeasonPrizeRules(ctx context.Context, req *v1.UpdateSeasonPrizeRulesRequest, opts ...http.CallOption) (rsp *v1.SeasonPrizeRules, err error)
+	UpdateSeasonScoreRules(ctx context.Context, req *v1.UpdateSeasonScoreRulesRequest, opts ...http.CallOption) (rsp *v1.SeasonScoreRules, err error)
 }
 
 type RankingServiceHTTPClientImpl struct {
@@ -553,6 +657,38 @@ func (c *RankingServiceHTTPClientImpl) CreateQualification(ctx context.Context, 
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *RankingServiceHTTPClientImpl) GetSeasonPrizeRules(ctx context.Context, in *v1.GetSeasonPrizeRulesRequest, opts ...http.CallOption) (*v1.SeasonPrizeRules, error) {
+	var out v1.SeasonPrizeRules
+	pattern := "/v1/seasons/{id}/prize-rules"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationRankingServiceGetSeasonPrizeRules),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *RankingServiceHTTPClientImpl) GetSeasonScoreRules(ctx context.Context, in *v1.GetSeasonScoreRulesRequest, opts ...http.CallOption) (*v1.SeasonScoreRules, error) {
+	var out v1.SeasonScoreRules
+	pattern := "/v1/seasons/{id}/score-rules"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationRankingServiceGetSeasonScoreRules),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -780,6 +916,40 @@ func (c *RankingServiceHTTPClientImpl) UpdatePrize(ctx context.Context, in *v1.U
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationRankingServiceUpdatePrize),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *RankingServiceHTTPClientImpl) UpdateSeasonPrizeRules(ctx context.Context, in *v1.UpdateSeasonPrizeRulesRequest, opts ...http.CallOption) (*v1.SeasonPrizeRules, error) {
+	var out v1.SeasonPrizeRules
+	pattern := "/v1/seasons/{id}/prize-rules"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationRankingServiceUpdateSeasonPrizeRules),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *RankingServiceHTTPClientImpl) UpdateSeasonScoreRules(ctx context.Context, in *v1.UpdateSeasonScoreRulesRequest, opts ...http.CallOption) (*v1.SeasonScoreRules, error) {
+	var out v1.SeasonScoreRules
+	pattern := "/v1/seasons/{id}/score-rules"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationRankingServiceUpdateSeasonScoreRules),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)

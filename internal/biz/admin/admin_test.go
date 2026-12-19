@@ -124,7 +124,7 @@ func seedAdmin(t *testing.T, repo *fakeAdminRepo, username, password, role, stat
 func TestLoginByUsername_Success(t *testing.T) {
 	repo := newFakeAdminRepo()
 	seedAdmin(t, repo, "admin", "admin", RoleSuperAdmin, StatusActive)
-	uc := NewAdminUsecase(repo)
+	uc := NewAdminUsecase(repo, nil)
 
 	got, err := uc.LoginByUsername(context.Background(), " admin ", "admin")
 	if err != nil {
@@ -141,7 +141,7 @@ func TestLoginByUsername_Success(t *testing.T) {
 func TestLoginByUsername_WrongPassword(t *testing.T) {
 	repo := newFakeAdminRepo()
 	seedAdmin(t, repo, "admin", "admin", RoleAdmin, StatusActive)
-	uc := NewAdminUsecase(repo)
+	uc := NewAdminUsecase(repo, nil)
 
 	_, err := uc.LoginByUsername(context.Background(), "admin", "wrong")
 	if err == nil || errors.Code(err) != 401 {
@@ -151,7 +151,7 @@ func TestLoginByUsername_WrongPassword(t *testing.T) {
 
 func TestLoginByUsername_UserNotFound(t *testing.T) {
 	repo := newFakeAdminRepo()
-	uc := NewAdminUsecase(repo)
+	uc := NewAdminUsecase(repo, nil)
 
 	_, err := uc.LoginByUsername(context.Background(), "ghost", "admin")
 	if err == nil || errors.Code(err) != 401 {
@@ -165,7 +165,7 @@ func TestLoginByUsername_UserNotFound(t *testing.T) {
 func TestLoginByUsername_Disabled(t *testing.T) {
 	repo := newFakeAdminRepo()
 	seedAdmin(t, repo, "admin", "admin", RoleAdmin, StatusDisabled)
-	uc := NewAdminUsecase(repo)
+	uc := NewAdminUsecase(repo, nil)
 
 	_, err := uc.LoginByUsername(context.Background(), "admin", "admin")
 	if errors.Reason(err) != errors.Reason(ErrAdminDisabled) {
@@ -175,7 +175,7 @@ func TestLoginByUsername_Disabled(t *testing.T) {
 
 func TestCreateAdmin_ValidationAndHash(t *testing.T) {
 	repo := newFakeAdminRepo()
-	uc := NewAdminUsecase(repo)
+	uc := NewAdminUsecase(repo, nil)
 	ctx := context.Background()
 
 	invalid := []*Admin{
@@ -215,7 +215,7 @@ func TestCreateAdmin_ValidationAndHash(t *testing.T) {
 func TestUpdateAndDeleteAdmin(t *testing.T) {
 	repo := newFakeAdminRepo()
 	a := seedAdmin(t, repo, "admin2", "secret123", RoleAdmin, StatusActive)
-	uc := NewAdminUsecase(repo)
+	uc := NewAdminUsecase(repo, nil)
 	ctx := context.Background()
 
 	// 空密码不修改，其他字段更新

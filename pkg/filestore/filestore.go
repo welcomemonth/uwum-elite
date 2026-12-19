@@ -9,6 +9,20 @@ import (
 	"strings"
 )
 
+// 上传根目录环境变量与默认值。
+const (
+	UploadDirEnv     = "UWUM_UPLOAD_DIR"
+	DefaultUploadDir = "uploads"
+)
+
+// UploadDir 返回上传根目录，优先读取环境变量 UWUM_UPLOAD_DIR。
+func UploadDir() string {
+	if v := strings.TrimSpace(os.Getenv(UploadDirEnv)); v != "" {
+		return v
+	}
+	return DefaultUploadDir
+}
+
 // SafeJoin 将相对路径安全拼接到根目录，拒绝绝对路径与路径穿越。
 func SafeJoin(root, rel string) (string, error) {
 	clean := filepath.Clean(filepath.FromSlash(rel))

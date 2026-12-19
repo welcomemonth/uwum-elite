@@ -18,7 +18,77 @@ export type ErrorReason =
   // 机构状态值非法或状态流转不允许
   | "INVALID_INSTITUTION_STATUS"
   // 机构未处于 active 状态，不能参与归属或提现
-  | "INSTITUTION_NOT_ACTIVE";
+  | "INSTITUTION_NOT_ACTIVE"
+  // 赛事专属返点比例不存在
+  | "INSTITUTION_RATE_NOT_FOUND"
+  // 赛事专属返点比例参数校验失败（比例范围、参数等）
+  | "INVALID_INSTITUTION_RATE_PARAMETER"
+  // 归属记录不存在
+  | "ATTRIBUTION_NOT_FOUND"
+  // 归属 ID 不是合法 UUID
+  | "INVALID_ATTRIBUTION_ID"
+  // 归属字段校验失败
+  | "INVALID_ATTRIBUTION_PARAMETER"
+  // 该选手在赛事中已有 active 归属
+  | "ATTRIBUTION_ALREADY_ACTIVE"
+  // 归属已撤销，不能重复撤销
+  | "ATTRIBUTION_ALREADY_REVOKED"
+  // 赛事状态不允许进行归属操作
+  | "ATTRIBUTION_EVENT_NOT_AVAILABLE"
+  // 选手档案已合并，不能建立归属
+  | "ATTRIBUTION_PLAYER_MERGED"
+  // 目标机构与当前归属机构相同
+  | "ATTRIBUTION_SAME_INSTITUTION"
+  // 机构账号不存在
+  | "INSTITUTION_ACCOUNT_NOT_FOUND"
+  // 机构账号 ID 不是合法 UUID
+  | "INVALID_INSTITUTION_ACCOUNT_ID"
+  // 机构账号字段校验失败（手机号、密码、显示名称等）
+  | "INVALID_INSTITUTION_ACCOUNT_PARAMETER"
+  // 机构登录手机号已被占用
+  | "INSTITUTION_ACCOUNT_PHONE_EXISTS"
+  // 机构账号已停用
+  | "INSTITUTION_ACCOUNT_DISABLED"
+  // 机构登录失败（不区分手机号不存在与密码错误）
+  | "INVALID_INSTITUTION_CREDENTIALS"
+  // 所属机构已停用，禁止登录
+  | "INSTITUTION_DISABLED"
+  // 机构收款账户不存在
+  | "INSTITUTION_PAYOUT_ACCOUNT_NOT_FOUND"
+  // 机构收款账户 ID 不是合法 UUID
+  | "INVALID_INSTITUTION_PAYOUT_ACCOUNT_ID"
+  // 机构收款账户字段校验失败（渠道、必填收款字段等）
+  | "INVALID_INSTITUTION_PAYOUT_ACCOUNT_PARAMETER"
+  // 机构收款账户已停用
+  | "INSTITUTION_PAYOUT_ACCOUNT_DISABLED"
+  // 默认收款账户部分唯一约束冲突
+  | "INSTITUTION_PAYOUT_ACCOUNT_DEFAULT_CONFLICT"
+  // 机构认领申请不存在
+  | "INSTITUTION_CLAIM_NOT_FOUND"
+  // 机构认领申请 ID 不是合法 UUID
+  | "INVALID_INSTITUTION_CLAIM_ID"
+  // 机构认领申请字段校验失败（姓名、证件号、状态筛选、驳回原因等）
+  | "INVALID_INSTITUTION_CLAIM_PARAMETER"
+  // 该机构已为该选手在赛事中提交待审核申请
+  | "INSTITUTION_CLAIM_ALREADY_PENDING"
+  // 仅待审核（pending）的认领申请可执行该操作
+  | "INSTITUTION_CLAIM_NOT_PENDING"
+  // 证件号对应的选手尚未建档
+  | "INSTITUTION_CLAIM_PLAYER_NOT_REGISTERED"
+  // 提交的选手姓名与证件号对应档案不一致
+  | "INSTITUTION_CLAIM_PLAYER_NAME_MISMATCH"
+  // 选手档案已合并，不能申请认领
+  | "INSTITUTION_CLAIM_PLAYER_MERGED"
+  // 该选手在赛事中已有其他机构归属，需先撤销后再审批
+  | "INSTITUTION_CLAIM_ATTRIBUTION_CONFLICT"
+  // 赛事状态不允许申请认领（如已下架）
+  | "INSTITUTION_CLAIM_EVENT_NOT_AVAILABLE"
+  // 返点佣金记录不存在
+  | "INSTITUTION_COMMISSION_NOT_FOUND"
+  // 返点佣金 ID 不是合法 UUID
+  | "INVALID_INSTITUTION_COMMISSION_ID"
+  // 返点佣金参数校验失败
+  | "INVALID_INSTITUTION_COMMISSION_PARAMETER";
 // Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
 export type Institution = {
   id: string | undefined;
@@ -130,6 +200,468 @@ type RequestHandler = (request: RequestType, meta: { service: string, method: st
 export function createInstitutionServiceClient(
   handler: RequestHandler
 ): InstitutionService {
+  return {
+  };
+}
+// InstitutionAccount 是机构登录账号（对应数据库文档 3.11 节 institution_accounts 表）。
+export type InstitutionAccount = {
+  id: string | undefined;
+  // institution_id 所属机构 ID（不可变更）
+  institutionId: string | undefined;
+  // login_phone 仅创建/更新时明文传入；响应不返回明文，见 login_phone_masked
+  loginPhone: string | undefined;
+  // login_phone_masked 脱敏后的登录手机号
+  loginPhoneMasked: string | undefined;
+  // password 仅创建时明文传入；响应不返回
+  password: string | undefined;
+  displayName: string | undefined;
+  // status 取值：active / disabled
+  status: string | undefined;
+  lastLoginAt: wellKnownTimestamp | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionAccountSet = {
+  accounts: InstitutionAccount[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type ListInstitutionAccountsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、login_phone、display_name、status、last_login_at、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：login_phone、display_name、status、last_login_at、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type GetInstitutionAccountRequest = {
+  id: string | undefined;
+};
+
+export type CreateInstitutionAccountRequest = {
+  account: InstitutionAccount | undefined;
+};
+
+export type UpdateInstitutionAccountRequest = {
+  id: string | undefined;
+  account: InstitutionAccount | undefined;
+  updateMask: wellKnownFieldMask | undefined;
+};
+
+export type DisableInstitutionAccountRequest = {
+  id: string | undefined;
+};
+
+export type EnableInstitutionAccountRequest = {
+  id: string | undefined;
+};
+
+export type ResetInstitutionAccountPasswordRequest = {
+  id: string | undefined;
+  // password 新明文密码，仅用于写入，不落库
+  password: string | undefined;
+};
+
+// InstitutionLoginRequest 是机构端独立登录请求（手机号 + 密码）。
+export type InstitutionLoginRequest = {
+  loginPhone: string | undefined;
+  password: string | undefined;
+};
+
+// InstitutionLoginResponse 是机构端登录响应，token 仅通过 Authorization: Bearer 传递。
+export type InstitutionLoginResponse = {
+  token: string | undefined;
+  expiresIn: number | undefined;
+  account: InstitutionAccount | undefined;
+  institution: Institution | undefined;
+};
+
+// InstitutionCurrentResponse 是机构端当前登录身份。
+export type InstitutionCurrentResponse = {
+  account: InstitutionAccount | undefined;
+  institution: Institution | undefined;
+};
+
+// 机构端独立登录/登出/当前身份契约（HTTP 绑定见 admin/v1/i_institution_account.proto）。
+export interface InstitutionAccountService {
+}
+
+export function createInstitutionAccountServiceClient(
+  handler: RequestHandler
+): InstitutionAccountService {
+  return {
+  };
+}
+// An empty JSON object
+type wellKnownEmpty = Record<never, never>;
+
+// EventStudentInstitution 是赛事×选手的机构归属（唯一事实来源）。
+export type EventStudentInstitution = {
+  id: string | undefined;
+  eventId: string | undefined;
+  playerId: string | undefined;
+  institutionId: string | undefined;
+  // source 取值：self_selected / institution_referral / claim_approved / admin
+  source: string | undefined;
+  // claim_id 审批来源（source=claim_approved 时），可空
+  claimId: string | undefined;
+  // status 取值：active / revoked
+  status: string | undefined;
+  // created_by_user_id 家长自助选择时记录，可空
+  createdByUserId: string | undefined;
+  // created_by_admin_id 后台指定时记录，可空
+  createdByAdminId: string | undefined;
+  revokedAt: wellKnownTimestamp | undefined;
+  revokeReason: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type EventStudentInstitutionSet = {
+  attributions: EventStudentInstitution[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type ListEventStudentInstitutionsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：event_id、player_id、institution_id、source、claim_id、status、
+  // created_by_user_id、created_by_admin_id、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：created_at、updated_at、event_id、player_id、institution_id、status
+  orderBy: string | undefined;
+};
+
+export type GetEventStudentInstitutionRequest = {
+  id: string | undefined;
+};
+
+export type GetActiveEventStudentInstitutionRequest = {
+  eventId: string | undefined;
+  playerId: string | undefined;
+};
+
+export type AssignEventStudentInstitutionRequest = {
+  eventId: string | undefined;
+  playerId: string | undefined;
+  institutionId: string | undefined;
+};
+
+export type RevokeEventStudentInstitutionRequest = {
+  id: string | undefined;
+  reason: string | undefined;
+};
+
+// ChangeEventStudentInstitutionRequest 以事件+选手+新机构原子换机构：
+// 事务内撤销旧 active 归属并新建新归属。
+export type ChangeEventStudentInstitutionRequest = {
+  eventId: string | undefined;
+  playerId: string | undefined;
+  institutionId: string | undefined;
+  reason: string | undefined;
+};
+
+// InstitutionAttributionService 是赛事×选手机构归属契约，不带 HTTP 注解。
+export interface InstitutionAttributionService {
+}
+
+export function createInstitutionAttributionServiceClient(
+  handler: RequestHandler
+): InstitutionAttributionService {
+  return {
+  };
+}
+// InstitutionStudentClaim 是机构申请学生（后台审核）记录。
+// 对应数据库文档 3.11 节 institution_student_claims 表。
+export type InstitutionStudentClaim = {
+  id: string | undefined;
+  institutionId: string | undefined;
+  eventId: string | undefined;
+  // player_id 按证件号哈希匹配到的已有选手档案 ID
+  playerId: string | undefined;
+  // name_snapshot 提交时的选手姓名快照
+  nameSnapshot: string | undefined;
+  // status 取值：pending / approved / rejected / canceled
+  status: string | undefined;
+  // applied_by_account_id 提交申请的机构操作员账号 ID
+  appliedByAccountId: string | undefined;
+  // reviewed_by_admin_id 审核管理员 ID，未审核为空
+  reviewedByAdminId: string | undefined;
+  reviewedAt: wellKnownTimestamp | undefined;
+  rejectReason: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionStudentClaimSet = {
+  claims: InstitutionStudentClaim[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// ApplyInstitutionStudentClaimRequest 是机构端提交认领申请请求。
+// 机构 ID 与操作账号取自机构 Bearer token；证件号仅用于匹配，不落库。
+export type ApplyInstitutionStudentClaimRequest = {
+  eventId: string | undefined;
+  // player_name 选手姓名，去除首尾空白后与已有档案姓名完全一致
+  playerName: string | undefined;
+  // id_card 证件号明文，仅在内存归一化后计算 HMAC 检索
+  idCard: string | undefined;
+  // id_type 证件类型：id_card（默认）/ passport / hk_macau / other
+  idType: string | undefined;
+};
+
+export type CancelInstitutionStudentClaimRequest = {
+  id: string | undefined;
+};
+
+export type GetInstitutionStudentClaimRequest = {
+  id: string | undefined;
+};
+
+// ListInstitutionClaimsRequest 是机构端认领申请列表请求（固定限本机构）。
+export type ListInstitutionClaimsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // status 可选按状态过滤：pending / approved / rejected / canceled
+  status: string | undefined;
+  // event_id 可选按赛事过滤
+  eventId: string | undefined;
+};
+
+// ListInstitutionStudentClaimsRequest 是后台认领申请列表请求（AIP 过滤/排序/分页）。
+export type ListInstitutionStudentClaimsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、event_id、player_id、name_snapshot、status、
+  // applied_by_account_id、reviewed_by_admin_id、reviewed_at、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：created_at、updated_at、reviewed_at
+  orderBy: string | undefined;
+};
+
+export type ApproveInstitutionStudentClaimRequest = {
+  id: string | undefined;
+};
+
+export type RejectInstitutionStudentClaimRequest = {
+  id: string | undefined;
+  // reject_reason 驳回原因（必填）
+  rejectReason: string | undefined;
+};
+
+// InstitutionClaimService 是机构申请学生与审核领域契约，不带 HTTP 注解。
+export interface InstitutionClaimService {
+}
+
+export function createInstitutionClaimServiceClient(
+  handler: RequestHandler
+): InstitutionClaimService {
+  return {
+  };
+}
+// InstitutionCommission 是机构返点佣金明细（一条订单明细最多一笔佣金）。
+export type InstitutionCommission = {
+  id: string | undefined;
+  institutionId: string | undefined;
+  attributionId: string | undefined;
+  eventId: string | undefined;
+  registrationId: string | undefined;
+  orderId: string | undefined;
+  orderItemId: string | undefined;
+  playerNameSnapshot: string | undefined;
+  // base_amount 计佣基数（分）
+  baseAmount: number | undefined;
+  // commission_rate 万分比快照
+  commissionRate: number | undefined;
+  // commission_amount 应计佣金（分）
+  commissionAmount: number | undefined;
+  // reversed_amount 已冲正金额（分）
+  reversedAmount: number | undefined;
+  // status 取值：pending / settled / canceled / partially_reversed / reversed
+  status: string | undefined;
+  settledAt: wellKnownTimestamp | undefined;
+  canceledAt: wellKnownTimestamp | undefined;
+  cancelReason: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionCommissionSet = {
+  commissions: InstitutionCommission[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type GetInstitutionCommissionRequest = {
+  id: string | undefined;
+};
+
+export type ListInstitutionCommissionsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、attribution_id、event_id、order_id、order_item_id、status、created_at、updated_at
+  filter: string | undefined;
+  orderBy: string | undefined;
+  // 便捷筛选参数（与 filter 取交集）
+  institutionId: string | undefined;
+  eventId: string | undefined;
+  status: string | undefined;
+  orderId: string | undefined;
+};
+
+// InstitutionCommissionService 是机构返点佣金查询领域契约，不带 HTTP 注解。
+export interface InstitutionCommissionService {
+}
+
+export function createInstitutionCommissionServiceClient(
+  handler: RequestHandler
+): InstitutionCommissionService {
+  return {
+  };
+}
+// InstitutionPayoutAccount 是机构收款账户（对应数据库文档 3.11 节 institution_payout_accounts 表）。
+// 收款敏感字段仅创建/更新请求明文传入；响应不返回明文，只返回 *_masked 脱敏字段。
+export type InstitutionPayoutAccount = {
+  id: string | undefined;
+  institutionId: string | undefined;
+  // channel 收款渠道：wx_transfer（微信商家转账）/ bank_transfer（对公）
+  channel: string | undefined;
+  // wx_app_id 微信转账所用 AppID
+  wxAppId: string | undefined;
+  // wx_openid 仅创建/更新时明文传入；响应不返回明文，见 wx_openid_masked
+  wxOpenid: string | undefined;
+  // wx_openid_masked 脱敏后的 openid（保留前 4 位与后 4 位）
+  wxOpenidMasked: string | undefined;
+  // payee_name 收款人实名姓名，仅创建/更新时明文传入；响应见 payee_name_masked
+  payeeName: string | undefined;
+  // payee_name_masked 脱敏后的收款人姓名（保留首字）
+  payeeNameMasked: string | undefined;
+  // bank_name 开户行
+  bankName: string | undefined;
+  // bank_account 仅创建/更新时明文传入；响应见 bank_account_masked
+  bankAccount: string | undefined;
+  // bank_account_masked 脱敏后的银行账号（仅保留后 4 位）
+  bankAccountMasked: string | undefined;
+  // bank_holder 仅创建/更新时明文传入；响应见 bank_holder_masked
+  bankHolder: string | undefined;
+  // bank_holder_masked 脱敏后的对公户名（保留首字）
+  bankHolderMasked: string | undefined;
+  // verified 后台是否已核验（机构端不可写）
+  verified: boolean | undefined;
+  // is_default 是否默认收款账户（同一机构最多一条 active 默认）
+  isDefault: boolean | undefined;
+  // status 取值：active / disabled
+  status: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionPayoutAccountSet = {
+  accounts: InstitutionPayoutAccount[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+export type ListInstitutionPayoutAccountsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：institution_id、channel、status、verified、is_default、wx_app_id、bank_name、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：channel、status、verified、is_default、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type GetInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+};
+
+export type CreateInstitutionPayoutAccountRequest = {
+  account: InstitutionPayoutAccount | undefined;
+};
+
+export type UpdateInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+  account: InstitutionPayoutAccount | undefined;
+  updateMask: wellKnownFieldMask | undefined;
+};
+
+export type DisableInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+};
+
+export type SetDefaultInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+};
+
+export type VerifyInstitutionPayoutAccountRequest = {
+  id: string | undefined;
+  // verified 目标核验状态
+  verified: boolean | undefined;
+};
+
+// InstitutionPayoutAccountService 是机构收款账户领域契约，不带 HTTP 注解。
+// 机构端自助维护与后台查询/核验的 HTTP 绑定见 admin/v1/i_institution_payout_account.proto。
+export interface InstitutionPayoutAccountService {
+}
+
+export function createInstitutionPayoutAccountServiceClient(
+  handler: RequestHandler
+): InstitutionPayoutAccountService {
+  return {
+  };
+}
+// InstitutionEventRate 是赛事专属返点比例（可选覆盖机构默认返点比例）。
+// 比例优先级：institution_event_rates > institutions.commission_rate。
+export type InstitutionEventRate = {
+  id: string | undefined;
+  // event_id 赛事 UUID
+  eventId: string | undefined;
+  // institution_id 机构 UUID
+  institutionId: string | undefined;
+  // commission_rate 赛事专属返点比例（万分比，0-10000）
+  commissionRate: number | undefined;
+  // created_by_admin_id 最近一次设置该比例的管理员 UUID，可空
+  createdByAdminId: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionEventRateSet = {
+  rates: InstitutionEventRate[] | undefined;
+};
+
+export type GetInstitutionEventRateRequest = {
+  eventId: string | undefined;
+  institutionId: string | undefined;
+};
+
+export type ListInstitutionEventRatesByEventRequest = {
+  eventId: string | undefined;
+};
+
+export type ListInstitutionEventRatesByInstitutionRequest = {
+  institutionId: string | undefined;
+};
+
+export type SetInstitutionEventRateRequest = {
+  eventId: string | undefined;
+  institutionId: string | undefined;
+  // commission_rate 万分比，0-10000
+  commissionRate: number | undefined;
+};
+
+export type DeleteInstitutionEventRateRequest = {
+  eventId: string | undefined;
+  institutionId: string | undefined;
+};
+
+// InstitutionRateService 是赛事专属返点比例领域契约，不带 HTTP 注解。
+export interface InstitutionRateService {
+}
+
+export function createInstitutionRateServiceClient(
+  handler: RequestHandler
+): InstitutionRateService {
   return {
   };
 }

@@ -583,6 +583,7 @@ type rankingEnv struct {
 	seasons   *fakeSeasonRepo
 	events    *fakeEventRepo
 	players   *fakePlayerRepo
+	settings  *fakeSeasonSettingRepo
 	seasonID  uuid.UUID
 	eventID   uuid.UUID
 	boardID   uuid.UUID
@@ -620,9 +621,10 @@ func newRankingEnv(t *testing.T) *rankingEnv {
 		ScoreRules: scoreRules, PrizeRules: prizeRules,
 	}}
 	repo.currentSeason = &SeasonInfo{ID: seasonID, Name: "2027 赛季"}
-	uc := NewRankingUsecase(repo, seasons, events, players)
+	settings := newFakeSeasonSettingRepo()
+	uc := NewRankingUsecase(repo, seasons, events, players, settings, nil)
 	return &rankingEnv{
-		uc: uc, repo: repo, seasons: seasons, events: events, players: players,
+		uc: uc, repo: repo, seasons: seasons, events: events, players: players, settings: settings,
 		seasonID: seasonID, eventID: eventID, boardID: boardID,
 		playerIDs: [3]uuid.UUID{p1, p2, p3},
 	}

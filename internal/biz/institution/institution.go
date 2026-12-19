@@ -176,6 +176,11 @@ func (uc *InstitutionUsecase) ListInstitutions(ctx context.Context, opts ...biz.
 	return uc.repo.ListInstitutions(ctx, opts...)
 }
 
+// EnsureInstitutionActive 校验机构处于 active 状态，用于机构业务接口前的状态拦截。
+func (uc *InstitutionUsecase) EnsureInstitutionActive(ctx context.Context, id uuid.UUID) (*Institution, error) {
+	return ensureInstitutionActive(ctx, uc.repo, id)
+}
+
 // ValidStatus 判断状态值是否属于合法枚举。
 func ValidStatus(status string) bool {
 	switch status {

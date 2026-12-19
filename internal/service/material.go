@@ -148,7 +148,7 @@ func NewMaterialService(uc *materialbiz.MaterialUsecase) *MaterialService {
 
 // GetRegistrationMaterials 查询报名资料快照与完成度。
 func (s *MaterialService) GetRegistrationMaterials(ctx context.Context, req *materialv1.GetRegistrationMaterialsRequest) (*materialv1.MaterialSnapshot, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRegistrationID(req.RegistrationId)
@@ -164,7 +164,7 @@ func (s *MaterialService) GetRegistrationMaterials(ctx context.Context, req *mat
 
 // UpdateRegistrationMaterials 局部更新报名文本资料。
 func (s *MaterialService) UpdateRegistrationMaterials(ctx context.Context, req *materialv1.UpdateRegistrationMaterialsRequest) (*materialv1.MaterialSnapshot, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRegistrationID(req.RegistrationId)
@@ -187,7 +187,7 @@ func (s *MaterialService) UpdateRegistrationMaterials(ctx context.Context, req *
 
 // ListMissingMaterials 查询未传齐资料名单。
 func (s *MaterialService) ListMissingMaterials(ctx context.Context, req *materialv1.ListMissingMaterialsRequest) (*materialv1.MissingMaterialItemSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	pageToken, err := pagination.ParsePageToken(req)
@@ -234,7 +234,7 @@ func (s *MaterialService) ListMissingMaterials(ctx context.Context, req *materia
 
 // ContactRegistrationMaterial 追加一条资料催收联系记录。
 func (s *MaterialService) ContactRegistrationMaterial(ctx context.Context, req *materialv1.ContactRegistrationMaterialRequest) (*materialv1.ContactRegistrationMaterialResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRegistrationID(req.RegistrationId)
@@ -255,7 +255,7 @@ func (s *MaterialService) ContactRegistrationMaterial(ctx context.Context, req *
 
 // ListMaterialContacts 查询报名催收历史。
 func (s *MaterialService) ListMaterialContacts(ctx context.Context, req *materialv1.ListMaterialContactsRequest) (*materialv1.MaterialContactSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRegistrationID(req.RegistrationId)
@@ -278,7 +278,7 @@ func (s *MaterialService) ListMaterialContacts(ctx context.Context, req *materia
 // UploadMaterialHTTP 处理 multipart/form-data 的证件照/音频上传请求。
 // 路由由 server 层按 PUT/POST /v1/registrations/{registration_id}/materials/{kind} 注册。
 func (s *MaterialService) UploadMaterialHTTP(ctx httpk.Context) error {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return err
 	}
 	vars := ctx.Vars()
@@ -347,8 +347,9 @@ func readMultipartFile(ctx httpk.Context, field string, maxSize int64) ([]byte, 
 	return data, header.Filename, nil
 }
 
-// NewMaterialStaticHandler 返回上传文件的静态访问处理器（允许 materials/、avatars/、audio-review/）。
+// NewMaterialStaticHandler 返回上传文件的静态访问处理器
+// （允许 materials/、avatars/、audio-review/、content/）。
 // 不提供目录列表，未命中文件返回 404。
 func NewMaterialStaticHandler() http.Handler {
-	return filestore.StaticHandler(materialbiz.UploadDir(), "materials/", "avatars/", "audio-review/")
+	return filestore.StaticHandler(materialbiz.UploadDir(), "materials/", "avatars/", "audio-review/", "content/")
 }

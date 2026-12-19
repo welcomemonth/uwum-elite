@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package institution.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// InstitutionPayoutAccount 是机构收款账户（对应数据库文档 3.11 节 institution_payout_accounts 表）。
+// 收款敏感字段仅创建/更新请求明文传入；响应不返回明文，只返回 *_masked 脱敏字段。
+message InstitutionPayoutAccount {
+  string id = 1;
+  string institution_id = 2;
+  // channel 收款渠道：wx_transfer（微信商家转账）/ bank_transfer（对公）
+  string channel = 3;
+  // wx_app_id 微信转账所用 AppID
+  string wx_app_id = 4;
+  // wx_openid 仅创建/更新时明文传入；响应不返回明文，见 wx_openid_masked
+  string wx_openid = 5;
+  // wx_openid_masked 脱敏后的 openid（保留前 4 位与后 4 位）
+  string wx_openid_masked = 6;
+  // payee_name 收款人实名姓名，仅创建/更新时明文传入；响应见 payee_name_masked
+  string payee_name = 7;
+  // payee_name_masked 脱敏后的收款人姓名（保留首字）
+  string payee_name_masked = 8;
+  // bank_name 开户行
+  string bank_name = 9;
+  // bank_account 仅创建/更新时明文传入；响应见 bank_account_masked
+  string bank_account = 10;
+  // bank_account_masked 脱敏后的银行账号（仅保留后 4 位）
+  string bank_account_masked = 11;
+  // bank_holder 仅创建/更新时明文传入；响应见 bank_holder_masked
+  string bank_holder = 12;
+  // bank_holder_masked 脱敏后的对公户名（保留首字）
+  string bank_holder_masked = 13;
+  // verified 后台是否已核验（机构端不可写）
+  bool verified = 14;
+  // is_default 是否默认收款账户（同一机构最多一条 active 默认）
+  bool is_default = 15;
+  // status 取值：active / disabled
+  string status = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+}
+
+message InstitutionPayoutAccountSet {
+  repeated InstitutionPayoutAccount accounts = 1;
+  string next_page_token = 2;
+}
+
+message ListInstitutionPayoutAccountsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：institution_id、channel、status、verified、is_default、wx_app_id、bank_name、created_at、updated_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：channel、status、verified、is_default、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetInstitutionPayoutAccountRequest {
+  string id = 1;
+}
+
+message CreateInstitutionPayoutAccountRequest {
+  InstitutionPayoutAccount account = 1;
+}
+
+message UpdateInstitutionPayoutAccountRequest {
+  string id = 1;
+  InstitutionPayoutAccount account = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}
+
+message DisableInstitutionPayoutAccountRequest {
+  string id = 1;
+}
+
+message SetDefaultInstitutionPayoutAccountRequest {
+  string id = 1;
+}
+
+message VerifyInstitutionPayoutAccountRequest {
+  string id = 1;
+  // verified 目标核验状态
+  bool verified = 2;
+}
+
+// InstitutionPayoutAccountService 是机构收款账户领域契约，不带 HTTP 注解。
+// 机构端自助维护与后台查询/核验的 HTTP 绑定见 admin/v1/i_institution_payout_account.proto。
+service InstitutionPayoutAccountService {
+  rpc ListMyInstitutionPayoutAccounts(ListInstitutionPayoutAccountsRequest) returns (InstitutionPayoutAccountSet) {}
+  rpc GetMyInstitutionPayoutAccount(GetInstitutionPayoutAccountRequest) returns (InstitutionPayoutAccount) {}
+  rpc CreateMyInstitutionPayoutAccount(CreateInstitutionPayoutAccountRequest) returns (InstitutionPayoutAccount) {}
+  rpc UpdateMyInstitutionPayoutAccount(UpdateInstitutionPayoutAccountRequest) returns (InstitutionPayoutAccount) {}
+  rpc DisableMyInstitutionPayoutAccount(DisableInstitutionPayoutAccountRequest) returns (InstitutionPayoutAccount) {}
+  rpc SetDefaultMyInstitutionPayoutAccount(SetDefaultInstitutionPayoutAccountRequest) returns (InstitutionPayoutAccount) {}
+  rpc ListInstitutionPayoutAccounts(ListInstitutionPayoutAccountsRequest) returns (InstitutionPayoutAccountSet) {}
+  rpc GetInstitutionPayoutAccount(GetInstitutionPayoutAccountRequest) returns (InstitutionPayoutAccount) {}
+  rpc VerifyInstitutionPayoutAccount(VerifyInstitutionPayoutAccountRequest) returns (InstitutionPayoutAccount) {}
+}

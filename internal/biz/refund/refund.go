@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
@@ -82,13 +83,29 @@ type RefundTicketRepo interface {
 
 // RefundTicketUsecase 负责退款工单的业务规则与状态流转。
 type RefundTicketUsecase struct {
-	repo   RefundTicketRepo
-	orders orderbiz.OrderRepo
+	repo     RefundTicketRepo
+	orders   orderbiz.OrderRepo
+	recorder audit.Recorder
 }
 
 // NewRefundTicketUsecase 创建退款工单用例。
-func NewRefundTicketUsecase(repo RefundTicketRepo, orders orderbiz.OrderRepo) *RefundTicketUsecase {
-	return &RefundTicketUsecase{repo: repo, orders: orders}
+func NewRefundTicketUsecase(repo RefundTicketRepo, orders orderbiz.OrderRepo, recorder audit.Recorder) *RefundTicketUsecase {
+	return &RefundTicketUsecase{repo: repo, orders: orders, recorder: recorder}
+}
+
+// refundAuditView 提取退款工单审计摘要。
+func refundAuditView(t *RefundTicket) map[string]any {
+	return map[string]any{
+		"ticket_no": t.TicketNo, "order_id": t.OrderID.String(), "amount": t.Amount,
+		"status": string(t.Status), "reason": t.Reason,
+	}
+}
+
+func auditAdminID(adminID uuid.UUID) *uuid.UUID {
+	if adminID == uuid.Nil {
+		return nil
+	}
+	return &adminID
 }
 
 // ListRefundTickets 按给定的过滤、排序、分页条件查询工单列表。
@@ -159,6 +176,8 @@ func (uc *RefundTicketUsecase) CreateRefundTicket(ctx context.Context, t *Refund
 		t.TicketNo = no
 		created, err := uc.repo.CreateRefundTicket(ctx, t)
 		if err == nil {
+			audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRefundCreate, "refund", created.ID.String(),
+				audit.Change(nil, refundAuditView(created))))
 			return created, nil
 		}
 		if errors.Is(err, ErrRefundTicketNoConflict) {
@@ -201,7 +220,23 @@ func (uc *RefundTicketUsecase) ApproveRefund(ctx context.Context, id uuid.UUID, 
 	if amount != current.Amount && adjustReason == "" {
 		return nil, invalidRefundParam("调整退款金额时必须填写调整原因")
 	}
-	return uc.repo.ApproveRefund(ctx, id, amount, adminID, time.Now().UTC())
+	updated, err := uc.repo.ApproveRefund(ctx, id, amount, adminID, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	after := map[string]any{"status": string(updated.Status), "amount": updated.Amount}
+	if adjustReason != "" {
+		after["adjust_reason"] = adjustReason
+	}
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: auditAdminID(adminID), Action: audit.ActionRefundApprove,
+		TargetType: "refund", TargetID: id.String(),
+		Detail: audit.Change(
+			map[string]any{"status": string(current.Status), "amount": current.Amount},
+			after,
+		),
+	})
+	return updated, nil
 }
 
 // RejectRefund 驳回退款：工单置 rejected。
@@ -222,7 +257,19 @@ func (uc *RefundTicketUsecase) RejectRefund(ctx context.Context, id uuid.UUID, r
 	if utf8.RuneCountInString(rejectReason) > maxRejectReasonLength {
 		return nil, invalidRefundParam("驳回原因不能超过 %d 个字符", maxRejectReasonLength)
 	}
-	return uc.repo.RejectRefund(ctx, id, rejectReason, adminID, time.Now().UTC())
+	updated, err := uc.repo.RejectRefund(ctx, id, rejectReason, adminID, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.Entry{
+		AdminID: auditAdminID(adminID), Action: audit.ActionRefundReject,
+		TargetType: "refund", TargetID: id.String(),
+		Detail: audit.Change(
+			map[string]any{"status": string(current.Status)},
+			map[string]any{"status": string(updated.Status), "reject_reason": rejectReason},
+		),
+	})
+	return updated, nil
 }
 
 // FailRefund 标记退款失败（微信退款接口失败，可再次同意重试）。
@@ -242,7 +289,17 @@ func (uc *RefundTicketUsecase) FailRefund(ctx context.Context, id uuid.UUID, fai
 	if reason != "" {
 		reasonPtr = &reason
 	}
-	return uc.repo.FailRefund(ctx, id, reasonPtr, time.Now().UTC())
+	updated, err := uc.repo.FailRefund(ctx, id, reasonPtr, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	after := map[string]any{"status": string(updated.Status)}
+	if reason != "" {
+		after["fail_reason"] = reason
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRefundFail, "refund", id.String(),
+		audit.Change(map[string]any{"status": string(current.Status)}, after)))
+	return updated, nil
 }
 
 // CompleteRefund 完成退款（模拟微信退款成功回调）。
@@ -258,7 +315,16 @@ func (uc *RefundTicketUsecase) CompleteRefund(ctx context.Context, id uuid.UUID,
 	if refundID == "" {
 		return nil, invalidRefundParam("refund_id 不能为空")
 	}
-	return uc.repo.CompleteRefund(ctx, id, refundID, time.Now().UTC())
+	updated, err := uc.repo.CompleteRefund(ctx, id, refundID, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionRefundComplete, "refund", id.String(),
+		audit.Change(
+			map[string]any{"status": string(current.Status)},
+			map[string]any{"status": string(updated.Status), "refund_id": refundID},
+		)))
+	return updated, nil
 }
 
 // generateTicketNo 生成 22 位工单号：TK + 14 位时间 + 6 位随机数字。

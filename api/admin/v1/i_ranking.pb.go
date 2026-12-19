@@ -26,7 +26,7 @@ var File_admin_v1_i_ranking_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_ranking_proto_rawDesc = "" +
 	"\n" +
-	"\x18admin/v1/i_ranking.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x18ranking/v1/ranking.proto2\xda\x10\n" +
+	"\x18admin/v1/i_ranking.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x18ranking/v1/ranking.proto2\xfc\x14\n" +
 	"\x0eRankingService\x12W\n" +
 	"\vCreateBoard\x12\x1e.ranking.v1.CreateBoardRequest\x1a\x11.ranking.v1.Board\"\x15\x82\xd3\xe4\x93\x02\x0f:\x01*\"\n" +
 	"/v1/boards\x12U\n" +
@@ -42,7 +42,11 @@ const file_admin_v1_i_ranking_proto_rawDesc = "" +
 	"\x12ListQualifications\x12%.ranking.v1.ListQualificationsRequest\x1a\x1c.ranking.v1.QualificationSet\".\x82\xd3\xe4\x93\x02(\x12&/v1/seasons/{season_id}/qualifications\x12\x90\x01\n" +
 	"\x13CreateQualification\x12&.ranking.v1.CreateQualificationRequest\x1a\x1e.ranking.v1.FinalQualification\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/seasons/{season_id}/qualifications\x12~\n" +
 	"\x13CancelQualification\x12&.ranking.v1.CancelQualificationRequest\x1a\x1e.ranking.v1.FinalQualification\"\x1f\x82\xd3\xe4\x93\x02\x19*\x17/v1/qualifications/{id}\x12\x97\x01\n" +
-	"\x15ListInstitutionPoints\x12(.ranking.v1.ListInstitutionPointsRequest\x1a\x1f.ranking.v1.InstitutionPointSet\"3\x82\xd3\xe4\x93\x02-\x12+/v1/seasons/{season_id}/institution-ranking\x12U\n" +
+	"\x15ListInstitutionPoints\x12(.ranking.v1.ListInstitutionPointsRequest\x1a\x1f.ranking.v1.InstitutionPointSet\"3\x82\xd3\xe4\x93\x02-\x12+/v1/seasons/{season_id}/institution-ranking\x12\x81\x01\n" +
+	"\x13GetSeasonScoreRules\x12&.ranking.v1.GetSeasonScoreRulesRequest\x1a\x1c.ranking.v1.SeasonScoreRules\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/seasons/{id}/score-rules\x12\x8a\x01\n" +
+	"\x16UpdateSeasonScoreRules\x12).ranking.v1.UpdateSeasonScoreRulesRequest\x1a\x1c.ranking.v1.SeasonScoreRules\"'\x82\xd3\xe4\x93\x02!:\x01*\x1a\x1c/v1/seasons/{id}/score-rules\x12\x81\x01\n" +
+	"\x13GetSeasonPrizeRules\x12&.ranking.v1.GetSeasonPrizeRulesRequest\x1a\x1c.ranking.v1.SeasonPrizeRules\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/seasons/{id}/prize-rules\x12\x8a\x01\n" +
+	"\x16UpdateSeasonPrizeRules\x12).ranking.v1.UpdateSeasonPrizeRulesRequest\x1a\x1c.ranking.v1.SeasonPrizeRules\"'\x82\xd3\xe4\x93\x02!:\x01*\x1a\x1c/v1/seasons/{id}/prize-rules\x12U\n" +
 	"\n" +
 	"ListPrizes\x12\x1d.ranking.v1.ListPrizesRequest\x1a\x14.ranking.v1.PrizeSet\"\x12\x82\xd3\xe4\x93\x02\f\x12\n" +
 	"/v1/prizes\x12\\\n" +
@@ -67,27 +71,33 @@ var file_admin_v1_i_ranking_proto_goTypes = []any{
 	(*v1.CreateQualificationRequest)(nil),       // 9: ranking.v1.CreateQualificationRequest
 	(*v1.CancelQualificationRequest)(nil),       // 10: ranking.v1.CancelQualificationRequest
 	(*v1.ListInstitutionPointsRequest)(nil),     // 11: ranking.v1.ListInstitutionPointsRequest
-	(*v1.ListPrizesRequest)(nil),                // 12: ranking.v1.ListPrizesRequest
-	(*v1.UpdatePrizeRequest)(nil),               // 13: ranking.v1.UpdatePrizeRequest
-	(*v1.GrantPrizeRequest)(nil),                // 14: ranking.v1.GrantPrizeRequest
-	(*v1.PublicRankingRequest)(nil),             // 15: ranking.v1.PublicRankingRequest
-	(*v1.PublicInstitutionRankingRequest)(nil),  // 16: ranking.v1.PublicInstitutionRankingRequest
-	(*v1.PublicDancerRequest)(nil),              // 17: ranking.v1.PublicDancerRequest
-	(*v1.Board)(nil),                            // 18: ranking.v1.Board
-	(*v1.BoardSet)(nil),                         // 19: ranking.v1.BoardSet
-	(*v1.ResultSet)(nil),                        // 20: ranking.v1.ResultSet
-	(*v1.PublishEventScoresResponse)(nil),       // 21: ranking.v1.PublishEventScoresResponse
-	(*v1.Result)(nil),                           // 22: ranking.v1.Result
-	(*v1.PlayerPointSet)(nil),                   // 23: ranking.v1.PlayerPointSet
-	(*v1.PlayerPoint)(nil),                      // 24: ranking.v1.PlayerPoint
-	(*v1.QualificationSet)(nil),                 // 25: ranking.v1.QualificationSet
-	(*v1.FinalQualification)(nil),               // 26: ranking.v1.FinalQualification
-	(*v1.InstitutionPointSet)(nil),              // 27: ranking.v1.InstitutionPointSet
-	(*v1.PrizeSet)(nil),                         // 28: ranking.v1.PrizeSet
-	(*v1.Prize)(nil),                            // 29: ranking.v1.Prize
-	(*v1.PublicRankingResponse)(nil),            // 30: ranking.v1.PublicRankingResponse
-	(*v1.PublicInstitutionRankingResponse)(nil), // 31: ranking.v1.PublicInstitutionRankingResponse
-	(*v1.PublicDancerResponse)(nil),             // 32: ranking.v1.PublicDancerResponse
+	(*v1.GetSeasonScoreRulesRequest)(nil),       // 12: ranking.v1.GetSeasonScoreRulesRequest
+	(*v1.UpdateSeasonScoreRulesRequest)(nil),    // 13: ranking.v1.UpdateSeasonScoreRulesRequest
+	(*v1.GetSeasonPrizeRulesRequest)(nil),       // 14: ranking.v1.GetSeasonPrizeRulesRequest
+	(*v1.UpdateSeasonPrizeRulesRequest)(nil),    // 15: ranking.v1.UpdateSeasonPrizeRulesRequest
+	(*v1.ListPrizesRequest)(nil),                // 16: ranking.v1.ListPrizesRequest
+	(*v1.UpdatePrizeRequest)(nil),               // 17: ranking.v1.UpdatePrizeRequest
+	(*v1.GrantPrizeRequest)(nil),                // 18: ranking.v1.GrantPrizeRequest
+	(*v1.PublicRankingRequest)(nil),             // 19: ranking.v1.PublicRankingRequest
+	(*v1.PublicInstitutionRankingRequest)(nil),  // 20: ranking.v1.PublicInstitutionRankingRequest
+	(*v1.PublicDancerRequest)(nil),              // 21: ranking.v1.PublicDancerRequest
+	(*v1.Board)(nil),                            // 22: ranking.v1.Board
+	(*v1.BoardSet)(nil),                         // 23: ranking.v1.BoardSet
+	(*v1.ResultSet)(nil),                        // 24: ranking.v1.ResultSet
+	(*v1.PublishEventScoresResponse)(nil),       // 25: ranking.v1.PublishEventScoresResponse
+	(*v1.Result)(nil),                           // 26: ranking.v1.Result
+	(*v1.PlayerPointSet)(nil),                   // 27: ranking.v1.PlayerPointSet
+	(*v1.PlayerPoint)(nil),                      // 28: ranking.v1.PlayerPoint
+	(*v1.QualificationSet)(nil),                 // 29: ranking.v1.QualificationSet
+	(*v1.FinalQualification)(nil),               // 30: ranking.v1.FinalQualification
+	(*v1.InstitutionPointSet)(nil),              // 31: ranking.v1.InstitutionPointSet
+	(*v1.SeasonScoreRules)(nil),                 // 32: ranking.v1.SeasonScoreRules
+	(*v1.SeasonPrizeRules)(nil),                 // 33: ranking.v1.SeasonPrizeRules
+	(*v1.PrizeSet)(nil),                         // 34: ranking.v1.PrizeSet
+	(*v1.Prize)(nil),                            // 35: ranking.v1.Prize
+	(*v1.PublicRankingResponse)(nil),            // 36: ranking.v1.PublicRankingResponse
+	(*v1.PublicInstitutionRankingResponse)(nil), // 37: ranking.v1.PublicInstitutionRankingResponse
+	(*v1.PublicDancerResponse)(nil),             // 38: ranking.v1.PublicDancerResponse
 }
 var file_admin_v1_i_ranking_proto_depIdxs = []int32{
 	0,  // 0: admin.v1.RankingService.CreateBoard:input_type -> ranking.v1.CreateBoardRequest
@@ -102,32 +112,40 @@ var file_admin_v1_i_ranking_proto_depIdxs = []int32{
 	9,  // 9: admin.v1.RankingService.CreateQualification:input_type -> ranking.v1.CreateQualificationRequest
 	10, // 10: admin.v1.RankingService.CancelQualification:input_type -> ranking.v1.CancelQualificationRequest
 	11, // 11: admin.v1.RankingService.ListInstitutionPoints:input_type -> ranking.v1.ListInstitutionPointsRequest
-	12, // 12: admin.v1.RankingService.ListPrizes:input_type -> ranking.v1.ListPrizesRequest
-	13, // 13: admin.v1.RankingService.UpdatePrize:input_type -> ranking.v1.UpdatePrizeRequest
-	14, // 14: admin.v1.RankingService.GrantPrize:input_type -> ranking.v1.GrantPrizeRequest
-	15, // 15: admin.v1.RankingService.PublicRanking:input_type -> ranking.v1.PublicRankingRequest
-	16, // 16: admin.v1.RankingService.PublicInstitutionRanking:input_type -> ranking.v1.PublicInstitutionRankingRequest
-	17, // 17: admin.v1.RankingService.PublicDancer:input_type -> ranking.v1.PublicDancerRequest
-	18, // 18: admin.v1.RankingService.CreateBoard:output_type -> ranking.v1.Board
-	19, // 19: admin.v1.RankingService.ListBoards:output_type -> ranking.v1.BoardSet
-	18, // 20: admin.v1.RankingService.PublishBoard:output_type -> ranking.v1.Board
-	20, // 21: admin.v1.RankingService.ListResults:output_type -> ranking.v1.ResultSet
-	21, // 22: admin.v1.RankingService.PublishEventScores:output_type -> ranking.v1.PublishEventScoresResponse
-	22, // 23: admin.v1.RankingService.CorrectResult:output_type -> ranking.v1.Result
-	23, // 24: admin.v1.RankingService.ListBoardPoints:output_type -> ranking.v1.PlayerPointSet
-	24, // 25: admin.v1.RankingService.UpdatePointVisibility:output_type -> ranking.v1.PlayerPoint
-	25, // 26: admin.v1.RankingService.ListQualifications:output_type -> ranking.v1.QualificationSet
-	26, // 27: admin.v1.RankingService.CreateQualification:output_type -> ranking.v1.FinalQualification
-	26, // 28: admin.v1.RankingService.CancelQualification:output_type -> ranking.v1.FinalQualification
-	27, // 29: admin.v1.RankingService.ListInstitutionPoints:output_type -> ranking.v1.InstitutionPointSet
-	28, // 30: admin.v1.RankingService.ListPrizes:output_type -> ranking.v1.PrizeSet
-	29, // 31: admin.v1.RankingService.UpdatePrize:output_type -> ranking.v1.Prize
-	29, // 32: admin.v1.RankingService.GrantPrize:output_type -> ranking.v1.Prize
-	30, // 33: admin.v1.RankingService.PublicRanking:output_type -> ranking.v1.PublicRankingResponse
-	31, // 34: admin.v1.RankingService.PublicInstitutionRanking:output_type -> ranking.v1.PublicInstitutionRankingResponse
-	32, // 35: admin.v1.RankingService.PublicDancer:output_type -> ranking.v1.PublicDancerResponse
-	18, // [18:36] is the sub-list for method output_type
-	0,  // [0:18] is the sub-list for method input_type
+	12, // 12: admin.v1.RankingService.GetSeasonScoreRules:input_type -> ranking.v1.GetSeasonScoreRulesRequest
+	13, // 13: admin.v1.RankingService.UpdateSeasonScoreRules:input_type -> ranking.v1.UpdateSeasonScoreRulesRequest
+	14, // 14: admin.v1.RankingService.GetSeasonPrizeRules:input_type -> ranking.v1.GetSeasonPrizeRulesRequest
+	15, // 15: admin.v1.RankingService.UpdateSeasonPrizeRules:input_type -> ranking.v1.UpdateSeasonPrizeRulesRequest
+	16, // 16: admin.v1.RankingService.ListPrizes:input_type -> ranking.v1.ListPrizesRequest
+	17, // 17: admin.v1.RankingService.UpdatePrize:input_type -> ranking.v1.UpdatePrizeRequest
+	18, // 18: admin.v1.RankingService.GrantPrize:input_type -> ranking.v1.GrantPrizeRequest
+	19, // 19: admin.v1.RankingService.PublicRanking:input_type -> ranking.v1.PublicRankingRequest
+	20, // 20: admin.v1.RankingService.PublicInstitutionRanking:input_type -> ranking.v1.PublicInstitutionRankingRequest
+	21, // 21: admin.v1.RankingService.PublicDancer:input_type -> ranking.v1.PublicDancerRequest
+	22, // 22: admin.v1.RankingService.CreateBoard:output_type -> ranking.v1.Board
+	23, // 23: admin.v1.RankingService.ListBoards:output_type -> ranking.v1.BoardSet
+	22, // 24: admin.v1.RankingService.PublishBoard:output_type -> ranking.v1.Board
+	24, // 25: admin.v1.RankingService.ListResults:output_type -> ranking.v1.ResultSet
+	25, // 26: admin.v1.RankingService.PublishEventScores:output_type -> ranking.v1.PublishEventScoresResponse
+	26, // 27: admin.v1.RankingService.CorrectResult:output_type -> ranking.v1.Result
+	27, // 28: admin.v1.RankingService.ListBoardPoints:output_type -> ranking.v1.PlayerPointSet
+	28, // 29: admin.v1.RankingService.UpdatePointVisibility:output_type -> ranking.v1.PlayerPoint
+	29, // 30: admin.v1.RankingService.ListQualifications:output_type -> ranking.v1.QualificationSet
+	30, // 31: admin.v1.RankingService.CreateQualification:output_type -> ranking.v1.FinalQualification
+	30, // 32: admin.v1.RankingService.CancelQualification:output_type -> ranking.v1.FinalQualification
+	31, // 33: admin.v1.RankingService.ListInstitutionPoints:output_type -> ranking.v1.InstitutionPointSet
+	32, // 34: admin.v1.RankingService.GetSeasonScoreRules:output_type -> ranking.v1.SeasonScoreRules
+	32, // 35: admin.v1.RankingService.UpdateSeasonScoreRules:output_type -> ranking.v1.SeasonScoreRules
+	33, // 36: admin.v1.RankingService.GetSeasonPrizeRules:output_type -> ranking.v1.SeasonPrizeRules
+	33, // 37: admin.v1.RankingService.UpdateSeasonPrizeRules:output_type -> ranking.v1.SeasonPrizeRules
+	34, // 38: admin.v1.RankingService.ListPrizes:output_type -> ranking.v1.PrizeSet
+	35, // 39: admin.v1.RankingService.UpdatePrize:output_type -> ranking.v1.Prize
+	35, // 40: admin.v1.RankingService.GrantPrize:output_type -> ranking.v1.Prize
+	36, // 41: admin.v1.RankingService.PublicRanking:output_type -> ranking.v1.PublicRankingResponse
+	37, // 42: admin.v1.RankingService.PublicInstitutionRanking:output_type -> ranking.v1.PublicInstitutionRankingResponse
+	38, // 43: admin.v1.RankingService.PublicDancer:output_type -> ranking.v1.PublicDancerResponse
+	22, // [22:44] is the sub-list for method output_type
+	0,  // [0:22] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

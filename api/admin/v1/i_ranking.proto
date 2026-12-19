@@ -90,6 +90,33 @@ service RankingService {
     };
   }
 
+
+  rpc GetSeasonScoreRules (ranking.v1.GetSeasonScoreRulesRequest) returns (ranking.v1.SeasonScoreRules) {
+    option (google.api.http) = {
+      get: "/v1/seasons/{id}/score-rules"
+    };
+  }
+
+  rpc UpdateSeasonScoreRules (ranking.v1.UpdateSeasonScoreRulesRequest) returns (ranking.v1.SeasonScoreRules) {
+    option (google.api.http) = {
+      put: "/v1/seasons/{id}/score-rules"
+      body: "*"
+    };
+  }
+
+  rpc GetSeasonPrizeRules (ranking.v1.GetSeasonPrizeRulesRequest) returns (ranking.v1.SeasonPrizeRules) {
+    option (google.api.http) = {
+      get: "/v1/seasons/{id}/prize-rules"
+    };
+  }
+
+  rpc UpdateSeasonPrizeRules (ranking.v1.UpdateSeasonPrizeRulesRequest) returns (ranking.v1.SeasonPrizeRules) {
+    option (google.api.http) = {
+      put: "/v1/seasons/{id}/prize-rules"
+      body: "*"
+    };
+  }
+
   rpc ListPrizes (ranking.v1.ListPrizesRequest) returns (ranking.v1.PrizeSet) {
     option (google.api.http) = {
       get: "/v1/prizes"

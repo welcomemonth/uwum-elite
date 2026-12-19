@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package miniapp.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/miniapp/v1;miniappv1";
+option java_multiple_files = true;
+option java_package = "api.miniapp.v1";
+
+// MyWaitlist 是小程序候补条目。
+message MyWaitlist {
+  string id = 1;
+  string event_id = 2;
+  string group_id = 3;
+  string user_id = 4;
+  string player_id = 5;
+  string dance_type = 6;
+  string name = 7;
+  string phone_masked = 8;
+  string status = 9;
+  int32 position_no = 10;
+  string event_name = 11;
+  string level = 12;
+  string converted_registration_id = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+}
+
+message SubmitMyWaitlistRequest {
+  string event_id = 1;
+  string group_id = 2;
+  string name = 3;
+  string phone = 4;
+  string id_card_no = 5;
+  string request_id = 6;
+}
+
+message SubmitMyWaitlistResponse {
+  MyWaitlist waitlist = 1;
+  string event_name = 2;
+  string level = 3;
+  bool reused = 4;
+}
+
+message ListMyWaitlistsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message ListMyWaitlistsResponse {
+  repeated MyWaitlist list = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message CancelMyWaitlistRequest {
+  string id = 1;
+}
+
+message MyRegistration {
+  string id = 1;
+  string event_id = 2;
+  string event_name = 3;
+  string group_id = 4;
+  string level = 5;
+  string dance_type = 6;
+  string player_id = 7;
+  string player_name = 8;
+  string player_no = 9;
+  string status = 10;
+  string public_status = 11;
+  string status_desc = 12;
+  string order_id = 13;
+  string order_no = 14;
+  string order_status = 15;
+  int64 order_amount = 16;
+  int32 material_total = 17;
+  int32 material_completed = 18;
+  repeated string missing_items = 19;
+  google.protobuf.Timestamp submitted_at = 20;
+  google.protobuf.Timestamp material_deadline = 21;
+}
+
+message MyRegistrationMaterials {
+  string program_name = 1;
+  string teacher_name = 2;
+  string contact_phone = 3;
+  string photo_url = 4;
+  string photo_filename = 5;
+  string audio_url = 6;
+  string audio_filename = 7;
+}
+
+message ListMyRegistrationsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message ListMyRegistrationsResponse {
+  repeated MyRegistration list = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message GetMyRegistrationRequest {
+  string id = 1;
+}
+
+message GetMyRegistrationResponse {
+  MyRegistration registration = 1;
+  string status_desc = 2;
+  bool material_readonly = 3;
+  MyRegistrationMaterials materials = 4;
+  string refund_ticket_no = 5;
+  string refund_status = 6;
+  string refund_reason = 7;
+}
+
+message MyOrderItem {
+  string item_type = 1;
+  string name_snapshot = 2;
+  int64 unit_price = 3;
+  int32 quantity = 4;
+  int64 amount = 5;
+}
+
+message GetMyOrderRequest {
+  string id = 1;
+}
+
+message GetMyOrderResponse {
+  string order_id = 1;
+  string order_no = 2;
+  string status = 3;
+  int64 amount = 4;
+  string registration_id = 5;
+  repeated MyOrderItem items = 6;
+  google.protobuf.Timestamp expire_at = 7;
+  google.protobuf.Timestamp paid_at = 8;
+  google.protobuf.Timestamp canceled_at = 9;
+  string cancel_reason = 10;
+}
+
+// MiniappAccountService 是小程序候补与"我的报名/订单"用户接口。
+service MiniappAccountService {
+  rpc SubmitMyWaitlist (SubmitMyWaitlistRequest) returns (SubmitMyWaitlistResponse) {
+    option (google.api.http) = {
+      post: "/v1/miniapp/waitlists"
+      body: "*"
+    };
+  }
+  rpc ListMyWaitlists (ListMyWaitlistsRequest) returns (ListMyWaitlistsResponse) {
+    option (google.api.http) = {
+      get: "/v1/miniapp/waitlists/mine"
+    };
+  }
+  rpc CancelMyWaitlist (CancelMyWaitlistRequest) returns (MyWaitlist) {
+    option (google.api.http) = {
+      post: "/v1/miniapp/waitlists/{id}/cancel"
+      body: "*"
+    };
+  }
+  rpc ListMyRegistrations (ListMyRegistrationsRequest) returns (ListMyRegistrationsResponse) {
+    option (google.api.http) = {
+      get: "/v1/miniapp/registrations/mine"
+    };
+  }
+  rpc GetMyRegistration (GetMyRegistrationRequest) returns (GetMyRegistrationResponse) {
+    option (google.api.http) = {
+      get: "/v1/miniapp/registrations/{id}"
+    };
+  }
+  rpc GetMyOrder (GetMyOrderRequest) returns (GetMyOrderResponse) {
+    option (google.api.http) = {
+      get: "/v1/miniapp/orders/{id}"
+    };
+  }
+}

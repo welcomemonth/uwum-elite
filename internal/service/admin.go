@@ -38,6 +38,9 @@ func parseAdminID(id string) (uuid.UUID, error) {
 	return conv.ParseUUIDOrErr(id, adminbiz.ErrInvalidAdminID)
 }
 
+// adminTokenTTL 是后台管理员 JWT 有效期（与 API 文档默认 2 小时一致）。
+const adminTokenTTL = 2 * time.Hour
+
 // AdminService 是后台管理员账号服务的传输层适配器。
 type AdminService struct {
 	v1.UnimplementedAdminServiceServer
@@ -50,8 +53,11 @@ func NewAdminService(uc *adminbiz.AdminUsecase) *AdminService {
 	return &AdminService{uc: uc}
 }
 
-// Current 返回当前登录管理员。
+// Current 返回当前登录管理员（super_admin / admin / cs 均可）。
 func (s *AdminService) Current(ctx context.Context, req *emptypb.Empty) (*v1.Admin, error) {
+	if err := requireStaffRead(ctx); err != nil {
+		return nil, err
+	}
 	a, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, auth.ErrUnauthenticated
@@ -63,20 +69,23 @@ func (s *AdminService) Current(ctx context.Context, req *emptypb.Empty) (*v1.Adm
 	return convertAdmin(admin), nil
 }
 
-// Login 账号密码登录并写入 cookie。
+// Login 账号密码登录并写入 cookie（含失败锁定与来源 IP 辅助限制）。
 func (s *AdminService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.Admin, error) {
-	admin, err := s.uc.LoginByUsername(ctx, req.Username, req.Password)
+	admin, err := s.uc.LoginByUsernameWithIP(ctx, req.Username, req.Password, clientIPFromContext(ctx))
 	if err != nil {
 		return nil, err
 	}
-	if err := auth.SetCookie(ctx, admin.ID, admin.Role, time.Now().Add(7*24*time.Hour)); err != nil {
+	if err := auth.SetCookie(ctx, admin.ID, admin.Role, time.Now().Add(adminTokenTTL)); err != nil {
 		return nil, err
 	}
 	return convertAdmin(admin), nil
 }
 
-// Logout 退出登录。
+// Logout 退出登录并吊销当前 token。
 func (s *AdminService) Logout(ctx context.Context, req *emptypb.Empty) (*emptypb.Empty, error) {
+	if err := requireStaffRead(ctx); err != nil {
+		return nil, err
+	}
 	a, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, auth.ErrUnauthenticated
@@ -164,7 +173,7 @@ func (s *AdminService) DeleteAdmin(ctx context.Context, req *v1.DeleteAdminReque
 
 // GetAdmin 查询管理员详情。
 func (s *AdminService) GetAdmin(ctx context.Context, req *v1.GetAdminRequest) (*v1.Admin, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireSuperAdmin(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseAdminID(req.Id)
@@ -180,7 +189,7 @@ func (s *AdminService) GetAdmin(ctx context.Context, req *v1.GetAdminRequest) (*
 
 // ListAdmins 查询管理员列表。
 func (s *AdminService) ListAdmins(ctx context.Context, req *v1.ListAdminsRequest) (*v1.AdminSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireSuperAdmin(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(

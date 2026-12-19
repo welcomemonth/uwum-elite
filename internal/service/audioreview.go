@@ -115,7 +115,7 @@ func NewAudioReviewService(uc *audioreviewbiz.AudioReviewUsecase) *AudioReviewSe
 
 // ListAudioReviewSessions 查询音频核对会话列表，支持 AIP 过滤、排序与分页。
 func (s *AudioReviewService) ListAudioReviewSessions(ctx context.Context, req *audioreviewv1.ListAudioReviewSessionsRequest) (*audioreviewv1.AudioReviewSessionSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -164,7 +164,7 @@ func (s *AudioReviewService) ListAudioReviewSessions(ctx context.Context, req *a
 
 // GetAudioReviewSession 查询会话详情与全部条目。
 func (s *AudioReviewService) GetAudioReviewSession(ctx context.Context, req *audioreviewv1.GetAudioReviewSessionRequest) (*audioreviewv1.AudioReviewSessionDetail, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseAudioReviewSessionID(req.Id)
@@ -191,7 +191,7 @@ func (s *AudioReviewService) GetAudioReviewSession(ctx context.Context, req *aud
 
 // CreateAudioReviewSession 创建音频核对会话。
 func (s *AudioReviewService) CreateAudioReviewSession(ctx context.Context, req *audioreviewv1.CreateAudioReviewSessionRequest) (*audioreviewv1.AudioReviewSession, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return nil, err
 	}
 	var eventID *uuid.UUID
@@ -223,7 +223,7 @@ func (s *AudioReviewService) CreateAudioReviewSession(ctx context.Context, req *
 
 // UpdateAudioReviewItem 修改上传来源条目的字段。
 func (s *AudioReviewService) UpdateAudioReviewItem(ctx context.Context, req *audioreviewv1.UpdateAudioReviewItemRequest) (*audioreviewv1.AudioReviewItem, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return nil, err
 	}
 	sessionID, err := parseAudioReviewSessionID(req.SessionId)
@@ -248,7 +248,7 @@ func (s *AudioReviewService) UpdateAudioReviewItem(ctx context.Context, req *aud
 
 // BatchDeleteAudioReviewItems 批量删除音频条目。
 func (s *AudioReviewService) BatchDeleteAudioReviewItems(ctx context.Context, req *audioreviewv1.BatchDeleteAudioReviewItemsRequest) (*audioreviewv1.BatchDeleteAudioReviewItemsResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return nil, err
 	}
 	sessionID, err := parseAudioReviewSessionID(req.SessionId)
@@ -272,7 +272,7 @@ func (s *AudioReviewService) BatchDeleteAudioReviewItems(ctx context.Context, re
 
 // DeleteAudioReviewItem 删除单条音频条目。
 func (s *AudioReviewService) DeleteAudioReviewItem(ctx context.Context, req *audioreviewv1.DeleteAudioReviewItemRequest) (*emptypb.Empty, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return nil, err
 	}
 	sessionID, err := parseAudioReviewSessionID(req.SessionId)
@@ -291,7 +291,7 @@ func (s *AudioReviewService) DeleteAudioReviewItem(ctx context.Context, req *aud
 
 // RegenerateAudioReviewToken 重新生成关联链接 token。
 func (s *AudioReviewService) RegenerateAudioReviewToken(ctx context.Context, req *audioreviewv1.RegenerateAudioReviewTokenRequest) (*audioreviewv1.AudioReviewSession, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseAudioReviewSessionID(req.Id)
@@ -307,7 +307,7 @@ func (s *AudioReviewService) RegenerateAudioReviewToken(ctx context.Context, req
 
 // DeleteAudioReviewSession 删除会话及其条目、链接与文件。
 func (s *AudioReviewService) DeleteAudioReviewSession(ctx context.Context, req *audioreviewv1.DeleteAudioReviewSessionRequest) (*emptypb.Empty, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseAudioReviewSessionID(req.Id)
@@ -345,7 +345,7 @@ func (s *AudioReviewService) GetH5AudioReview(ctx context.Context, req *audiorev
 // UploadAudioReviewItemHTTP 处理 multipart/form-data 的音频条目上传。
 // 路由由 server 层按 POST /v1/audio-review/sessions/{session_id}/items 注册。
 func (s *AudioReviewService) UploadAudioReviewItemHTTP(ctx httpk.Context) error {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffWrite(ctx); err != nil {
 		return err
 	}
 	sessionID, err := parseAudioReviewSessionID(ctx.Vars().Get("session_id"))

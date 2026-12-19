@@ -45,21 +45,27 @@ const (
 	ErrorReason_INVALID_ADMIN_PARAMETER ErrorReason = 8
 	// The admin account is disabled.
 	ErrorReason_ADMIN_DISABLED ErrorReason = 9
+	// The admin account is temporarily locked after consecutive failed logins.
+	ErrorReason_ADMIN_LOGIN_LOCKED ErrorReason = 10
+	// Too many requests were received in a short window.
+	ErrorReason_TOO_MANY_REQUESTS ErrorReason = 11
 )
 
 // Enum value maps for ErrorReason.
 var (
 	ErrorReason_name = map[int32]string{
-		0: "ERROR_REASON_UNSPECIFIED",
-		1: "ADMIN_NOT_FOUND",
-		2: "INVALID_CREDENTIALS",
-		3: "INVALID_IDENTITY_TYPE",
-		4: "UNAUTHENTICATED",
-		5: "PERMISSION_DENIED",
-		6: "INVALID_ADMIN_ID",
-		7: "ADMIN_USERNAME_EXISTS",
-		8: "INVALID_ADMIN_PARAMETER",
-		9: "ADMIN_DISABLED",
+		0:  "ERROR_REASON_UNSPECIFIED",
+		1:  "ADMIN_NOT_FOUND",
+		2:  "INVALID_CREDENTIALS",
+		3:  "INVALID_IDENTITY_TYPE",
+		4:  "UNAUTHENTICATED",
+		5:  "PERMISSION_DENIED",
+		6:  "INVALID_ADMIN_ID",
+		7:  "ADMIN_USERNAME_EXISTS",
+		8:  "INVALID_ADMIN_PARAMETER",
+		9:  "ADMIN_DISABLED",
+		10: "ADMIN_LOGIN_LOCKED",
+		11: "TOO_MANY_REQUESTS",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED": 0,
@@ -72,6 +78,8 @@ var (
 		"ADMIN_USERNAME_EXISTS":    7,
 		"INVALID_ADMIN_PARAMETER":  8,
 		"ADMIN_DISABLED":           9,
+		"ADMIN_LOGIN_LOCKED":       10,
+		"TOO_MANY_REQUESTS":        11,
 	}
 )
 
@@ -106,7 +114,7 @@ var File_admin_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_admin_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"\x1badmin/v1/error_reason.proto\x12\badmin.v1*\x82\x02\n" +
+	"\x1badmin/v1/error_reason.proto\x12\badmin.v1*\xb1\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fADMIN_NOT_FOUND\x10\x01\x12\x17\n" +
@@ -117,7 +125,10 @@ const file_admin_v1_error_reason_proto_rawDesc = "" +
 	"\x10INVALID_ADMIN_ID\x10\x06\x12\x19\n" +
 	"\x15ADMIN_USERNAME_EXISTS\x10\a\x12\x1b\n" +
 	"\x17INVALID_ADMIN_PARAMETER\x10\b\x12\x12\n" +
-	"\x0eADMIN_DISABLED\x10\tBD\n" +
+	"\x0eADMIN_DISABLED\x10\t\x12\x16\n" +
+	"\x12ADMIN_LOGIN_LOCKED\x10\n" +
+	"\x12\x15\n" +
+	"\x11TOO_MANY_REQUESTS\x10\vBD\n" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var (

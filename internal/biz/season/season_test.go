@@ -108,7 +108,7 @@ func requireSeasonReason(t *testing.T, err error, want string) {
 
 func TestCreateSeason_DefaultsToUpcoming(t *testing.T) {
 	repo := newFakeSeasonRepo()
-	uc := NewSeasonUsecase(repo)
+	uc := NewSeasonUsecase(repo, nil)
 	archived := time.Now()
 
 	got, err := uc.CreateSeason(context.Background(), &Season{
@@ -128,7 +128,7 @@ func TestCreateSeason_DefaultsToUpcoming(t *testing.T) {
 }
 
 func TestCreateSeason_Validation(t *testing.T) {
-	uc := NewSeasonUsecase(newFakeSeasonRepo())
+	uc := NewSeasonUsecase(newFakeSeasonRepo(), nil)
 
 	start := time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
 	end := time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC)
@@ -153,7 +153,7 @@ func TestUpdateSeason_ArchivedRejected(t *testing.T) {
 	id := uuid.New()
 	repo.items[id] = &Season{ID: id, Name: "旧", Status: SeasonStatusArchived}
 
-	uc := NewSeasonUsecase(repo)
+	uc := NewSeasonUsecase(repo, nil)
 	_, err := uc.UpdateSeason(context.Background(), &Season{ID: id, Name: "新"})
 	requireSeasonReason(t, err, seasonv1.ErrorReason_INVALID_SEASON_STATUS.String())
 }
@@ -170,7 +170,7 @@ func TestUpdateSeason_PreservesProtectedFields(t *testing.T) {
 		ArchivedAt: &archived,
 	}
 
-	uc := NewSeasonUsecase(repo)
+	uc := NewSeasonUsecase(repo, nil)
 	got, err := uc.UpdateSeason(context.Background(), &Season{
 		ID:         id,
 		Name:       "新名称",
@@ -195,7 +195,7 @@ func TestActivateSeason(t *testing.T) {
 	repo := newFakeSeasonRepo()
 	id := uuid.New()
 	repo.items[id] = &Season{ID: id, Name: "2027", Status: SeasonStatusUpcoming}
-	uc := NewSeasonUsecase(repo)
+	uc := NewSeasonUsecase(repo, nil)
 
 	got, err := uc.ActivateSeason(context.Background(), id)
 	if err != nil {
@@ -215,7 +215,7 @@ func TestActivateSeason_OnlyUpcoming(t *testing.T) {
 	archivedID := uuid.New()
 	repo.items[activeID] = &Season{ID: activeID, Status: SeasonStatusActive}
 	repo.items[archivedID] = &Season{ID: archivedID, Status: SeasonStatusArchived}
-	uc := NewSeasonUsecase(repo)
+	uc := NewSeasonUsecase(repo, nil)
 
 	for _, id := range []uuid.UUID{activeID, archivedID} {
 		_, err := uc.ActivateSeason(context.Background(), id)
@@ -230,7 +230,7 @@ func TestArchiveSeason(t *testing.T) {
 	repo := newFakeSeasonRepo()
 	id := uuid.New()
 	repo.items[id] = &Season{ID: id, Status: SeasonStatusActive}
-	uc := NewSeasonUsecase(repo)
+	uc := NewSeasonUsecase(repo, nil)
 
 	got, err := uc.ArchiveSeason(context.Background(), id)
 	if err != nil {
@@ -251,7 +251,7 @@ func TestDeleteSeason_OnlyUpcoming(t *testing.T) {
 	activeID := uuid.New()
 	repo.items[upcomingID] = &Season{ID: upcomingID, Status: SeasonStatusUpcoming}
 	repo.items[activeID] = &Season{ID: activeID, Status: SeasonStatusActive}
-	uc := NewSeasonUsecase(repo)
+	uc := NewSeasonUsecase(repo, nil)
 
 	if _, err := uc.GetSeason(context.Background(), upcomingID); err != nil {
 		t.Fatalf("预置数据读取失败: %v", err)
@@ -274,7 +274,7 @@ func TestDeleteSeason_OnlyUpcoming(t *testing.T) {
 }
 
 func TestOperation_NotFound(t *testing.T) {
-	uc := NewSeasonUsecase(newFakeSeasonRepo())
+	uc := NewSeasonUsecase(newFakeSeasonRepo(), nil)
 	_, err := uc.GetSeason(context.Background(), uuid.New())
 	requireSeasonReason(t, err, seasonv1.ErrorReason_SEASON_NOT_FOUND.String())
 }

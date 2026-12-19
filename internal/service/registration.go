@@ -71,7 +71,7 @@ func NewRegistrationService(uc *regbiz.RegistrationUsecase) *RegistrationService
 
 // ListRegistrations 实现报名单列表查询，支持 AIP 过滤、排序、分页。
 func (s *RegistrationService) ListRegistrations(ctx context.Context, req *registrationv1.ListRegistrationsRequest) (*registrationv1.RegistrationSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -127,7 +127,7 @@ func (s *RegistrationService) ListRegistrations(ctx context.Context, req *regist
 
 // GetRegistration 实现报名单详情查询。
 func (s *RegistrationService) GetRegistration(ctx context.Context, req *registrationv1.GetRegistrationRequest) (*registrationv1.Registration, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRegistrationID(req.Id)
@@ -143,7 +143,7 @@ func (s *RegistrationService) GetRegistration(ctx context.Context, req *registra
 
 // CreateRegistration 实现后台创建报名单（默认来源 manual）。
 func (s *RegistrationService) CreateRegistration(ctx context.Context, req *registrationv1.CreateRegistrationRequest) (*registrationv1.Registration, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)
@@ -193,7 +193,7 @@ func (s *RegistrationService) CreateRegistration(ctx context.Context, req *regis
 
 // ConfirmRegistration 将待支付报名确认为已报名。
 func (s *RegistrationService) ConfirmRegistration(ctx context.Context, req *registrationv1.ConfirmRegistrationRequest) (*registrationv1.Registration, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRegistrationID(req.Id)
@@ -209,7 +209,7 @@ func (s *RegistrationService) ConfirmRegistration(ctx context.Context, req *regi
 
 // CancelRegistration 取消报名并释放名额。
 func (s *RegistrationService) CancelRegistration(ctx context.Context, req *registrationv1.CancelRegistrationRequest) (*registrationv1.RegistrationStatusResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRegistrationID(req.Id)
@@ -229,7 +229,7 @@ func (s *RegistrationService) CancelRegistration(ctx context.Context, req *regis
 
 // WithdrawRegistration 人工退赛并释放名额。
 func (s *RegistrationService) WithdrawRegistration(ctx context.Context, req *registrationv1.WithdrawRegistrationRequest) (*registrationv1.RegistrationStatusResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRegistrationID(req.Id)

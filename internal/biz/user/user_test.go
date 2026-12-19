@@ -145,7 +145,7 @@ func deref(p *string) string {
 
 func TestResolveWechatIdentity_NormalizationAndValidation(t *testing.T) {
 	repo := newFakeUserRepo()
-	uc := NewUserUsecase(repo, &fakeWechatProvider{})
+	uc := NewUserUsecase(repo, &fakeWechatProvider{}, nil)
 	ctx := context.Background()
 
 	// nil 与非法参数
@@ -204,7 +204,7 @@ func TestWechatLogin_ProviderAndErrors(t *testing.T) {
 	provider := &fakeWechatProvider{session: &WechatSession{
 		AppID: "wxapp", OpenID: "openid-1", UnionID: "union-1",
 	}}
-	uc := NewUserUsecase(repo, provider)
+	uc := NewUserUsecase(repo, provider, nil)
 	ctx := context.Background()
 
 	res, err := uc.WechatLogin(ctx, " code-1 ", strPtr(" 小雨 "), strPtr(" https://a/1.png "))
@@ -265,7 +265,7 @@ func TestBindPhone(t *testing.T) {
 	repo := newFakeUserRepo()
 	repo.users[userID] = &User{ID: userID, Status: StatusActive}
 	provider := &fakeWechatProvider{phone: "13800138000"}
-	uc := NewUserUsecase(repo, provider)
+	uc := NewUserUsecase(repo, provider, nil)
 
 	updated, err := uc.BindPhone(ctx, userID, " phone-code ")
 	if err != nil {
@@ -315,7 +315,7 @@ func TestAdminUserOperations(t *testing.T) {
 	repo := newFakeUserRepo()
 	repo.users[userID] = &User{ID: userID, Status: StatusActive}
 	repo.identities[userID] = []*WechatIdentity{{ID: uuid.New(), UserID: userID, AppType: AppTypeMiniapp}}
-	uc := NewUserUsecase(repo, &fakeWechatProvider{})
+	uc := NewUserUsecase(repo, &fakeWechatProvider{}, nil)
 
 	// 列表默认分页与筛选归一化
 	if _, err := uc.ListUsers(ctx, &ListUsersQuery{Keyword: " 小雨 ", Status: " active "}); err != nil {
@@ -381,7 +381,7 @@ func TestAdminUserOperations(t *testing.T) {
 
 func TestWechatLogin_EmptyProviderSession(t *testing.T) {
 	repo := newFakeUserRepo()
-	uc := NewUserUsecase(repo, &fakeWechatProvider{})
+	uc := NewUserUsecase(repo, &fakeWechatProvider{}, nil)
 	_, err := uc.WechatLogin(context.Background(), "code", nil, nil)
 	requireUserReason(t, err, userv1.ErrorReason_USER_WECHAT_CODE_INVALID.String())
 }
@@ -389,7 +389,7 @@ func TestWechatLogin_EmptyProviderSession(t *testing.T) {
 func TestResolveOfficialAccountIdentity(t *testing.T) {
 	ctx := context.Background()
 	repo := newFakeUserRepo()
-	uc := NewUserUsecase(repo, &fakeWechatProvider{})
+	uc := NewUserUsecase(repo, &fakeWechatProvider{}, nil)
 
 	// 强制 app_type=official_account，并归一化字段
 	res, err := uc.ResolveOfficialAccountIdentity(ctx, &WechatIdentityInput{

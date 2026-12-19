@@ -28,4 +28,8 @@ enum ErrorReason {
   INVALID_ADMIN_PARAMETER = 8;
   // The admin account is disabled.
   ADMIN_DISABLED = 9;
+  // The admin account is temporarily locked after consecutive failed logins.
+  ADMIN_LOGIN_LOCKED = 10;
+  // Too many requests were received in a short window.
+  TOO_MANY_REQUESTS = 11;
 }

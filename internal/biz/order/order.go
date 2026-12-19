@@ -10,6 +10,7 @@ import (
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
@@ -87,6 +88,9 @@ type OrderRepo interface {
 	ListOrders(context.Context, ...biz.ListOption) ([]*Order, error)
 	// CreateOrder 在同一事务内写入订单与全部明细，约束冲突映射为领域错误。
 	CreateOrder(context.Context, *Order) (*Order, error)
+	// SetPrepayID 仅在 pending_payment 且 prepay_id 为空时写入微信预支付单号；
+	// 返回生效的 prepay_id 与本次是否实际写入（false 表示已存在并复用）。
+	SetPrepayID(context.Context, uuid.UUID, string) (string, bool, error)
 	// PayOrder 将 pending_payment 订单置为 paid。
 	PayOrder(context.Context, uuid.UUID, time.Time) (*Order, error)
 	// CancelOrder 将 pending_payment 订单置为 canceled（已取消时幂等返回）。
@@ -95,12 +99,21 @@ type OrderRepo interface {
 
 // OrderUsecase 负责订单的业务规则与状态流转。
 type OrderUsecase struct {
-	repo OrderRepo
+	repo     OrderRepo
+	recorder audit.Recorder
 }
 
 // NewOrderUsecase 创建订单用例。
-func NewOrderUsecase(repo OrderRepo) *OrderUsecase {
-	return &OrderUsecase{repo: repo}
+func NewOrderUsecase(repo OrderRepo, recorder audit.Recorder) *OrderUsecase {
+	return &OrderUsecase{repo: repo, recorder: recorder}
+}
+
+// orderAuditView 提取订单审计摘要。
+func orderAuditView(o *Order) map[string]any {
+	return map[string]any{
+		"order_no": o.OrderNo, "user_id": o.UserID, "source": o.Source,
+		"status": string(o.Status), "amount": o.Amount, "item_count": len(o.Items),
+	}
 }
 
 // ListOrders 按给定的过滤、排序、分页条件查询订单列表。
@@ -194,6 +207,8 @@ func (uc *OrderUsecase) CreateOrder(ctx context.Context, o *Order) (*Order, erro
 		o.OrderNo = no
 		created, err := uc.repo.CreateOrder(ctx, o)
 		if err == nil {
+			audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionOrderCreate, "order", created.ID.String(),
+				audit.Change(nil, orderAuditView(created))))
 			return created, nil
 		}
 		if errors.Is(err, ErrOrderNoConflict) {
@@ -213,7 +228,16 @@ func (uc *OrderUsecase) PayOrder(ctx context.Context, id uuid.UUID) (*Order, err
 	if current.Status != StatusPendingPayment {
 		return nil, invalidOrderStatus("只有待支付订单可以确认支付，当前状态：%s", current.Status)
 	}
-	return uc.repo.PayOrder(ctx, id, time.Now().UTC())
+	updated, err := uc.repo.PayOrder(ctx, id, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionOrderPay, "order", id.String(),
+		audit.Change(
+			map[string]any{"status": string(current.Status)},
+			map[string]any{"status": string(updated.Status)},
+		)))
+	return updated, nil
 }
 
 // CancelOrder 取消待支付订单；已取消订单幂等返回且不改写首次取消原因。
@@ -236,7 +260,25 @@ func (uc *OrderUsecase) CancelOrder(ctx context.Context, id uuid.UUID, reason *s
 			return nil, invalidOrderParam("取消原因必须是 user_cancel、pay_failed、system 之一")
 		}
 	}
-	return uc.repo.CancelOrder(ctx, id, reason, time.Now().UTC())
+	updated, err := uc.repo.CancelOrder(ctx, id, reason, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	after := map[string]any{"status": string(updated.Status)}
+	if updated.CancelReason != nil {
+		after["cancel_reason"] = *updated.CancelReason
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionOrderCancel, "order", id.String(),
+		audit.Change(
+			map[string]any{"status": string(current.Status)},
+			after,
+		)))
+	return updated, nil
+}
+
+// GenerateOrderNo 生成 22 位数字订单号，供跨模块下单事务复用同一格式。
+func GenerateOrderNo() (string, error) {
+	return generateOrderNo()
 }
 
 // generateOrderNo 生成 22 位数字订单号：14 位时间 + 8 位随机数。

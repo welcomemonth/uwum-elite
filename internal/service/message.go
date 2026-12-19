@@ -69,7 +69,7 @@ func NewMessageService(uc *messagebiz.MessageUsecase) *MessageService {
 
 // ListMessages 查询通知记录列表。
 func (s *MessageService) ListMessages(ctx context.Context, req *messagev1.ListMessagesRequest) (*messagev1.MessageLogSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	pageToken, err := pagination.ParsePageToken(req)
@@ -110,7 +110,7 @@ func (s *MessageService) ListMessages(ctx context.Context, req *messagev1.ListMe
 
 // GetMessage 查询通知详情。
 func (s *MessageService) GetMessage(ctx context.Context, req *messagev1.GetMessageRequest) (*messagev1.MessageLog, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseMessageID(req.Id)
@@ -126,7 +126,7 @@ func (s *MessageService) GetMessage(ctx context.Context, req *messagev1.GetMessa
 
 // CreateMessage 创建通知（相同 dedupe_key 幂等返回已有记录）。
 func (s *MessageService) CreateMessage(ctx context.Context, req *messagev1.CreateMessageRequest) (*messagev1.MessageLog, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	targetID, err := parseMessageTargetID(req.TargetId)
@@ -159,7 +159,7 @@ func (s *MessageService) CreateMessage(ctx context.Context, req *messagev1.Creat
 
 // SendMessage 发送或重试一条通知。
 func (s *MessageService) SendMessage(ctx context.Context, req *messagev1.SendMessageRequest) (*messagev1.MessageLog, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseMessageID(req.Id)
@@ -175,7 +175,7 @@ func (s *MessageService) SendMessage(ctx context.Context, req *messagev1.SendMes
 
 // DispatchMessages 批量发送到期通知。
 func (s *MessageService) DispatchMessages(ctx context.Context, req *messagev1.DispatchMessagesRequest) (*messagev1.DispatchMessagesResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	sent, failed, err := s.uc.DispatchDue(ctx, time.Now().UTC(), int(req.Limit))

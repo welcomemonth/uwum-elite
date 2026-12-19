@@ -12,6 +12,7 @@ import (
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"github.com/welcomemonth/uwum-elite/pkg/token"
 )
@@ -100,10 +101,11 @@ type LotterySessionRepo interface {
 
 // LotterySessionUsecase 负责抽签会话的业务规则。
 type LotterySessionUsecase struct {
-	repo    LotterySessionRepo
-	events  eventbiz.EventRepo
-	regs    regbiz.RegistrationRepo
-	players playerbiz.PlayerRepo
+	repo     LotterySessionRepo
+	events   eventbiz.EventRepo
+	regs     regbiz.RegistrationRepo
+	players  playerbiz.PlayerRepo
+	recorder audit.Recorder
 }
 
 // NewLotterySessionUsecase 创建抽签用例。
@@ -112,8 +114,20 @@ func NewLotterySessionUsecase(
 	events eventbiz.EventRepo,
 	regs regbiz.RegistrationRepo,
 	players playerbiz.PlayerRepo,
+	recorder audit.Recorder,
 ) *LotterySessionUsecase {
-	return &LotterySessionUsecase{repo: repo, events: events, regs: regs, players: players}
+	return &LotterySessionUsecase{repo: repo, events: events, regs: regs, players: players, recorder: recorder}
+}
+
+// lotteryAuditView 提取抽签会话审计摘要。
+func lotteryAuditView(s *LotterySession) map[string]any {
+	return map[string]any{
+		"event_id": s.EventID, "event_name": s.EventName, "source": s.Source,
+		"start_at": s.StartAt, "end_at": s.EndAt,
+		"remind_before_minutes": s.RemindBeforeMinutes,
+		"competition_time":      s.CompetitionTime, "competition_venue": s.CompetitionVenue,
+		"group_count": len(s.Groups), "entry_count": len(s.Entries),
+	}
 }
 
 // ListLotterySessions 按给定的过滤、排序、分页条件查询抽签会话列表。
@@ -193,6 +207,8 @@ func (uc *LotterySessionUsecase) CreateLotterySession(ctx context.Context, s *Lo
 		s.LinkToken = token
 		created, err := uc.repo.CreateSession(ctx, s)
 		if err == nil {
+			audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionLotteryCreate, "lottery_session", created.ID.String(),
+				audit.Change(nil, lotteryAuditView(created))))
 			return created, nil
 		}
 		if errors.Is(err, linkbiz.ErrPublicLinkTokenConflict) {
@@ -233,12 +249,27 @@ func (uc *LotterySessionUsecase) UpdateLotterySessionSettings(ctx context.Contex
 	s.SMSResultTemplate = conv.TrimStringPtr(s.SMSResultTemplate)
 	s.CompetitionTime = conv.TrimStringPtr(s.CompetitionTime)
 	s.CompetitionVenue = conv.TrimStringPtr(s.CompetitionVenue)
-	return uc.repo.UpdateSession(ctx, s)
+	updated, err := uc.repo.UpdateSession(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionLotteryUpdate, "lottery_session", updated.ID.String(),
+		audit.Change(lotteryAuditView(current), lotteryAuditView(updated))))
+	return updated, nil
 }
 
 // DeleteLotterySession 删除抽签会话并级联清理关联数据。
 func (uc *LotterySessionUsecase) DeleteLotterySession(ctx context.Context, id uuid.UUID) error {
-	return uc.repo.DeleteSession(ctx, id)
+	current, err := uc.repo.FindSessionByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if err := uc.repo.DeleteSession(ctx, id); err != nil {
+		return err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionLotteryDelete, "lottery_session", id.String(),
+		audit.Change(lotteryAuditView(current), nil)))
+	return nil
 }
 
 // DrawEntry 手动/指定字母组抽签：为条目分配分组与槽位。
@@ -255,7 +286,16 @@ func (uc *LotterySessionUsecase) DrawEntry(ctx context.Context, sessionID, entry
 			letter = &v
 		}
 	}
-	return uc.repo.DrawEntry(ctx, sessionID, entryID, letter, drawnByUserID, drawnByIDentityID, time.Now().UTC())
+	entry, err := uc.repo.DrawEntry(ctx, sessionID, entryID, letter, drawnByUserID, drawnByIDentityID, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionLotteryDraw, "lottery_entry", entry.ID.String(),
+		audit.Change(nil, map[string]any{
+			"session_id": sessionID.String(), "group_letter": entry.GroupLetter,
+			"slot_no": entry.SlotNo, "auto_drawn": entry.AutoDrawn,
+		})))
+	return entry, nil
 }
 
 // AutoDraw 为所有未抽条目自动分配槽位。
@@ -263,7 +303,15 @@ func (uc *LotterySessionUsecase) AutoDraw(ctx context.Context, sessionID uuid.UU
 	if _, err := uc.repo.FindSessionByID(ctx, sessionID); err != nil {
 		return nil, err
 	}
-	return uc.repo.AutoDraw(ctx, sessionID, time.Now().UTC())
+	entries, err := uc.repo.AutoDraw(ctx, sessionID, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionLotteryAutoDraw, "lottery_session", sessionID.String(),
+		audit.Change(nil, map[string]any{
+			"session_id": sessionID.String(), "drawn_count": len(entries), "auto_drawn": true,
+		})))
+	return entries, nil
 }
 
 // buildEventEntries 从赛事的有效报名生成抽签条目。

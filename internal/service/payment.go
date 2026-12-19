@@ -61,7 +61,7 @@ func NewPaymentService(uc *paybiz.PaymentUsecase) *PaymentService {
 
 // ListPayments 实现流水列表查询，支持 AIP 过滤、排序、分页。
 func (s *PaymentService) ListPayments(ctx context.Context, req *paymentv1.ListPaymentsRequest) (*paymentv1.PaymentSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -111,7 +111,7 @@ func (s *PaymentService) ListPayments(ctx context.Context, req *paymentv1.ListPa
 
 // GetPayment 实现流水详情查询。
 func (s *PaymentService) GetPayment(ctx context.Context, req *paymentv1.GetPaymentRequest) (*paymentv1.Payment, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePaymentID(req.Id)
@@ -125,9 +125,71 @@ func (s *PaymentService) GetPayment(ctx context.Context, req *paymentv1.GetPayme
 	return convertPayment(p), nil
 }
 
+// PrepayOrder 对已创建订单发起微信 JSAPI 预下单并返回调起支付参数。
+func (s *PaymentService) PrepayOrder(ctx context.Context, req *paymentv1.PrepayOrderRequest) (*paymentv1.PrepayOrderResponse, error) {
+	if err := requireAdminWrite(ctx); err != nil {
+		return nil, err
+	}
+	orderID, err := parseOrderID(req.GetOrderId())
+	if err != nil {
+		return nil, err
+	}
+	result, err := s.uc.PrepayOrder(ctx, orderID, req.GetRequestId())
+	if err != nil {
+		return nil, err
+	}
+	var payParams *paymentv1.PayParams
+	if result.PayParams != nil {
+		payParams = &paymentv1.PayParams{
+			AppId:     result.PayParams.AppID,
+			TimeStamp: result.PayParams.TimeStamp,
+			NonceStr:  result.PayParams.NonceStr,
+			Package:   result.PayParams.Package,
+			SignType:  result.PayParams.SignType,
+			PaySign:   result.PayParams.PaySign,
+		}
+	}
+	return &paymentv1.PrepayOrderResponse{
+		OrderId:    result.OrderID.String(),
+		OrderNo:    result.OrderNo,
+		PrepayId:   result.PrepayID,
+		PayParams:  payParams,
+		Reused:     result.Reused,
+		TimeExpire: conv.TimestampOrNil(result.TimeExpire),
+	}, nil
+}
+
+// QueryPaymentOrder 按订单向微信查单，返回本地与微信侧支付状态（供 T14 结账复用）。
+func (s *PaymentService) QueryPaymentOrder(ctx context.Context, req *paymentv1.QueryPaymentOrderRequest) (*paymentv1.QueryPaymentOrderResponse, error) {
+	if err := requireAdminWrite(ctx); err != nil {
+		return nil, err
+	}
+	orderID, err := parseOrderID(req.GetOrderId())
+	if err != nil {
+		return nil, err
+	}
+	q, err := s.uc.QueryPaymentOrder(ctx, orderID)
+	if err != nil {
+		return nil, err
+	}
+	return &paymentv1.QueryPaymentOrderResponse{
+		OrderId:        q.OrderID.String(),
+		OrderNo:        q.OrderNo,
+		OrderStatus:    string(q.OrderStatus),
+		TradeState:     q.TradeState,
+		TradeStateDesc: q.TradeStateDesc,
+		TransactionId:  q.TransactionID,
+		AmountTotal:    q.AmountTotal,
+		PayerOpenId:    q.PayerOpenID,
+		WechatPaid:     q.WechatPaid,
+		LocalPaid:      q.LocalPaid,
+		Settled:        q.Settled,
+	}, nil
+}
+
 // NotifyPayment 实现支付结果回调入账。
 func (s *PaymentService) NotifyPayment(ctx context.Context, req *paymentv1.NotifyPaymentRequest) (*paymentv1.Payment, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	orderID, err := parseOrderID(req.OrderId)

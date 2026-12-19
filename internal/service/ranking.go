@@ -205,7 +205,7 @@ func NewRankingService(uc *rankingbiz.RankingUsecase) *RankingService {
 
 // CreateBoard 创建赛季榜单。
 func (s *RankingService) CreateBoard(ctx context.Context, req *rankingv1.CreateBoardRequest) (*rankingv1.Board, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	seasonID, err := parseRankingID(req.SeasonId, "season_id")
@@ -223,7 +223,7 @@ func (s *RankingService) CreateBoard(ctx context.Context, req *rankingv1.CreateB
 
 // ListBoards 查询榜单列表。
 func (s *RankingService) ListBoards(ctx context.Context, req *rankingv1.ListBoardsRequest) (*rankingv1.BoardSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	seasonID, err := parseOptionalRankingID(req.SeasonId, "season_id")
@@ -245,7 +245,7 @@ func (s *RankingService) ListBoards(ctx context.Context, req *rankingv1.ListBoar
 
 // PublishBoard 发布榜单。
 func (s *RankingService) PublishBoard(ctx context.Context, req *rankingv1.PublishBoardRequest) (*rankingv1.Board, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRankingID(req.Id, "id")
@@ -261,7 +261,7 @@ func (s *RankingService) PublishBoard(ctx context.Context, req *rankingv1.Publis
 
 // ListResults 查询成绩列表。
 func (s *RankingService) ListResults(ctx context.Context, req *rankingv1.ListResultsRequest) (*rankingv1.ResultSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseOptionalRankingID(req.EventId, "event_id")
@@ -292,7 +292,7 @@ func (s *RankingService) ListResults(ctx context.Context, req *rankingv1.ListRes
 
 // PublishEventScores 发布赛事榜单成绩。
 func (s *RankingService) PublishEventScores(ctx context.Context, req *rankingv1.PublishEventScoresRequest) (*rankingv1.PublishEventScoresResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseRankingID(req.EventId, "event_id")
@@ -336,7 +336,7 @@ func (s *RankingService) PublishEventScores(ctx context.Context, req *rankingv1.
 
 // CorrectResult 成绩纠错。
 func (s *RankingService) CorrectResult(ctx context.Context, req *rankingv1.CorrectResultRequest) (*rankingv1.Result, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRankingID(req.Id, "id")
@@ -359,7 +359,7 @@ func (s *RankingService) CorrectResult(ctx context.Context, req *rankingv1.Corre
 
 // ListBoardPoints 查询后台榜单积分快照。
 func (s *RankingService) ListBoardPoints(ctx context.Context, req *rankingv1.ListBoardPointsRequest) (*rankingv1.PlayerPointSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	boardID, err := parseRankingID(req.BoardId, "board_id")
@@ -379,7 +379,7 @@ func (s *RankingService) ListBoardPoints(ctx context.Context, req *rankingv1.Lis
 
 // UpdatePointVisibility 设置榜单展示名或隐藏。
 func (s *RankingService) UpdatePointVisibility(ctx context.Context, req *rankingv1.UpdatePointVisibilityRequest) (*rankingv1.PlayerPoint, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRankingID(req.Id, "id")
@@ -396,7 +396,7 @@ func (s *RankingService) UpdatePointVisibility(ctx context.Context, req *ranking
 
 // ListQualifications 查询总决赛资格名单。
 func (s *RankingService) ListQualifications(ctx context.Context, req *rankingv1.ListQualificationsRequest) (*rankingv1.QualificationSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	seasonID, err := parseRankingID(req.SeasonId, "season_id")
@@ -420,7 +420,7 @@ func (s *RankingService) ListQualifications(ctx context.Context, req *rankingv1.
 
 // CreateQualification 手动增补总决赛资格。
 func (s *RankingService) CreateQualification(ctx context.Context, req *rankingv1.CreateQualificationRequest) (*rankingv1.FinalQualification, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	seasonID, err := parseRankingID(req.SeasonId, "season_id")
@@ -444,7 +444,7 @@ func (s *RankingService) CreateQualification(ctx context.Context, req *rankingv1
 
 // CancelQualification 取消资格记录。
 func (s *RankingService) CancelQualification(ctx context.Context, req *rankingv1.CancelQualificationRequest) (*rankingv1.FinalQualification, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRankingID(req.Id, "id")
@@ -460,7 +460,7 @@ func (s *RankingService) CancelQualification(ctx context.Context, req *rankingv1
 
 // ListInstitutionPoints 查询后台机构年度榜。
 func (s *RankingService) ListInstitutionPoints(ctx context.Context, req *rankingv1.ListInstitutionPointsRequest) (*rankingv1.InstitutionPointSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	seasonID, err := parseRankingID(req.SeasonId, "season_id")
@@ -480,7 +480,7 @@ func (s *RankingService) ListInstitutionPoints(ctx context.Context, req *ranking
 
 // ListPrizes 查询奖金明细。
 func (s *RankingService) ListPrizes(ctx context.Context, req *rankingv1.ListPrizesRequest) (*rankingv1.PrizeSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	seasonID, err := parseOptionalRankingID(req.SeasonId, "season_id")
@@ -504,7 +504,7 @@ func (s *RankingService) ListPrizes(ctx context.Context, req *rankingv1.ListPriz
 
 // UpdatePrize 调整未发放奖金金额。
 func (s *RankingService) UpdatePrize(ctx context.Context, req *rankingv1.UpdatePrizeRequest) (*rankingv1.Prize, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRankingID(req.Id, "id")
@@ -520,7 +520,7 @@ func (s *RankingService) UpdatePrize(ctx context.Context, req *rankingv1.UpdateP
 
 // GrantPrize 登记奖金发放。
 func (s *RankingService) GrantPrize(ctx context.Context, req *rankingv1.GrantPrizeRequest) (*rankingv1.Prize, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseRankingID(req.Id, "id")

@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "institution/v1/institution_payout_account.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// InstitutionPayoutAccountService 是机构收款账户的 BFF，只声明 HTTP 绑定。
+// 机构端自助接口使用机构 Bearer token（/v1/institution/payout-accounts*）；
+// 后台查询与核验使用管理员 cookie（/v1/payout-accounts*，仅 admin / super_admin）。
+service InstitutionPayoutAccountService {
+  rpc ListMyInstitutionPayoutAccounts (institution.v1.ListInstitutionPayoutAccountsRequest) returns (institution.v1.InstitutionPayoutAccountSet) {
+    option (google.api.http) = {
+      get: "/v1/institution/payout-accounts"
+    };
+  }
+
+  rpc GetMyInstitutionPayoutAccount (institution.v1.GetInstitutionPayoutAccountRequest) returns (institution.v1.InstitutionPayoutAccount) {
+    option (google.api.http) = {
+      get: "/v1/institution/payout-accounts/{id}"
+    };
+  }
+
+  rpc CreateMyInstitutionPayoutAccount (institution.v1.CreateInstitutionPayoutAccountRequest) returns (institution.v1.InstitutionPayoutAccount) {
+    option (google.api.http) = {
+      post: "/v1/institution/payout-accounts"
+      body: "*"
+    };
+  }
+
+  rpc UpdateMyInstitutionPayoutAccount (institution.v1.UpdateInstitutionPayoutAccountRequest) returns (institution.v1.InstitutionPayoutAccount) {
+    option (google.api.http) = {
+      put: "/v1/institution/payout-accounts/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DisableMyInstitutionPayoutAccount (institution.v1.DisableInstitutionPayoutAccountRequest) returns (institution.v1.InstitutionPayoutAccount) {
+    option (google.api.http) = {
+      post: "/v1/institution/payout-accounts/{id}/disable"
+      body: "*"
+    };
+  }
+
+  rpc SetDefaultMyInstitutionPayoutAccount (institution.v1.SetDefaultInstitutionPayoutAccountRequest) returns (institution.v1.InstitutionPayoutAccount) {
+    option (google.api.http) = {
+      post: "/v1/institution/payout-accounts/{id}/set-default"
+      body: "*"
+    };
+  }
+
+  rpc ListInstitutionPayoutAccounts (institution.v1.ListInstitutionPayoutAccountsRequest) returns (institution.v1.InstitutionPayoutAccountSet) {
+    option (google.api.http) = {
+      get: "/v1/payout-accounts"
+    };
+  }
+
+  rpc GetInstitutionPayoutAccount (institution.v1.GetInstitutionPayoutAccountRequest) returns (institution.v1.InstitutionPayoutAccount) {
+    option (google.api.http) = {
+      get: "/v1/payout-accounts/{id}"
+    };
+  }
+
+  rpc VerifyInstitutionPayoutAccount (institution.v1.VerifyInstitutionPayoutAccountRequest) returns (institution.v1.InstitutionPayoutAccount) {
+    option (google.api.http) = {
+      post: "/v1/payout-accounts/{id}/verify"
+      body: "*"
+    };
+  }
+}

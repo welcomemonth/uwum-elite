@@ -34,6 +34,9 @@ func (r *fakeOrderRepo) ListOrders(context.Context, ...biz.ListOption) ([]*order
 func (r *fakeOrderRepo) CreateOrder(context.Context, *orderbiz.Order) (*orderbiz.Order, error) {
 	return nil, nil
 }
+func (r *fakeOrderRepo) SetPrepayID(context.Context, uuid.UUID, string) (string, bool, error) {
+	return "", false, nil
+}
 func (r *fakeOrderRepo) PayOrder(context.Context, uuid.UUID, time.Time) (*orderbiz.Order, error) {
 	return nil, nil
 }
@@ -179,7 +182,7 @@ func newFixture(orderStatus orderbiz.OrderStatus, orderAmount int64) (*RefundTic
 		ID: orderID, OrderNo: "20270101093000000001", Status: orderStatus, Amount: orderAmount,
 	}
 	repo := newFakeRefundRepo(orders)
-	return NewRefundTicketUsecase(repo, orders), repo, orders, orderID
+	return NewRefundTicketUsecase(repo, orders, nil), repo, orders, orderID
 }
 
 func TestCreateRefundTicket_Success(t *testing.T) {

@@ -76,7 +76,7 @@ func NewUserService(uc *userbiz.UserUsecase) *UserService {
 
 // ListUsers 查询后台用户列表（支持关键词、状态筛选与分页）。
 func (s *UserService) ListUsers(ctx context.Context, req *userv1.ListUsersRequest) (*userv1.UserSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	pageToken, err := pagination.ParsePageToken(req)
@@ -107,7 +107,7 @@ func (s *UserService) ListUsers(ctx context.Context, req *userv1.ListUsersReques
 
 // GetUser 查询用户详情及微信子身份。
 func (s *UserService) GetUser(ctx context.Context, req *userv1.GetUserRequest) (*userv1.UserDetail, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseUserID(req.Id)
@@ -130,7 +130,7 @@ func (s *UserService) GetUser(ctx context.Context, req *userv1.GetUserRequest) (
 
 // BlockUser 封禁用户。
 func (s *UserService) BlockUser(ctx context.Context, req *userv1.BlockUserRequest) (*userv1.User, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseUserID(req.Id)
@@ -146,7 +146,7 @@ func (s *UserService) BlockUser(ctx context.Context, req *userv1.BlockUserReques
 
 // UnblockUser 解封用户。
 func (s *UserService) UnblockUser(ctx context.Context, req *userv1.UnblockUserRequest) (*userv1.User, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseUserID(req.Id)
@@ -162,7 +162,7 @@ func (s *UserService) UnblockUser(ctx context.Context, req *userv1.UnblockUserRe
 
 // UpdateUserPhone 后台更新/清空用户手机号。
 func (s *UserService) UpdateUserPhone(ctx context.Context, req *userv1.UpdateUserPhoneRequest) (*userv1.User, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseUserID(req.Id)

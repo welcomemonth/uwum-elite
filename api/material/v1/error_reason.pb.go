@@ -38,6 +38,8 @@ const (
 	ErrorReason_INVALID_MATERIAL_FILE ErrorReason = 5
 	// 同一报名同一资料类型存在并发 active 冲突
 	ErrorReason_MATERIAL_ACTIVE_CONFLICT ErrorReason = 6
+	// 文本资料包含 settings.sensitive_words 配置的敏感词
+	ErrorReason_MATERIAL_CONTAINS_SENSITIVE_WORD ErrorReason = 7
 )
 
 // Enum value maps for ErrorReason.
@@ -50,15 +52,17 @@ var (
 		4: "INVALID_MATERIAL_KIND",
 		5: "INVALID_MATERIAL_FILE",
 		6: "MATERIAL_ACTIVE_CONFLICT",
+		7: "MATERIAL_CONTAINS_SENSITIVE_WORD",
 	}
 	ErrorReason_value = map[string]int32{
-		"ERROR_REASON_UNSPECIFIED":   0,
-		"MATERIAL_DEADLINE_PASSED":   1,
-		"INVALID_MATERIAL_PARAMETER": 2,
-		"INVALID_MATERIAL_STATUS":    3,
-		"INVALID_MATERIAL_KIND":      4,
-		"INVALID_MATERIAL_FILE":      5,
-		"MATERIAL_ACTIVE_CONFLICT":   6,
+		"ERROR_REASON_UNSPECIFIED":         0,
+		"MATERIAL_DEADLINE_PASSED":         1,
+		"INVALID_MATERIAL_PARAMETER":       2,
+		"INVALID_MATERIAL_STATUS":          3,
+		"INVALID_MATERIAL_KIND":            4,
+		"INVALID_MATERIAL_FILE":            5,
+		"MATERIAL_ACTIVE_CONFLICT":         6,
+		"MATERIAL_CONTAINS_SENSITIVE_WORD": 7,
 	}
 )
 
@@ -93,7 +97,7 @@ var File_material_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_material_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"\x1ematerial/v1/error_reason.proto\x12\vmaterial.v1*\xda\x01\n" +
+	"\x1ematerial/v1/error_reason.proto\x12\vmaterial.v1*\x80\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18MATERIAL_DEADLINE_PASSED\x10\x01\x12\x1e\n" +
@@ -101,7 +105,8 @@ const file_material_v1_error_reason_proto_rawDesc = "" +
 	"\x17INVALID_MATERIAL_STATUS\x10\x03\x12\x19\n" +
 	"\x15INVALID_MATERIAL_KIND\x10\x04\x12\x19\n" +
 	"\x15INVALID_MATERIAL_FILE\x10\x05\x12\x1c\n" +
-	"\x18MATERIAL_ACTIVE_CONFLICT\x10\x06BR\n" +
+	"\x18MATERIAL_ACTIVE_CONFLICT\x10\x06\x12$\n" +
+	" MATERIAL_CONTAINS_SENSITIVE_WORD\x10\aBR\n" +
 	"\x0fapi.material.v1P\x01Z=github.com/welcomemonth/uwum-elite/api/material/v1;materialv1b\x06proto3"
 
 var (

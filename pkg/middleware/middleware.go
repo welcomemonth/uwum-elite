@@ -8,6 +8,7 @@ import (
 	kratoshttp "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
 	"github.com/welcomemonth/uwum-elite/pkg/logging"
+	"github.com/welcomemonth/uwum-elite/pkg/ratelimit"
 	"github.com/welcomemonth/uwum-elite/pkg/validate"
 )
 
@@ -21,9 +22,11 @@ func Default(logger *slog.Logger) []kratosmiddleware.Middleware {
 	}
 }
 
-// HTTPFilters 返回 HTTP 过滤器链（当前为登录鉴权与免登录路径放行）。
+// HTTPFilters 返回 HTTP 过滤器链：登录鉴权 -> 关键接口限流。
+// 鉴权在前，限流可读取已注入的管理员身份按账号限流。
 func HTTPFilters() []kratoshttp.FilterFunc {
 	return []kratoshttp.FilterFunc{
 		auth.Middleware(),
+		ratelimit.Middleware(),
 	}
 }

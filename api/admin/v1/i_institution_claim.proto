@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+
+import "institution/v1/institution_claim.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// InstitutionClaimService 是机构申请学生与审核的 BFF，只声明 HTTP 绑定。
+// 机构端使用 /v1/institution/claims*（仅机构 Bearer token，且账号与机构均须 active）；
+// 后台管理使用 /v1/institution-claims*（仅 admin / super_admin，cs 403）。
+service InstitutionClaimService {
+  rpc ApplyInstitutionStudentClaim (institution.v1.ApplyInstitutionStudentClaimRequest) returns (institution.v1.InstitutionStudentClaim) {
+    option (google.api.http) = {
+      post: "/v1/institution/claims"
+      body: "*"
+    };
+  }
+
+  rpc CancelInstitutionStudentClaim (institution.v1.CancelInstitutionStudentClaimRequest) returns (institution.v1.InstitutionStudentClaim) {
+    option (google.api.http) = {
+      post: "/v1/institution/claims/{id}/cancel"
+      body: "*"
+    };
+  }
+
+  rpc ListInstitutionClaims (institution.v1.ListInstitutionClaimsRequest) returns (institution.v1.InstitutionStudentClaimSet) {
+    option (google.api.http) = {
+      get: "/v1/institution/claims"
+    };
+  }
+
+  rpc GetInstitutionClaim (institution.v1.GetInstitutionStudentClaimRequest) returns (institution.v1.InstitutionStudentClaim) {
+    option (google.api.http) = {
+      get: "/v1/institution/claims/{id}"
+    };
+  }
+
+  rpc ListInstitutionStudentClaims (institution.v1.ListInstitutionStudentClaimsRequest) returns (institution.v1.InstitutionStudentClaimSet) {
+    option (google.api.http) = {
+      get: "/v1/institution-claims"
+    };
+  }
+
+  rpc GetInstitutionStudentClaim (institution.v1.GetInstitutionStudentClaimRequest) returns (institution.v1.InstitutionStudentClaim) {
+    option (google.api.http) = {
+      get: "/v1/institution-claims/{id}"
+    };
+  }
+
+  rpc ApproveInstitutionStudentClaim (institution.v1.ApproveInstitutionStudentClaimRequest) returns (institution.v1.InstitutionStudentClaim) {
+    option (google.api.http) = {
+      post: "/v1/institution-claims/{id}/approve"
+      body: "*"
+    };
+  }
+
+  rpc RejectInstitutionStudentClaim (institution.v1.RejectInstitutionStudentClaimRequest) returns (institution.v1.InstitutionStudentClaim) {
+    option (google.api.http) = {
+      post: "/v1/institution-claims/{id}/reject"
+      body: "*"
+    };
+  }
+}

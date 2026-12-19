@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package institution.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// InstitutionEventRate 是赛事专属返点比例（可选覆盖机构默认返点比例）。
+// 比例优先级：institution_event_rates > institutions.commission_rate。
+message InstitutionEventRate {
+  string id = 1;
+  // event_id 赛事 UUID
+  string event_id = 2;
+  // institution_id 机构 UUID
+  string institution_id = 3;
+  // commission_rate 赛事专属返点比例（万分比，0-10000）
+  int32 commission_rate = 4;
+  // created_by_admin_id 最近一次设置该比例的管理员 UUID，可空
+  string created_by_admin_id = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message InstitutionEventRateSet {
+  repeated InstitutionEventRate rates = 1;
+}
+
+message GetInstitutionEventRateRequest {
+  string event_id = 1;
+  string institution_id = 2;
+}
+
+message ListInstitutionEventRatesByEventRequest {
+  string event_id = 1;
+}
+
+message ListInstitutionEventRatesByInstitutionRequest {
+  string institution_id = 1;
+}
+
+message SetInstitutionEventRateRequest {
+  string event_id = 1;
+  string institution_id = 2;
+  // commission_rate 万分比，0-10000
+  int32 commission_rate = 3;
+}
+
+message DeleteInstitutionEventRateRequest {
+  string event_id = 1;
+  string institution_id = 2;
+}
+
+// InstitutionRateService 是赛事专属返点比例领域契约，不带 HTTP 注解。
+service InstitutionRateService {
+  rpc GetInstitutionEventRate(GetInstitutionEventRateRequest) returns (InstitutionEventRate) {}
+  rpc ListInstitutionEventRatesByEvent(ListInstitutionEventRatesByEventRequest) returns (InstitutionEventRateSet) {}
+  rpc ListInstitutionEventRatesByInstitution(ListInstitutionEventRatesByInstitutionRequest) returns (InstitutionEventRateSet) {}
+  rpc SetInstitutionEventRate(SetInstitutionEventRateRequest) returns (InstitutionEventRate) {}
+  rpc DeleteInstitutionEventRate(DeleteInstitutionEventRateRequest) returns (google.protobuf.Empty) {}
+}

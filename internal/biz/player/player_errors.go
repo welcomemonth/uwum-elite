@@ -16,6 +16,8 @@ var (
 	ErrPlayerIDCardExists = errors.Conflict(playerv1.ErrorReason_PLAYER_ID_CARD_EXISTS.String(), "该证件号已存在选手档案")
 	// ErrPlayerAlreadyMerged 表示档案已合并。
 	ErrPlayerAlreadyMerged = errors.Conflict(playerv1.ErrorReason_PLAYER_ALREADY_MERGED.String(), "选手档案已合并")
+	// ErrInvalidPlayerIDCard 表示 18 位大陆身份证号格式不合法。
+	ErrInvalidPlayerIDCard = errors.BadRequest(playerv1.ErrorReason_INVALID_PLAYER_PARAMETER.String(), "证件号格式不合法")
 	// ErrInvalidPlayerMerge 表示合并操作不合法。
 	ErrInvalidPlayerMerge = errors.BadRequest(playerv1.ErrorReason_INVALID_PLAYER_MERGE.String(), "合并操作不合法")
 	// ErrPlayerNoConflict 表示选手编号生成冲突。

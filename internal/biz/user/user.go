@@ -9,7 +9,9 @@ import (
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/mask"
 )
 
 // 用户状态枚举。
@@ -113,13 +115,21 @@ type UserRepo interface {
 
 // UserUsecase 负责用户、微信身份解析与登录手机号绑定。
 type UserUsecase struct {
-	repo   UserRepo
-	wechat WechatProvider
+	repo     UserRepo
+	wechat   WechatProvider
+	recorder audit.Recorder
 }
 
 // NewUserUsecase 创建用户用例。
-func NewUserUsecase(repo UserRepo, wechat WechatProvider) *UserUsecase {
-	return &UserUsecase{repo: repo, wechat: wechat}
+func NewUserUsecase(repo UserRepo, wechat WechatProvider, recorder audit.Recorder) *UserUsecase {
+	return &UserUsecase{repo: repo, wechat: wechat, recorder: recorder}
+}
+
+func userPhoneMasked(phone *string) string {
+	if phone == nil {
+		return ""
+	}
+	return mask.Phone(*phone)
 }
 
 // ListUsers 查询后台用户列表。
@@ -156,14 +166,32 @@ func (uc *UserUsecase) GetUser(ctx context.Context, id uuid.UUID) (*User, []*Wec
 	return user, identities, nil
 }
 
+// setUserStatus 调整用户状态并记录审计日志。
+func (uc *UserUsecase) setUserStatus(ctx context.Context, id uuid.UUID, status, action string) (*User, error) {
+	before, err := uc.repo.FindByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := uc.repo.UpdateStatus(ctx, id, status)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, action, "user", id.String(),
+		audit.Change(
+			map[string]any{"status": before.Status},
+			map[string]any{"status": updated.Status},
+		)))
+	return updated, nil
+}
+
 // BlockUser 封禁用户。
 func (uc *UserUsecase) BlockUser(ctx context.Context, id uuid.UUID) (*User, error) {
-	return uc.repo.UpdateStatus(ctx, id, StatusBlocked)
+	return uc.setUserStatus(ctx, id, StatusBlocked, audit.ActionUserBlock)
 }
 
 // UnblockUser 解封用户。
 func (uc *UserUsecase) UnblockUser(ctx context.Context, id uuid.UUID) (*User, error) {
-	return uc.repo.UpdateStatus(ctx, id, StatusActive)
+	return uc.setUserStatus(ctx, id, StatusActive, audit.ActionUserUnblock)
 }
 
 // UpdateUserPhone 后台绑定/换绑/清空手机号；空串或空白表示清空。
@@ -172,7 +200,20 @@ func (uc *UserUsecase) UpdateUserPhone(ctx context.Context, id uuid.UUID, phone 
 	if normalized != nil && !phonePattern.MatchString(*normalized) {
 		return nil, invalidUserParam("手机号必须是 11 位手机号")
 	}
-	return uc.repo.UpdatePhone(ctx, id, normalized)
+	before, err := uc.repo.FindByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := uc.repo.UpdatePhone(ctx, id, normalized)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionUserPhoneUpdate, "user", id.String(),
+		audit.Change(
+			map[string]any{"phone_masked": userPhoneMasked(before.Phone)},
+			map[string]any{"phone_masked": userPhoneMasked(updated.Phone)},
+		)))
+	return updated, nil
 }
 
 // ResolveWechatIdentity 归一化并校验身份信息后执行统一身份解析。

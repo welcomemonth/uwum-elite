@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package miniapp.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/miniapp/v1;miniappv1";
+option java_multiple_files = true;
+option java_package = "api.miniapp.v1";
+
+// ErrorReason 是小程序公开/用户接口错误的稳定标识。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 小程序公开接口查询参数非法（分页、状态筛选等）
+  INVALID_MINAPP_PARAMETER = 1;
+  // 小程序报名请求字段校验失败（姓名、证件号、手机号、幂等键、增值服务等）
+  INVALID_MINAPP_REGISTRATION_PARAMETER = 2;
+  // 选手出生年份与所选组别级别不匹配
+  GROUP_LEVEL_MISMATCH = 3;
+  // 同一 request_id 对应订单已结束（已支付/已取消等），不可重复使用
+  REGISTRATION_REQUEST_CONFLICT = 4;
+  // 小程序候补请求字段校验失败（姓名、手机号、证件号、幂等键等）
+  INVALID_MINAPP_WAITLIST_PARAMETER = 5;
+  // 所选组别名额未满，无需候补
+  WAITLIST_GROUP_NOT_FULL = 6;
+  // 候补已通知或已转报名，不可自助取消
+  WAITLIST_CANNOT_CANCEL = 7;
+  // 小程序列表分页参数非法
+  INVALID_MINAPP_LIST_PARAMETER = 8;
+}

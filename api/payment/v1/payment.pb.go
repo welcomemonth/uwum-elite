@@ -326,6 +326,403 @@ func (x *GetPaymentRequest) GetId() string {
 	return ""
 }
 
+// PayParams 是小程序/JSAPI 调起微信支付所需参数；protojson 序列化为 camelCase：
+// timeStamp / nonceStr / package / signType / paySign / appId。
+type PayParams struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AppId         string                 `protobuf:"bytes,1,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	TimeStamp     string                 `protobuf:"bytes,2,opt,name=time_stamp,json=timeStamp,proto3" json:"time_stamp,omitempty"`
+	NonceStr      string                 `protobuf:"bytes,3,opt,name=nonce_str,json=nonceStr,proto3" json:"nonce_str,omitempty"`
+	Package       string                 `protobuf:"bytes,4,opt,name=package,proto3" json:"package,omitempty"`
+	SignType      string                 `protobuf:"bytes,5,opt,name=sign_type,json=signType,proto3" json:"sign_type,omitempty"`
+	PaySign       string                 `protobuf:"bytes,6,opt,name=pay_sign,json=paySign,proto3" json:"pay_sign,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PayParams) Reset() {
+	*x = PayParams{}
+	mi := &file_payment_v1_payment_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PayParams) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PayParams) ProtoMessage() {}
+
+func (x *PayParams) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PayParams.ProtoReflect.Descriptor instead.
+func (*PayParams) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *PayParams) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *PayParams) GetTimeStamp() string {
+	if x != nil {
+		return x.TimeStamp
+	}
+	return ""
+}
+
+func (x *PayParams) GetNonceStr() string {
+	if x != nil {
+		return x.NonceStr
+	}
+	return ""
+}
+
+func (x *PayParams) GetPackage() string {
+	if x != nil {
+		return x.Package
+	}
+	return ""
+}
+
+func (x *PayParams) GetSignType() string {
+	if x != nil {
+		return x.SignType
+	}
+	return ""
+}
+
+func (x *PayParams) GetPaySign() string {
+	if x != nil {
+		return x.PaySign
+	}
+	return ""
+}
+
+type PrepayOrderRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	// request_id 为可选幂等键；幂等以 order_id 为主键，重复调用复用已持久化的 prepay_id。
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrepayOrderRequest) Reset() {
+	*x = PrepayOrderRequest{}
+	mi := &file_payment_v1_payment_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepayOrderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepayOrderRequest) ProtoMessage() {}
+
+func (x *PrepayOrderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepayOrderRequest.ProtoReflect.Descriptor instead.
+func (*PrepayOrderRequest) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *PrepayOrderRequest) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *PrepayOrderRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type PrepayOrderResponse struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	OrderId   string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	OrderNo   string                 `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	PrepayId  string                 `protobuf:"bytes,3,opt,name=prepay_id,json=prepayId,proto3" json:"prepay_id,omitempty"`
+	PayParams *PayParams             `protobuf:"bytes,4,opt,name=pay_params,json=payParams,proto3" json:"pay_params,omitempty"`
+	// reused 为 true 表示本次复用了已持久化的 prepay_id，未重新向微信下单。
+	Reused        bool                   `protobuf:"varint,5,opt,name=reused,proto3" json:"reused,omitempty"`
+	TimeExpire    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=time_expire,json=timeExpire,proto3" json:"time_expire,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrepayOrderResponse) Reset() {
+	*x = PrepayOrderResponse{}
+	mi := &file_payment_v1_payment_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepayOrderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepayOrderResponse) ProtoMessage() {}
+
+func (x *PrepayOrderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepayOrderResponse.ProtoReflect.Descriptor instead.
+func (*PrepayOrderResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *PrepayOrderResponse) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *PrepayOrderResponse) GetOrderNo() string {
+	if x != nil {
+		return x.OrderNo
+	}
+	return ""
+}
+
+func (x *PrepayOrderResponse) GetPrepayId() string {
+	if x != nil {
+		return x.PrepayId
+	}
+	return ""
+}
+
+func (x *PrepayOrderResponse) GetPayParams() *PayParams {
+	if x != nil {
+		return x.PayParams
+	}
+	return nil
+}
+
+func (x *PrepayOrderResponse) GetReused() bool {
+	if x != nil {
+		return x.Reused
+	}
+	return false
+}
+
+func (x *PrepayOrderResponse) GetTimeExpire() *timestamppb.Timestamp {
+	if x != nil {
+		return x.TimeExpire
+	}
+	return nil
+}
+
+type QueryPaymentOrderRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QueryPaymentOrderRequest) Reset() {
+	*x = QueryPaymentOrderRequest{}
+	mi := &file_payment_v1_payment_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryPaymentOrderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryPaymentOrderRequest) ProtoMessage() {}
+
+func (x *QueryPaymentOrderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryPaymentOrderRequest.ProtoReflect.Descriptor instead.
+func (*QueryPaymentOrderRequest) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *QueryPaymentOrderRequest) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+type QueryPaymentOrderResponse struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	OrderNo string                 `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	// order_status 是本地订单状态
+	OrderStatus string `protobuf:"bytes,3,opt,name=order_status,json=orderStatus,proto3" json:"order_status,omitempty"`
+	// trade_state 是微信侧交易状态：SUCCESS / NOTPAY / CLOSED / USERPAYING / PAYERROR 等
+	TradeState     string `protobuf:"bytes,4,opt,name=trade_state,json=tradeState,proto3" json:"trade_state,omitempty"`
+	TradeStateDesc string `protobuf:"bytes,5,opt,name=trade_state_desc,json=tradeStateDesc,proto3" json:"trade_state_desc,omitempty"`
+	TransactionId  string `protobuf:"bytes,6,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
+	AmountTotal    int64  `protobuf:"varint,7,opt,name=amount_total,json=amountTotal,proto3" json:"amount_total,omitempty"`
+	PayerOpenId    string `protobuf:"bytes,8,opt,name=payer_open_id,json=payerOpenId,proto3" json:"payer_open_id,omitempty"`
+	// wechat_paid 表示微信侧是否已支付成功
+	WechatPaid bool `protobuf:"varint,9,opt,name=wechat_paid,json=wechatPaid,proto3" json:"wechat_paid,omitempty"`
+	// local_paid 表示本地订单是否已支付
+	LocalPaid bool `protobuf:"varint,10,opt,name=local_paid,json=localPaid,proto3" json:"local_paid,omitempty"`
+	// settled 表示本次查单是否触发结账（T14 接入真实结账事务）
+	Settled       bool `protobuf:"varint,11,opt,name=settled,proto3" json:"settled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QueryPaymentOrderResponse) Reset() {
+	*x = QueryPaymentOrderResponse{}
+	mi := &file_payment_v1_payment_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryPaymentOrderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryPaymentOrderResponse) ProtoMessage() {}
+
+func (x *QueryPaymentOrderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryPaymentOrderResponse.ProtoReflect.Descriptor instead.
+func (*QueryPaymentOrderResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *QueryPaymentOrderResponse) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *QueryPaymentOrderResponse) GetOrderNo() string {
+	if x != nil {
+		return x.OrderNo
+	}
+	return ""
+}
+
+func (x *QueryPaymentOrderResponse) GetOrderStatus() string {
+	if x != nil {
+		return x.OrderStatus
+	}
+	return ""
+}
+
+func (x *QueryPaymentOrderResponse) GetTradeState() string {
+	if x != nil {
+		return x.TradeState
+	}
+	return ""
+}
+
+func (x *QueryPaymentOrderResponse) GetTradeStateDesc() string {
+	if x != nil {
+		return x.TradeStateDesc
+	}
+	return ""
+}
+
+func (x *QueryPaymentOrderResponse) GetTransactionId() string {
+	if x != nil {
+		return x.TransactionId
+	}
+	return ""
+}
+
+func (x *QueryPaymentOrderResponse) GetAmountTotal() int64 {
+	if x != nil {
+		return x.AmountTotal
+	}
+	return 0
+}
+
+func (x *QueryPaymentOrderResponse) GetPayerOpenId() string {
+	if x != nil {
+		return x.PayerOpenId
+	}
+	return ""
+}
+
+func (x *QueryPaymentOrderResponse) GetWechatPaid() bool {
+	if x != nil {
+		return x.WechatPaid
+	}
+	return false
+}
+
+func (x *QueryPaymentOrderResponse) GetLocalPaid() bool {
+	if x != nil {
+		return x.LocalPaid
+	}
+	return false
+}
+
+func (x *QueryPaymentOrderResponse) GetSettled() bool {
+	if x != nil {
+		return x.Settled
+	}
+	return false
+}
+
 type NotifyPaymentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
@@ -341,7 +738,7 @@ type NotifyPaymentRequest struct {
 
 func (x *NotifyPaymentRequest) Reset() {
 	*x = NotifyPaymentRequest{}
-	mi := &file_payment_v1_payment_proto_msgTypes[4]
+	mi := &file_payment_v1_payment_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -353,7 +750,7 @@ func (x *NotifyPaymentRequest) String() string {
 func (*NotifyPaymentRequest) ProtoMessage() {}
 
 func (x *NotifyPaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_proto_msgTypes[4]
+	mi := &file_payment_v1_payment_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -366,7 +763,7 @@ func (x *NotifyPaymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NotifyPaymentRequest.ProtoReflect.Descriptor instead.
 func (*NotifyPaymentRequest) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_proto_rawDescGZIP(), []int{4}
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *NotifyPaymentRequest) GetOrderId() string {
@@ -445,7 +842,46 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"\x06filter\x18\x03 \x01(\tR\x06filter\x12\x19\n" +
 	"\border_by\x18\x04 \x01(\tR\aorderBy\"#\n" +
 	"\x11GetPaymentRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\xc8\x01\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\xb0\x01\n" +
+	"\tPayParams\x12\x15\n" +
+	"\x06app_id\x18\x01 \x01(\tR\x05appId\x12\x1d\n" +
+	"\n" +
+	"time_stamp\x18\x02 \x01(\tR\ttimeStamp\x12\x1b\n" +
+	"\tnonce_str\x18\x03 \x01(\tR\bnonceStr\x12\x18\n" +
+	"\apackage\x18\x04 \x01(\tR\apackage\x12\x1b\n" +
+	"\tsign_type\x18\x05 \x01(\tR\bsignType\x12\x19\n" +
+	"\bpay_sign\x18\x06 \x01(\tR\apaySign\"N\n" +
+	"\x12PrepayOrderRequest\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\"\xf3\x01\n" +
+	"\x13PrepayOrderResponse\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x19\n" +
+	"\border_no\x18\x02 \x01(\tR\aorderNo\x12\x1b\n" +
+	"\tprepay_id\x18\x03 \x01(\tR\bprepayId\x124\n" +
+	"\n" +
+	"pay_params\x18\x04 \x01(\v2\x15.payment.v1.PayParamsR\tpayParams\x12\x16\n" +
+	"\x06reused\x18\x05 \x01(\bR\x06reused\x12;\n" +
+	"\vtime_expire\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"timeExpire\"5\n" +
+	"\x18QueryPaymentOrderRequest\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\"\x87\x03\n" +
+	"\x19QueryPaymentOrderResponse\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x19\n" +
+	"\border_no\x18\x02 \x01(\tR\aorderNo\x12!\n" +
+	"\forder_status\x18\x03 \x01(\tR\vorderStatus\x12\x1f\n" +
+	"\vtrade_state\x18\x04 \x01(\tR\n" +
+	"tradeState\x12(\n" +
+	"\x10trade_state_desc\x18\x05 \x01(\tR\x0etradeStateDesc\x12%\n" +
+	"\x0etransaction_id\x18\x06 \x01(\tR\rtransactionId\x12!\n" +
+	"\famount_total\x18\a \x01(\x03R\vamountTotal\x12\"\n" +
+	"\rpayer_open_id\x18\b \x01(\tR\vpayerOpenId\x12\x1f\n" +
+	"\vwechat_paid\x18\t \x01(\bR\n" +
+	"wechatPaid\x12\x1d\n" +
+	"\n" +
+	"local_paid\x18\n" +
+	" \x01(\bR\tlocalPaid\x12\x18\n" +
+	"\asettled\x18\v \x01(\bR\asettled\"\xc8\x01\n" +
 	"\x14NotifyPaymentRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12%\n" +
 	"\x0etransaction_id\x18\x02 \x01(\tR\rtransactionId\x12\x16\n" +
@@ -472,31 +908,38 @@ func file_payment_v1_payment_proto_rawDescGZIP() []byte {
 	return file_payment_v1_payment_proto_rawDescData
 }
 
-var file_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_payment_v1_payment_proto_goTypes = []any{
-	(*Payment)(nil),               // 0: payment.v1.Payment
-	(*PaymentSet)(nil),            // 1: payment.v1.PaymentSet
-	(*ListPaymentsRequest)(nil),   // 2: payment.v1.ListPaymentsRequest
-	(*GetPaymentRequest)(nil),     // 3: payment.v1.GetPaymentRequest
-	(*NotifyPaymentRequest)(nil),  // 4: payment.v1.NotifyPaymentRequest
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(*Payment)(nil),                   // 0: payment.v1.Payment
+	(*PaymentSet)(nil),                // 1: payment.v1.PaymentSet
+	(*ListPaymentsRequest)(nil),       // 2: payment.v1.ListPaymentsRequest
+	(*GetPaymentRequest)(nil),         // 3: payment.v1.GetPaymentRequest
+	(*PayParams)(nil),                 // 4: payment.v1.PayParams
+	(*PrepayOrderRequest)(nil),        // 5: payment.v1.PrepayOrderRequest
+	(*PrepayOrderResponse)(nil),       // 6: payment.v1.PrepayOrderResponse
+	(*QueryPaymentOrderRequest)(nil),  // 7: payment.v1.QueryPaymentOrderRequest
+	(*QueryPaymentOrderResponse)(nil), // 8: payment.v1.QueryPaymentOrderResponse
+	(*NotifyPaymentRequest)(nil),      // 9: payment.v1.NotifyPaymentRequest
+	(*timestamppb.Timestamp)(nil),     // 10: google.protobuf.Timestamp
 }
 var file_payment_v1_payment_proto_depIdxs = []int32{
-	5, // 0: payment.v1.Payment.notified_at:type_name -> google.protobuf.Timestamp
-	5, // 1: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
-	5, // 2: payment.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
-	0, // 3: payment.v1.PaymentSet.payments:type_name -> payment.v1.Payment
-	2, // 4: payment.v1.PaymentService.ListPayments:input_type -> payment.v1.ListPaymentsRequest
-	3, // 5: payment.v1.PaymentService.GetPayment:input_type -> payment.v1.GetPaymentRequest
-	4, // 6: payment.v1.PaymentService.NotifyPayment:input_type -> payment.v1.NotifyPaymentRequest
-	1, // 7: payment.v1.PaymentService.ListPayments:output_type -> payment.v1.PaymentSet
-	0, // 8: payment.v1.PaymentService.GetPayment:output_type -> payment.v1.Payment
-	0, // 9: payment.v1.PaymentService.NotifyPayment:output_type -> payment.v1.Payment
-	7, // [7:10] is the sub-list for method output_type
-	4, // [4:7] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	10, // 0: payment.v1.Payment.notified_at:type_name -> google.protobuf.Timestamp
+	10, // 1: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
+	10, // 2: payment.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
+	0,  // 3: payment.v1.PaymentSet.payments:type_name -> payment.v1.Payment
+	4,  // 4: payment.v1.PrepayOrderResponse.pay_params:type_name -> payment.v1.PayParams
+	10, // 5: payment.v1.PrepayOrderResponse.time_expire:type_name -> google.protobuf.Timestamp
+	2,  // 6: payment.v1.PaymentService.ListPayments:input_type -> payment.v1.ListPaymentsRequest
+	3,  // 7: payment.v1.PaymentService.GetPayment:input_type -> payment.v1.GetPaymentRequest
+	9,  // 8: payment.v1.PaymentService.NotifyPayment:input_type -> payment.v1.NotifyPaymentRequest
+	1,  // 9: payment.v1.PaymentService.ListPayments:output_type -> payment.v1.PaymentSet
+	0,  // 10: payment.v1.PaymentService.GetPayment:output_type -> payment.v1.Payment
+	0,  // 11: payment.v1.PaymentService.NotifyPayment:output_type -> payment.v1.Payment
+	9,  // [9:12] is the sub-list for method output_type
+	6,  // [6:9] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_payment_v1_payment_proto_init() }
@@ -510,7 +953,7 @@ func file_payment_v1_payment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payment_v1_payment_proto_rawDesc), len(file_payment_v1_payment_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "institution/v1/institution_rate.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// InstitutionRateService 是赛事专属返点比例后台管理的 BFF，只声明 HTTP 绑定。
+service InstitutionRateService {
+  rpc ListInstitutionEventRatesByEvent (institution.v1.ListInstitutionEventRatesByEventRequest) returns (institution.v1.InstitutionEventRateSet) {
+    option (google.api.http) = {
+      get: "/v1/events/{event_id}/institution-rates"
+    };
+  }
+
+  rpc GetInstitutionEventRate (institution.v1.GetInstitutionEventRateRequest) returns (institution.v1.InstitutionEventRate) {
+    option (google.api.http) = {
+      get: "/v1/events/{event_id}/institution-rates/{institution_id}"
+    };
+  }
+
+  rpc SetInstitutionEventRate (institution.v1.SetInstitutionEventRateRequest) returns (institution.v1.InstitutionEventRate) {
+    option (google.api.http) = {
+      put: "/v1/events/{event_id}/institution-rates/{institution_id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteInstitutionEventRate (institution.v1.DeleteInstitutionEventRateRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/events/{event_id}/institution-rates/{institution_id}"
+    };
+  }
+
+  rpc ListInstitutionEventRatesByInstitution (institution.v1.ListInstitutionEventRatesByInstitutionRequest) returns (institution.v1.InstitutionEventRateSet) {
+    option (google.api.http) = {
+      get: "/v1/institutions/{institution_id}/event-rates"
+    };
+  }
+}

@@ -109,7 +109,7 @@ func NewEventService(uc *eventbiz.EventUsecase) *EventService {
 
 // ListEvents 实现赛事列表查询，支持 AIP 过滤、排序、分页。
 func (s *EventService) ListEvents(ctx context.Context, req *eventv1.ListEventsRequest) (*eventv1.EventSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -162,7 +162,7 @@ func (s *EventService) ListEvents(ctx context.Context, req *eventv1.ListEventsRe
 
 // GetEvent 实现赛事详情查询。
 func (s *EventService) GetEvent(ctx context.Context, req *eventv1.GetEventRequest) (*eventv1.Event, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseEventID(req.Id)
@@ -178,7 +178,7 @@ func (s *EventService) GetEvent(ctx context.Context, req *eventv1.GetEventReques
 
 // CreateEvent 实现赛事创建。
 func (s *EventService) CreateEvent(ctx context.Context, req *eventv1.CreateEventRequest) (*eventv1.Event, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	do, err := convertEventDO(req.Event)
@@ -194,7 +194,7 @@ func (s *EventService) CreateEvent(ctx context.Context, req *eventv1.CreateEvent
 
 // UpdateEvent 实现赛事更新，支持 field mask 局部更新。
 func (s *EventService) UpdateEvent(ctx context.Context, req *eventv1.UpdateEventRequest) (*eventv1.Event, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseEventID(req.Id)
@@ -231,7 +231,7 @@ func (s *EventService) UpdateEvent(ctx context.Context, req *eventv1.UpdateEvent
 
 // DeleteEvent 实现赛事删除。
 func (s *EventService) DeleteEvent(ctx context.Context, req *eventv1.DeleteEventRequest) (*emptypb.Empty, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseEventID(req.Id)
@@ -246,7 +246,7 @@ func (s *EventService) DeleteEvent(ctx context.Context, req *eventv1.DeleteEvent
 
 // PublishEvent 将赛事置为 registering。
 func (s *EventService) PublishEvent(ctx context.Context, req *eventv1.PublishEventRequest) (*eventv1.Event, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseEventID(req.Id)
@@ -262,7 +262,7 @@ func (s *EventService) PublishEvent(ctx context.Context, req *eventv1.PublishEve
 
 // OfflineEvent 将赛事下架为 offline。
 func (s *EventService) OfflineEvent(ctx context.Context, req *eventv1.OfflineEventRequest) (*eventv1.Event, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseEventID(req.Id)

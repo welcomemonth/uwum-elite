@@ -7,7 +7,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/mask"
 )
 
 // 通知状态枚举。
@@ -76,13 +78,23 @@ type MessageRepo interface {
 
 // MessageUsecase 负责通知入队、发送、重试与批量派发。
 type MessageUsecase struct {
-	repo   MessageRepo
-	sender Sender
+	repo     MessageRepo
+	sender   Sender
+	recorder audit.Recorder
 }
 
 // NewMessageUsecase 创建通知用例。
-func NewMessageUsecase(repo MessageRepo, sender Sender) *MessageUsecase {
-	return &MessageUsecase{repo: repo, sender: sender}
+func NewMessageUsecase(repo MessageRepo, sender Sender, recorder audit.Recorder) *MessageUsecase {
+	return &MessageUsecase{repo: repo, sender: sender, recorder: recorder}
+}
+
+// messageAuditView 提取通知审计摘要，手机号脱敏。
+func messageAuditView(m *MessageLog) map[string]any {
+	return map[string]any{
+		"scene": m.Scene, "target_type": m.TargetType, "target_id": m.TargetID.String(),
+		"user_id": m.UserID, "phone_masked": mask.Phone(m.Phone),
+		"status": m.Status, "attempts": m.Attempts,
+	}
 }
 
 // Enqueue 写入一条待发送通知；dedupe_key 重复时幂等返回已有记录。
@@ -112,7 +124,15 @@ func (uc *MessageUsecase) Enqueue(ctx context.Context, m *MessageLog) (*MessageL
 	m.Attempts = 0
 	m.LastError = nil
 	m.SentAt = nil
-	return uc.repo.CreateMessageLog(ctx, m)
+	created, isNew, err := uc.repo.CreateMessageLog(ctx, m)
+	if err != nil {
+		return nil, false, err
+	}
+	if isNew {
+		audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionMessageCreate, "message", created.ID.String(),
+			audit.Change(nil, messageAuditView(created))))
+	}
+	return created, isNew, nil
 }
 
 // ListMessages 查询通知列表。
@@ -154,7 +174,16 @@ func (uc *MessageUsecase) SendMessage(ctx context.Context, id uuid.UUID) (*Messa
 	if log.Attempts >= maxAttempts {
 		return nil, ErrMessageAttemptsExceeded
 	}
-	return uc.sendOne(ctx, log, time.Now().UTC())
+	updated, err := uc.sendOne(ctx, log, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionMessageSend, "message", id.String(),
+		audit.Change(
+			map[string]any{"status": log.Status, "attempts": log.Attempts},
+			map[string]any{"status": updated.Status, "attempts": updated.Attempts},
+		)))
+	return updated, nil
 }
 
 // DispatchDue 批量发送到期通知（pending/failed 且 attempts < 3），返回成功与失败条数。
@@ -186,6 +215,10 @@ func (uc *MessageUsecase) DispatchDue(ctx context.Context, now time.Time, limit 
 			failed++
 		}
 	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionMessageDispatch, "message", "",
+		audit.Change(nil, map[string]any{
+			"sent": sent, "failed": failed, "total": sent + failed, "limit": limit,
+		})))
 	return sent, failed, nil
 }
 

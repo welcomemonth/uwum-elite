@@ -19,4 +19,10 @@ enum ErrorReason {
   INVALID_PAYMENT_STATUS = 4;
   // 交易号/退款单号重复
   PAYMENT_TRANSACTION_DUPLICATE = 5;
+  // 订单已超过 expire_at 有效期（未支付已取消）
+  PAYMENT_ORDER_EXPIRED = 6;
+  // 订单用户未绑定微信小程序 openid
+  PAYMENT_OPENID_MISSING = 7;
+  // 微信支付网关调用失败
+  PAYMENT_GATEWAY_FAILED = 8;
 }

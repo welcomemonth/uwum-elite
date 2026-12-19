@@ -227,7 +227,7 @@ func newFixture(eventStatus eventbiz.EventStatus) *fixture {
 	f.players.items[f.player1] = &playerbiz.Player{ID: f.player1, PlayerNo: "no00001", Name: "张三"}
 	f.players.items[f.player2] = &playerbiz.Player{ID: f.player2, PlayerNo: "no00002", Name: "李四"}
 	f.regs = &fakeRegistrationRepo{items: map[uuid.UUID]*Registration{}, groups: f.groups}
-	f.uc = NewRegistrationUsecase(f.regs, f.events, f.groups, f.players)
+	f.uc = NewRegistrationUsecase(f.regs, f.events, f.groups, f.players, nil)
 	return f
 }
 

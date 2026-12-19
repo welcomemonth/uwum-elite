@@ -10,9 +10,11 @@ import (
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
+	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 	entorder "github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
+	entpayment "github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
 )
 
 // toBizOrder 将 Ent 的订单 PO 与明细转换为领域模型 DO。
@@ -197,6 +199,70 @@ func (r *orderRepo) CreateOrder(ctx context.Context, o *orderbiz.Order) (*orderb
 	return toBizOrder(po, itemPOs), nil
 }
 
+// SetPrepayID 条件写入 orders.prepay_id：仅 pending_payment 且 prepay_id 为空时生效。
+// 已存在时返回已有 prepay_id（saved=false），不覆盖；状态不允许返回 ErrInvalidOrderStatus。
+func (r *orderRepo) SetPrepayID(ctx context.Context, id uuid.UUID, prepayID string) (string, bool, error) {
+	prepayID = strings.TrimSpace(prepayID)
+	if prepayID == "" {
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return "", false, err
+	}
+	rollback := func() { _ = tx.Rollback() }
+
+	po, err := tx.Order.Query().Where(entorder.IDEQ(id)).Only(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsNotFound(err) {
+			return "", false, orderbiz.ErrOrderNotFound
+		}
+		return "", false, err
+	}
+	if po.Status != string(orderbiz.StatusPendingPayment) {
+		rollback()
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	if po.PrepayID != nil && strings.TrimSpace(*po.PrepayID) != "" {
+		existing := *po.PrepayID
+		rollback()
+		return existing, false, nil
+	}
+	affected, err := tx.Order.Update().
+		Where(
+			entorder.IDEQ(id),
+			entorder.StatusEQ(string(orderbiz.StatusPendingPayment)),
+			entorder.Or(entorder.PrepayIDIsNil(), entorder.PrepayIDEQ("")),
+		).
+		SetPrepayID(prepayID).
+		Save(ctx)
+	if err != nil {
+		rollback()
+		return "", false, err
+	}
+	if affected == 0 {
+		// 并发写入或状态变更：以最新记录为准
+		current, err := tx.Order.Query().Where(entorder.IDEQ(id)).Only(ctx)
+		if err != nil {
+			rollback()
+			if ent.IsNotFound(err) {
+				return "", false, orderbiz.ErrOrderNotFound
+			}
+			return "", false, err
+		}
+		rollback()
+		if current.PrepayID != nil && strings.TrimSpace(*current.PrepayID) != "" {
+			return *current.PrepayID, false, nil
+		}
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	if err := tx.Commit(); err != nil {
+		return "", false, err
+	}
+	return prepayID, true, nil
+}
+
 // PayOrder 将 pending_payment 订单置为 paid 并记录支付时间。
 func (r *orderRepo) PayOrder(ctx context.Context, id uuid.UUID, now time.Time) (*orderbiz.Order, error) {
 	tx, err := r.data.db.Tx(ctx)
@@ -295,4 +361,131 @@ func (r *orderRepo) CancelOrder(ctx context.Context, id uuid.UUID, reason *strin
 		return nil, err
 	}
 	return toBizOrder(updated, items), nil
+}
+
+// NewOrderExportRepo 创建订单导出只读仓储。
+func NewOrderExportRepo(data *Data) orderbiz.OrderExportRepo {
+	return &orderRepo{data: data}
+}
+
+// ListOrderExports 按列表筛选/排序条件查询订单，并补全导出所需的赛事/选手/支付单号信息。
+// 导出不分页：未显式传入正整数 Limit 时返回全部匹配订单。
+func (r *orderRepo) ListOrderExports(ctx context.Context, opts ...biz.ListOption) ([]*orderbiz.OrderExportRow, error) {
+	o := biz.ListOptions{}
+	for _, opt := range opts {
+		opt(&o)
+	}
+	query := r.data.db.Order.Query().
+		Where(ents.ApplyFilter(o.Filter)).
+		Order(ents.ApplyOrderBy(o.OrderBy))
+	if o.Offset > 0 {
+		query = query.Offset(o.Offset)
+	}
+	if o.Limit > 0 {
+		query = query.Limit(o.Limit)
+	}
+	pos, err := query.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// 聚合查询缓存：同一报名/赛事/选手避免重复查询
+	regCache := make(map[uuid.UUID]*ent.Registration)
+	eventNames := make(map[uuid.UUID]string)
+	playerCache := make(map[uuid.UUID]*ent.Player)
+
+	out := make([]*orderbiz.OrderExportRow, 0, len(pos))
+	for _, po := range pos {
+		row := &orderbiz.OrderExportRow{
+			OrderNo:   po.OrderNo,
+			Amount:    po.Amount,
+			Status:    orderbiz.OrderStatus(po.Status),
+			Source:    po.Source,
+			PaidAt:    po.PaidAt,
+			CreatedAt: po.CreatedAt,
+		}
+
+		// 报名费明细关联报名单，进而取得赛事、组别、舞种与选手信息
+		items, err := r.loadOrderItems(ctx, po.ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, it := range items {
+			if it.ItemType != orderbiz.ItemTypeRegistrationFee || it.RefID == nil {
+				continue
+			}
+			regID := *it.RefID
+			reg, ok := regCache[regID]
+			if !ok {
+				regPO, err := r.data.db.Registration.Get(ctx, regID)
+				if err != nil {
+					if !ent.IsNotFound(err) {
+						return nil, err
+					}
+				} else {
+					reg = regPO
+				}
+				regCache[regID] = reg
+			}
+			if reg == nil {
+				continue
+			}
+			row.Level = reg.Level
+			row.DanceType = reg.DanceType
+
+			eventName, ok := eventNames[reg.EventID]
+			if !ok {
+				eventPO, err := r.data.db.Event.Get(ctx, reg.EventID)
+				if err != nil {
+					if !ent.IsNotFound(err) {
+						return nil, err
+					}
+				} else {
+					eventName = eventPO.Name
+				}
+				eventNames[reg.EventID] = eventName
+			}
+			row.EventName = eventName
+
+			player, ok := playerCache[reg.PlayerID]
+			if !ok {
+				playerPO, err := r.data.db.Player.Get(ctx, reg.PlayerID)
+				if err != nil {
+					if !ent.IsNotFound(err) {
+						return nil, err
+					}
+				} else {
+					player = playerPO
+				}
+				playerCache[reg.PlayerID] = player
+			}
+			if player != nil {
+				row.PlayerNo = player.PlayerNo
+				row.PlayerName = player.Name
+				row.IDType = player.IDType
+			}
+			break
+		}
+
+		// 取最近一条成功支付流水的微信支付单号
+		payPO, err := r.data.db.Payment.Query().
+			Where(
+				entpayment.OrderIDEQ(po.ID),
+				entpayment.TypeEQ(paybiz.TypePay),
+				entpayment.StatusEQ(paybiz.StatusSuccess),
+				entpayment.TransactionIDNotNil(),
+			).
+			Order(entpayment.ByCreatedAt(sql.OrderDesc()), entpayment.ByID(sql.OrderDesc())).
+			First(ctx)
+		if err == nil {
+			if payPO.TransactionID != nil {
+				row.TransactionID = *payPO.TransactionID
+			}
+		} else if !ent.IsNotFound(err) {
+			return nil, err
+		}
+
+		out = append(out, row)
+	}
+	return out, nil
 }

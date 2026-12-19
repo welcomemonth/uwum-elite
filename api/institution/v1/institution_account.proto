@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package institution.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+import "institution/v1/institution.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// InstitutionAccount 是机构登录账号（对应数据库文档 3.11 节 institution_accounts 表）。
+message InstitutionAccount {
+  string id = 1;
+  // institution_id 所属机构 ID（不可变更）
+  string institution_id = 2;
+  // login_phone 仅创建/更新时明文传入；响应不返回明文，见 login_phone_masked
+  string login_phone = 3;
+  // login_phone_masked 脱敏后的登录手机号
+  string login_phone_masked = 4;
+  // password 仅创建时明文传入；响应不返回
+  string password = 5;
+  string display_name = 6;
+  // status 取值：active / disabled
+  string status = 7;
+  google.protobuf.Timestamp last_login_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message InstitutionAccountSet {
+  repeated InstitutionAccount accounts = 1;
+  string next_page_token = 2;
+}
+
+message ListInstitutionAccountsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：institution_id、login_phone、display_name、status、last_login_at、created_at、updated_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：login_phone、display_name、status、last_login_at、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetInstitutionAccountRequest {
+  string id = 1;
+}
+
+message CreateInstitutionAccountRequest {
+  InstitutionAccount account = 1;
+}
+
+message UpdateInstitutionAccountRequest {
+  string id = 1;
+  InstitutionAccount account = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}
+
+message DisableInstitutionAccountRequest {
+  string id = 1;
+}
+
+message EnableInstitutionAccountRequest {
+  string id = 1;
+}
+
+message ResetInstitutionAccountPasswordRequest {
+  string id = 1;
+  // password 新明文密码，仅用于写入，不落库
+  string password = 2;
+}
+
+// InstitutionLoginRequest 是机构端独立登录请求（手机号 + 密码）。
+message InstitutionLoginRequest {
+  string login_phone = 1;
+  string password = 2;
+}
+
+// InstitutionLoginResponse 是机构端登录响应，token 仅通过 Authorization: Bearer 传递。
+message InstitutionLoginResponse {
+  string token = 1;
+  int64 expires_in = 2;
+  InstitutionAccount account = 3;
+  Institution institution = 4;
+}
+
+// InstitutionCurrentResponse 是机构端当前登录身份。
+message InstitutionCurrentResponse {
+  InstitutionAccount account = 1;
+  Institution institution = 2;
+}
+
+// 机构端独立登录/登出/当前身份契约（HTTP 绑定见 admin/v1/i_institution_account.proto）。
+service InstitutionAccountService {
+  rpc Login(InstitutionLoginRequest) returns (InstitutionLoginResponse) {}
+  rpc Logout(google.protobuf.Empty) returns (google.protobuf.Empty) {}
+  rpc Current(google.protobuf.Empty) returns (InstitutionCurrentResponse) {}
+  rpc ListInstitutionAccounts(ListInstitutionAccountsRequest) returns (InstitutionAccountSet) {}
+  rpc GetInstitutionAccount(GetInstitutionAccountRequest) returns (InstitutionAccount) {}
+  rpc CreateInstitutionAccount(CreateInstitutionAccountRequest) returns (InstitutionAccount) {}
+  rpc UpdateInstitutionAccount(UpdateInstitutionAccountRequest) returns (InstitutionAccount) {}
+  rpc DisableInstitutionAccount(DisableInstitutionAccountRequest) returns (InstitutionAccount) {}
+  rpc EnableInstitutionAccount(EnableInstitutionAccountRequest) returns (InstitutionAccount) {}
+  rpc ResetInstitutionAccountPassword(ResetInstitutionAccountPasswordRequest) returns (google.protobuf.Empty) {}
+}

@@ -71,19 +71,10 @@ func NewWaitlistService(uc *waitbiz.WaitlistUsecase) *WaitlistService {
 
 // ListWaitlists 实现候补列表查询，支持 AIP 过滤、排序、分页。
 func (s *WaitlistService) ListWaitlists(ctx context.Context, req *waitlistv1.ListWaitlistsRequest) (*waitlistv1.WaitlistSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
-	declarations, err := filtering.NewDeclarations(
-		filtering.DeclareStandardFunctions(),
-		filtering.DeclareIdent("event_id", filtering.TypeString),
-		filtering.DeclareIdent("group_id", filtering.TypeString),
-		filtering.DeclareIdent("user_id", filtering.TypeString),
-		filtering.DeclareIdent("player_id", filtering.TypeString),
-		filtering.DeclareIdent("dance_type", filtering.TypeString),
-		filtering.DeclareIdent("status", filtering.TypeString),
-		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
-	)
+	declarations, err := waitlistListDeclarations()
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +116,7 @@ func (s *WaitlistService) ListWaitlists(ctx context.Context, req *waitlistv1.Lis
 
 // GetWaitlist 实现候补详情查询。
 func (s *WaitlistService) GetWaitlist(ctx context.Context, req *waitlistv1.GetWaitlistRequest) (*waitlistv1.Waitlist, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseWaitlistID(req.Id)
@@ -141,7 +132,7 @@ func (s *WaitlistService) GetWaitlist(ctx context.Context, req *waitlistv1.GetWa
 
 // CreateWaitlist 实现后台登记候补。
 func (s *WaitlistService) CreateWaitlist(ctx context.Context, req *waitlistv1.CreateWaitlistRequest) (*waitlistv1.Waitlist, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)
@@ -229,7 +220,7 @@ func (s *WaitlistService) GiveUpWaitlist(ctx context.Context, req *waitlistv1.Gi
 
 // ConvertWaitlist 将候补关联到正式报名单。
 func (s *WaitlistService) ConvertWaitlist(ctx context.Context, req *waitlistv1.ConvertWaitlistRequest) (*waitlistv1.Waitlist, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parseWaitlistID(req.Id)
@@ -249,8 +240,22 @@ func (s *WaitlistService) ConvertWaitlist(ctx context.Context, req *waitlistv1.C
 
 // requireWaitlistID 鉴权并解析候补 ID。
 func (s *WaitlistService) requireWaitlistID(ctx context.Context, raw string) (uuid.UUID, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return uuid.Nil, err
 	}
 	return parseWaitlistID(raw)
+}
+
+// waitlistListDeclarations 返回候补列表与导出共用的 AIP 过滤字段声明。
+func waitlistListDeclarations() (*filtering.Declarations, error) {
+	return filtering.NewDeclarations(
+		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("event_id", filtering.TypeString),
+		filtering.DeclareIdent("group_id", filtering.TypeString),
+		filtering.DeclareIdent("user_id", filtering.TypeString),
+		filtering.DeclareIdent("player_id", filtering.TypeString),
+		filtering.DeclareIdent("dance_type", filtering.TypeString),
+		filtering.DeclareIdent("status", filtering.TypeString),
+		filtering.DeclareIdent("created_at", filtering.TypeTimestamp),
+	)
 }

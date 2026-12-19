@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package institution.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1";
+option java_multiple_files = true;
+option java_package = "api.institution.v1";
+
+// InstitutionCommission 是机构返点佣金明细（一条订单明细最多一笔佣金）。
+message InstitutionCommission {
+  string id = 1;
+  string institution_id = 2;
+  string attribution_id = 3;
+  string event_id = 4;
+  string registration_id = 5;
+  string order_id = 6;
+  string order_item_id = 7;
+  string player_name_snapshot = 8;
+  // base_amount 计佣基数（分）
+  int64 base_amount = 9;
+  // commission_rate 万分比快照
+  int32 commission_rate = 10;
+  // commission_amount 应计佣金（分）
+  int64 commission_amount = 11;
+  // reversed_amount 已冲正金额（分）
+  int64 reversed_amount = 12;
+  // status 取值：pending / settled / canceled / partially_reversed / reversed
+  string status = 13;
+  google.protobuf.Timestamp settled_at = 14;
+  google.protobuf.Timestamp canceled_at = 15;
+  string cancel_reason = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+}
+
+message InstitutionCommissionSet {
+  repeated InstitutionCommission commissions = 1;
+  string next_page_token = 2;
+}
+
+message GetInstitutionCommissionRequest {
+  string id = 1;
+}
+
+message ListInstitutionCommissionsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：institution_id、attribution_id、event_id、order_id、order_item_id、status、created_at、updated_at
+  string filter = 3;
+  string order_by = 4;
+  // 便捷筛选参数（与 filter 取交集）
+  string institution_id = 5;
+  string event_id = 6;
+  string status = 7;
+  string order_id = 8;
+}
+
+// InstitutionCommissionService 是机构返点佣金查询领域契约，不带 HTTP 注解。
+service InstitutionCommissionService {
+  rpc ListInstitutionCommissions(ListInstitutionCommissionsRequest) returns (InstitutionCommissionSet) {}
+  rpc GetInstitutionCommission(GetInstitutionCommissionRequest) returns (InstitutionCommission) {}
+}

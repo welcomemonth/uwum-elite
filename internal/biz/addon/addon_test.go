@@ -78,7 +78,7 @@ func requireAddonReason(t *testing.T, err error, want string) {
 
 func TestCreateAddOnService_Success(t *testing.T) {
 	repo := newFakeAddonRepo()
-	uc := NewAddOnServiceUsecase(repo)
+	uc := NewAddOnServiceUsecase(repo, nil)
 
 	got, err := uc.CreateAddOnService(context.Background(), &AddOnService{
 		Name:    " 赛事摄影 ",
@@ -99,7 +99,7 @@ func TestCreateAddOnService_Success(t *testing.T) {
 }
 
 func TestCreateAddOnService_Validation(t *testing.T) {
-	uc := NewAddOnServiceUsecase(newFakeAddonRepo())
+	uc := NewAddOnServiceUsecase(newFakeAddonRepo(), nil)
 	cases := []struct {
 		name string
 		in   *AddOnService
@@ -137,7 +137,7 @@ func TestUpdateAddOnService(t *testing.T) {
 		ID: id, Name: "旧名", Price: 100, Summary: "旧摘要", Detail: "旧详情",
 		Enabled: true, CreatedAt: createdAt,
 	}
-	uc := NewAddOnServiceUsecase(repo)
+	uc := NewAddOnServiceUsecase(repo, nil)
 
 	got, err := uc.UpdateAddOnService(context.Background(), &AddOnService{
 		ID: id, Name: " 新名 ", Price: 200, Summary: "新摘要", Detail: "新详情", Enabled: false,
@@ -162,7 +162,7 @@ func TestUpdateAddOnService(t *testing.T) {
 
 func TestGetListDeleteAddOnService(t *testing.T) {
 	repo := newFakeAddonRepo()
-	uc := NewAddOnServiceUsecase(repo)
+	uc := NewAddOnServiceUsecase(repo, nil)
 	created, err := uc.CreateAddOnService(context.Background(), &AddOnService{Name: "摄影", Price: 100, Enabled: true})
 	if err != nil {
 		t.Fatal(err)

@@ -4,6 +4,7 @@ import (
 	"log/slog"
 
 	v1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
+	miniappv1 "github.com/welcomemonth/uwum-elite/api/miniapp/v1"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/service"
 	servermw "github.com/welcomemonth/uwum-elite/pkg/middleware"
@@ -12,7 +13,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService, message *service.MessageService, system *service.SystemService, institution *service.InstitutionService) *http.Server {
+func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService, message *service.MessageService, system *service.SystemService, institution *service.InstitutionService, institutionRate *service.InstitutionRateService, institutionAttribution *service.InstitutionAttributionService, institutionAccount *service.InstitutionAccountService, institutionPayoutAccount *service.InstitutionPayoutAccountService, institutionClaim *service.InstitutionClaimService, institutionCommission *service.InstitutionCommissionService, archive *service.MaterialArchiveService, export *service.ExportService, miniapp *service.MiniappService, miniappRegistration *service.MiniappRegistrationService, miniappAccount *service.MiniappAccountService, scoreImport *service.ScoreImportService) *http.Server {
 	var opts = []http.ServerOption{
 		http.Filter(servermw.HTTPFilters()...),
 		http.Middleware(servermw.Default(logger)...),
@@ -27,6 +28,34 @@ func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminServ
 		opts = append(opts, http.Timeout(c.Http.Timeout.AsDuration()))
 	}
 	srv := http.NewServer(opts...)
+	// 导出接口返回原始 xlsx 文件流（非 protojson），需在通用 /{id} 路由前注册
+	exportRouter := srv.Route("/")
+	exportRouter.Handle("GET", "/v1/events/{event_id}/registrations/export", export.ExportRegistrationsHTTP)
+	exportRouter.Handle("GET", "/v1/orders/export", export.ExportOrdersHTTP)
+	exportRouter.Handle("GET", "/v1/waitlists/export", export.ExportWaitlistsHTTP)
+	exportRouter.Handle("GET", "/v1/materials/missing/export", export.ExportMissingMaterialsHTTP)
+	// 成绩导入模板下载、上传解析预览/确认发布与奖金发放表导出（原始 HTTP xlsx/multipart/JSON）
+	exportRouter.Handle("GET", "/v1/events/{event_id}/scores/template", scoreImport.DownloadScoreTemplateHTTP)
+	exportRouter.Handle("POST", "/v1/events/{event_id}/scores/import", scoreImport.PreviewScoreImportHTTP)
+	exportRouter.Handle("POST", "/v1/events/{event_id}/scores/import/confirm", scoreImport.ConfirmScoreImportHTTP)
+	exportRouter.Handle("GET", "/v1/events/{event_id}/prizes/export", scoreImport.ExportEventPrizesHTTP)
+	exportRouter.Handle("GET", "/v1/prizes/export", scoreImport.ExportPrizesHTTP)
+	// 抽签 Excel 导入预览/确认（multipart）与抽签结果导出（xlsx 原始流）
+	exportRouter.Handle("POST", "/v1/lottery-sessions/import/preview", lottery.PreviewLotteryImportHTTP)
+	exportRouter.Handle("POST", "/v1/lottery-sessions/import", lottery.ConfirmLotteryImportHTTP)
+	exportRouter.Handle("GET", "/v1/lottery-sessions/{id}/export", lottery.ExportLotterySessionHTTP)
+	// 赛事媒体归档 zip（原始流）
+	exportRouter.Handle("GET", "/v1/events/{event_id}/materials/archive", archive.ArchiveEventMaterialsHTTP)
+	// 小程序资料接口：JSON 文本更新与 multipart 上传（PUT/POST 小程序上传通道），
+	// 在通用路由前注册自定义 Route；鉴权由 /v1/miniapp 中间件强制用户 Bearer token。
+	miniappMaterialRouter := srv.Route("/")
+	miniappMaterialRouter.Handle("GET", "/v1/miniapp/registrations/{registration_id}/materials", material.GetMiniappMaterialsHTTP)
+	miniappMaterialRouter.Handle("PUT", "/v1/miniapp/registrations/{registration_id}/materials", material.UpdateMiniappMaterialsHTTP)
+	for _, kind := range []string{"photo", "audio"} {
+		miniappMaterialPath := "/v1/miniapp/registrations/{registration_id}/materials/" + kind
+		miniappMaterialRouter.Handle("PUT", miniappMaterialPath, material.UploadMiniappMaterialHTTP)
+		miniappMaterialRouter.Handle("POST", miniappMaterialPath, material.UploadMiniappMaterialHTTP)
+	}
 	v1.RegisterAdminServiceHTTPServer(srv, admin)
 	v1.RegisterSeasonServiceHTTPServer(srv, season)
 	v1.RegisterEventServiceHTTPServer(srv, event)
@@ -47,15 +76,27 @@ func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminServ
 	v1.RegisterMessageServiceHTTPServer(srv, message)
 	v1.RegisterSystemServiceHTTPServer(srv, system)
 	v1.RegisterInstitutionServiceHTTPServer(srv, institution)
-	// 资料上传使用 multipart/form-data，由原始路由承接；PUT 规范方法与 POST（小程序上传通道）行为一致
-	materialRouter := srv.Route("/")
+	v1.RegisterInstitutionRateServiceHTTPServer(srv, institutionRate)
+	v1.RegisterInstitutionAttributionServiceHTTPServer(srv, institutionAttribution)
+	miniappv1.RegisterMiniappServiceHTTPServer(srv, miniapp)
+	miniappv1.RegisterMiniappRegistrationServiceHTTPServer(srv, miniappRegistration)
+	miniappv1.RegisterMiniappAccountServiceHTTPServer(srv, miniappAccount)
+	v1.RegisterInstitutionAccountServiceHTTPServer(srv, institutionAccount)
+	v1.RegisterInstitutionPayoutAccountServiceHTTPServer(srv, institutionPayoutAccount)
+	v1.RegisterInstitutionClaimServiceHTTPServer(srv, institutionClaim)
+	v1.RegisterInstitutionCommissionServiceHTTPServer(srv, institutionCommission)
+	// multipart/form-data 上传由原始路由承接
+	uploadRouter := srv.Route("/")
+	// 资料上传：PUT 规范方法与 POST（小程序上传通道）行为一致
 	for _, kind := range []string{"photo", "audio"} {
 		uploadPath := "/v1/registrations/{registration_id}/materials/" + kind
-		materialRouter.Handle("PUT", uploadPath, material.UploadMaterialHTTP)
-		materialRouter.Handle("POST", uploadPath, material.UploadMaterialHTTP)
+		uploadRouter.Handle("PUT", uploadPath, material.UploadMaterialHTTP)
+		uploadRouter.Handle("POST", uploadPath, material.UploadMaterialHTTP)
 	}
-	// 音频核对条目上传使用 multipart/form-data
-	materialRouter.Handle("POST", "/v1/audio-review/sessions/{session_id}/items", audioReview.UploadAudioReviewItemHTTP)
+	// 音频核对条目上传
+	uploadRouter.Handle("POST", "/v1/audio-review/sessions/{session_id}/items", audioReview.UploadAudioReviewItemHTTP)
+	// 内容图片上传（仅 official_account 支持）
+	uploadRouter.Handle("POST", "/v1/contents/{key}/image", system.UploadContentImageHTTP)
 	// 上传文件静态访问（免登录，路径不可枚举，不提供目录列表）
 	srv.HandlePrefix("/static/", service.NewMaterialStaticHandler())
 	return srv

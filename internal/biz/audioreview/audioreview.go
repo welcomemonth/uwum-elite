@@ -13,6 +13,7 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"github.com/welcomemonth/uwum-elite/pkg/token"
 )
@@ -120,13 +121,35 @@ type AudioReviewRepo interface {
 
 // AudioReviewUsecase 负责音频核对会话与条目的业务规则。
 type AudioReviewUsecase struct {
-	repo   AudioReviewRepo
-	events eventbiz.EventRepo
+	repo     AudioReviewRepo
+	events   eventbiz.EventRepo
+	recorder audit.Recorder
 }
 
 // NewAudioReviewUsecase 创建音频核对用例。
-func NewAudioReviewUsecase(repo AudioReviewRepo, events eventbiz.EventRepo) *AudioReviewUsecase {
-	return &AudioReviewUsecase{repo: repo, events: events}
+func NewAudioReviewUsecase(repo AudioReviewRepo, events eventbiz.EventRepo, recorder audit.Recorder) *AudioReviewUsecase {
+	return &AudioReviewUsecase{repo: repo, events: events, recorder: recorder}
+}
+
+// audioReviewSessionAuditView 提取音频核对会话审计摘要（不含链接 token）。
+func audioReviewSessionAuditView(s *AudioReviewSession) map[string]any {
+	return map[string]any{
+		"title": s.Title, "source": s.Source, "event_id": s.EventID,
+		"cover_image_path": s.CoverImagePath, "item_count": s.ItemCount,
+	}
+}
+
+// audioReviewItemAuditView 提取音频条目审计摘要（不记录原始文件名）。
+func audioReviewItemAuditView(it *AudioReviewItem) map[string]any {
+	if it == nil {
+		return nil
+	}
+	return map[string]any{
+		"id": it.ID.String(), "session_id": it.SessionID.String(),
+		"group_name": it.GroupName, "entry_no": it.EntryNo,
+		"player_name": it.PlayerName, "program_name": it.ProgramName,
+		"sort_order": it.SortOrder,
+	}
 }
 
 // ListSessions 按给定的过滤、排序、分页条件查询音频核对会话列表。
@@ -191,6 +214,8 @@ func (uc *AudioReviewUsecase) CreateSession(ctx context.Context, s *AudioReviewS
 		s.LinkToken = token
 		created, err := uc.repo.CreateSession(ctx, s)
 		if err == nil {
+			audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAudioReviewCreate, "audio_review_session", created.ID.String(),
+				audit.Change(nil, audioReviewSessionAuditView(created))))
 			return created, nil
 		}
 		if errors.Is(err, linkbiz.ErrPublicLinkTokenConflict) {
@@ -244,7 +269,15 @@ func (uc *AudioReviewUsecase) UploadItem(ctx context.Context, input *UploadItemI
 		SortOrder:        maxSort + 1,
 		CreatedAt:        time.Now().UTC(),
 	}
-	return uc.repo.UploadItem(ctx, item, input.Data)
+	uploaded, err := uc.repo.UploadItem(ctx, item, input.Data)
+	if err != nil {
+		return nil, err
+	}
+	after := audioReviewItemAuditView(uploaded)
+	after["size_bytes"] = len(input.Data)
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAudioReviewUploadItem, "audio_review_item", uploaded.ID.String(),
+		audit.Change(nil, after)))
+	return uploaded, nil
 }
 
 // UpdateItem 修改上传来源条目的可编辑字段。
@@ -260,6 +293,7 @@ func (uc *AudioReviewUsecase) UpdateItem(ctx context.Context, sessionID, itemID 
 	if err != nil {
 		return nil, err
 	}
+	before := *item
 	if update != nil {
 		if update.GroupName != nil {
 			item.GroupName = conv.TrimStringPtr(update.GroupName)
@@ -274,7 +308,13 @@ func (uc *AudioReviewUsecase) UpdateItem(ctx context.Context, sessionID, itemID 
 			item.ProgramName = conv.TrimStringPtr(update.ProgramName)
 		}
 	}
-	return uc.repo.UpdateItem(ctx, item)
+	updated, err := uc.repo.UpdateItem(ctx, item)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAudioReviewUpdateItem, "audio_review_item", updated.ID.String(),
+		audit.Change(audioReviewItemAuditView(&before), audioReviewItemAuditView(updated))))
+	return updated, nil
 }
 
 // DeleteItem 删除单条音频条目并清理文件。
@@ -286,11 +326,16 @@ func (uc *AudioReviewUsecase) DeleteItem(ctx context.Context, sessionID, itemID 
 	if sess.Source != SourceUpload {
 		return ErrAudioReviewItemsNotSupported
 	}
-	if _, err := uc.repo.FindItem(ctx, sessionID, itemID); err != nil {
+	item, err := uc.repo.FindItem(ctx, sessionID, itemID)
+	if err != nil {
 		return err
 	}
-	_, err = uc.repo.DeleteItems(ctx, sessionID, []uuid.UUID{itemID})
-	return err
+	if _, err := uc.repo.DeleteItems(ctx, sessionID, []uuid.UUID{itemID}); err != nil {
+		return err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAudioReviewDeleteItem, "audio_review_item", itemID.String(),
+		audit.Change(audioReviewItemAuditView(item), nil)))
+	return nil
 }
 
 // BatchDeleteItems 批量删除条目，单次 1~500 条。
@@ -312,6 +357,14 @@ func (uc *AudioReviewUsecase) BatchDeleteItems(ctx context.Context, sessionID uu
 	if err != nil {
 		return 0, err
 	}
+	itemIDs := make([]string, 0, len(deleted))
+	for _, it := range deleted {
+		itemIDs = append(itemIDs, it.ID.String())
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAudioReviewBatchDelete, "audio_review_session", sessionID.String(),
+		audit.Change(nil, map[string]any{
+			"session_id": sessionID.String(), "deleted_count": len(deleted), "item_ids": itemIDs,
+		})))
 	return len(deleted), nil
 }
 
@@ -327,6 +380,8 @@ func (uc *AudioReviewUsecase) RegenerateToken(ctx context.Context, sessionID uui
 		}
 		updated, err := uc.repo.UpdateSessionToken(ctx, sessionID, token)
 		if err == nil {
+			audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAudioReviewRegenerate, "audio_review_session", updated.ID.String(),
+				audit.Change(nil, map[string]any{"session_id": updated.ID.String(), "token_regenerated": true})))
 			return updated, nil
 		}
 		if errors.Is(err, linkbiz.ErrPublicLinkTokenConflict) {
@@ -339,10 +394,16 @@ func (uc *AudioReviewUsecase) RegenerateToken(ctx context.Context, sessionID uui
 
 // DeleteSession 删除会话及其条目、关联链接与文件。
 func (uc *AudioReviewUsecase) DeleteSession(ctx context.Context, sessionID uuid.UUID) error {
-	if _, err := uc.repo.FindSessionByID(ctx, sessionID); err != nil {
+	sess, err := uc.repo.FindSessionByID(ctx, sessionID)
+	if err != nil {
 		return err
 	}
-	return uc.repo.DeleteSession(ctx, sessionID)
+	if err := uc.repo.DeleteSession(ctx, sessionID); err != nil {
+		return err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAudioReviewDelete, "audio_review_session", sessionID.String(),
+		audit.Change(audioReviewSessionAuditView(sess), nil)))
+	return nil
 }
 
 // GetH5AudioReview 按免登录 token 查询音频核对列表。

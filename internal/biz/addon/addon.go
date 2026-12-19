@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/pkg/audit"
 )
 
 // 字段长度上限（按字符数计算）。
@@ -40,12 +41,18 @@ type AddOnServiceRepo interface {
 
 // AddOnServiceUsecase 负责增值服务目录的业务规则。
 type AddOnServiceUsecase struct {
-	repo AddOnServiceRepo
+	repo     AddOnServiceRepo
+	recorder audit.Recorder
 }
 
 // NewAddOnServiceUsecase 创建增值服务用例。
-func NewAddOnServiceUsecase(repo AddOnServiceRepo) *AddOnServiceUsecase {
-	return &AddOnServiceUsecase{repo: repo}
+func NewAddOnServiceUsecase(repo AddOnServiceRepo, recorder audit.Recorder) *AddOnServiceUsecase {
+	return &AddOnServiceUsecase{repo: repo, recorder: recorder}
+}
+
+// addonAuditView 提取增值服务审计摘要。
+func addonAuditView(s *AddOnService) map[string]any {
+	return map[string]any{"name": s.Name, "price": s.Price, "enabled": s.Enabled, "summary": s.Summary}
 }
 
 // ListAddOnServices 按给定的过滤、排序、分页条件查询增值服务列表。
@@ -63,7 +70,13 @@ func (uc *AddOnServiceUsecase) CreateAddOnService(ctx context.Context, s *AddOnS
 	if err := validateAddOnService(s); err != nil {
 		return nil, err
 	}
-	return uc.repo.CreateAddOnService(ctx, s)
+	created, err := uc.repo.CreateAddOnService(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAddOnCreate, "addon", created.ID.String(),
+		audit.Change(nil, addonAuditView(created))))
+	return created, nil
 }
 
 // UpdateAddOnService 更新增值服务目录项；创建时间保持不变。
@@ -76,12 +89,27 @@ func (uc *AddOnServiceUsecase) UpdateAddOnService(ctx context.Context, s *AddOnS
 		return nil, err
 	}
 	s.CreatedAt = current.CreatedAt
-	return uc.repo.UpdateAddOnService(ctx, s)
+	updated, err := uc.repo.UpdateAddOnService(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAddOnUpdate, "addon", updated.ID.String(),
+		audit.Change(addonAuditView(current), addonAuditView(updated))))
+	return updated, nil
 }
 
 // DeleteAddOnService 删除增值服务目录项（历史订单明细保存名称/单价快照，不受影响）。
 func (uc *AddOnServiceUsecase) DeleteAddOnService(ctx context.Context, id uuid.UUID) error {
-	return uc.repo.DeleteAddOnService(ctx, id)
+	current, err := uc.repo.FindByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if err := uc.repo.DeleteAddOnService(ctx, id); err != nil {
+		return err
+	}
+	audit.Emit(ctx, uc.recorder, audit.NewEntry(ctx, audit.ActionAddOnDelete, "addon", id.String(),
+		audit.Change(addonAuditView(current), nil)))
+	return nil
 }
 
 // validateAddOnService 校验并归一化增值服务字段。

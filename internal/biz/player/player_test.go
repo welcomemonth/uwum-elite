@@ -115,7 +115,7 @@ func requirePlayerReason(t *testing.T, err error, want string) {
 func TestCreatePlayer_GeneratesNoAndHashesIDCard(t *testing.T) {
 	t.Setenv("ID_CARD_HMAC_KEY", "test-secret")
 	repo := newFakePlayerRepo()
-	uc := NewPlayerUsecase(repo)
+	uc := NewPlayerUsecase(repo, nil)
 
 	got, err := uc.CreatePlayer(context.Background(), &Player{Name: "张小雨"}, "11010119900101123x")
 	if err != nil {
@@ -140,7 +140,7 @@ func TestCreatePlayer_GeneratesNoAndHashesIDCard(t *testing.T) {
 	}
 
 	// 大小写/空白归一化后哈希一致
-	other := NewPlayerUsecase(newFakePlayerRepo())
+	other := NewPlayerUsecase(newFakePlayerRepo(), nil)
 	normalized, err := other.CreatePlayer(context.Background(), &Player{Name: "李四"}, "  11010119900101123X  ")
 	if err != nil {
 		t.Fatal(err)
@@ -151,7 +151,7 @@ func TestCreatePlayer_GeneratesNoAndHashesIDCard(t *testing.T) {
 }
 
 func TestCreatePlayer_WithoutIDCardAllowed(t *testing.T) {
-	uc := NewPlayerUsecase(newFakePlayerRepo())
+	uc := NewPlayerUsecase(newFakePlayerRepo(), nil)
 	got, err := uc.CreatePlayer(context.Background(), &Player{Name: "无证件"}, "")
 	if err != nil {
 		t.Fatalf("无证件号创建失败: %v", err)
@@ -162,7 +162,7 @@ func TestCreatePlayer_WithoutIDCardAllowed(t *testing.T) {
 }
 
 func TestCreatePlayer_Validation(t *testing.T) {
-	uc := NewPlayerUsecase(newFakePlayerRepo())
+	uc := NewPlayerUsecase(newFakePlayerRepo(), nil)
 	genderBad := "other"
 	birth := time.Date(2015, 5, 1, 0, 0, 0, 0, time.UTC)
 	cases := []struct {
@@ -188,7 +188,7 @@ func TestCreatePlayer_Validation(t *testing.T) {
 }
 
 func TestCreatePlayer_DuplicateIDCard(t *testing.T) {
-	uc := NewPlayerUsecase(newFakePlayerRepo())
+	uc := NewPlayerUsecase(newFakePlayerRepo(), nil)
 	if _, err := uc.CreatePlayer(context.Background(), &Player{Name: "甲"}, "110101199001011234"); err != nil {
 		t.Fatal(err)
 	}
@@ -198,7 +198,7 @@ func TestCreatePlayer_DuplicateIDCard(t *testing.T) {
 
 func TestGetAndListPlayers(t *testing.T) {
 	repo := newFakePlayerRepo()
-	uc := NewPlayerUsecase(repo)
+	uc := NewPlayerUsecase(repo, nil)
 	created, err := uc.CreatePlayer(context.Background(), &Player{Name: "张小雨"}, "")
 	if err != nil {
 		t.Fatal(err)
@@ -223,7 +223,7 @@ func TestGetAndListPlayers(t *testing.T) {
 
 func TestUpdatePlayer_PreservesImmutableFields(t *testing.T) {
 	repo := newFakePlayerRepo()
-	uc := NewPlayerUsecase(repo)
+	uc := NewPlayerUsecase(repo, nil)
 	created, err := uc.CreatePlayer(context.Background(), &Player{Name: "旧名"}, "110101199001011234")
 	if err != nil {
 		t.Fatal(err)
@@ -258,7 +258,7 @@ func TestUpdatePlayer_PreservesImmutableFields(t *testing.T) {
 
 func TestUpdatePlayer_RejectsMergedAndValidation(t *testing.T) {
 	repo := newFakePlayerRepo()
-	uc := NewPlayerUsecase(repo)
+	uc := NewPlayerUsecase(repo, nil)
 	created, err := uc.CreatePlayer(context.Background(), &Player{Name: "旧名"}, "")
 	if err != nil {
 		t.Fatal(err)
@@ -276,7 +276,7 @@ func TestUpdatePlayer_RejectsMergedAndValidation(t *testing.T) {
 
 func TestMergePlayer(t *testing.T) {
 	repo := newFakePlayerRepo()
-	uc := NewPlayerUsecase(repo)
+	uc := NewPlayerUsecase(repo, nil)
 	src, err := uc.CreatePlayer(context.Background(), &Player{Name: "来源"}, "110101199001011234")
 	if err != nil {
 		t.Fatal(err)
@@ -318,3 +318,36 @@ func TestMergePlayer(t *testing.T) {
 func strPtr(s string) *string { return &s }
 
 var _ PlayerRepo = (*fakePlayerRepo)(nil)
+
+func TestFindPlayerByIdCard_NormalizesAndHashes(t *testing.T) {
+	t.Setenv("ID_CARD_HMAC_KEY", "find-by-idcard-secret")
+	repo := newFakePlayerRepo()
+	uc := NewPlayerUsecase(repo, nil)
+	ctx := context.Background()
+
+	created, err := uc.CreatePlayer(ctx, &Player{Name: "张小雨", IDType: IDTypeIDCard}, "11010119900101123x")
+	if err != nil {
+		t.Fatalf("创建选手失败: %v", err)
+	}
+	// 首尾空白与大小写差异应归一化为同一哈希
+	found, err := uc.FindPlayerByIdCard(ctx, " 11010119900101123X ", IDTypeIDCard)
+	if err != nil || found.ID != created.ID {
+		t.Fatalf("按证件号查找失败: got=%+v err=%v", found, err)
+	}
+	// 省略证件类型默认 id_card
+	found, err = uc.FindPlayerByIdCard(ctx, "11010119900101123x", "")
+	if err != nil || found.ID != created.ID {
+		t.Fatalf("默认证件类型查找失败: got=%+v err=%v", found, err)
+	}
+	// 未建档
+	if _, err := uc.FindPlayerByIdCard(ctx, "110101199909099999", IDTypeIDCard); !errors.Is(err, ErrPlayerNotFound) {
+		t.Fatalf("不存在证件号应返回 ErrPlayerNotFound，实际=%v", err)
+	}
+	// 参数校验
+	if _, err := uc.FindPlayerByIdCard(ctx, "  ", IDTypeIDCard); err == nil {
+		t.Fatal("空证件号应校验失败")
+	}
+	if _, err := uc.FindPlayerByIdCard(ctx, "E123", "bogus"); err == nil {
+		t.Fatal("非法证件类型应校验失败")
+	}
+}

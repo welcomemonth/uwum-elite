@@ -29,6 +29,7 @@ func toBizWaitlist(po *ent.Waitlist) *waitbiz.Waitlist {
 		Status:                  waitbiz.WaitlistStatus(po.Status),
 		PositionNo:              po.PositionNo,
 		ConvertedRegistrationID: po.ConvertedRegistrationID,
+		RequestID:               po.RequestID,
 		NotifiedAt:              po.NotifiedAt,
 		HandledAt:               po.HandledAt,
 		CreatedAt:               po.CreatedAt,
@@ -76,12 +77,15 @@ func (r *waitlistRepo) ListWaitlists(ctx context.Context, opts ...biz.ListOption
 	for _, opt := range opts {
 		opt(&o)
 	}
-	pos, err := r.data.db.Waitlist.Query().
+	query := r.data.db.Waitlist.Query().
 		Where(ents.ApplyFilter(o.Filter)).
 		Order(ents.ApplyOrderBy(o.OrderBy)).
-		Offset(o.Offset).
-		Limit(o.Limit).
-		All(ctx)
+		Offset(o.Offset)
+	// Limit < 0 表示导出等不分页场景
+	if o.Limit >= 0 {
+		query = query.Limit(o.Limit)
+	}
+	pos, err := query.All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -129,6 +133,7 @@ func (r *waitlistRepo) CreateWaitlist(ctx context.Context, w *waitbiz.Waitlist) 
 		SetStatus(string(w.Status)).
 		SetPositionNo(maxPos + 1).
 		SetNillableConvertedRegistrationID(w.ConvertedRegistrationID).
+		SetNillableRequestID(w.RequestID).
 		SetNillableNotifiedAt(w.NotifiedAt).
 		SetNillableHandledAt(w.HandledAt).
 		Save(ctx)

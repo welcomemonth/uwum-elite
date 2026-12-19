@@ -165,12 +165,16 @@ func (r *lotteryRepo) ListSessions(ctx context.Context, opts ...biz.ListOption) 
 	for _, opt := range opts {
 		opt(&o)
 	}
-	pos, err := r.data.db.LotterySession.Query().
+	query := r.data.db.LotterySession.Query().
 		Where(ents.ApplyFilter(o.Filter)).
-		Order(ents.ApplyOrderBy(o.OrderBy)).
-		Offset(o.Offset).
-		Limit(o.Limit).
-		All(ctx)
+		Order(ents.ApplyOrderBy(o.OrderBy))
+	// Limit < 0 表示不分页（导出/按 token 查找等场景），不追加 LIMIT/OFFSET
+	if o.Limit >= 0 {
+		query = query.Offset(o.Offset).Limit(o.Limit)
+	} else if o.Offset > 0 {
+		query = query.Offset(o.Offset)
+	}
+	pos, err := query.All(ctx)
 	if err != nil {
 		return nil, err
 	}

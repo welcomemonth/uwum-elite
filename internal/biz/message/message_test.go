@@ -170,7 +170,7 @@ func strPtr(s string) *string { return &s }
 func TestEnqueue_ValidationAndIdempotency(t *testing.T) {
 	repo := newFakeMessageRepo()
 	sender := &fakeSender{}
-	uc := NewMessageUsecase(repo, sender)
+	uc := NewMessageUsecase(repo, sender, nil)
 	ctx := context.Background()
 	targetID := uuid.New()
 	userID := uuid.New()
@@ -238,7 +238,7 @@ func TestEnqueue_ValidationAndIdempotency(t *testing.T) {
 func TestSendMessage_RetryAndAttemptLimit(t *testing.T) {
 	repo := newFakeMessageRepo()
 	sender := &fakeSender{}
-	uc := NewMessageUsecase(repo, sender)
+	uc := NewMessageUsecase(repo, sender, nil)
 	ctx := context.Background()
 
 	created, _, err := uc.Enqueue(ctx, &MessageLog{
@@ -296,7 +296,7 @@ func TestSendMessage_RetryAndAttemptLimit(t *testing.T) {
 func TestDispatchDue(t *testing.T) {
 	repo := newFakeMessageRepo()
 	sender := &fakeSender{}
-	uc := NewMessageUsecase(repo, sender)
+	uc := NewMessageUsecase(repo, sender, nil)
 	ctx := context.Background()
 	now := time.Now().UTC()
 
@@ -349,7 +349,7 @@ func (f senderFunc) Send(ctx context.Context, m *MessageLog) error { return f(ct
 
 func TestListAndGetMessages(t *testing.T) {
 	repo := newFakeMessageRepo()
-	uc := NewMessageUsecase(repo, &fakeSender{})
+	uc := NewMessageUsecase(repo, &fakeSender{}, nil)
 	ctx := context.Background()
 	targetID := uuid.New()
 	created, _, _ := uc.Enqueue(ctx, &MessageLog{

@@ -280,7 +280,7 @@ func newFixture() *fixture {
 	f.p2 = uuid.New()
 	f.players.items[f.p1] = &playerbiz.Player{ID: f.p1, PlayerNo: "no80001", Name: "张三"}
 	f.players.items[f.p2] = &playerbiz.Player{ID: f.p2, PlayerNo: "no80002", Name: "李四"}
-	f.uc = NewLotterySessionUsecase(f.repo, f.events, f.regs, f.players)
+	f.uc = NewLotterySessionUsecase(f.repo, f.events, f.regs, f.players, nil)
 	return f
 }
 

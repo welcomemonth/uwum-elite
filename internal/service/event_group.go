@@ -59,7 +59,7 @@ func NewEventGroupService(uc *eventbiz.EventGroupUsecase) *EventGroupService {
 
 // ListEventGroups 查询指定赛事下的全部组别。
 func (s *EventGroupService) ListEventGroups(ctx context.Context, req *eventv1.ListEventGroupsRequest) (*eventv1.EventGroupSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)
@@ -79,7 +79,7 @@ func (s *EventGroupService) ListEventGroups(ctx context.Context, req *eventv1.Li
 
 // GetEventGroup 查询指定赛事下的单个组别。
 func (s *EventGroupService) GetEventGroup(ctx context.Context, req *eventv1.GetEventGroupRequest) (*eventv1.EventGroup, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)
@@ -99,7 +99,7 @@ func (s *EventGroupService) GetEventGroup(ctx context.Context, req *eventv1.GetE
 
 // CreateEventGroup 为指定赛事新增组别。
 func (s *EventGroupService) CreateEventGroup(ctx context.Context, req *eventv1.CreateEventGroupRequest) (*eventv1.EventGroup, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)
@@ -131,7 +131,7 @@ func (s *EventGroupService) CreateEventGroup(ctx context.Context, req *eventv1.C
 
 // DeleteEventGroup 删除指定赛事下的组别。
 func (s *EventGroupService) DeleteEventGroup(ctx context.Context, req *eventv1.DeleteEventGroupRequest) (*emptypb.Empty, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)
@@ -150,7 +150,7 @@ func (s *EventGroupService) DeleteEventGroup(ctx context.Context, req *eventv1.D
 
 // UpdateEventGroupQuota 调整组别名额。
 func (s *EventGroupService) UpdateEventGroupQuota(ctx context.Context, req *eventv1.UpdateEventGroupQuotaRequest) (*eventv1.UpdateEventGroupQuotaResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)
@@ -178,7 +178,7 @@ func (s *EventGroupService) UpdateEventGroupQuota(ctx context.Context, req *even
 
 // CloseEventGroup 关闭组别。
 func (s *EventGroupService) CloseEventGroup(ctx context.Context, req *eventv1.CloseEventGroupRequest) (*eventv1.EventGroupEnabledResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)
@@ -198,7 +198,7 @@ func (s *EventGroupService) CloseEventGroup(ctx context.Context, req *eventv1.Cl
 
 // ReopenEventGroup 重新开放组别。
 func (s *EventGroupService) ReopenEventGroup(ctx context.Context, req *eventv1.ReopenEventGroupRequest) (*eventv1.EventGroupEnabledResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	eventID, err := parseEventID(req.EventId)

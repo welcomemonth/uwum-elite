@@ -284,7 +284,7 @@ func newAudioEnv() *audioEnv {
 	}}
 	repo := newFakeAudioReviewRepo()
 	return &audioEnv{
-		uc:      NewAudioReviewUsecase(repo, events),
+		uc:      NewAudioReviewUsecase(repo, events, nil),
 		repo:    repo,
 		events:  events,
 		eventID: eventID,

@@ -2,6 +2,8 @@ package payment
 
 import (
 	"context"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -13,11 +15,15 @@ import (
 )
 
 type fakeOrderRepo struct {
-	items     map[uuid.UUID]*orderbiz.Order
-	findCalls int
+	mu            sync.Mutex
+	items         map[uuid.UUID]*orderbiz.Order
+	findCalls     int
+	setPrepayHook func(string) (string, bool, error)
 }
 
 func (r *fakeOrderRepo) FindByID(_ context.Context, id uuid.UUID) (*orderbiz.Order, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.findCalls++
 	o, ok := r.items[id]
 	if !ok {
@@ -35,11 +41,51 @@ func (r *fakeOrderRepo) ListOrders(context.Context, ...biz.ListOption) ([]*order
 func (r *fakeOrderRepo) CreateOrder(context.Context, *orderbiz.Order) (*orderbiz.Order, error) {
 	return nil, nil
 }
+func (r *fakeOrderRepo) SetPrepayID(_ context.Context, id uuid.UUID, prepayID string) (string, bool, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.setPrepayHook != nil {
+		return r.setPrepayHook(prepayID)
+	}
+	o, ok := r.items[id]
+	if !ok {
+		return "", false, orderbiz.ErrOrderNotFound
+	}
+	if o.Status != orderbiz.StatusPendingPayment {
+		return "", false, orderbiz.ErrInvalidOrderStatus
+	}
+	if o.PrepayID != nil && strings.TrimSpace(*o.PrepayID) != "" {
+		return *o.PrepayID, false, nil
+	}
+	v := prepayID
+	o.PrepayID = &v
+	return prepayID, true, nil
+}
 func (r *fakeOrderRepo) PayOrder(context.Context, uuid.UUID, time.Time) (*orderbiz.Order, error) {
 	return nil, nil
 }
-func (r *fakeOrderRepo) CancelOrder(context.Context, uuid.UUID, *string, time.Time) (*orderbiz.Order, error) {
-	return nil, nil
+func (r *fakeOrderRepo) CancelOrder(_ context.Context, id uuid.UUID, reason *string, now time.Time) (*orderbiz.Order, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	o, ok := r.items[id]
+	if !ok {
+		return nil, orderbiz.ErrOrderNotFound
+	}
+	if o.Status == orderbiz.StatusCanceled {
+		cp := *o
+		return &cp, nil
+	}
+	if o.Status != orderbiz.StatusPendingPayment {
+		return nil, orderbiz.ErrInvalidOrderStatus
+	}
+	o.Status = orderbiz.StatusCanceled
+	o.CanceledAt = &now
+	if reason != nil {
+		v := *reason
+		o.CancelReason = &v
+	}
+	cp := *o
+	return &cp, nil
 }
 
 type fakePaymentRepo struct {
@@ -114,7 +160,7 @@ func newFixture(orderStatus orderbiz.OrderStatus) (*PaymentUsecase, *fakePayment
 	orderID := uuid.New()
 	orders.items[orderID] = &orderbiz.Order{ID: orderID, OrderNo: "20270101093000000001", Status: orderStatus, Amount: 98000}
 	repo := newFakePaymentRepo()
-	return NewPaymentUsecase(repo, orders), repo, orders, orderID
+	return NewPaymentUsecase(repo, orders, nil, nil, PrepayOptions{}, nil), repo, orders, orderID
 }
 
 func TestNotifyPayment_Success(t *testing.T) {

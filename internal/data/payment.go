@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
+	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
@@ -48,14 +49,35 @@ func mapPaymentConstraintError(err error) error {
 	return err
 }
 
+// CommissionAccruer 是支付成功结账事务内的佣金计提钩子（由 T07 CommissionUsecase 实现）。
+type CommissionAccruer interface {
+	AccrueForOrder(ctx context.Context, orderID uuid.UUID) error
+}
+
+// NewPaymentAccruer 将机构佣金用例适配为支付事务计佣接口。
+func NewPaymentAccruer(uc *institutionbiz.CommissionUsecase) CommissionAccruer {
+	return uc
+}
+
 // paymentRepo 实现 paybiz.PaymentRepo。
 type paymentRepo struct {
-	data *Data
+	data    *Data
+	accruer CommissionAccruer
 }
 
 // NewPaymentRepo 创建支付流水仓储，返回接口类型以保持依赖倒置。
-func NewPaymentRepo(data *Data) paybiz.PaymentRepo {
-	return &paymentRepo{data: data}
+// accruer 可选：传入时在同一事务内为已支付订单计提返点佣金。
+func NewPaymentRepo(data *Data, accruers ...CommissionAccruer) paybiz.PaymentRepo {
+	var accruer CommissionAccruer
+	if len(accruers) > 0 {
+		accruer = accruers[0]
+	}
+	return &paymentRepo{data: data, accruer: accruer}
+}
+
+// NewPaymentRepoWithAccruer 供 Wire 使用：显式注入佣金计提钩子。
+func NewPaymentRepoWithAccruer(data *Data, accruer CommissionAccruer) paybiz.PaymentRepo {
+	return NewPaymentRepo(data, accruer)
 }
 
 // FindByID 按主键查询流水。
@@ -200,6 +222,14 @@ func (r *paymentRepo) RecordPayment(ctx context.Context, p *paybiz.Payment, now 
 				rollback()
 				return nil, false, err
 			}
+		}
+	}
+
+	if p.Status == paybiz.StatusSuccess && r.accruer != nil {
+		// 佣金计提与支付结账处于同一事务：失败时整体回滚，避免订单已支付却漏计佣金。
+		if err := r.accruer.AccrueForOrder(withTx(ctx, tx), order.ID); err != nil {
+			rollback()
+			return nil, false, err
 		}
 	}
 

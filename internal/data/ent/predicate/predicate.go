@@ -33,14 +33,32 @@ type Event func(*sql.Selector)
 // EventGroup is the predicate function for eventgroup builders.
 type EventGroup func(*sql.Selector)
 
+// EventStudentInstitution is the predicate function for eventstudentinstitution builders.
+type EventStudentInstitution func(*sql.Selector)
+
 // FinalQualification is the predicate function for finalqualification builders.
 type FinalQualification func(*sql.Selector)
 
 // Institution is the predicate function for institution builders.
 type Institution func(*sql.Selector)
 
+// InstitutionAccount is the predicate function for institutionaccount builders.
+type InstitutionAccount func(*sql.Selector)
+
+// InstitutionCommission is the predicate function for institutioncommission builders.
+type InstitutionCommission func(*sql.Selector)
+
+// InstitutionEventRate is the predicate function for institutioneventrate builders.
+type InstitutionEventRate func(*sql.Selector)
+
+// InstitutionPayoutAccount is the predicate function for institutionpayoutaccount builders.
+type InstitutionPayoutAccount func(*sql.Selector)
+
 // InstitutionPoint is the predicate function for institutionpoint builders.
 type InstitutionPoint func(*sql.Selector)
+
+// InstitutionStudentClaim is the predicate function for institutionstudentclaim builders.
+type InstitutionStudentClaim func(*sql.Selector)
 
 // LotteryEntry is the predicate function for lotteryentry builders.
 type LotteryEntry func(*sql.Selector)

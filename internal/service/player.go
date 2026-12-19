@@ -83,7 +83,7 @@ func NewPlayerService(uc *playerbiz.PlayerUsecase) *PlayerService {
 
 // ListPlayers 实现选手列表查询，支持 AIP 过滤、排序、分页。
 func (s *PlayerService) ListPlayers(ctx context.Context, req *playerv1.ListPlayersRequest) (*playerv1.PlayerSet, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	declarations, err := filtering.NewDeclarations(
@@ -135,7 +135,7 @@ func (s *PlayerService) ListPlayers(ctx context.Context, req *playerv1.ListPlaye
 
 // GetPlayer 实现选手档案详情查询。
 func (s *PlayerService) GetPlayer(ctx context.Context, req *playerv1.GetPlayerRequest) (*playerv1.Player, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireStaffRead(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePlayerID(req.Id)
@@ -151,7 +151,7 @@ func (s *PlayerService) GetPlayer(ctx context.Context, req *playerv1.GetPlayerRe
 
 // CreatePlayer 实现选手档案创建。
 func (s *PlayerService) CreatePlayer(ctx context.Context, req *playerv1.CreatePlayerRequest) (*playerv1.Player, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	if req.Player == nil {
@@ -166,7 +166,7 @@ func (s *PlayerService) CreatePlayer(ctx context.Context, req *playerv1.CreatePl
 
 // UpdatePlayer 实现选手档案更新，支持 field mask 局部更新。
 func (s *PlayerService) UpdatePlayer(ctx context.Context, req *playerv1.UpdatePlayerRequest) (*playerv1.Player, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePlayerID(req.Id)
@@ -197,7 +197,7 @@ func (s *PlayerService) UpdatePlayer(ctx context.Context, req *playerv1.UpdatePl
 
 // MergePlayer 实现重复选手档案合并。
 func (s *PlayerService) MergePlayer(ctx context.Context, req *playerv1.MergePlayerRequest) (*playerv1.MergePlayerResponse, error) {
-	if err := requireAdmin(ctx); err != nil {
+	if err := requireAdminWrite(ctx); err != nil {
 		return nil, err
 	}
 	id, err := parsePlayerID(req.Id)

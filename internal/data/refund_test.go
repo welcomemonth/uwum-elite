@@ -11,6 +11,7 @@ import (
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
+	"go.einride.tech/aip/filtering"
 )
 
 // setupPaidRegistrationOrder 创建一条已支付订单及其 active 报名单，并占用组别名额。
@@ -232,3 +233,47 @@ func TestRefundTicketRepo_RejectAndFailRetry(t *testing.T) {
 }
 
 var _ = biz.ListLimit
+
+// 验证按 created_by_admin_id 过滤（客服仅查看自己登记的退款工单）在 AIP filter 下工作正常。
+func TestRefundTicketRepo_ListFilterByCreatedByAdminID(t *testing.T) {
+	d := newTestData(t)
+	ctx := context.Background()
+	refundRepo := NewRefundTicketRepo(d)
+	eventID := newTestEvent(t, d, string(eventbiz.EventStatusRegistering))
+	groupID := newTestRegistrationGroup(t, d, eventID, eventbiz.LevelU15, eventbiz.DanceTypeClassical, 5)
+
+	orderA, _ := setupPaidRegistrationOrder(t, d, eventID, groupID, "no70021", "20270101093000000721", "42000000721")
+	orderB, _ := setupPaidRegistrationOrder(t, d, eventID, groupID, "no70022", "20270101093000000722", "42000000722")
+	adminA, adminB := uuid.New(), uuid.New()
+
+	tA := baseRefundTicket(orderA, "TK20270101093000000021", 98000)
+	tA.CreatedByAdminID = &adminA
+	createdA, err := refundRepo.CreateRefundTicket(ctx, tA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tB := baseRefundTicket(orderB, "TK20270101093000000022", 98000)
+	tB.CreatedByAdminID = &adminB
+	if _, err := refundRepo.CreateRefundTicket(ctx, tB); err != nil {
+		t.Fatal(err)
+	}
+
+	declarations, err := filtering.NewDeclarations(
+		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("created_by_admin_id", filtering.TypeString),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	filter, err := filtering.ParseFilterString(`created_by_admin_id = "`+adminA.String()+`"`, declarations)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := refundRepo.ListRefundTickets(ctx, biz.ListFilter(filter))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list) != 1 || list[0].ID != createdA.ID {
+		t.Fatalf("按登记人过滤应只返回 1 条，实际=%+v", list)
+	}
+}
