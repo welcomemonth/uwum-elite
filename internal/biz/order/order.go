@@ -10,6 +10,7 @@ import (
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
 // 订单状态枚举，与数据库及接口层的 lowercase 字符串保持一致。
@@ -126,7 +127,7 @@ func (uc *OrderUsecase) CreateOrder(ctx context.Context, o *Order) (*Order, erro
 	default:
 		return nil, invalidOrderParam("订单来源必须是 miniapp、manual 之一")
 	}
-	o.RequestID = trimOrderString(o.RequestID)
+	o.RequestID = conv.TrimStringPtr(o.RequestID)
 	if o.RequestID != nil && o.UserID == nil {
 		return nil, invalidOrderParam("携带 request_id 时必须提供 user_id")
 	}
@@ -227,7 +228,7 @@ func (uc *OrderUsecase) CancelOrder(ctx context.Context, id uuid.UUID, reason *s
 	if current.Status != StatusPendingPayment {
 		return nil, invalidOrderStatus("只有待支付订单可以取消，当前状态：%s", current.Status)
 	}
-	reason = trimOrderString(reason)
+	reason = conv.TrimStringPtr(reason)
 	if reason != nil {
 		switch *reason {
 		case CancelReasonUserCancel, CancelReasonPayFailed, CancelReasonSystem:
@@ -252,16 +253,4 @@ func generateOrderNo() (string, error) {
 		b.WriteByte(byte('0' + n.Int64()))
 	}
 	return b.String(), nil
-}
-
-// trimOrderString 去除首尾空白，空串转为 nil。
-func trimOrderString(v *string) *string {
-	if v == nil {
-		return nil
-	}
-	trimmed := strings.TrimSpace(*v)
-	if trimmed == "" {
-		return nil
-	}
-	return &trimmed
 }

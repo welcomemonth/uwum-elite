@@ -2,13 +2,13 @@ package service
 
 import (
 	"context"
-	"time"
 
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	seasonv1 "github.com/welcomemonth/uwum-elite/api/season/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	seasonbiz "github.com/welcomemonth/uwum-elite/internal/biz/season"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	"github.com/google/uuid"
 	"go.einride.tech/aip/fieldmask"
@@ -24,31 +24,14 @@ func convertSeason(s *seasonbiz.Season) *seasonv1.Season {
 	return &seasonv1.Season{
 		Id:         s.ID.String(),
 		Name:       s.Name,
-		StartDate:  seasonTimestampOrNil(s.StartDate),
-		EndDate:    seasonTimestampOrNil(s.EndDate),
+		StartDate:  conv.TimestampOrNil(s.StartDate),
+		EndDate:    conv.TimestampOrNil(s.EndDate),
 		Status:     string(s.Status),
 		GroupRules: s.GroupRules,
-		ArchivedAt: seasonTimestampOrNil(s.ArchivedAt),
+		ArchivedAt: conv.TimestampOrNil(s.ArchivedAt),
 		CreatedAt:  timestamppb.New(s.CreatedAt),
 		UpdatedAt:  timestamppb.New(s.UpdatedAt),
 	}
-}
-
-// seasonTimestampOrNil 把可空时间转换为 proto Timestamp，nil 保持 nil。
-func seasonTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
-// seasonTimeOrNil 把 proto Timestamp 转换为可空时间，nil 保持 nil。
-func seasonTimeOrNil(t *timestamppb.Timestamp) *time.Time {
-	if t == nil {
-		return nil
-	}
-	v := t.AsTime()
-	return &v
 }
 
 // convertSeasonDO 将请求 DTO 解析为领域模型。
@@ -60,31 +43,20 @@ func convertSeasonDO(m *seasonv1.Season) *seasonbiz.Season {
 	}
 	return &seasonbiz.Season{
 		Name:      m.Name,
-		StartDate: seasonTimeOrNil(m.StartDate),
-		EndDate:   seasonTimeOrNil(m.EndDate),
+		StartDate: conv.TimeOrNil(m.StartDate),
+		EndDate:   conv.TimeOrNil(m.EndDate),
 	}
 }
 
 // parseSeasonID 将接口 ID 解析为 UUID，非法时返回领域错误。
 func parseSeasonID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, seasonbiz.ErrInvalidSeasonID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, seasonbiz.ErrInvalidSeasonID)
 }
 
 // requireAdmin 校验当前请求携带的管理员身份且具备管理员权限。
 // 与 admin.go 中的鉴权逻辑一致，后续可以抽成公共 helper。
 func requireAdmin(ctx context.Context) error {
-	a, ok := auth.FromContext(ctx)
-	if !ok {
-		return auth.ErrUnauthenticated
-	}
-	if !a.HasAdminAccess() {
-		return auth.ErrPermissionDenied
-	}
-	return nil
+	return auth.RequireAdmin(ctx)
 }
 
 // SeasonService 是后台赛季管理服务的传输层适配器。

@@ -14,6 +14,7 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
 	"go.einride.tech/aip/pagination"
@@ -23,20 +24,12 @@ import (
 
 // parseAudioReviewSessionID 解析会话 ID，非法时返回领域错误。
 func parseAudioReviewSessionID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, audioreviewbiz.ErrInvalidAudioReviewSessionID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, audioreviewbiz.ErrInvalidAudioReviewSessionID)
 }
 
 // parseAudioReviewItemID 解析条目 ID，非法时返回领域错误。
 func parseAudioReviewItemID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, audioreviewbiz.ErrInvalidAudioReviewItemID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, audioreviewbiz.ErrInvalidAudioReviewItemID)
 }
 
 // convertAudioReviewLink 生成会话关联公共链接 DTO。
@@ -209,11 +202,7 @@ func (s *AudioReviewService) CreateAudioReviewSession(ctx context.Context, req *
 		}
 		eventID = &parsed
 	}
-	var adminID *uuid.UUID
-	if a, ok := auth.FromContext(ctx); ok {
-		v := a.UserID
-		adminID = &v
-	}
+	adminID := auth.AdminID(ctx)
 	var coverPath *string
 	if strings.TrimSpace(req.CoverImagePath) != "" {
 		v := strings.TrimSpace(req.CoverImagePath)

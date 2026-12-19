@@ -9,6 +9,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	adminbiz "github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	"github.com/google/uuid"
 	"go.einride.tech/aip/fieldmask"
@@ -35,11 +36,7 @@ func convertAdmin(m *adminbiz.Admin) *v1.Admin {
 // parseAdminID turns a wire ID into a UUID, reporting a bad one as a typed
 // error so callers see a 400 instead of a not-found.
 func parseAdminID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, adminbiz.ErrInvalidAdminID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, adminbiz.ErrInvalidAdminID)
 }
 
 // AdminService is a greeter service.

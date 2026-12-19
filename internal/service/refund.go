@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"time"
 
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
@@ -10,6 +9,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
 	"go.einride.tech/aip/pagination"
@@ -25,7 +25,7 @@ func convertRefundTicket(t *refundbiz.RefundTicket) *refundv1.RefundTicket {
 		Reason:    t.Reason,
 		Amount:    t.Amount,
 		Status:    string(t.Status),
-		HandledAt: refundTimestampOrNil(t.HandledAt),
+		HandledAt: conv.TimestampOrNil(t.HandledAt),
 		CreatedAt: timestamppb.New(t.CreatedAt),
 		UpdatedAt: timestamppb.New(t.UpdatedAt),
 	}
@@ -44,27 +44,15 @@ func convertRefundTicket(t *refundbiz.RefundTicket) *refundv1.RefundTicket {
 	return out
 }
 
-// refundTimestampOrNil 把可空时间转换为 proto Timestamp。
-func refundTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
 // parseRefundTicketID 将接口工单 ID 解析为 UUID，非法时返回领域错误。
 func parseRefundTicketID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, refundbiz.ErrInvalidRefundTicketID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, refundbiz.ErrInvalidRefundTicketID)
 }
 
 // currentAdminID 从上下文取当前管理员 ID。
 func currentAdminID(ctx context.Context) uuid.UUID {
-	if a, ok := auth.FromContext(ctx); ok {
-		return a.UserID
+	if id := auth.AdminID(ctx); id != nil {
+		return *id
 	}
 	return uuid.Nil
 }
@@ -159,7 +147,7 @@ func (s *RefundTicketService) CreateRefundTicket(ctx context.Context, req *refun
 	created, err := s.uc.CreateRefundTicket(ctx, &refundbiz.RefundTicket{
 		OrderID:          orderID,
 		Reason:           req.Reason,
-		Applicant:        stringPtrOrNil(req.Applicant),
+		Applicant:        conv.StringPtrOrNil(req.Applicant),
 		Amount:           req.Amount,
 		CreatedByAdminID: &adminID,
 	})

@@ -12,6 +12,8 @@ import (
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/token"
 )
 
 // 抽签来源枚举。
@@ -145,10 +147,10 @@ func (uc *LotterySessionUsecase) CreateLotterySession(ctx context.Context, s *Lo
 	if s.RemindBeforeMinutes == 0 {
 		s.RemindBeforeMinutes = 120
 	}
-	s.SMSRemindTemplate = trimLotteryString(s.SMSRemindTemplate)
-	s.SMSResultTemplate = trimLotteryString(s.SMSResultTemplate)
-	s.CompetitionTime = trimLotteryString(s.CompetitionTime)
-	s.CompetitionVenue = trimLotteryString(s.CompetitionVenue)
+	s.SMSRemindTemplate = conv.TrimStringPtr(s.SMSRemindTemplate)
+	s.SMSResultTemplate = conv.TrimStringPtr(s.SMSResultTemplate)
+	s.CompetitionTime = conv.TrimStringPtr(s.CompetitionTime)
+	s.CompetitionVenue = conv.TrimStringPtr(s.CompetitionVenue)
 
 	if err := validateGroups(s.Groups); err != nil {
 		return nil, err
@@ -184,7 +186,7 @@ func (uc *LotterySessionUsecase) CreateLotterySession(ctx context.Context, s *Lo
 
 	s.LinkID = uuid.New()
 	for i := 0; i < 5; i++ {
-		token, err := linkbiz.GenerateToken()
+		token, err := token.Generate()
 		if err != nil {
 			return nil, err
 		}
@@ -227,10 +229,10 @@ func (uc *LotterySessionUsecase) UpdateLotterySessionSettings(ctx context.Contex
 	if s.StartAt != nil && s.EndAt != nil && s.EndAt.Before(*s.StartAt) {
 		return nil, invalidLotteryParam("抽签结束时间不能早于开始时间")
 	}
-	s.SMSRemindTemplate = trimLotteryString(s.SMSRemindTemplate)
-	s.SMSResultTemplate = trimLotteryString(s.SMSResultTemplate)
-	s.CompetitionTime = trimLotteryString(s.CompetitionTime)
-	s.CompetitionVenue = trimLotteryString(s.CompetitionVenue)
+	s.SMSRemindTemplate = conv.TrimStringPtr(s.SMSRemindTemplate)
+	s.SMSResultTemplate = conv.TrimStringPtr(s.SMSResultTemplate)
+	s.CompetitionTime = conv.TrimStringPtr(s.CompetitionTime)
+	s.CompetitionVenue = conv.TrimStringPtr(s.CompetitionVenue)
 	return uc.repo.UpdateSession(ctx, s)
 }
 
@@ -367,9 +369,9 @@ func (uc *LotterySessionUsecase) validateEntries(ctx context.Context, groups []*
 			return invalidLotteryParam("同一选手同一舞种条目重复：%s", e.NameSnapshot)
 		}
 		seen[key] = struct{}{}
-		e.InstitutionSnapshot = trimLotteryString(e.InstitutionSnapshot)
-		e.ProgramSnapshot = trimLotteryString(e.ProgramSnapshot)
-		e.ContactPhone = trimLotteryString(e.ContactPhone)
+		e.InstitutionSnapshot = conv.TrimStringPtr(e.InstitutionSnapshot)
+		e.ProgramSnapshot = conv.TrimStringPtr(e.ProgramSnapshot)
+		e.ContactPhone = conv.TrimStringPtr(e.ContactPhone)
 		e.GroupLetter = nil
 		e.SlotNo = nil
 		e.DrawnAt = nil
@@ -378,16 +380,4 @@ func (uc *LotterySessionUsecase) validateEntries(ctx context.Context, groups []*
 		e.DrawnByIdentityID = nil
 	}
 	return nil
-}
-
-// trimLotteryString 去除首尾空白，空串转为 nil。
-func trimLotteryString(v *string) *string {
-	if v == nil {
-		return nil
-	}
-	trimmed := strings.TrimSpace(*v)
-	if trimmed == "" {
-		return nil
-	}
-	return &trimmed
 }

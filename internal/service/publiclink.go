@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"time"
 
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
@@ -10,6 +9,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
 	"go.einride.tech/aip/pagination"
@@ -24,8 +24,8 @@ func convertPublicLink(l *linkbiz.PublicLink) *publiclinkv1.PublicLink {
 		Kind:       l.Kind,
 		AuthPolicy: l.AuthPolicy,
 		Status:     l.Status,
-		StartAt:    publicLinkTimestampOrNil(l.StartAt),
-		EndAt:      publicLinkTimestampOrNil(l.EndAt),
+		StartAt:    conv.TimestampOrNil(l.StartAt),
+		EndAt:      conv.TimestampOrNil(l.EndAt),
 		CreatedAt:  timestamppb.New(l.CreatedAt),
 		UpdatedAt:  timestamppb.New(l.UpdatedAt),
 	}
@@ -47,30 +47,9 @@ func convertPublicLink(l *linkbiz.PublicLink) *publiclinkv1.PublicLink {
 	return out
 }
 
-// publicLinkTimestampOrNil 把可空时间转换为 proto Timestamp。
-func publicLinkTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
-// publicLinkTimeOrNil 把 proto Timestamp 转换为可空时间。
-func publicLinkTimeOrNil(t *timestamppb.Timestamp) *time.Time {
-	if t == nil {
-		return nil
-	}
-	v := t.AsTime()
-	return &v
-}
-
 // parsePublicLinkID 将接口链接 ID 解析为 UUID，非法时返回领域错误。
 func parsePublicLinkID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, linkbiz.ErrInvalidPublicLinkID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, linkbiz.ErrInvalidPublicLinkID)
 }
 
 // PublicLinkService 是后台公共链接管理服务的传输层适配器。
@@ -167,20 +146,16 @@ func (s *PublicLinkService) CreatePublicLink(ctx context.Context, req *publiclin
 	if err := requireAdmin(ctx); err != nil {
 		return nil, err
 	}
-	var adminID *uuid.UUID
-	if a, ok := auth.FromContext(ctx); ok {
-		id := a.UserID
-		adminID = &id
-	}
+	adminID := auth.AdminID(ctx)
 	created, err := s.uc.CreatePublicLink(ctx, &linkbiz.PublicLink{
 		Kind:             req.Kind,
-		Title:            stringPtrOrNil(req.Title),
+		Title:            conv.StringPtrOrNil(req.Title),
 		AuthPolicy:       req.AuthPolicy,
-		StartAt:          publicLinkTimeOrNil(req.StartAt),
-		EndAt:            publicLinkTimeOrNil(req.EndAt),
-		ShareDesc:        stringPtrOrNil(req.ShareDesc),
-		ShareImage:       stringPtrOrNil(req.ShareImage),
-		Config:           stringPtrOrNil(req.Config),
+		StartAt:          conv.TimeOrNil(req.StartAt),
+		EndAt:            conv.TimeOrNil(req.EndAt),
+		ShareDesc:        conv.StringPtrOrNil(req.ShareDesc),
+		ShareImage:       conv.StringPtrOrNil(req.ShareImage),
+		Config:           conv.StringPtrOrNil(req.Config),
 		CreatedByAdminID: adminID,
 	})
 	if err != nil {
@@ -200,12 +175,12 @@ func (s *PublicLinkService) UpdatePublicLink(ctx context.Context, req *publiclin
 	}
 	updated, err := s.uc.UpdatePublicLink(ctx, &linkbiz.PublicLink{
 		ID:         id,
-		Title:      stringPtrOrNil(req.Title),
-		StartAt:    publicLinkTimeOrNil(req.StartAt),
-		EndAt:      publicLinkTimeOrNil(req.EndAt),
-		ShareDesc:  stringPtrOrNil(req.ShareDesc),
-		ShareImage: stringPtrOrNil(req.ShareImage),
-		Config:     stringPtrOrNil(req.Config),
+		Title:      conv.StringPtrOrNil(req.Title),
+		StartAt:    conv.TimeOrNil(req.StartAt),
+		EndAt:      conv.TimeOrNil(req.EndAt),
+		ShareDesc:  conv.StringPtrOrNil(req.ShareDesc),
+		ShareImage: conv.StringPtrOrNil(req.ShareImage),
+		Config:     conv.StringPtrOrNil(req.Config),
 	})
 	if err != nil {
 		return nil, err

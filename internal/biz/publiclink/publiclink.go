@@ -2,15 +2,15 @@ package publiclink
 
 import (
 	"context"
-	"crypto/rand"
 	"encoding/json"
-	"math/big"
 	"strings"
 	"time"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/token"
 )
 
 // 链接类型枚举。
@@ -31,12 +31,8 @@ const (
 	StatusDisabled = "disabled"
 )
 
-// token 生成参数：20 位字母数字（满足文档 16 位以上要求）。
-const (
-	tokenLength     = 20
-	tokenAlphabet   = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-	maxTokenAttempt = 5
-)
+// maxTokenAttempt 是 token 冲突时的最大重试次数。
+const maxTokenAttempt = 5
 
 // PublicLink 是公共访问链接领域模型。
 type PublicLink struct {
@@ -134,7 +130,7 @@ func (uc *PublicLinkUsecase) CreatePublicLink(ctx context.Context, l *PublicLink
 	l.Status = StatusActive
 
 	for i := 0; i < maxTokenAttempt; i++ {
-		token, err := generateToken()
+		token, err := token.Generate()
 		if err != nil {
 			return nil, err
 		}
@@ -199,7 +195,7 @@ func (uc *PublicLinkUsecase) RegenerateToken(ctx context.Context, id uuid.UUID) 
 		return nil, err
 	}
 	for i := 0; i < maxTokenAttempt; i++ {
-		token, err := generateToken()
+		token, err := token.Generate()
 		if err != nil {
 			return nil, err
 		}
@@ -218,10 +214,10 @@ func (uc *PublicLinkUsecase) RegenerateToken(ctx context.Context, id uuid.UUID) 
 
 // normalizeAndValidateLink 归一化可空文本字段并校验 config JSON 与时间窗。
 func normalizeAndValidateLink(l *PublicLink) error {
-	l.Title = trimLinkString(l.Title)
-	l.ShareDesc = trimLinkString(l.ShareDesc)
-	l.ShareImage = trimLinkString(l.ShareImage)
-	l.Config = trimLinkString(l.Config)
+	l.Title = conv.TrimStringPtr(l.Title)
+	l.ShareDesc = conv.TrimStringPtr(l.ShareDesc)
+	l.ShareImage = conv.TrimStringPtr(l.ShareImage)
+	l.Config = conv.TrimStringPtr(l.Config)
 	if l.Config != nil && !json.Valid([]byte(*l.Config)) {
 		return invalidPublicLinkParam("config 必须是合法 JSON")
 	}
@@ -229,35 +225,4 @@ func normalizeAndValidateLink(l *PublicLink) error {
 		return invalidPublicLinkParam("结束时间不能早于开始时间")
 	}
 	return nil
-}
-
-// GenerateToken 生成 20 位字母数字随机 token（供 1:1 关联的业务域复用）。
-func GenerateToken() (string, error) {
-	return generateToken()
-}
-
-// generateToken 生成 20 位字母数字随机 token。
-func generateToken() (string, error) {
-	max := big.NewInt(int64(len(tokenAlphabet)))
-	out := make([]byte, tokenLength)
-	for i := range out {
-		n, err := rand.Int(rand.Reader, max)
-		if err != nil {
-			return "", err
-		}
-		out[i] = tokenAlphabet[n.Int64()]
-	}
-	return string(out), nil
-}
-
-// trimLinkString 去除首尾空白，空串转为 nil。
-func trimLinkString(v *string) *string {
-	if v == nil {
-		return nil
-	}
-	trimmed := strings.TrimSpace(*v)
-	if trimmed == "" {
-		return nil
-	}
-	return &trimmed
 }

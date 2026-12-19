@@ -252,7 +252,7 @@ func TestAudioReviewRepo_RegistrationEntries(t *testing.T) {
 		PlayerID: player3,
 		Material: &materialbiz.RegistrationMaterial{
 			RegistrationID: reg3, Kind: materialbiz.KindAudio,
-			Path: "materials/" + eventID.String() + "/no90003/a.mp3",
+			Path:         "materials/" + eventID.String() + "/no90003/a.mp3",
 			OriginalName: "a.mp3", SizeBytes: 5, MimeType: "audio/mpeg",
 			Status: materialbiz.StatusActive, UploadedAt: t2,
 		},

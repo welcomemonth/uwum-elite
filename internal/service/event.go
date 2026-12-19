@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"time"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	eventv1 "github.com/welcomemonth/uwum-elite/api/event/v1"
@@ -28,14 +28,14 @@ func convertEvent(e *eventbiz.Event) *eventv1.Event {
 		Level:              e.Level,
 		City:               e.City,
 		Venue:              e.Venue,
-		EventDate:          eventTimestampOrNil(e.EventDate),
+		EventDate:          conv.TimestampOrNil(e.EventDate),
 		Fee:                e.Fee,
 		CoverPath:          e.CoverPath,
-		RegStartAt:         eventTimestampOrNil(e.Timeline.RegStartAt),
-		RegEndAt:           eventTimestampOrNil(e.Timeline.RegEndAt),
-		LotteryAt:          eventTimestampOrNil(e.Timeline.LotteryAt),
-		MaterialCheckAt:    eventTimestampOrNil(e.Timeline.MaterialCheckAt),
-		StartAt:            eventTimestampOrNil(e.Timeline.StartAt),
+		RegStartAt:         conv.TimestampOrNil(e.Timeline.RegStartAt),
+		RegEndAt:           conv.TimestampOrNil(e.Timeline.RegEndAt),
+		LotteryAt:          conv.TimestampOrNil(e.Timeline.LotteryAt),
+		MaterialCheckAt:    conv.TimestampOrNil(e.Timeline.MaterialCheckAt),
+		StartAt:            conv.TimestampOrNil(e.Timeline.StartAt),
 		Status:             string(e.Status),
 		ScoreRules:         e.ScoreRules,
 		PrizeRules:         e.PrizeRules,
@@ -44,27 +44,10 @@ func convertEvent(e *eventbiz.Event) *eventv1.Event {
 		ProcessDesc:        e.ProcessDesc,
 		HonorDesc:          e.HonorDesc,
 		ExcludeFromPrize:   e.ExcludeFromPrize,
-		MaterialsCleanedAt: eventTimestampOrNil(e.MaterialsCleanedAt),
+		MaterialsCleanedAt: conv.TimestampOrNil(e.MaterialsCleanedAt),
 		CreatedAt:          timestamppb.New(e.CreatedAt),
 		UpdatedAt:          timestamppb.New(e.UpdatedAt),
 	}
-}
-
-// eventTimestampOrNil 把可空时间转换为 proto Timestamp。
-func eventTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
-// eventTimeOrNil 把 proto Timestamp 转换为可空时间。
-func eventTimeOrNil(t *timestamppb.Timestamp) *time.Time {
-	if t == nil {
-		return nil
-	}
-	v := t.AsTime()
-	return &v
 }
 
 // convertEventDO 将请求 DTO 解析为赛事领域模型。
@@ -85,15 +68,15 @@ func convertEventDO(m *eventv1.Event) (*eventbiz.Event, error) {
 		Level:     m.Level,
 		City:      m.City,
 		Venue:     m.Venue,
-		EventDate: eventTimeOrNil(m.EventDate),
+		EventDate: conv.TimeOrNil(m.EventDate),
 		Fee:       m.Fee,
 		CoverPath: m.CoverPath,
 		Timeline: eventbiz.EventTimeline{
-			RegStartAt:      eventTimeOrNil(m.RegStartAt),
-			RegEndAt:        eventTimeOrNil(m.RegEndAt),
-			LotteryAt:       eventTimeOrNil(m.LotteryAt),
-			MaterialCheckAt: eventTimeOrNil(m.MaterialCheckAt),
-			StartAt:         eventTimeOrNil(m.StartAt),
+			RegStartAt:      conv.TimeOrNil(m.RegStartAt),
+			RegEndAt:        conv.TimeOrNil(m.RegEndAt),
+			LotteryAt:       conv.TimeOrNil(m.LotteryAt),
+			MaterialCheckAt: conv.TimeOrNil(m.MaterialCheckAt),
+			StartAt:         conv.TimeOrNil(m.StartAt),
 		},
 		Status:             eventbiz.EventStatus(m.Status),
 		ScoreRules:         m.ScoreRules,
@@ -103,17 +86,13 @@ func convertEventDO(m *eventv1.Event) (*eventbiz.Event, error) {
 		ProcessDesc:        m.ProcessDesc,
 		HonorDesc:          m.HonorDesc,
 		ExcludeFromPrize:   m.ExcludeFromPrize,
-		MaterialsCleanedAt: eventTimeOrNil(m.MaterialsCleanedAt),
+		MaterialsCleanedAt: conv.TimeOrNil(m.MaterialsCleanedAt),
 	}, nil
 }
 
 // parseEventID 将接口 ID 解析为 UUID，非法时返回领域错误。
 func parseEventID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, eventbiz.ErrInvalidEventID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, eventbiz.ErrInvalidEventID)
 }
 
 // EventService 是后台赛事管理服务的传输层适配器。

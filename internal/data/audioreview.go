@@ -23,6 +23,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/filestore"
 )
 
 // toBizAudioReviewSession 将 Ent 的音频核对会话 PO 转换为领域模型 DO。
@@ -290,7 +292,7 @@ func (r *audioReviewRepo) DeleteSession(ctx context.Context, sessionID uuid.UUID
 		return err
 	}
 	// 删除音频目录 uploads/audio-review/{session_id}/
-	dir, err := joinUploadPath(r.uploadDir, filepath.ToSlash(filepath.Join("audio-review", sessionID.String())))
+	dir, err := filestore.SafeJoin(r.uploadDir, filepath.ToSlash(filepath.Join("audio-review", sessionID.String())))
 	if err == nil {
 		_ = os.RemoveAll(dir)
 	}
@@ -336,11 +338,11 @@ func (r *audioReviewRepo) FindItem(ctx context.Context, sessionID, itemID uuid.U
 
 // UploadItem 先落盘音频文件，再写入条目；写入失败时清理新文件。
 func (r *audioReviewRepo) UploadItem(ctx context.Context, item *audiobiz.AudioReviewItem, content []byte) (*audiobiz.AudioReviewItem, error) {
-	fullPath, err := joinUploadPath(r.uploadDir, item.AudioPath)
+	fullPath, err := filestore.SafeJoin(r.uploadDir, item.AudioPath)
 	if err != nil {
 		return nil, err
 	}
-	if err := writeUploadFile(fullPath, content); err != nil {
+	if err := filestore.WriteFile(fullPath, content); err != nil {
 		return nil, err
 	}
 	create := r.data.db.AudioReviewItem.Create().
@@ -366,16 +368,16 @@ func (r *audioReviewRepo) UploadItem(ctx context.Context, item *audiobiz.AudioRe
 // UpdateItem 更新条目可编辑字段，nil 表示清空。
 func (r *audioReviewRepo) UpdateItem(ctx context.Context, item *audiobiz.AudioReviewItem) (*audiobiz.AudioReviewItem, error) {
 	update := r.data.db.AudioReviewItem.UpdateOneID(item.ID)
-	applyMaterialText(item.GroupName,
+	conv.ApplyStringPtr(item.GroupName,
 		func(v string) { update.SetGroupName(v) },
 		func() { update.ClearGroupName() })
-	applyMaterialText(item.EntryNo,
+	conv.ApplyStringPtr(item.EntryNo,
 		func(v string) { update.SetEntryNo(v) },
 		func() { update.ClearEntryNo() })
-	applyMaterialText(item.PlayerName,
+	conv.ApplyStringPtr(item.PlayerName,
 		func(v string) { update.SetPlayerName(v) },
 		func() { update.ClearPlayerName() })
-	applyMaterialText(item.ProgramName,
+	conv.ApplyStringPtr(item.ProgramName,
 		func(v string) { update.SetProgramName(v) },
 		func() { update.ClearProgramName() })
 	po, err := update.Save(ctx)
@@ -428,9 +430,7 @@ func (r *audioReviewRepo) DeleteItems(ctx context.Context, sessionID uuid.UUID, 
 	}
 	// 事务提交后清理文件
 	for _, it := range deleted {
-		if full, err := joinUploadPath(r.uploadDir, it.AudioPath); err == nil {
-			_ = os.Remove(full)
-		}
+		filestore.Remove(r.uploadDir, it.AudioPath)
 	}
 	return deleted, nil
 }

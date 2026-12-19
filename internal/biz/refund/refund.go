@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
 // 退款工单状态枚举，与数据库及接口层的 lowercase 字符串保持一致。
@@ -115,7 +116,7 @@ func (uc *RefundTicketUsecase) CreateRefundTicket(ctx context.Context, t *Refund
 	if utf8.RuneCountInString(t.Reason) > maxReasonLength {
 		return nil, invalidRefundParam("退款诉求不能超过 %d 个字符", maxReasonLength)
 	}
-	t.Applicant = trimRefundString(t.Applicant)
+	t.Applicant = conv.TrimStringPtr(t.Applicant)
 
 	order, err := uc.orders.FindByID(ctx, t.OrderID)
 	if err != nil {
@@ -275,16 +276,4 @@ func generateTicketNo() (string, error) {
 		b.WriteByte(byte('0' + n.Int64()))
 	}
 	return b.String(), nil
-}
-
-// trimRefundString 去除首尾空白，空串转为 nil。
-func trimRefundString(v *string) *string {
-	if v == nil {
-		return nil
-	}
-	trimmed := strings.TrimSpace(*v)
-	if trimmed == "" {
-		return nil
-	}
-	return &trimmed
 }

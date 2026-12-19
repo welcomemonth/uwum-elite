@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
 // 流水类型枚举。
@@ -89,7 +90,7 @@ func (uc *PaymentUsecase) NotifyPayment(ctx context.Context, p *Payment) (*Payme
 	if p.Type != TypePay {
 		return nil, invalidPaymentParam("支付回调仅支持 pay 类型")
 	}
-	txID := trimPaymentString(p.TransactionID)
+	txID := conv.TrimStringPtr(p.TransactionID)
 	if txID == nil {
 		return nil, invalidPaymentParam("transaction_id 不能为空")
 	}
@@ -102,8 +103,8 @@ func (uc *PaymentUsecase) NotifyPayment(ctx context.Context, p *Payment) (*Payme
 	if p.Amount < 0 {
 		return nil, invalidPaymentParam("金额不能为负数")
 	}
-	p.PrepayID = trimPaymentString(p.PrepayID)
-	p.RefundID = trimPaymentString(p.RefundID)
+	p.PrepayID = conv.TrimStringPtr(p.PrepayID)
+	p.RefundID = conv.TrimStringPtr(p.RefundID)
 	if p.RawCallback != nil {
 		v := strings.TrimSpace(*p.RawCallback)
 		if v == "" {
@@ -144,16 +145,4 @@ func (uc *PaymentUsecase) NotifyPayment(ctx context.Context, p *Payment) (*Payme
 		return nil, err
 	}
 	return payment, nil
-}
-
-// trimPaymentString 去除首尾空白，空串转为 nil。
-func trimPaymentString(v *string) *string {
-	if v == nil {
-		return nil
-	}
-	trimmed := strings.TrimSpace(*v)
-	if trimmed == "" {
-		return nil
-	}
-	return &trimmed
 }

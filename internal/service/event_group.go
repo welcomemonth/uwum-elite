@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
@@ -33,11 +34,7 @@ func convertEventGroup(g *eventbiz.EventGroup) *eventv1.EventGroup {
 
 // parseEventGroupID 将接口组别 ID 解析为 UUID，非法时返回领域错误。
 func parseEventGroupID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, eventbiz.ErrInvalidEventGroupID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, eventbiz.ErrInvalidEventGroupID)
 }
 
 // invalidGroupServiceParam 构造服务层组别参数校验错误。

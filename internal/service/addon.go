@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	"github.com/google/uuid"
 	addonv1 "github.com/welcomemonth/uwum-elite/api/addon/v1"
@@ -31,11 +32,7 @@ func convertAddOnService(s *addonbiz.AddOnService) *addonv1.AddOnService {
 
 // parseAddOnServiceID 将接口 ID 解析为 UUID，非法时返回领域错误。
 func parseAddOnServiceID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, addonbiz.ErrInvalidAddOnServiceID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, addonbiz.ErrInvalidAddOnServiceID)
 }
 
 // AddOnServiceService 是后台增值服务目录管理服务的传输层适配器。

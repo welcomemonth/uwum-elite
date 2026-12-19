@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -20,6 +19,8 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationform"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registrationmaterial"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/filestore"
 )
 
 // toBizRegistrationForm 将 Ent 的报名文本资料 PO 转换为领域模型 DO。
@@ -182,19 +183,19 @@ func (r *materialRepo) SaveMaterialText(ctx context.Context, registrationID uuid
 		return nil, err
 	default:
 		update := tx.RegistrationForm.UpdateOneID(registrationID)
-		applyMaterialText(form.ProgramName,
+		conv.ApplyStringPtr(form.ProgramName,
 			func(v string) { update.SetProgramName(v) },
 			func() { update.ClearProgramName() })
-		applyMaterialText(form.TeacherName,
+		conv.ApplyStringPtr(form.TeacherName,
 			func(v string) { update.SetTeacherName(v) },
 			func() { update.ClearTeacherName() })
-		applyMaterialText(form.ExpressAddress,
+		conv.ApplyStringPtr(form.ExpressAddress,
 			func(v string) { update.SetExpressAddress(v) },
 			func() { update.ClearExpressAddress() })
-		applyMaterialText(form.WorkIntro,
+		conv.ApplyStringPtr(form.WorkIntro,
 			func(v string) { update.SetWorkIntro(v) },
 			func() { update.ClearWorkIntro() })
-		applyMaterialText(form.SpecialReq,
+		conv.ApplyStringPtr(form.SpecialReq,
 			func(v string) { update.SetSpecialReq(v) },
 			func() { update.ClearSpecialReq() })
 		update.SetUpdatedAt(now)
@@ -249,23 +250,23 @@ func (r *materialRepo) ReplaceMaterial(ctx context.Context, input *materialbiz.M
 			_ = os.Remove(p)
 		}
 	}
-	fullPath, err := r.safeJoin(m.Path)
+	fullPath, err := filestore.SafeJoin(r.uploadDir, m.Path)
 	if err != nil {
 		return nil, err
 	}
-	if err := writeUploadFile(fullPath, input.Content); err != nil {
+	if err := filestore.WriteFile(fullPath, input.Content); err != nil {
 		return nil, err
 	}
 	written = append(written, fullPath)
 
 	var avatarFullPath string
 	if len(input.AvatarContent) > 0 && input.AvatarPath != "" {
-		avatarFullPath, err = r.safeJoin(input.AvatarPath)
+		avatarFullPath, err = filestore.SafeJoin(r.uploadDir, input.AvatarPath)
 		if err != nil {
 			cleanupWritten()
 			return nil, err
 		}
-		if err := writeUploadFile(avatarFullPath, input.AvatarContent); err != nil {
+		if err := filestore.WriteFile(avatarFullPath, input.AvatarContent); err != nil {
 			cleanupWritten()
 			return nil, err
 		}
@@ -352,12 +353,12 @@ func (r *materialRepo) ReplaceMaterial(ctx context.Context, input *materialbiz.M
 		if rel == "" || rel == m.Path {
 			continue
 		}
-		if full, err := r.safeJoin(rel); err == nil {
+		if full, err := filestore.SafeJoin(r.uploadDir, rel); err == nil {
 			_ = os.Remove(full)
 		}
 	}
 	if oldAvatarPath != "" && oldAvatarPath != input.AvatarPath {
-		if full, err := r.safeJoin(oldAvatarPath); err == nil {
+		if full, err := filestore.SafeJoin(r.uploadDir, oldAvatarPath); err == nil {
 			_ = os.Remove(full)
 		}
 	}
@@ -519,36 +520,4 @@ func (r *materialRepo) ListCandidates(ctx context.Context, filter *materialbiz.C
 		out = append(out, candidate)
 	}
 	return out, nil
-}
-
-// safeJoin 将相对路径安全拼接到上传根目录，防止路径穿越。
-func (r *materialRepo) safeJoin(rel string) (string, error) {
-	return joinUploadPath(r.uploadDir, rel)
-}
-
-// joinUploadPath 将相对路径安全拼接到上传根目录，防止路径穿越。
-func joinUploadPath(root, rel string) (string, error) {
-	clean := filepath.Clean(filepath.FromSlash(rel))
-	if clean == "." || clean == string(filepath.Separator) || filepath.IsAbs(clean) ||
-		clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
-		return "", fmt.Errorf("invalid upload relative path: %q", rel)
-	}
-	return filepath.Join(root, clean), nil
-}
-
-// writeUploadFile 创建目录并落盘文件。
-func writeUploadFile(fullPath string, content []byte) error {
-	if err := os.MkdirAll(filepath.Dir(fullPath), 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(fullPath, content, 0o644)
-}
-
-// applyMaterialText 根据指针是否为空执行文本字段写入或清空。
-func applyMaterialText(v *string, set func(string), clear func()) {
-	if v == nil {
-		clear()
-		return
-	}
-	set(*v)
 }

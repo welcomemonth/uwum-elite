@@ -10,6 +10,7 @@ import (
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
 // toBizPublicLink 将 Ent 的 PO 转换为公共链接领域模型 DO。
@@ -124,16 +125,16 @@ func (r *publicLinkRepo) CreatePublicLink(ctx context.Context, l *linkbiz.Public
 func (r *publicLinkRepo) UpdatePublicLink(ctx context.Context, l *linkbiz.PublicLink) (*linkbiz.PublicLink, error) {
 	update := r.data.db.PublicLink.UpdateOneID(l.ID)
 	update.SetToken(l.Token).SetStatus(l.Status)
-	applyPublicLinkString(l.Title,
+	conv.ApplyStringPtr(l.Title,
 		func(v string) { update.SetTitle(v) },
 		func() { update.ClearTitle() })
-	applyPublicLinkString(l.ShareDesc,
+	conv.ApplyStringPtr(l.ShareDesc,
 		func(v string) { update.SetShareDesc(v) },
 		func() { update.ClearShareDesc() })
-	applyPublicLinkString(l.ShareImage,
+	conv.ApplyStringPtr(l.ShareImage,
 		func(v string) { update.SetShareImage(v) },
 		func() { update.ClearShareImage() })
-	applyPublicLinkString(l.Config,
+	conv.ApplyStringPtr(l.Config,
 		func(v string) { update.SetConfig(v) },
 		func() { update.ClearConfig() })
 	if l.StartAt != nil {
@@ -155,13 +156,4 @@ func (r *publicLinkRepo) UpdatePublicLink(ctx context.Context, l *linkbiz.Public
 		return nil, mapPublicLinkConstraintError(err)
 	}
 	return toBizPublicLink(po), nil
-}
-
-// applyPublicLinkString 根据值是否为空执行写入或清空。
-func applyPublicLinkString(v *string, set func(string), clear func()) {
-	if v == nil {
-		clear()
-		return
-	}
-	set(*v)
 }

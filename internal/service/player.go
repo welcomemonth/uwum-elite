@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"time"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
@@ -25,7 +25,7 @@ func convertPlayer(p *playerbiz.Player) *playerv1.Player {
 		PlayerNo:  p.PlayerNo,
 		Name:      p.Name,
 		IdType:    p.IDType,
-		BirthDate: playerTimestampOrNil(p.BirthDate),
+		BirthDate: conv.TimestampOrNil(p.BirthDate),
 		CreatedAt: timestamppb.New(p.CreatedAt),
 		UpdatedAt: timestamppb.New(p.UpdatedAt),
 	}
@@ -44,31 +44,6 @@ func convertPlayer(p *playerbiz.Player) *playerv1.Player {
 	return out
 }
 
-// playerTimestampOrNil 把可空时间转换为 proto Timestamp。
-func playerTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
-// playerTimeOrNil 把 proto Timestamp 转换为可空时间。
-func playerTimeOrNil(t *timestamppb.Timestamp) *time.Time {
-	if t == nil {
-		return nil
-	}
-	v := t.AsTime()
-	return &v
-}
-
-// playerStringPtr 将未设置的字符串转为 nil，否则返回指针。
-func playerStringPtr(v string) *string {
-	if v == "" {
-		return nil
-	}
-	return &v
-}
-
 // convertPlayerDO 将请求 DTO 解析为领域的选手档案模型。
 func convertPlayerDO(m *playerv1.Player) *playerbiz.Player {
 	if m == nil {
@@ -77,20 +52,16 @@ func convertPlayerDO(m *playerv1.Player) *playerbiz.Player {
 	return &playerbiz.Player{
 		Name:        m.Name,
 		IDType:      m.IdType,
-		Gender:      playerStringPtr(m.Gender),
-		BirthDate:   playerTimeOrNil(m.BirthDate),
-		Nationality: playerStringPtr(m.Nationality),
-		AvatarPath:  playerStringPtr(m.AvatarPath),
+		Gender:      conv.StringPtrOrNil(m.Gender),
+		BirthDate:   conv.TimeOrNil(m.BirthDate),
+		Nationality: conv.StringPtrOrNil(m.Nationality),
+		AvatarPath:  conv.StringPtrOrNil(m.AvatarPath),
 	}
 }
 
 // parsePlayerID 将接口 ID 解析为 UUID，非法时返回领域错误。
 func parsePlayerID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, playerbiz.ErrInvalidPlayerID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, playerbiz.ErrInvalidPlayerID)
 }
 
 // invalidPlayerServiceParam 构造服务层参数校验错误。

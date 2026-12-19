@@ -10,6 +10,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
 	"go.einride.tech/aip/pagination"
@@ -28,9 +29,9 @@ func convertRegistration(r *regbiz.Registration) *registrationv1.Registration {
 		Status:      string(r.Status),
 		Source:      r.Source,
 		SubmittedAt: timestamppb.New(r.SubmittedAt),
-		ConfirmedAt: eventTimestampOrNil(r.ConfirmedAt),
-		CanceledAt:  eventTimestampOrNil(r.CanceledAt),
-		WithdrawnAt: eventTimestampOrNil(r.WithdrawnAt),
+		ConfirmedAt: conv.TimestampOrNil(r.ConfirmedAt),
+		CanceledAt:  conv.TimestampOrNil(r.CanceledAt),
+		WithdrawnAt: conv.TimestampOrNil(r.WithdrawnAt),
 		CreatedAt:   timestamppb.New(r.CreatedAt),
 		UpdatedAt:   timestamppb.New(r.UpdatedAt),
 	}
@@ -48,11 +49,7 @@ func convertRegistration(r *regbiz.Registration) *registrationv1.Registration {
 
 // parseRegistrationID 将接口报名单 ID 解析为 UUID，非法时返回领域错误。
 func parseRegistrationID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, regbiz.ErrInvalidRegistrationID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, regbiz.ErrInvalidRegistrationID)
 }
 
 // registrationServiceParamError 构造服务层参数校验错误。
@@ -178,11 +175,7 @@ func (s *RegistrationService) CreateRegistration(ctx context.Context, req *regis
 	if source == "" {
 		source = regbiz.SourceManual
 	}
-	var adminID *uuid.UUID
-	if a, ok := auth.FromContext(ctx); ok {
-		id := a.UserID
-		adminID = &id
-	}
+	adminID := auth.AdminID(ctx)
 	created, err := s.uc.CreateRegistration(ctx, &regbiz.Registration{
 		EventID:          eventID,
 		GroupID:          groupID,

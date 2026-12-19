@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"time"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
@@ -27,8 +27,8 @@ func convertWaitlist(w *waitbiz.Waitlist) *waitlistv1.Waitlist {
 		Phone:      w.Phone,
 		Status:     string(w.Status),
 		PositionNo: int32(w.PositionNo),
-		NotifiedAt: waitlistTimestampOrNil(w.NotifiedAt),
-		HandledAt:  waitlistTimestampOrNil(w.HandledAt),
+		NotifiedAt: conv.TimestampOrNil(w.NotifiedAt),
+		HandledAt:  conv.TimestampOrNil(w.HandledAt),
 		CreatedAt:  timestamppb.New(w.CreatedAt),
 		UpdatedAt:  timestamppb.New(w.UpdatedAt),
 	}
@@ -47,14 +47,6 @@ func convertWaitlist(w *waitbiz.Waitlist) *waitlistv1.Waitlist {
 	return out
 }
 
-// waitlistTimestampOrNil 把可空时间转换为 proto Timestamp。
-func waitlistTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
 // invalidWaitlistServiceParam 构造服务层候补参数校验错误。
 func invalidWaitlistServiceParam(msg string) error {
 	return errors.BadRequest(waitlistv1.ErrorReason_INVALID_WAITLIST_PARAMETER.String(), msg)
@@ -62,11 +54,7 @@ func invalidWaitlistServiceParam(msg string) error {
 
 // parseWaitlistID 将接口候补 ID 解析为 UUID，非法时返回领域错误。
 func parseWaitlistID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, waitbiz.ErrInvalidWaitlistID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, waitbiz.ErrInvalidWaitlistID)
 }
 
 // WaitlistService 是后台候补管理服务的传输层适配器。

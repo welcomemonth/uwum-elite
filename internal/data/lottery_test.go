@@ -15,12 +15,12 @@ import (
 
 func lotSessionBase(name, token string, groups []*lotbiz.LotteryGroup, entries []*lotbiz.LotteryEntry) *lotbiz.LotterySession {
 	return &lotbiz.LotterySession{
-		LinkToken:          token,
-		EventName:          name,
-		Source:             lotbiz.SourceExcel,
+		LinkToken:           token,
+		EventName:           name,
+		Source:              lotbiz.SourceExcel,
 		RemindBeforeMinutes: 120,
-		Groups:             groups,
-		Entries:            entries,
+		Groups:              groups,
+		Entries:             entries,
 	}
 }
 

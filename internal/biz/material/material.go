@@ -13,6 +13,7 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
 	regbiz "github.com/welcomemonth/uwum-elite/internal/biz/registration"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
 // 资料类型枚举。
@@ -634,23 +635,23 @@ func computeMaterialStatus(contactPhone *string, form *RegistrationForm, photo, 
 		present["audio"] = true
 	}
 	if form != nil {
-		if nonEmptyString(form.ProgramName) {
+		if conv.NonEmptyString(form.ProgramName) {
 			present["program_name"] = true
 		}
-		if nonEmptyString(form.TeacherName) {
+		if conv.NonEmptyString(form.TeacherName) {
 			present["teacher_name"] = true
 		}
-		if nonEmptyString(form.ExpressAddress) {
+		if conv.NonEmptyString(form.ExpressAddress) {
 			present["express_address"] = true
 		}
-		if nonEmptyString(form.WorkIntro) {
+		if conv.NonEmptyString(form.WorkIntro) {
 			present["work_intro"] = true
 		}
-		if nonEmptyString(form.SpecialReq) {
+		if conv.NonEmptyString(form.SpecialReq) {
 			present["special_req"] = true
 		}
 	}
-	if nonEmptyString(contactPhone) {
+	if conv.NonEmptyString(contactPhone) {
 		present["contact_phone"] = true
 	}
 	status := MaterialStatus{Total: len(allMaterialItems), Missing: make([]string, 0)}
@@ -761,8 +762,4 @@ func containsItem(items []string, target string) bool {
 		}
 	}
 	return false
-}
-
-func nonEmptyString(v *string) bool {
-	return v != nil && strings.TrimSpace(*v) != ""
 }

@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"time"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
@@ -11,6 +10,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	lotbiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
 	"go.einride.tech/aip/pagination"
@@ -39,7 +39,7 @@ func convertLotteryEntry(e *lotbiz.LotteryEntry) *lotteryv1.LotteryEntry {
 		Genre:        e.Genre,
 		AgeGroup:     e.AgeGroup,
 		NameSnapshot: e.NameSnapshot,
-		DrawnAt:      lotteryTimestampOrNil(e.DrawnAt),
+		DrawnAt:      conv.TimestampOrNil(e.DrawnAt),
 		AutoDrawn:    e.AutoDrawn,
 		CreatedAt:    timestamppb.New(e.CreatedAt),
 		UpdatedAt:    timestamppb.New(e.UpdatedAt),
@@ -78,8 +78,8 @@ func convertLotterySession(s *lotbiz.LotterySession) *lotteryv1.LotterySession {
 		LinkToken:           s.LinkToken,
 		EventName:           s.EventName,
 		Source:              s.Source,
-		StartAt:             lotteryTimestampOrNil(s.StartAt),
-		EndAt:               lotteryTimestampOrNil(s.EndAt),
+		StartAt:             conv.TimestampOrNil(s.StartAt),
+		EndAt:               conv.TimestampOrNil(s.EndAt),
 		RemindBeforeMinutes: int32(s.RemindBeforeMinutes),
 		Groups:              make([]*lotteryv1.LotteryGroup, 0, len(s.Groups)),
 		Entries:             make([]*lotteryv1.LotteryEntry, 0, len(s.Entries)),
@@ -113,35 +113,12 @@ func convertLotterySession(s *lotbiz.LotterySession) *lotteryv1.LotterySession {
 	return out
 }
 
-func lotteryTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
-func lotteryTimeOrNil(t *timestamppb.Timestamp) *time.Time {
-	if t == nil {
-		return nil
-	}
-	v := t.AsTime()
-	return &v
-}
-
 func parseLotterySessionID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, lotbiz.ErrInvalidLotterySessionID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, lotbiz.ErrInvalidLotterySessionID)
 }
 
 func parseLotteryEntryID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, lotbiz.ErrInvalidLotteryEntryID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, lotbiz.ErrInvalidLotteryEntryID)
 }
 
 func invalidLotteryServiceParam(msg string) error {
@@ -285,27 +262,23 @@ func (s *LotterySessionService) CreateLotterySession(ctx context.Context, req *l
 			Genre:               in.Genre,
 			AgeGroup:            in.AgeGroup,
 			NameSnapshot:        in.NameSnapshot,
-			InstitutionSnapshot: stringPtrOrNil(in.InstitutionSnapshot),
-			ProgramSnapshot:     stringPtrOrNil(in.ProgramSnapshot),
-			ContactPhone:        stringPtrOrNil(in.ContactPhone),
+			InstitutionSnapshot: conv.StringPtrOrNil(in.InstitutionSnapshot),
+			ProgramSnapshot:     conv.StringPtrOrNil(in.ProgramSnapshot),
+			ContactPhone:        conv.StringPtrOrNil(in.ContactPhone),
 		})
 	}
-	var adminID *uuid.UUID
-	if a, ok := auth.FromContext(ctx); ok {
-		id := a.UserID
-		adminID = &id
-	}
+	adminID := auth.AdminID(ctx)
 	created, err := s.uc.CreateLotterySession(ctx, &lotbiz.LotterySession{
 		EventID:             eventID,
 		EventName:           req.EventName,
 		Source:              req.Source,
-		StartAt:             lotteryTimeOrNil(req.StartAt),
-		EndAt:               lotteryTimeOrNil(req.EndAt),
+		StartAt:             conv.TimeOrNil(req.StartAt),
+		EndAt:               conv.TimeOrNil(req.EndAt),
 		RemindBeforeMinutes: int(req.RemindBeforeMinutes),
-		SMSRemindTemplate:   stringPtrOrNil(req.SmsRemindTemplate),
-		SMSResultTemplate:   stringPtrOrNil(req.SmsResultTemplate),
-		CompetitionTime:     stringPtrOrNil(req.CompetitionTime),
-		CompetitionVenue:    stringPtrOrNil(req.CompetitionVenue),
+		SMSRemindTemplate:   conv.StringPtrOrNil(req.SmsRemindTemplate),
+		SMSResultTemplate:   conv.StringPtrOrNil(req.SmsResultTemplate),
+		CompetitionTime:     conv.StringPtrOrNil(req.CompetitionTime),
+		CompetitionVenue:    conv.StringPtrOrNil(req.CompetitionVenue),
 		CreatedByAdminID:    adminID,
 		Groups:              groups,
 		Entries:             entries,
@@ -327,13 +300,13 @@ func (s *LotterySessionService) UpdateLotterySessionSettings(ctx context.Context
 	}
 	updated, err := s.uc.UpdateLotterySessionSettings(ctx, &lotbiz.LotterySession{
 		ID:                  id,
-		StartAt:             lotteryTimeOrNil(req.StartAt),
-		EndAt:               lotteryTimeOrNil(req.EndAt),
+		StartAt:             conv.TimeOrNil(req.StartAt),
+		EndAt:               conv.TimeOrNil(req.EndAt),
 		RemindBeforeMinutes: int(req.RemindBeforeMinutes),
-		SMSRemindTemplate:   stringPtrOrNil(req.SmsRemindTemplate),
-		SMSResultTemplate:   stringPtrOrNil(req.SmsResultTemplate),
-		CompetitionTime:     stringPtrOrNil(req.CompetitionTime),
-		CompetitionVenue:    stringPtrOrNil(req.CompetitionVenue),
+		SMSRemindTemplate:   conv.StringPtrOrNil(req.SmsRemindTemplate),
+		SMSResultTemplate:   conv.StringPtrOrNil(req.SmsResultTemplate),
+		CompetitionTime:     conv.StringPtrOrNil(req.CompetitionTime),
+		CompetitionVenue:    conv.StringPtrOrNil(req.CompetitionVenue),
 	})
 	if err != nil {
 		return nil, err

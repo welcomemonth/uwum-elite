@@ -2,7 +2,6 @@ package registration
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"github.com/go-kratos/kratos/v3/errors"
@@ -11,6 +10,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 )
 
 // 报名状态枚举，与数据库及接口层的 lowercase 字符串保持一致。
@@ -153,7 +153,7 @@ func (uc *RegistrationUsecase) CreateRegistration(ctx context.Context, r *Regist
 	r.ConfirmedAt = nil
 	r.CanceledAt = nil
 	r.WithdrawnAt = nil
-	r.ContactPhone = trimNullableString(r.ContactPhone)
+	r.ContactPhone = conv.TrimStringPtr(r.ContactPhone)
 	return uc.repo.CreateRegistration(ctx, r)
 }
 
@@ -197,16 +197,4 @@ func (uc *RegistrationUsecase) WithdrawRegistration(ctx context.Context, id uuid
 		return nil, false, invalidRegistrationStatus("只有已报名可以退赛，当前状态：%s", current.Status)
 	}
 	return uc.repo.WithdrawRegistration(ctx, id, time.Now().UTC())
-}
-
-// trimNullableString 去除首尾空白，空串转为 nil。
-func trimNullableString(v *string) *string {
-	if v == nil {
-		return nil
-	}
-	trimmed := strings.TrimSpace(*v)
-	if trimmed == "" {
-		return nil
-	}
-	return &trimmed
 }

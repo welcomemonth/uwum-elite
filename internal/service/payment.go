@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"time"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
@@ -23,7 +23,7 @@ func convertPayment(p *paybiz.Payment) *paymentv1.Payment {
 		Type:       p.Type,
 		Amount:     p.Amount,
 		Status:     p.Status,
-		NotifiedAt: paymentTimestampOrNil(p.NotifiedAt),
+		NotifiedAt: conv.TimestampOrNil(p.NotifiedAt),
 		CreatedAt:  timestamppb.New(p.CreatedAt),
 		UpdatedAt:  timestamppb.New(p.UpdatedAt),
 	}
@@ -42,21 +42,9 @@ func convertPayment(p *paybiz.Payment) *paymentv1.Payment {
 	return out
 }
 
-// paymentTimestampOrNil 把可空时间转换为 proto Timestamp。
-func paymentTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
 // parsePaymentID 将接口流水 ID 解析为 UUID，非法时返回领域错误。
 func parsePaymentID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, paybiz.ErrInvalidPaymentID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, paybiz.ErrInvalidPaymentID)
 }
 
 // PaymentService 是后台支付流水管理服务的传输层适配器。
@@ -151,8 +139,8 @@ func (s *PaymentService) NotifyPayment(ctx context.Context, req *paymentv1.Notif
 		Type:        paybiz.TypePay,
 		Amount:      req.Amount,
 		Status:      req.Status,
-		PrepayID:    stringPtrOrNil(req.PrepayId),
-		RawCallback: stringPtrOrNil(req.RawCallback),
+		PrepayID:    conv.StringPtrOrNil(req.PrepayId),
+		RawCallback: conv.StringPtrOrNil(req.RawCallback),
 	}
 	if req.TransactionId != "" {
 		txID := req.TransactionId

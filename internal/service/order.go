@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"time"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
@@ -11,6 +10,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/ordering"
 	"go.einride.tech/aip/pagination"
@@ -25,9 +25,9 @@ func convertOrder(o *orderbiz.Order) *orderv1.Order {
 		Source:     o.Source,
 		Status:     string(o.Status),
 		Amount:     o.Amount,
-		ExpireAt:   orderTimestampOrNil(o.ExpireAt),
-		PaidAt:     orderTimestampOrNil(o.PaidAt),
-		CanceledAt: orderTimestampOrNil(o.CanceledAt),
+		ExpireAt:   conv.TimestampOrNil(o.ExpireAt),
+		PaidAt:     conv.TimestampOrNil(o.PaidAt),
+		CanceledAt: conv.TimestampOrNil(o.CanceledAt),
 		CreatedAt:  timestamppb.New(o.CreatedAt),
 		UpdatedAt:  timestamppb.New(o.UpdatedAt),
 		Items:      make([]*orderv1.OrderItem, 0, len(o.Items)),
@@ -71,21 +71,9 @@ func convertOrderItem(it *orderbiz.OrderItem) *orderv1.OrderItem {
 	return out
 }
 
-// orderTimestampOrNil 把可空时间转换为 proto Timestamp。
-func orderTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
-
 // parseOrderID 将接口订单 ID 解析为 UUID，非法时返回领域错误。
 func parseOrderID(id string) (uuid.UUID, error) {
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return uuid.Nil, orderbiz.ErrInvalidOrderID
-	}
-	return parsed, nil
+	return conv.ParseUUIDOrErr(id, orderbiz.ErrInvalidOrderID)
 }
 
 // invalidOrderServiceParam 构造服务层参数校验错误。
@@ -209,15 +197,11 @@ func (s *OrderService) CreateOrder(ctx context.Context, req *orderv1.CreateOrder
 	if source == "" {
 		source = orderbiz.SourceManual
 	}
-	var adminID *uuid.UUID
-	if a, ok := auth.FromContext(ctx); ok {
-		id := a.UserID
-		adminID = &id
-	}
+	adminID := auth.AdminID(ctx)
 	do := &orderbiz.Order{
 		UserID:           userID,
 		Source:           source,
-		RequestID:        stringPtrOrNil(req.RequestId),
+		RequestID:        conv.StringPtrOrNil(req.RequestId),
 		CreatedByAdminID: adminID,
 		Items:            items,
 	}
@@ -253,17 +237,9 @@ func (s *OrderService) CancelOrder(ctx context.Context, req *orderv1.CancelOrder
 	if err != nil {
 		return nil, err
 	}
-	updated, err := s.uc.CancelOrder(ctx, id, stringPtrOrNil(req.CancelReason))
+	updated, err := s.uc.CancelOrder(ctx, id, conv.StringPtrOrNil(req.CancelReason))
 	if err != nil {
 		return nil, err
 	}
 	return convertOrder(updated), nil
-}
-
-// stringPtrOrNil 将空字符串转为 nil，否则返回指针。
-func stringPtrOrNil(v string) *string {
-	if v == "" {
-		return nil
-	}
-	return &v
 }

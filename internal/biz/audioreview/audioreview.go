@@ -13,6 +13,8 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/token"
 )
 
 // 音频核对来源枚举。
@@ -182,7 +184,7 @@ func (uc *AudioReviewUsecase) CreateSession(ctx context.Context, s *AudioReviewS
 
 	s.LinkID = uuid.New()
 	for i := 0; i < maxTokenAttempts; i++ {
-		token, err := linkbiz.GenerateToken()
+		token, err := token.Generate()
 		if err != nil {
 			return nil, err
 		}
@@ -260,16 +262,16 @@ func (uc *AudioReviewUsecase) UpdateItem(ctx context.Context, sessionID, itemID 
 	}
 	if update != nil {
 		if update.GroupName != nil {
-			item.GroupName = normalizeOptionalText(update.GroupName)
+			item.GroupName = conv.TrimStringPtr(update.GroupName)
 		}
 		if update.EntryNo != nil {
-			item.EntryNo = normalizeOptionalText(update.EntryNo)
+			item.EntryNo = conv.TrimStringPtr(update.EntryNo)
 		}
 		if update.PlayerName != nil {
-			item.PlayerName = normalizeOptionalText(update.PlayerName)
+			item.PlayerName = conv.TrimStringPtr(update.PlayerName)
 		}
 		if update.ProgramName != nil {
-			item.ProgramName = normalizeOptionalText(update.ProgramName)
+			item.ProgramName = conv.TrimStringPtr(update.ProgramName)
 		}
 	}
 	return uc.repo.UpdateItem(ctx, item)
@@ -319,7 +321,7 @@ func (uc *AudioReviewUsecase) RegenerateToken(ctx context.Context, sessionID uui
 		return nil, err
 	}
 	for i := 0; i < maxTokenAttempts; i++ {
-		token, err := linkbiz.GenerateToken()
+		token, err := token.Generate()
 		if err != nil {
 			return nil, err
 		}
@@ -384,7 +386,7 @@ func (uc *AudioReviewUsecase) GetH5AudioReview(ctx context.Context, token, keywo
 			}
 			entries = append(entries, &H5AudioReviewEntry{
 				PlayerName:  e.PlayerName,
-				ProgramName: derefText(e.ProgramName),
+				ProgramName: conv.DerefString(e.ProgramName),
 				AudioURL:    staticAudioURL(e.AudioPath),
 				UpdatedAt:   e.UpdatedAt,
 			})
@@ -409,8 +411,8 @@ func (uc *AudioReviewUsecase) GetH5AudioReview(ctx context.Context, token, keywo
 		entries := make([]*H5AudioReviewEntry, 0, len(items))
 		kwLower := strings.ToLower(keyword)
 		for _, it := range items {
-			playerName := derefText(it.PlayerName)
-			programName := derefText(it.ProgramName)
+			playerName := conv.DerefString(it.PlayerName)
+			programName := conv.DerefString(it.ProgramName)
 			if kwLower != "" {
 				hit := strings.Contains(strings.ToLower(playerName), kwLower) ||
 					strings.Contains(strings.ToLower(programName), kwLower) ||
@@ -456,9 +458,9 @@ func parseAudioFilename(filename string) (groupName, entryNo, playerName, progra
 		}
 		return nil, nil, &v, nil
 	}
-	groupName = normalizeOptionalText(&parts[0])
-	entryNo = normalizeOptionalText(&parts[1])
-	playerName = normalizeOptionalText(&parts[2])
+	groupName = conv.TrimStringPtr(&parts[0])
+	entryNo = conv.TrimStringPtr(&parts[1])
+	playerName = conv.TrimStringPtr(&parts[2])
 	program := strings.TrimSpace(strings.Join(parts[3:], "-"))
 	program = strings.TrimSpace(strings.TrimPrefix(program, "《"))
 	program = strings.TrimSpace(strings.TrimSuffix(program, "》"))
@@ -492,25 +494,6 @@ func sanitizeItemFilename(name string) string {
 		return ""
 	}
 	return name
-}
-
-// normalizeOptionalText 去除首尾空白，空串转为 nil。
-func normalizeOptionalText(v *string) *string {
-	if v == nil {
-		return nil
-	}
-	trimmed := strings.TrimSpace(*v)
-	if trimmed == "" {
-		return nil
-	}
-	return &trimmed
-}
-
-func derefText(v *string) string {
-	if v == nil {
-		return ""
-	}
-	return *v
 }
 
 func staticAudioURL(path string) string {

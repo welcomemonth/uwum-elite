@@ -4,9 +4,7 @@ import (
 	"context"
 	"io"
 	"net/http"
-	"os"
 	"path"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -17,6 +15,8 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
+	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/filestore"
 	"go.einride.tech/aip/pagination"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -27,22 +27,6 @@ const (
 	maxAudioUploadBytes = 100 * 1024 * 1024
 	multipartOverhead   = 1 * 1024 * 1024
 )
-
-// materialDerefString 返回可空字符串的值，空指针返回空串。
-func materialDerefString(v *string) string {
-	if v == nil {
-		return ""
-	}
-	return *v
-}
-
-// materialTimestampOrNil 把可空时间转换为 proto Timestamp。
-func materialTimestampOrNil(t *time.Time) *timestamppb.Timestamp {
-	if t == nil {
-		return nil
-	}
-	return timestamppb.New(*t)
-}
 
 // materialStaticURL 由相对存储路径生成静态访问地址。
 func materialStaticURL(rel string) string {
@@ -104,17 +88,17 @@ func convertMaterialSnapshot(s *materialbiz.MaterialSnapshot) *materialv1.Materi
 	}
 	out := &materialv1.MaterialSnapshot{
 		RegistrationId:   s.RegistrationID.String(),
-		ContactPhone:     materialDerefString(s.ContactPhone),
-		ProgramName:      materialDerefString(s.ProgramName),
-		TeacherName:      materialDerefString(s.TeacherName),
-		ExpressAddress:   materialDerefString(s.ExpressAddress),
-		WorkIntro:        materialDerefString(s.WorkIntro),
-		SpecialReq:       materialDerefString(s.SpecialReq),
+		ContactPhone:     conv.DerefString(s.ContactPhone),
+		ProgramName:      conv.DerefString(s.ProgramName),
+		TeacherName:      conv.DerefString(s.TeacherName),
+		ExpressAddress:   conv.DerefString(s.ExpressAddress),
+		WorkIntro:        conv.DerefString(s.WorkIntro),
+		SpecialReq:       conv.DerefString(s.SpecialReq),
 		Photo:            convertMaterialFile(s.Photo),
 		Audio:            convertMaterialFile(s.Audio),
-		UpdatedAt:        materialTimestampOrNil(s.UpdatedAt),
+		UpdatedAt:        conv.TimestampOrNil(s.UpdatedAt),
 		Readonly:         s.Readonly,
-		MaterialDeadline: materialTimestampOrNil(s.MaterialDeadline),
+		MaterialDeadline: conv.TimestampOrNil(s.MaterialDeadline),
 		MaterialStatus: &materialv1.MaterialStatus{
 			Total:     int32(s.Status.Total),
 			Completed: int32(s.Status.Completed),
@@ -131,7 +115,7 @@ func convertMissingMaterialItem(it *materialbiz.MissingItem) *materialv1.Missing
 	}
 	return &materialv1.MissingMaterialItem{
 		RegistrationId:    it.RegistrationID.String(),
-		OrderNo:           materialDerefString(it.OrderNo),
+		OrderNo:           conv.DerefString(it.OrderNo),
 		EventId:           it.EventID.String(),
 		EventName:         it.EventName,
 		GroupId:           it.GroupID.String(),
@@ -139,14 +123,14 @@ func convertMissingMaterialItem(it *materialbiz.MissingItem) *materialv1.Missing
 		DanceType:         it.DanceType,
 		PlayerNo:          it.PlayerNo,
 		PlayerName:        it.PlayerName,
-		ContactPhone:      materialDerefString(it.ContactPhone),
+		ContactPhone:      conv.DerefString(it.ContactPhone),
 		Completed:         int32(it.Completed),
 		Total:             int32(it.Total),
 		MissingItems:      append([]string(nil), it.MissingItems...),
-		MaterialDeadline:  materialTimestampOrNil(it.MaterialDeadline),
-		MaterialUpdatedAt: materialTimestampOrNil(it.MaterialUpdatedAt),
+		MaterialDeadline:  conv.TimestampOrNil(it.MaterialDeadline),
+		MaterialUpdatedAt: conv.TimestampOrNil(it.MaterialUpdatedAt),
 		Contacted:         it.Contacted,
-		ContactedAt:       materialTimestampOrNil(it.ContactedAt),
+		ContactedAt:       conv.TimestampOrNil(it.ContactedAt),
 	}
 }
 
@@ -257,12 +241,8 @@ func (s *MaterialService) ContactRegistrationMaterial(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
-	var adminID *uuid.UUID
-	if a, ok := auth.FromContext(ctx); ok {
-		v := a.UserID
-		adminID = &v
-	}
-	contact, err := s.uc.AddContact(ctx, id, stringPtrOrNil(req.Note), adminID)
+	adminID := auth.AdminID(ctx)
+	contact, err := s.uc.AddContact(ctx, id, conv.StringPtrOrNil(req.Note), adminID)
 	if err != nil {
 		return nil, err
 	}
@@ -327,11 +307,7 @@ func (s *MaterialService) UploadMaterialHTTP(ctx httpk.Context) error {
 
 	// 鉴权信息位于原始请求上下文
 	reqCtx := ctx.Request().Context()
-	var adminID *uuid.UUID
-	if a, ok := auth.FromContext(reqCtx); ok {
-		v := a.UserID
-		adminID = &v
-	}
+	adminID := auth.AdminID(reqCtx)
 	snap, err := s.uc.UploadMaterial(reqCtx, &materialbiz.UploadInput{
 		RegistrationID:    regID,
 		Kind:              kind,
@@ -374,40 +350,5 @@ func readMultipartFile(ctx httpk.Context, field string, maxSize int64) ([]byte, 
 // NewMaterialStaticHandler 返回上传文件的静态访问处理器（允许 materials/、avatars/、audio-review/）。
 // 不提供目录列表，未命中文件返回 404。
 func NewMaterialStaticHandler() http.Handler {
-	root := materialbiz.UploadDir()
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			http.NotFound(w, r)
-			return
-		}
-		rel := strings.TrimPrefix(r.URL.Path, "/static/")
-		if rel == "" || strings.HasSuffix(rel, "/") || strings.Contains(rel, "\x00") {
-			http.NotFound(w, r)
-			return
-		}
-		// 规范化路径，拒绝路径穿越
-		clean := strings.TrimPrefix(path.Clean("/"+rel), "/")
-		if clean == "" || clean == "." || strings.HasPrefix(clean, "../") || clean == ".." {
-			http.NotFound(w, r)
-			return
-		}
-		if !strings.HasPrefix(clean, "materials/") && !strings.HasPrefix(clean, "avatars/") &&
-			!strings.HasPrefix(clean, "audio-review/") {
-			http.NotFound(w, r)
-			return
-		}
-		full := filepath.Join(root, filepath.FromSlash(clean))
-		info, err := os.Stat(full)
-		if err != nil || info.IsDir() {
-			http.NotFound(w, r)
-			return
-		}
-		f, err := os.Open(full)
-		if err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		defer f.Close()
-		http.ServeContent(w, r, info.Name(), info.ModTime(), f)
-	})
+	return filestore.StaticHandler(materialbiz.UploadDir(), "materials/", "avatars/", "audio-review/")
 }
