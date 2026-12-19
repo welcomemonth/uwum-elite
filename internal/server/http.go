@@ -1,26 +1,21 @@
 package server
 
 import (
+	"log/slog"
+
 	v1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/service"
-	"github.com/welcomemonth/uwum-elite/pkg/auth"
-	"github.com/welcomemonth/uwum-elite/pkg/validate"
+	servermw "github.com/welcomemonth/uwum-elite/pkg/middleware"
 
-	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	"github.com/go-kratos/kratos/v3/transport/http"
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService) *http.Server {
+func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService) *http.Server {
 	var opts = []http.ServerOption{
-		http.Filter(
-			auth.Middleware(),
-		),
-		http.Middleware(
-			recovery.Recovery(),
-			validate.Middleware(),
-		),
+		http.Filter(servermw.HTTPFilters()...),
+		http.Middleware(servermw.Default(logger)...),
 	}
 	if c.Http.Network != "" {
 		opts = append(opts, http.Network(c.Http.Network))

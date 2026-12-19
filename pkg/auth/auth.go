@@ -19,6 +19,28 @@ func (a *Auth) HasAdminAccess() bool {
 	return a.Access == "admin"
 }
 
+// RequireAdmin 校验当前上下文已登录且具备管理员权限。
+func RequireAdmin(ctx context.Context) error {
+	a, ok := FromContext(ctx)
+	if !ok {
+		return ErrUnauthenticated
+	}
+	if !a.HasAdminAccess() {
+		return ErrPermissionDenied
+	}
+	return nil
+}
+
+// AdminID 返回当前上下文中的管理员 ID；未登录或非管理员返回 nil。
+func AdminID(ctx context.Context) *uuid.UUID {
+	a, ok := FromContext(ctx)
+	if !ok || !a.HasAdminAccess() {
+		return nil
+	}
+	id := a.UserID
+	return &id
+}
+
 type authKey struct{}
 
 // NewContext returns a new Context that carries value.

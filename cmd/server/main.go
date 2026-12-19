@@ -6,13 +6,12 @@ import (
 	"os"
 
 	"github.com/welcomemonth/uwum-elite/internal/conf"
+	"github.com/welcomemonth/uwum-elite/pkg/logging"
 
-	"github.com/go-kratos/kratos/contrib/otel/v3/tracing"
 	"github.com/go-kratos/kratos/v3"
 	"github.com/go-kratos/kratos/v3/config"
 	"github.com/go-kratos/kratos/v3/config/env"
 	"github.com/go-kratos/kratos/v3/config/file"
-	"github.com/go-kratos/kratos/v3/log"
 	"github.com/go-kratos/kratos/v3/transport/grpc"
 	"github.com/go-kratos/kratos/v3/transport/http"
 
@@ -51,18 +50,13 @@ func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server) *kratos.App {
 
 func main() {
 	flag.Parse()
-	logger := log.NewLogger(
-		slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
-			AddSource: true,
-			Level:     slog.LevelInfo,
-		}),
-		log.WithExtractor(tracing.TraceAttrs),
-	).With(
-		slog.String("service.id", id),
-		slog.String("service.name", Name),
-		slog.String("service.version", Version),
-	)
-	log.SetDefault(logger)
+	logger := logging.Setup(logging.Options{
+		ServiceID:      id,
+		ServiceName:    Name,
+		ServiceVersion: Version,
+		Level:          slog.LevelInfo,
+		AddSource:      true,
+	})
 	c := config.New(
 		config.WithSource(
 			file.NewSource(flagconf),
