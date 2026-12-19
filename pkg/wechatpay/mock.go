@@ -613,16 +613,17 @@ func (m *MockGateway) RequestProfitSharing(ctx context.Context, req *ProfitShari
 	return copyProfitSharingResult(result), nil
 }
 
-// QueryProfitSharing 查询 mock 分账结果。
-func (m *MockGateway) QueryProfitSharing(_ context.Context, outOrderNo string) (*ProfitSharingResult, error) {
+// QueryProfitSharing 查询 mock 分账结果（需同时匹配 out_order_no 与 transaction_id）。
+func (m *MockGateway) QueryProfitSharing(_ context.Context, outOrderNo, transactionID string) (*ProfitSharingResult, error) {
 	outOrderNo = strings.TrimSpace(outOrderNo)
-	if outOrderNo == "" {
-		return nil, fmt.Errorf("%w: out_order_no 不能为空", ErrInvalidParam)
+	transactionID = strings.TrimSpace(transactionID)
+	if outOrderNo == "" || transactionID == "" {
+		return nil, fmt.Errorf("%w: out_order_no/transaction_id 不能为空", ErrInvalidParam)
 	}
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	result, ok := m.profits[outOrderNo]
-	if !ok {
+	if !ok || (result.TransactionID != "" && result.TransactionID != transactionID) {
 		return nil, &APIError{Code: APIErrorCodeResourceMissing, Message: "分账单不存在", HTTPStatus: 404}
 	}
 	return copyProfitSharingResult(result), nil

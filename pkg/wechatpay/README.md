@@ -37,7 +37,7 @@
 
 ### 服务接入（T13）
 
-`internal/data/wechatpay.go` 提供 `NewWechatPayGateway()` 并注册进 Wire：`WECHAT_PAY_MOCK=1` 强制 mock；非 `APP_ENV=prod` 且支付材料缺失时回退 mock，保证本地与现有测试脚本可直接启动；`APP_ENV=prod` 缺配置启动失败。预下单接口读取 `WECHAT_PAY_NOTIFY_URL` 作为 `notify_url` 默认值，`prepay_id` 持久化在 `orders.prepay_id`，重复预下单复用并调用 `PayParams` 重新生成调起参数。
+`internal/data/wechatpay.go` 的 `NewWechatPayGateway()` 直接委托 `NewGatewayFromEnv()` 并注册进 Wire：`WECHAT_PAY_MOCK=1` 显式启用 mock；仅 `APP_ENV=dev` 且支付材料缺失/不可读时自动回退 mock；其他环境（`APP_ENV` 未设置、staging、prod 等）缺配置直接启动失败，不静默降级。本地与端到端脚本需显式设置 `WECHAT_PAY_MOCK=1`（或 `APP_ENV=dev`）。预下单接口读取 `WECHAT_PAY_NOTIFY_URL` 作为 `notify_url` 默认值，`prepay_id` 持久化在 `orders.prepay_id`，重复预下单复用并调用 `PayParams` 重新生成调起参数。
 
 ## 接口速览
 
@@ -52,7 +52,7 @@ gw, err := wechatpay.NewGatewayFromEnv() // 返回 Gateway（含全部子接口�
 - 退款：`Refund(ctx, *RefundRequest)`（`Amount` 原订单总额、`Refund` 本次退款金额，均分）；`QueryRefund(ctx, outRefundNo)`。
 - 回调：`VerifyAndDecryptNotify(headers http.Header, rawBody []byte) (*NotifyEnvelope, error)`；校验 `Wechatpay-Timestamp` 偏差 ≤5 分钟、`Wechatpay-Serial` 与已加载公钥序列号匹配、RSA 签名，再 AES-256-GCM 解密并校验 `appid/mchid`（字段存在时）。`NotifyEnvelope` 含 `Resource json.RawMessage`、`RawBody`，可用 `env.PayResource()` / `env.RefundResource()` 解码。
 - 商家转账：`Transfer(ctx, *TransferRequest)`（`OutBillNo` 即 DB `wx_transfer_no` / 微信 `out_bill_no`，返回 `TransferBillNo` 即 `wx_transfer_id` 与 `State`）；`QueryTransfer(ctx, outBillNo)`。
-- 分账预留：`AddReceiver` / `DeleteReceiver` / `RequestProfitSharing` / `QueryProfitSharing` / `FinishProfitSharing`。机构返点默认仍走站内佣金+提现，分账按配置开关预留。
+- 分账预留：`AddReceiver` / `DeleteReceiver`（请求体携带 `appid`）、`RequestProfitSharing`、`QueryProfitSharing(ctx, outOrderNo, transactionID)`（查询参数携带 `transaction_id`）、`FinishProfitSharing`。机构返点默认仍走站内佣金+提现，分账按配置开关预留。
 
 ## 回调签名辅助
 

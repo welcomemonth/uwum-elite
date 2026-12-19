@@ -342,12 +342,18 @@ func TestMockProfitSharing(t *testing.T) {
 	if err != nil || res2.OrderID != res.OrderID {
 		t.Fatalf("重复分账应幂等: %+v err=%v", res2, err)
 	}
-	q, err := gw.QueryProfitSharing(ctx, "PS-1")
+	q, err := gw.QueryProfitSharing(ctx, "PS-1", "TX-1")
 	if err != nil || q.OrderID != res.OrderID || q.State != ProfitSharingStateFinished {
 		t.Fatalf("QueryProfitSharing 失败: %+v err=%v", q, err)
 	}
-	if _, err := gw.QueryProfitSharing(ctx, "PS-UNKNOWN"); !IsAPIErrorCode(err, APIErrorCodeResourceMissing) {
+	if _, err := gw.QueryProfitSharing(ctx, "PS-1", "TX-WRONG"); !IsAPIErrorCode(err, APIErrorCodeResourceMissing) {
+		t.Fatalf("交易号不匹配应返回 RESOURCE_NOT_EXISTS，实际: %v", err)
+	}
+	if _, err := gw.QueryProfitSharing(ctx, "PS-UNKNOWN", "TX-UNKNOWN"); !IsAPIErrorCode(err, APIErrorCodeResourceMissing) {
 		t.Fatalf("未知分账单应返回 RESOURCE_NOT_EXISTS，实际: %v", err)
+	}
+	if _, err := gw.QueryProfitSharing(ctx, "PS-1", ""); !errors.Is(err, ErrInvalidParam) {
+		t.Fatalf("缺少 transaction_id 应返回 ErrInvalidParam，实际: %v", err)
 	}
 
 	// 完结分账。

@@ -2,7 +2,6 @@ package data
 
 import (
 	"context"
-	"errors"
 	"os"
 	"strings"
 
@@ -17,23 +16,12 @@ import (
 )
 
 // NewWechatPayGateway 按环境变量创建微信支付网关：
-//   - WECHAT_PAY_MOCK=1 强制 MockGateway；
-//   - APP_ENV=dev 且材料缺失回退 mock（由 wechatpay.NewGatewayFromEnv 处理）；
-//   - APP_ENV 非 prod 且未配置支付材料时回退 mock，保证本地/现有测试脚本可直接启动；
-//   - APP_ENV=prod 缺配置直接返回错误，不静默降级。
+//   - WECHAT_PAY_MOCK=1 显式启用 MockGateway；
+//   - APP_ENV=dev 且真实支付材料缺失/不可读时回退 MockGateway（由 wechatpay.NewGatewayFromEnv 处理）；
+//   - 其他环境（含 APP_ENV 未设置/staging/prod）缺配置直接返回错误，不静默降级；
+//   - 本地与端到端脚本须显式设置 WECHAT_PAY_MOCK=1 或 APP_ENV=dev。
 func NewWechatPayGateway() (wechatpay.Gateway, error) {
-	cfg := wechatpay.LoadConfigFromEnv()
-	if cfg.Mock {
-		return wechatpay.NewMockGateway(cfg), nil
-	}
-	gw, err := wechatpay.NewGatewayFromEnv()
-	if err == nil {
-		return gw, nil
-	}
-	if errors.Is(err, wechatpay.ErrNotConfigured) && os.Getenv("APP_ENV") != "prod" {
-		return wechatpay.NewMockGateway(cfg), nil
-	}
-	return nil, err
+	return wechatpay.NewGatewayFromEnv()
 }
 
 // NewPaymentGateway 将完整 Gateway 适配为支付子接口注入 biz。

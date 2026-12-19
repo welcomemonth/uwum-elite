@@ -463,13 +463,19 @@ func (g *RealGateway) RequestProfitSharing(ctx context.Context, req *ProfitShari
 	}, nil
 }
 
-// QueryProfitSharing 查询分账结果。
-func (g *RealGateway) QueryProfitSharing(ctx context.Context, outOrderNo string) (*ProfitSharingResult, error) {
+// QueryProfitSharing 按商户分账单号与微信支付订单号查询分账结果。
+func (g *RealGateway) QueryProfitSharing(ctx context.Context, outOrderNo, transactionID string) (*ProfitSharingResult, error) {
 	outOrderNo = strings.TrimSpace(outOrderNo)
-	if outOrderNo == "" {
-		return nil, fmt.Errorf("%w: out_order_no 不能为空", ErrInvalidParam)
+	transactionID = strings.TrimSpace(transactionID)
+	if outOrderNo == "" || transactionID == "" {
+		return nil, fmt.Errorf("%w: out_order_no/transaction_id 不能为空", ErrInvalidParam)
 	}
-	rsp, err := g.client.V3ProfitShareOrderQuery(ctx, outOrderNo, gopay.BodyMap{})
+	bm := make(gopay.BodyMap)
+	bm.Set("transaction_id", transactionID)
+	if sub := strings.TrimSpace(g.cfg.SubMchID); sub != "" {
+		bm.Set("sub_mchid", sub)
+	}
+	rsp, err := g.client.V3ProfitShareOrderQuery(ctx, outOrderNo, bm)
 	if err != nil {
 		return nil, fmt.Errorf("wechatpay: 查询分账结果失败: %w", err)
 	}
@@ -564,9 +570,10 @@ func (g *RealGateway) VerifyAndDecryptNotify(headers http.Header, rawBody []byte
 	}, nil
 }
 
-// receiverBodyMap 构造添加/删除分账接收方请求体。
+// receiverBodyMap 构造添加/删除分账接收方请求体（appid 为微信 V3 必填字段）。
 func (g *RealGateway) receiverBodyMap(req *ProfitReceiverRequest) gopay.BodyMap {
 	bm := make(gopay.BodyMap)
+	bm.Set("appid", g.cfg.AppID)
 	bm.Set("type", req.Type)
 	bm.Set("account", req.Account)
 	if req.Name != "" {

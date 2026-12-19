@@ -517,8 +517,14 @@ func TestRealGatewayParamValidationWithoutNetwork(t *testing.T) {
 	if _, err := fx.gw.RequestProfitSharing(ctx, &ProfitSharingRequest{TransactionID: "t", OutOrderNo: "o"}); !errors.Is(err, ErrInvalidParam) {
 		t.Fatalf("RequestProfitSharing 空接收方应返回 ErrInvalidParam，实际: %v", err)
 	}
-	if _, err := fx.gw.QueryProfitSharing(ctx, ""); !errors.Is(err, ErrInvalidParam) {
+	if _, err := fx.gw.QueryProfitSharing(ctx, "", ""); !errors.Is(err, ErrInvalidParam) {
 		t.Fatalf("QueryProfitSharing 空应返回 ErrInvalidParam，实际: %v", err)
+	}
+	if _, err := fx.gw.QueryProfitSharing(ctx, "PS-1", ""); !errors.Is(err, ErrInvalidParam) {
+		t.Fatalf("QueryProfitSharing 缺 transaction_id 应返回 ErrInvalidParam，实际: %v", err)
+	}
+	if _, err := fx.gw.QueryProfitSharing(ctx, "", "TX-1"); !errors.Is(err, ErrInvalidParam) {
+		t.Fatalf("QueryProfitSharing 缺 out_order_no 应返回 ErrInvalidParam，实际: %v", err)
 	}
 	if _, err := fx.gw.FinishProfitSharing(ctx, nil); !errors.Is(err, ErrInvalidParam) {
 		t.Fatalf("FinishProfitSharing nil 应返回 ErrInvalidParam，实际: %v", err)

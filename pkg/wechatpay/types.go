@@ -340,7 +340,7 @@ type ProfitSharingGateway interface {
 	AddReceiver(ctx context.Context, req *ProfitReceiverRequest) (*ProfitReceiverResult, error)
 	DeleteReceiver(ctx context.Context, req *ProfitReceiverRequest) error
 	RequestProfitSharing(ctx context.Context, req *ProfitSharingRequest) (*ProfitSharingResult, error)
-	QueryProfitSharing(ctx context.Context, outOrderNo string) (*ProfitSharingResult, error)
+	QueryProfitSharing(ctx context.Context, outOrderNo, transactionID string) (*ProfitSharingResult, error)
 	FinishProfitSharing(ctx context.Context, req *FinishProfitSharingRequest) (*ProfitSharingResult, error)
 }
 

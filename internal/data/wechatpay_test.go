@@ -38,20 +38,29 @@ func TestNewWechatPayGateway_MockAndFallback(t *testing.T) {
 		t.Fatal("PaymentGateway 适配器不应为空")
 	}
 
-	// 未配置且非 prod 时回退 mock，保证现有测试/本地脚本可启动
+	// APP_ENV=dev 且未配置支付材料时回退 mock（与 pkg/wechatpay 约定一致）
 	clearWechatPayEnv(t)
+	t.Setenv("APP_ENV", "dev")
 	gw, err = NewWechatPayGateway()
 	if err != nil {
-		t.Fatalf("未配置微信支付时应回退 mock: %v", err)
+		t.Fatalf("APP_ENV=dev 未配置微信支付时应回退 mock: %v", err)
 	}
 	if _, ok := gw.(*wechatpay.MockGateway); !ok {
 		t.Fatalf("期望回退 MockGateway，实际=%T", gw)
 	}
 
-	// APP_ENV=prod 缺配置必须报错，不能静默回退
+	// 未设置 APP_ENV 必须 fail-closed（避免测试/预发环境静默使用接受明文回调的 mock）
 	clearWechatPayEnv(t)
-	t.Setenv("APP_ENV", "prod")
 	if _, err := NewWechatPayGateway(); !errors.Is(err, wechatpay.ErrNotConfigured) {
-		t.Fatalf("prod 缺配置应返回 ErrNotConfigured，实际=%v", err)
+		t.Fatalf("APP_ENV 未设置且缺配置应返回 ErrNotConfigured，实际=%v", err)
+	}
+
+	// 非 dev 环境（staging/prod 等）缺配置必须报错，不能静默回退
+	for _, env := range []string{"staging", "prod"} {
+		clearWechatPayEnv(t)
+		t.Setenv("APP_ENV", env)
+		if _, err := NewWechatPayGateway(); !errors.Is(err, wechatpay.ErrNotConfigured) {
+			t.Fatalf("APP_ENV=%s 缺配置应返回 ErrNotConfigured，实际=%v", env, err)
+		}
 	}
 }
