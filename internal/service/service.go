@@ -3,4 +3,4 @@ package service
 import "github.com/google/wire"
 
 // ProviderSet is service providers.
-var ProviderSet = wire.NewSet(NewAdminService, NewSeasonService, NewEventService, NewEventGroupService)
+var ProviderSet = wire.NewSet(NewAdminService, NewSeasonService, NewEventService, NewEventGroupService, NewPlayerService)

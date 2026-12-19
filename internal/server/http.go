@@ -12,7 +12,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService) *http.Server {
+func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService) *http.Server {
 	var opts = []http.ServerOption{
 		http.Filter(
 			auth.Middleware(),
@@ -36,5 +36,6 @@ func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.
 	v1.RegisterSeasonServiceHTTPServer(srv, season)
 	v1.RegisterEventServiceHTTPServer(srv, event)
 	v1.RegisterEventGroupServiceHTTPServer(srv, eventGroup)
+	v1.RegisterPlayerServiceHTTPServer(srv, player)
 	return srv
 }
