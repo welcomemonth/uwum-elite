@@ -40,6 +40,8 @@ type Tx struct {
 	LotterySession *LotterySessionClient
 	// MaterialContact is the client for interacting with the MaterialContact builders.
 	MaterialContact *MaterialContactClient
+	// MessageLog is the client for interacting with the MessageLog builders.
+	MessageLog *MessageLogClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderItem is the client for interacting with the OrderItem builders.
@@ -218,6 +220,7 @@ func (tx *Tx) init() {
 	tx.LotteryGroup = NewLotteryGroupClient(tx.config)
 	tx.LotterySession = NewLotterySessionClient(tx.config)
 	tx.MaterialContact = NewMaterialContactClient(tx.config)
+	tx.MessageLog = NewMessageLogClient(tx.config)
 	tx.Order = NewOrderClient(tx.config)
 	tx.OrderItem = NewOrderItemClient(tx.config)
 	tx.Payment = NewPaymentClient(tx.config)

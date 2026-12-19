@@ -25,6 +25,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/materialcontact"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/messagelog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -115,6 +116,7 @@ func checkColumn(t, c string) error {
 			lotterygroup.Table:         lotterygroup.ValidColumn,
 			lotterysession.Table:       lotterysession.ValidColumn,
 			materialcontact.Table:      materialcontact.ValidColumn,
+			messagelog.Table:           messagelog.ValidColumn,
 			order.Table:                order.ValidColumn,
 			orderitem.Table:            orderitem.ValidColumn,
 			payment.Table:              payment.ValidColumn,

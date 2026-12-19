@@ -165,6 +165,18 @@ func (f MaterialContactFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MaterialContactMutation", m)
 }
 
+// The MessageLogFunc type is an adapter to allow the use of ordinary
+// function as MessageLog mutator.
+type MessageLogFunc func(context.Context, *ent.MessageLogMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MessageLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MessageLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MessageLogMutation", m)
+}
+
 // The OrderFunc type is an adapter to allow the use of ordinary
 // function as Order mutator.
 type OrderFunc func(context.Context, *ent.OrderMutation) (ent.Value, error)

@@ -19,6 +19,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/materialcontact"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/messagelog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -528,6 +529,51 @@ func init() {
 	materialcontactDescID := materialcontactMixinFields0[0].Descriptor()
 	// materialcontact.DefaultID holds the default value on creation for the id field.
 	materialcontact.DefaultID = materialcontactDescID.Default.(func() uuid.UUID)
+	messagelogMixin := schema.MessageLog{}.Mixin()
+	messagelogMixinFields0 := messagelogMixin[0].Fields()
+	_ = messagelogMixinFields0
+	messagelogMixinFields1 := messagelogMixin[1].Fields()
+	_ = messagelogMixinFields1
+	messagelogFields := schema.MessageLog{}.Fields()
+	_ = messagelogFields
+	// messagelogDescCreatedAt is the schema descriptor for created_at field.
+	messagelogDescCreatedAt := messagelogMixinFields1[0].Descriptor()
+	// messagelog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	messagelog.DefaultCreatedAt = messagelogDescCreatedAt.Default.(func() time.Time)
+	// messagelogDescUpdatedAt is the schema descriptor for updated_at field.
+	messagelogDescUpdatedAt := messagelogMixinFields1[1].Descriptor()
+	// messagelog.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	messagelog.DefaultUpdatedAt = messagelogDescUpdatedAt.Default.(func() time.Time)
+	// messagelog.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	messagelog.UpdateDefaultUpdatedAt = messagelogDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// messagelogDescScene is the schema descriptor for scene field.
+	messagelogDescScene := messagelogFields[0].Descriptor()
+	// messagelog.SceneValidator is a validator for the "scene" field. It is called by the builders before save.
+	messagelog.SceneValidator = messagelogDescScene.Validators[0].(func(string) error)
+	// messagelogDescTargetType is the schema descriptor for target_type field.
+	messagelogDescTargetType := messagelogFields[1].Descriptor()
+	// messagelog.TargetTypeValidator is a validator for the "target_type" field. It is called by the builders before save.
+	messagelog.TargetTypeValidator = messagelogDescTargetType.Validators[0].(func(string) error)
+	// messagelogDescPhone is the schema descriptor for phone field.
+	messagelogDescPhone := messagelogFields[4].Descriptor()
+	// messagelog.PhoneValidator is a validator for the "phone" field. It is called by the builders before save.
+	messagelog.PhoneValidator = messagelogDescPhone.Validators[0].(func(string) error)
+	// messagelogDescStatus is the schema descriptor for status field.
+	messagelogDescStatus := messagelogFields[7].Descriptor()
+	// messagelog.DefaultStatus holds the default value on creation for the status field.
+	messagelog.DefaultStatus = messagelogDescStatus.Default.(string)
+	// messagelog.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	messagelog.StatusValidator = messagelogDescStatus.Validators[0].(func(string) error)
+	// messagelogDescAttempts is the schema descriptor for attempts field.
+	messagelogDescAttempts := messagelogFields[8].Descriptor()
+	// messagelog.DefaultAttempts holds the default value on creation for the attempts field.
+	messagelog.DefaultAttempts = messagelogDescAttempts.Default.(int)
+	// messagelog.AttemptsValidator is a validator for the "attempts" field. It is called by the builders before save.
+	messagelog.AttemptsValidator = messagelogDescAttempts.Validators[0].(func(int) error)
+	// messagelogDescID is the schema descriptor for id field.
+	messagelogDescID := messagelogMixinFields0[0].Descriptor()
+	// messagelog.DefaultID holds the default value on creation for the id field.
+	messagelog.DefaultID = messagelogDescID.Default.(func() uuid.UUID)
 	orderMixin := schema.Order{}.Mixin()
 	orderMixinFields0 := orderMixin[0].Fields()
 	_ = orderMixinFields0

@@ -45,6 +45,9 @@ type LotterySession func(*sql.Selector)
 // MaterialContact is the predicate function for materialcontact builders.
 type MaterialContact func(*sql.Selector)
 
+// MessageLog is the predicate function for messagelog builders.
+type MessageLog func(*sql.Selector)
+
 // Order is the predicate function for order builders.
 type Order func(*sql.Selector)
 

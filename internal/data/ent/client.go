@@ -28,6 +28,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/materialcontact"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/messagelog"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
@@ -80,6 +81,8 @@ type Client struct {
 	LotterySession *LotterySessionClient
 	// MaterialContact is the client for interacting with the MaterialContact builders.
 	MaterialContact *MaterialContactClient
+	// MessageLog is the client for interacting with the MessageLog builders.
+	MessageLog *MessageLogClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderItem is the client for interacting with the OrderItem builders.
@@ -138,6 +141,7 @@ func (c *Client) init() {
 	c.LotteryGroup = NewLotteryGroupClient(c.config)
 	c.LotterySession = NewLotterySessionClient(c.config)
 	c.MaterialContact = NewMaterialContactClient(c.config)
+	c.MessageLog = NewMessageLogClient(c.config)
 	c.Order = NewOrderClient(c.config)
 	c.OrderItem = NewOrderItemClient(c.config)
 	c.Payment = NewPaymentClient(c.config)
@@ -260,6 +264,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		LotteryGroup:         NewLotteryGroupClient(cfg),
 		LotterySession:       NewLotterySessionClient(cfg),
 		MaterialContact:      NewMaterialContactClient(cfg),
+		MessageLog:           NewMessageLogClient(cfg),
 		Order:                NewOrderClient(cfg),
 		OrderItem:            NewOrderItemClient(cfg),
 		Payment:              NewPaymentClient(cfg),
@@ -309,6 +314,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		LotteryGroup:         NewLotteryGroupClient(cfg),
 		LotterySession:       NewLotterySessionClient(cfg),
 		MaterialContact:      NewMaterialContactClient(cfg),
+		MessageLog:           NewMessageLogClient(cfg),
 		Order:                NewOrderClient(cfg),
 		OrderItem:            NewOrderItemClient(cfg),
 		Payment:              NewPaymentClient(cfg),
@@ -357,10 +363,11 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AddOnService, c.Admin, c.AudioReviewItem, c.AudioReviewSession, c.Board,
 		c.Event, c.EventGroup, c.FinalQualification, c.InstitutionPoint,
-		c.LotteryEntry, c.LotteryGroup, c.LotterySession, c.MaterialContact, c.Order,
-		c.OrderItem, c.Payment, c.Player, c.PlayerPoint, c.Prize, c.PublicLink,
-		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
-		c.Result, c.ResultScore, c.Season, c.User, c.UserWechatIdentity, c.Waitlist,
+		c.LotteryEntry, c.LotteryGroup, c.LotterySession, c.MaterialContact,
+		c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player, c.PlayerPoint,
+		c.Prize, c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
+		c.RegistrationMaterial, c.Result, c.ResultScore, c.Season, c.User,
+		c.UserWechatIdentity, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -372,10 +379,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AddOnService, c.Admin, c.AudioReviewItem, c.AudioReviewSession, c.Board,
 		c.Event, c.EventGroup, c.FinalQualification, c.InstitutionPoint,
-		c.LotteryEntry, c.LotteryGroup, c.LotterySession, c.MaterialContact, c.Order,
-		c.OrderItem, c.Payment, c.Player, c.PlayerPoint, c.Prize, c.PublicLink,
-		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
-		c.Result, c.ResultScore, c.Season, c.User, c.UserWechatIdentity, c.Waitlist,
+		c.LotteryEntry, c.LotteryGroup, c.LotterySession, c.MaterialContact,
+		c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player, c.PlayerPoint,
+		c.Prize, c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
+		c.RegistrationMaterial, c.Result, c.ResultScore, c.Season, c.User,
+		c.UserWechatIdentity, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -410,6 +418,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.LotterySession.mutate(ctx, m)
 	case *MaterialContactMutation:
 		return c.MaterialContact.mutate(ctx, m)
+	case *MessageLogMutation:
+		return c.MessageLog.mutate(ctx, m)
 	case *OrderMutation:
 		return c.Order.mutate(ctx, m)
 	case *OrderItemMutation:
@@ -2175,6 +2185,139 @@ func (c *MaterialContactClient) mutate(ctx context.Context, m *MaterialContactMu
 		return (&MaterialContactDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown MaterialContact mutation op: %q", m.Op())
+	}
+}
+
+// MessageLogClient is a client for the MessageLog schema.
+type MessageLogClient struct {
+	config
+}
+
+// NewMessageLogClient returns a client for the MessageLog from the given config.
+func NewMessageLogClient(c config) *MessageLogClient {
+	return &MessageLogClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `messagelog.Hooks(f(g(h())))`.
+func (c *MessageLogClient) Use(hooks ...Hook) {
+	c.hooks.MessageLog = append(c.hooks.MessageLog, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `messagelog.Intercept(f(g(h())))`.
+func (c *MessageLogClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MessageLog = append(c.inters.MessageLog, interceptors...)
+}
+
+// Create returns a builder for creating a MessageLog entity.
+func (c *MessageLogClient) Create() *MessageLogCreate {
+	mutation := newMessageLogMutation(c.config, OpCreate)
+	return &MessageLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MessageLog entities.
+func (c *MessageLogClient) CreateBulk(builders ...*MessageLogCreate) *MessageLogCreateBulk {
+	return &MessageLogCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MessageLogClient) MapCreateBulk(slice any, setFunc func(*MessageLogCreate, int)) *MessageLogCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MessageLogCreateBulk{err: fmt.Errorf("calling to MessageLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MessageLogCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MessageLogCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MessageLog.
+func (c *MessageLogClient) Update() *MessageLogUpdate {
+	mutation := newMessageLogMutation(c.config, OpUpdate)
+	return &MessageLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MessageLogClient) UpdateOne(_m *MessageLog) *MessageLogUpdateOne {
+	mutation := newMessageLogMutation(c.config, OpUpdateOne, withMessageLog(_m))
+	return &MessageLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MessageLogClient) UpdateOneID(id uuid.UUID) *MessageLogUpdateOne {
+	mutation := newMessageLogMutation(c.config, OpUpdateOne, withMessageLogID(id))
+	return &MessageLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MessageLog.
+func (c *MessageLogClient) Delete() *MessageLogDelete {
+	mutation := newMessageLogMutation(c.config, OpDelete)
+	return &MessageLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MessageLogClient) DeleteOne(_m *MessageLog) *MessageLogDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MessageLogClient) DeleteOneID(id uuid.UUID) *MessageLogDeleteOne {
+	builder := c.Delete().Where(messagelog.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MessageLogDeleteOne{builder}
+}
+
+// Query returns a query builder for MessageLog.
+func (c *MessageLogClient) Query() *MessageLogQuery {
+	return &MessageLogQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMessageLog},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MessageLog entity by its id.
+func (c *MessageLogClient) Get(ctx context.Context, id uuid.UUID) (*MessageLog, error) {
+	return c.Query().Where(messagelog.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MessageLogClient) GetX(ctx context.Context, id uuid.UUID) *MessageLog {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MessageLogClient) Hooks() []Hook {
+	return c.hooks.MessageLog
+}
+
+// Interceptors returns the client interceptors.
+func (c *MessageLogClient) Interceptors() []Interceptor {
+	return c.inters.MessageLog
+}
+
+func (c *MessageLogClient) mutate(ctx context.Context, m *MessageLogMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MessageLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MessageLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MessageLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MessageLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MessageLog mutation op: %q", m.Op())
 	}
 }
 
@@ -4444,7 +4587,7 @@ type (
 	hooks struct {
 		AddOnService, Admin, AudioReviewItem, AudioReviewSession, Board, Event,
 		EventGroup, FinalQualification, InstitutionPoint, LotteryEntry, LotteryGroup,
-		LotterySession, MaterialContact, Order, OrderItem, Payment, Player,
+		LotterySession, MaterialContact, MessageLog, Order, OrderItem, Payment, Player,
 		PlayerPoint, Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
 		RegistrationMaterial, Result, ResultScore, Season, User, UserWechatIdentity,
 		Waitlist []ent.Hook
@@ -4452,7 +4595,7 @@ type (
 	inters struct {
 		AddOnService, Admin, AudioReviewItem, AudioReviewSession, Board, Event,
 		EventGroup, FinalQualification, InstitutionPoint, LotteryEntry, LotteryGroup,
-		LotterySession, MaterialContact, Order, OrderItem, Payment, Player,
+		LotterySession, MaterialContact, MessageLog, Order, OrderItem, Payment, Player,
 		PlayerPoint, Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
 		RegistrationMaterial, Result, ResultScore, Season, User, UserWechatIdentity,
 		Waitlist []ent.Interceptor

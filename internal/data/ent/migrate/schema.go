@@ -474,6 +474,52 @@ var (
 			},
 		},
 	}
+	// MessageLogsColumns holds the columns for the "message_logs" table.
+	MessageLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "scene", Type: field.TypeString},
+		{Name: "target_type", Type: field.TypeString},
+		{Name: "target_id", Type: field.TypeUUID},
+		{Name: "user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "phone", Type: field.TypeString},
+		{Name: "template", Type: field.TypeString, Nullable: true},
+		{Name: "dedupe_key", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "attempts", Type: field.TypeInt, Default: 0},
+		{Name: "last_error", Type: field.TypeString, Nullable: true},
+		{Name: "scheduled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
+	}
+	// MessageLogsTable holds the schema information for the "message_logs" table.
+	MessageLogsTable = &schema.Table{
+		Name:       "message_logs",
+		Columns:    MessageLogsColumns,
+		PrimaryKey: []*schema.Column{MessageLogsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "messagelog_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{MessageLogsColumns[2]},
+			},
+			{
+				Name:    "uq_message_logs_dedupe_key",
+				Unique:  true,
+				Columns: []*schema.Column{MessageLogsColumns[9]},
+			},
+			{
+				Name:    "idx_message_logs_target",
+				Unique:  false,
+				Columns: []*schema.Column{MessageLogsColumns[4], MessageLogsColumns[5]},
+			},
+			{
+				Name:    "idx_message_logs_status_scheduled",
+				Unique:  false,
+				Columns: []*schema.Column{MessageLogsColumns[10], MessageLogsColumns[13]},
+			},
+		},
+	}
 	// OrdersColumns holds the columns for the "orders" table.
 	OrdersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -1203,6 +1249,7 @@ var (
 		LotteryGroupsTable,
 		LotterySessionsTable,
 		MaterialContactsTable,
+		MessageLogsTable,
 		OrdersTable,
 		OrderItemsTable,
 		PaymentsTable,
@@ -1268,6 +1315,12 @@ func init() {
 	}
 	MaterialContactsTable.Annotation = &entsql.Annotation{
 		Table: "material_contacts",
+	}
+	MessageLogsTable.Annotation = &entsql.Annotation{
+		Table: "message_logs",
+	}
+	MessageLogsTable.Annotation.Checks = map[string]string{
+		"attempts_non_negative": "attempts >= 0",
 	}
 	OrdersTable.Annotation = &entsql.Annotation{
 		Table: "orders",
