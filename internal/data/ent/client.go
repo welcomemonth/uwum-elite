@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
@@ -31,6 +32,8 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// AddOnService is the client for interacting with the AddOnService builders.
+	AddOnService *AddOnServiceClient
 	// Admin is the client for interacting with the Admin builders.
 	Admin *AdminClient
 	// Event is the client for interacting with the Event builders.
@@ -56,6 +59,7 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.AddOnService = NewAddOnServiceClient(c.config)
 	c.Admin = NewAdminClient(c.config)
 	c.Event = NewEventClient(c.config)
 	c.EventGroup = NewEventGroupClient(c.config)
@@ -155,6 +159,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	return &Tx{
 		ctx:          ctx,
 		config:       cfg,
+		AddOnService: NewAddOnServiceClient(cfg),
 		Admin:        NewAdminClient(cfg),
 		Event:        NewEventClient(cfg),
 		EventGroup:   NewEventGroupClient(cfg),
@@ -181,6 +186,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	return &Tx{
 		ctx:          ctx,
 		config:       cfg,
+		AddOnService: NewAddOnServiceClient(cfg),
 		Admin:        NewAdminClient(cfg),
 		Event:        NewEventClient(cfg),
 		EventGroup:   NewEventGroupClient(cfg),
@@ -194,7 +200,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		Admin.
+//		AddOnService.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -217,7 +223,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Admin, c.Event, c.EventGroup, c.Player, c.Registration, c.Season, c.Waitlist,
+		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.Player, c.Registration,
+		c.Season, c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -227,7 +234,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Admin, c.Event, c.EventGroup, c.Player, c.Registration, c.Season, c.Waitlist,
+		c.AddOnService, c.Admin, c.Event, c.EventGroup, c.Player, c.Registration,
+		c.Season, c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -236,6 +244,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *AddOnServiceMutation:
+		return c.AddOnService.mutate(ctx, m)
 	case *AdminMutation:
 		return c.Admin.mutate(ctx, m)
 	case *EventMutation:
@@ -252,6 +262,139 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Waitlist.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// AddOnServiceClient is a client for the AddOnService schema.
+type AddOnServiceClient struct {
+	config
+}
+
+// NewAddOnServiceClient returns a client for the AddOnService from the given config.
+func NewAddOnServiceClient(c config) *AddOnServiceClient {
+	return &AddOnServiceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `addonservice.Hooks(f(g(h())))`.
+func (c *AddOnServiceClient) Use(hooks ...Hook) {
+	c.hooks.AddOnService = append(c.hooks.AddOnService, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `addonservice.Intercept(f(g(h())))`.
+func (c *AddOnServiceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AddOnService = append(c.inters.AddOnService, interceptors...)
+}
+
+// Create returns a builder for creating a AddOnService entity.
+func (c *AddOnServiceClient) Create() *AddOnServiceCreate {
+	mutation := newAddOnServiceMutation(c.config, OpCreate)
+	return &AddOnServiceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AddOnService entities.
+func (c *AddOnServiceClient) CreateBulk(builders ...*AddOnServiceCreate) *AddOnServiceCreateBulk {
+	return &AddOnServiceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AddOnServiceClient) MapCreateBulk(slice any, setFunc func(*AddOnServiceCreate, int)) *AddOnServiceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AddOnServiceCreateBulk{err: fmt.Errorf("calling to AddOnServiceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AddOnServiceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AddOnServiceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AddOnService.
+func (c *AddOnServiceClient) Update() *AddOnServiceUpdate {
+	mutation := newAddOnServiceMutation(c.config, OpUpdate)
+	return &AddOnServiceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AddOnServiceClient) UpdateOne(_m *AddOnService) *AddOnServiceUpdateOne {
+	mutation := newAddOnServiceMutation(c.config, OpUpdateOne, withAddOnService(_m))
+	return &AddOnServiceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AddOnServiceClient) UpdateOneID(id uuid.UUID) *AddOnServiceUpdateOne {
+	mutation := newAddOnServiceMutation(c.config, OpUpdateOne, withAddOnServiceID(id))
+	return &AddOnServiceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AddOnService.
+func (c *AddOnServiceClient) Delete() *AddOnServiceDelete {
+	mutation := newAddOnServiceMutation(c.config, OpDelete)
+	return &AddOnServiceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AddOnServiceClient) DeleteOne(_m *AddOnService) *AddOnServiceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AddOnServiceClient) DeleteOneID(id uuid.UUID) *AddOnServiceDeleteOne {
+	builder := c.Delete().Where(addonservice.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AddOnServiceDeleteOne{builder}
+}
+
+// Query returns a query builder for AddOnService.
+func (c *AddOnServiceClient) Query() *AddOnServiceQuery {
+	return &AddOnServiceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAddOnService},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AddOnService entity by its id.
+func (c *AddOnServiceClient) Get(ctx context.Context, id uuid.UUID) (*AddOnService, error) {
+	return c.Query().Where(addonservice.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AddOnServiceClient) GetX(ctx context.Context, id uuid.UUID) *AddOnService {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AddOnServiceClient) Hooks() []Hook {
+	return c.hooks.AddOnService
+}
+
+// Interceptors returns the client interceptors.
+func (c *AddOnServiceClient) Interceptors() []Interceptor {
+	return c.inters.AddOnService
+}
+
+func (c *AddOnServiceClient) mutate(ctx context.Context, m *AddOnServiceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AddOnServiceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AddOnServiceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AddOnServiceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AddOnServiceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AddOnService mutation op: %q", m.Op())
 	}
 }
 
@@ -1189,10 +1332,11 @@ func (c *WaitlistClient) mutate(ctx context.Context, m *WaitlistMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Admin, Event, EventGroup, Player, Registration, Season, Waitlist []ent.Hook
+		AddOnService, Admin, Event, EventGroup, Player, Registration, Season,
+		Waitlist []ent.Hook
 	}
 	inters struct {
-		Admin, Event, EventGroup, Player, Registration, Season,
+		AddOnService, Admin, Event, EventGroup, Player, Registration, Season,
 		Waitlist []ent.Interceptor
 	}
 )

@@ -9,6 +9,18 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 )
 
+// The AddOnServiceFunc type is an adapter to allow the use of ordinary
+// function as AddOnService mutator.
+type AddOnServiceFunc func(context.Context, *ent.AddOnServiceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AddOnServiceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AddOnServiceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AddOnServiceMutation", m)
+}
+
 // The AdminFunc type is an adapter to allow the use of ordinary
 // function as Admin mutator.
 type AdminFunc func(context.Context, *ent.AdminMutation) (ent.Value, error)

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/addonservice"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
@@ -20,6 +21,49 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	addonserviceMixin := schema.AddOnService{}.Mixin()
+	addonserviceMixinFields0 := addonserviceMixin[0].Fields()
+	_ = addonserviceMixinFields0
+	addonserviceMixinFields1 := addonserviceMixin[1].Fields()
+	_ = addonserviceMixinFields1
+	addonserviceFields := schema.AddOnService{}.Fields()
+	_ = addonserviceFields
+	// addonserviceDescCreatedAt is the schema descriptor for created_at field.
+	addonserviceDescCreatedAt := addonserviceMixinFields1[0].Descriptor()
+	// addonservice.DefaultCreatedAt holds the default value on creation for the created_at field.
+	addonservice.DefaultCreatedAt = addonserviceDescCreatedAt.Default.(func() time.Time)
+	// addonserviceDescUpdatedAt is the schema descriptor for updated_at field.
+	addonserviceDescUpdatedAt := addonserviceMixinFields1[1].Descriptor()
+	// addonservice.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	addonservice.DefaultUpdatedAt = addonserviceDescUpdatedAt.Default.(func() time.Time)
+	// addonservice.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	addonservice.UpdateDefaultUpdatedAt = addonserviceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// addonserviceDescName is the schema descriptor for name field.
+	addonserviceDescName := addonserviceFields[0].Descriptor()
+	// addonservice.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	addonservice.NameValidator = addonserviceDescName.Validators[0].(func(string) error)
+	// addonserviceDescPrice is the schema descriptor for price field.
+	addonserviceDescPrice := addonserviceFields[1].Descriptor()
+	// addonservice.DefaultPrice holds the default value on creation for the price field.
+	addonservice.DefaultPrice = addonserviceDescPrice.Default.(int64)
+	// addonservice.PriceValidator is a validator for the "price" field. It is called by the builders before save.
+	addonservice.PriceValidator = addonserviceDescPrice.Validators[0].(func(int64) error)
+	// addonserviceDescSummary is the schema descriptor for summary field.
+	addonserviceDescSummary := addonserviceFields[2].Descriptor()
+	// addonservice.DefaultSummary holds the default value on creation for the summary field.
+	addonservice.DefaultSummary = addonserviceDescSummary.Default.(string)
+	// addonserviceDescDetail is the schema descriptor for detail field.
+	addonserviceDescDetail := addonserviceFields[3].Descriptor()
+	// addonservice.DefaultDetail holds the default value on creation for the detail field.
+	addonservice.DefaultDetail = addonserviceDescDetail.Default.(string)
+	// addonserviceDescEnabled is the schema descriptor for enabled field.
+	addonserviceDescEnabled := addonserviceFields[4].Descriptor()
+	// addonservice.DefaultEnabled holds the default value on creation for the enabled field.
+	addonservice.DefaultEnabled = addonserviceDescEnabled.Default.(bool)
+	// addonserviceDescID is the schema descriptor for id field.
+	addonserviceDescID := addonserviceMixinFields0[0].Descriptor()
+	// addonservice.DefaultID holds the default value on creation for the id field.
+	addonservice.DefaultID = addonserviceDescID.Default.(func() uuid.UUID)
 	adminMixin := schema.Admin{}.Mixin()
 	adminMixinFields0 := adminMixin[0].Fields()
 	_ = adminMixinFields0

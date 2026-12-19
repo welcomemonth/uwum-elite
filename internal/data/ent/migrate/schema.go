@@ -9,6 +9,35 @@ import (
 )
 
 var (
+	// AddOnServicesColumns holds the columns for the "add_on_services" table.
+	AddOnServicesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "name", Type: field.TypeString},
+		{Name: "price", Type: field.TypeInt64, Default: 0},
+		{Name: "summary", Type: field.TypeString, Default: ""},
+		{Name: "detail", Type: field.TypeString, Default: ""},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+	}
+	// AddOnServicesTable holds the schema information for the "add_on_services" table.
+	AddOnServicesTable = &schema.Table{
+		Name:       "add_on_services",
+		Columns:    AddOnServicesColumns,
+		PrimaryKey: []*schema.Column{AddOnServicesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "addonservice_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{AddOnServicesColumns[2]},
+			},
+			{
+				Name:    "idx_add_on_services_enabled",
+				Unique:  false,
+				Columns: []*schema.Column{AddOnServicesColumns[7]},
+			},
+		},
+	}
 	// AdminsColumns holds the columns for the "admins" table.
 	AdminsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -319,6 +348,7 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		AddOnServicesTable,
 		AdminsTable,
 		EventsTable,
 		EventGroupsTable,
@@ -330,6 +360,12 @@ var (
 )
 
 func init() {
+	AddOnServicesTable.Annotation = &entsql.Annotation{
+		Table: "add_on_services",
+	}
+	AddOnServicesTable.Annotation.Checks = map[string]string{
+		"price_non_negative": "price >= 0",
+	}
 	EventGroupsTable.Annotation = &entsql.Annotation{}
 	EventGroupsTable.Annotation.Checks = map[string]string{
 		"birth_year_range":   "birth_year_from <= birth_year_to",
