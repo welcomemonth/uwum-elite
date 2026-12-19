@@ -29,9 +29,15 @@ func isWechatUA(ua string) bool {
 	return strings.Contains(strings.ToLower(ua), "micromessenger")
 }
 
+// h5RequireWechatUA 判断是否需要强制微信内置浏览器访问。
+// open 调试模式跳过 UA 限制，便于本地浏览器联调；生产（wechat 模式）保持强制。
+func (s *LotterySessionService) h5RequireWechatUA() bool {
+	return s.h5 != nil && !s.h5.H5OpenAuth()
+}
+
 // checkH5WechatUA 非微信内置浏览器统一返回 404，不暴露抽签 H5 接口存在性。
 func (s *LotterySessionService) checkH5WechatUA(ctx context.Context) error {
-	if !isWechatUA(h5RequestHeader(ctx, "User-Agent")) {
+	if s.h5RequireWechatUA() && !isWechatUA(h5RequestHeader(ctx, "User-Agent")) {
 		return lotbiz.ErrLotterySessionNotFound
 	}
 	return nil
@@ -214,7 +220,7 @@ func clearH5StateCookie(w http.ResponseWriter, token string, secure bool) {
 func (s *LotterySessionService) H5AuthStartHTTP(ctx httpk.Context) error {
 	r := ctx.Request()
 	w := ctx.Response()
-	if !isWechatUA(r.UserAgent()) || s.h5 == nil {
+	if s.h5 == nil || (s.h5RequireWechatUA() && !isWechatUA(r.UserAgent())) {
 		return lotbiz.ErrLotterySessionNotFound
 	}
 	token := strings.TrimSpace(ctx.Vars().Get("token"))
@@ -241,7 +247,7 @@ func (s *LotterySessionService) H5AuthStartHTTP(ctx httpk.Context) error {
 func (s *LotterySessionService) H5AuthCallbackHTTP(ctx httpk.Context) error {
 	r := ctx.Request()
 	w := ctx.Response()
-	if !isWechatUA(r.UserAgent()) || s.h5 == nil {
+	if s.h5 == nil || (s.h5RequireWechatUA() && !isWechatUA(r.UserAgent())) {
 		return lotbiz.ErrLotterySessionNotFound
 	}
 	reqCtx := r.Context()
