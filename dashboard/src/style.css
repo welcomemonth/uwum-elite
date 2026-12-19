@@ -49,3 +49,115 @@ a {
 .ant-table-tbody > tr:hover > td {
   background: #f8f8f8 !important;
 }
+
+/* 通用页面结构 */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  margin-bottom: 16px;
+}
+.page-header h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.page-header p {
+  color: #6f7273;
+  margin: 0;
+  font-size: 13px;
+}
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.pager-info {
+  color: #6f7273;
+  font-size: 12px;
+}
+
+.page-card {
+  border: 1px solid #eaeaea;
+  border-radius: 8px;
+}
+.page-card .ant-card-body {
+  padding: 16px;
+}
+
+.muted {
+  color: #6f7273;
+  font-size: 12px;
+}
+
+.mono {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier,
+    monospace;
+  font-size: 12px;
+}
+
+.ellipsis {
+  display: inline-block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px 24px;
+}
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.detail-item .label {
+  color: #6f7273;
+  font-size: 12px;
+}
+.detail-item .value {
+  color: #1b2022;
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+  color: #03080a;
+}
+
+/* 表格无边框卡片风格 */
+.table-card {
+  border: 1px solid #eaeaea;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.table-card .ant-card-body {
+  padding: 12px 16px;
+}

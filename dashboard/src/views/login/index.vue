@@ -16,7 +16,9 @@ async function submit() {
   try {
     await auth.login(form.username, form.password)
     message.success('登录成功')
-    router.replace((route.query.redirect as string) || '/')
+    router.replace((route.query.redirect as string) || '/dashboard')
+  } catch {
+    // 错误提示由请求拦截器统一处理
   } finally {
     loading.value = false
   }
@@ -28,15 +30,15 @@ async function submit() {
     <section class="brand-pane">
       <div class="brand-row">
         <img src="/logo.svg" alt="" />
-        <h1>Kratos Admin</h1>
+        <h1>优舞盟后台管理</h1>
       </div>
-      <p class="slogan">统一身份与管理员管理平台</p>
-      <p class="foot">Kratos Admin Console</p>
+      <p class="slogan">赛事运营与报名管理控制台</p>
+      <p class="foot">UWUM Admin Console</p>
     </section>
     <section class="form-pane">
       <div class="form-inner">
         <h2>欢迎使用</h2>
-        <p class="subtitle">请登录您的管理账号</p>
+        <p class="subtitle">请使用管理员账号登录</p>
         <a-form layout="vertical" :model="form" @finish="submit">
           <a-form-item name="username" :rules="[{ required: true, message: '请输入用户名' }]">
             <a-input v-model:value="form.username" size="large" placeholder="用户名">
@@ -70,8 +72,8 @@ async function submit() {
 .brand-row { display: flex; align-items: center; gap: 12px; }
 .brand-row img { width: 34px; height: 34px; border-radius: 8px; background: #fff; }
 .brand-pane h1 { color: #fff; font-size: 20px; margin: 0; }
-.brand-pane .slogan { color: rgba(255,255,255,.82); max-width: 360px; font-size: 24px; line-height: 1.5; }
-.brand-pane .foot { color: rgba(255,255,255,.6); font-size: 12px; }
+.brand-pane .slogan { color: rgba(255, 255, 255, 0.82); max-width: 360px; font-size: 24px; line-height: 1.5; }
+.brand-pane .foot { color: rgba(255, 255, 255, 0.6); font-size: 12px; }
 .form-pane { flex: 1; display: grid; place-items: center; padding: 48px 24px; }
 .form-inner { width: 100%; max-width: 360px; }
 .form-inner h2 { margin-bottom: 4px; font-size: 20px; }
