@@ -129,6 +129,18 @@ func (f FinalQualificationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinalQualificationMutation", m)
 }
 
+// The InstitutionFunc type is an adapter to allow the use of ordinary
+// function as Institution mutator.
+type InstitutionFunc func(context.Context, *ent.InstitutionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InstitutionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InstitutionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionMutation", m)
+}
+
 // The InstitutionPointFunc type is an adapter to allow the use of ordinary
 // function as InstitutionPoint mutator.
 type InstitutionPointFunc func(context.Context, *ent.InstitutionPointMutation) (ent.Value, error)

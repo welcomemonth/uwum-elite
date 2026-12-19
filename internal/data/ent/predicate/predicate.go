@@ -36,6 +36,9 @@ type EventGroup func(*sql.Selector)
 // FinalQualification is the predicate function for finalqualification builders.
 type FinalQualification func(*sql.Selector)
 
+// Institution is the predicate function for institution builders.
+type Institution func(*sql.Selector)
+
 // InstitutionPoint is the predicate function for institutionpoint builders.
 type InstitutionPoint func(*sql.Selector)
 

@@ -34,6 +34,8 @@ type Tx struct {
 	EventGroup *EventGroupClient
 	// FinalQualification is the client for interacting with the FinalQualification builders.
 	FinalQualification *FinalQualificationClient
+	// Institution is the client for interacting with the Institution builders.
+	Institution *InstitutionClient
 	// InstitutionPoint is the client for interacting with the InstitutionPoint builders.
 	InstitutionPoint *InstitutionPointClient
 	// LotteryEntry is the client for interacting with the LotteryEntry builders.
@@ -223,6 +225,7 @@ func (tx *Tx) init() {
 	tx.Event = NewEventClient(tx.config)
 	tx.EventGroup = NewEventGroupClient(tx.config)
 	tx.FinalQualification = NewFinalQualificationClient(tx.config)
+	tx.Institution = NewInstitutionClient(tx.config)
 	tx.InstitutionPoint = NewInstitutionPointClient(tx.config)
 	tx.LotteryEntry = NewLotteryEntryClient(tx.config)
 	tx.LotteryGroup = NewLotteryGroupClient(tx.config)

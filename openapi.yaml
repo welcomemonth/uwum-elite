@@ -1169,6 +1169,138 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ranking.v1.PublicInstitutionRankingResponse'
+    /v1/institutions:
+        get:
+            tags:
+                - InstitutionService
+            operationId: InstitutionService_ListInstitutions
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：name、short_name、contact_name、contact_phone、referral_code、commission_rate、status、created_at、updated_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：name、commission_rate、status、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionSet'
+        post:
+            tags:
+                - InstitutionService
+            operationId: InstitutionService_CreateInstitution
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.CreateInstitutionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.Institution'
+    /v1/institutions/by-referral-code/{referralCode}:
+        get:
+            tags:
+                - InstitutionService
+            operationId: InstitutionService_GetInstitutionByReferralCode
+            parameters:
+                - name: referralCode
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.Institution'
+    /v1/institutions/{id}:
+        get:
+            tags:
+                - InstitutionService
+            operationId: InstitutionService_GetInstitution
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.Institution'
+        put:
+            tags:
+                - InstitutionService
+            operationId: InstitutionService_UpdateInstitution
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.UpdateInstitutionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.Institution'
+    /v1/institutions/{id}/status:
+        post:
+            tags:
+                - InstitutionService
+            operationId: InstitutionService_UpdateInstitutionStatus
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.UpdateInstitutionStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.Institution'
     /v1/lottery-sessions:
         get:
             tags:
@@ -3505,6 +3637,82 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        institution.v1.CreateInstitutionRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                shortName:
+                    type: string
+                contactName:
+                    type: string
+                contactPhone:
+                    type: string
+                referralCode:
+                    type: string
+                commissionRate:
+                    type: integer
+                    description: commission_rate 省略时默认 1000；显式 0 表示 0%
+                    format: int32
+        institution.v1.Institution:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                    description: name 机构全称（唯一）
+                shortName:
+                    type: string
+                contactName:
+                    type: string
+                contactPhone:
+                    type: string
+                    description: contact_phone 联系电话（明文）
+                referralCode:
+                    type: string
+                    description: referral_code 机构专属推荐码（唯一，可空，存储为大写）
+                commissionRate:
+                    type: integer
+                    description: commission_rate 默认返点比例（万分比，0-10000，默认 1000）
+                    format: int32
+                status:
+                    type: string
+                    description: status 取值：pending（待审核）/ active（正常）/ disabled（停用）
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
+        institution.v1.InstitutionSet:
+            type: object
+            properties:
+                institutions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.Institution'
+                nextPageToken:
+                    type: string
+        institution.v1.UpdateInstitutionRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                institution:
+                    $ref: '#/components/schemas/institution.v1.Institution'
+                updateMask:
+                    type: string
+                    format: field-mask
+        institution.v1.UpdateInstitutionStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                status:
+                    type: string
+                    description: status 目标状态：active（审核通过）/ disabled（停用）/ pending（停用后重新启用，需再次审核）
         lottery.v1.AutoDrawLotterySessionRequest:
             type: object
             properties:
@@ -5555,6 +5763,8 @@ tags:
       description: EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
     - name: EventService
       description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
+    - name: InstitutionService
+      description: InstitutionService 是机构后台管理的 BFF，只声明 HTTP 绑定。
     - name: LotterySessionService
       description: LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
     - name: MaterialService

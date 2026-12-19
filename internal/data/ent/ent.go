@@ -22,6 +22,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/event"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/eventgroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/finalqualification"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institution"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
@@ -116,6 +117,7 @@ func checkColumn(t, c string) error {
 			event.Table:                event.ValidColumn,
 			eventgroup.Table:           eventgroup.ValidColumn,
 			finalqualification.Table:   finalqualification.ValidColumn,
+			institution.Table:          institution.ValidColumn,
 			institutionpoint.Table:     institutionpoint.ValidColumn,
 			lotteryentry.Table:         lotteryentry.ValidColumn,
 			lotterygroup.Table:         lotterygroup.ValidColumn,

@@ -12,6 +12,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/internal/biz/audioreview"
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
+	"github.com/welcomemonth/uwum-elite/internal/biz/institution"
 	"github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	"github.com/welcomemonth/uwum-elite/internal/biz/material"
 	"github.com/welcomemonth/uwum-elite/internal/biz/message"
@@ -112,8 +113,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	csTicketRepo := data.NewCSTicketRepo(dataData)
 	csTicketUsecase := system.NewCSTicketUsecase(csTicketRepo, auditUsecase)
 	systemService := service.NewSystemService(auditUsecase, contentUsecase, csTicketUsecase)
-	grpcServer := server.NewGRPCServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService)
-	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService)
+	institutionRepo := data.NewInstitutionRepo(dataData)
+	institutionUsecase := institution.NewInstitutionUsecase(institutionRepo)
+	institutionService := service.NewInstitutionService(institutionUsecase, auditUsecase, logger)
+	grpcServer := server.NewGRPCServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService, institutionService)
+	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService, institutionService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()

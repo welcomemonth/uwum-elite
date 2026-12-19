@@ -344,6 +344,42 @@ var (
 			},
 		},
 	}
+	// InstitutionsColumns holds the columns for the "institutions" table.
+	InstitutionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "name", Type: field.TypeString},
+		{Name: "short_name", Type: field.TypeString, Nullable: true},
+		{Name: "contact_name", Type: field.TypeString, Nullable: true},
+		{Name: "contact_phone", Type: field.TypeString, Nullable: true},
+		{Name: "referral_code", Type: field.TypeString, Nullable: true},
+		{Name: "commission_rate", Type: field.TypeInt, Default: 1000},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+	}
+	// InstitutionsTable holds the schema information for the "institutions" table.
+	InstitutionsTable = &schema.Table{
+		Name:       "institutions",
+		Columns:    InstitutionsColumns,
+		PrimaryKey: []*schema.Column{InstitutionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institution_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionsColumns[2]},
+			},
+			{
+				Name:    "uq_institutions_name",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionsColumns[3]},
+			},
+			{
+				Name:    "uq_institutions_referral_code",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionsColumns[7]},
+			},
+		},
+	}
 	// InstitutionPointsColumns holds the columns for the "institution_points" table.
 	InstitutionPointsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -1342,6 +1378,7 @@ var (
 		EventsTable,
 		EventGroupsTable,
 		FinalQualificationsTable,
+		InstitutionsTable,
 		InstitutionPointsTable,
 		LotteryEntriesTable,
 		LotteryGroupsTable,
@@ -1402,6 +1439,12 @@ func init() {
 	}
 	FinalQualificationsTable.Annotation = &entsql.Annotation{
 		Table: "final_qualifications",
+	}
+	InstitutionsTable.Annotation = &entsql.Annotation{
+		Table: "institutions",
+	}
+	InstitutionsTable.Annotation.Checks = map[string]string{
+		"commission_rate_range": "commission_rate >= 0 AND commission_rate <= 10000",
 	}
 	InstitutionPointsTable.Annotation = &entsql.Annotation{
 		Table: "institution_points",

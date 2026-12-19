@@ -1294,6 +1294,211 @@ export type eventv1_ReopenEventGroupRequest = {
   id: string | undefined;
 };
 
+// InstitutionService 是机构后台管理的 BFF，只声明 HTTP 绑定。
+export interface InstitutionService {
+  ListInstitutions(request: institutionv1_ListInstitutionsRequest): Promise<institutionv1_InstitutionSet>;
+  GetInstitution(request: institutionv1_GetInstitutionRequest): Promise<institutionv1_Institution>;
+  GetInstitutionByReferralCode(request: institutionv1_GetInstitutionByReferralCodeRequest): Promise<institutionv1_Institution>;
+  CreateInstitution(request: institutionv1_CreateInstitutionRequest): Promise<institutionv1_Institution>;
+  UpdateInstitution(request: institutionv1_UpdateInstitutionRequest): Promise<institutionv1_Institution>;
+  UpdateInstitutionStatus(request: institutionv1_UpdateInstitutionStatusRequest): Promise<institutionv1_Institution>;
+}
+
+export function createInstitutionServiceClient(
+  handler: RequestHandler
+): InstitutionService {
+  return {
+    ListInstitutions(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institutions`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.filter) {
+        queryParams.push(`filter=${encodeURIComponent(request.filter.toString())}`)
+      }
+      if (request.orderBy) {
+        queryParams.push(`orderBy=${encodeURIComponent(request.orderBy.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionService",
+        method: "ListInstitutions",
+      }) as Promise<institutionv1_InstitutionSet>;
+    },
+    GetInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institutions/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionService",
+        method: "GetInstitution",
+      }) as Promise<institutionv1_Institution>;
+    },
+    GetInstitutionByReferralCode(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.referralCode) {
+        throw new Error("missing required field request.referral_code");
+      }
+      const path = `v1/institutions/by-referral-code/${request.referralCode}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionService",
+        method: "GetInstitutionByReferralCode",
+      }) as Promise<institutionv1_Institution>;
+    },
+    CreateInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institutions`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionService",
+        method: "CreateInstitution",
+      }) as Promise<institutionv1_Institution>;
+    },
+    UpdateInstitution(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institutions/${request.id}`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "PUT",
+        body,
+      }, {
+        service: "InstitutionService",
+        method: "UpdateInstitution",
+      }) as Promise<institutionv1_Institution>;
+    },
+    UpdateInstitutionStatus(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/institutions/${request.id}/status`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionService",
+        method: "UpdateInstitutionStatus",
+      }) as Promise<institutionv1_Institution>;
+    },
+  };
+}
+export type institutionv1_ListInstitutionsRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // filter 支持字段：name、short_name、contact_name、contact_phone、referral_code、commission_rate、status、created_at、updated_at（AIP-160）
+  filter: string | undefined;
+  // order_by 支持字段：name、commission_rate、status、created_at、updated_at
+  orderBy: string | undefined;
+};
+
+export type institutionv1_InstitutionSet = {
+  institutions: institutionv1_Institution[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
+export type institutionv1_Institution = {
+  id: string | undefined;
+  // name 机构全称（唯一）
+  name: string | undefined;
+  shortName: string | undefined;
+  contactName: string | undefined;
+  // contact_phone 联系电话（明文）
+  contactPhone: string | undefined;
+  // referral_code 机构专属推荐码（唯一，可空，存储为大写）
+  referralCode: string | undefined;
+  // commission_rate 默认返点比例（万分比，0-10000，默认 1000）
+  commissionRate: number | undefined;
+  // status 取值：pending（待审核）/ active（正常）/ disabled（停用）
+  status: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type institutionv1_GetInstitutionRequest = {
+  id: string | undefined;
+};
+
+export type institutionv1_GetInstitutionByReferralCodeRequest = {
+  referralCode: string | undefined;
+};
+
+export type institutionv1_CreateInstitutionRequest = {
+  name: string | undefined;
+  shortName: string | undefined;
+  contactName: string | undefined;
+  contactPhone: string | undefined;
+  referralCode: string | undefined;
+  // commission_rate 省略时默认 1000；显式 0 表示 0%
+  commissionRate?: number;
+};
+
+export type institutionv1_UpdateInstitutionRequest = {
+  id: string | undefined;
+  institution: institutionv1_Institution | undefined;
+  updateMask: wellKnownFieldMask | undefined;
+};
+
+export type institutionv1_UpdateInstitutionStatusRequest = {
+  id: string | undefined;
+  // status 目标状态：active（审核通过）/ disabled（停用）/ pending（停用后重新启用，需再次审核）
+  status: string | undefined;
+};
+
 // LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
 export interface LotterySessionService {
   ListLotterySessions(request: lotteryv1_ListLotterySessionsRequest): Promise<lotteryv1_LotterySessionSet>;
