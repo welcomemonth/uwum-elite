@@ -3,8 +3,7 @@
 
 openapi: 3.0.3
 info:
-    title: AdminService API
-    description: AdminService is the admin service definition.
+    title: "优舞盟接口文档"
     version: 0.0.1
 paths:
     /v1/admins/create:
@@ -17,7 +16,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/kratos.admin.v1.Admin'
+                            $ref: '#/components/schemas/admin.v1.Admin'
                 required: true
             responses:
                 "200":
@@ -25,7 +24,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/kratos.admin.v1.Admin'
+                                $ref: '#/components/schemas/admin.v1.Admin'
     /v1/admins/current:
         get:
             tags:
@@ -38,7 +37,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/kratos.admin.v1.Admin'
+                                $ref: '#/components/schemas/admin.v1.Admin'
     /v1/admins/list:
         get:
             tags:
@@ -88,7 +87,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/kratos.admin.v1.AdminSet'
+                                $ref: '#/components/schemas/admin.v1.AdminSet'
     /v1/admins/login:
         post:
             tags:
@@ -99,7 +98,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/kratos.admin.v1.LoginRequest'
+                            $ref: '#/components/schemas/admin.v1.LoginRequest'
                 required: true
             responses:
                 "200":
@@ -107,7 +106,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/kratos.admin.v1.Admin'
+                                $ref: '#/components/schemas/admin.v1.Admin'
     /v1/admins/logout:
         post:
             tags:
@@ -139,7 +138,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/kratos.admin.v1.Admin'
+                            $ref: '#/components/schemas/admin.v1.Admin'
                 required: true
             responses:
                 "200":
@@ -147,7 +146,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/kratos.admin.v1.Admin'
+                                $ref: '#/components/schemas/admin.v1.Admin'
     /v1/admins/{id}:
         get:
             tags:
@@ -167,7 +166,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/kratos.admin.v1.Admin'
+                                $ref: '#/components/schemas/admin.v1.Admin'
         delete:
             tags:
                 - AdminService
@@ -186,9 +185,161 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/seasons:
+        get:
+            tags:
+                - SeasonService
+            operationId: SeasonService_ListSeasons
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: filter 支持字段：name、status、start_date、created_at（AIP-160）
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  description: order_by 支持字段：name、start_date、created_at、updated_at
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/season.v1.SeasonSet'
+        post:
+            tags:
+                - SeasonService
+            operationId: SeasonService_CreateSeason
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/season.v1.CreateSeasonRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/season.v1.Season'
+    /v1/seasons/{id}:
+        get:
+            tags:
+                - SeasonService
+            operationId: SeasonService_GetSeason
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/season.v1.Season'
+        put:
+            tags:
+                - SeasonService
+            operationId: SeasonService_UpdateSeason
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/season.v1.UpdateSeasonRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/season.v1.Season'
+        delete:
+            tags:
+                - SeasonService
+            operationId: SeasonService_DeleteSeason
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/seasons/{id}/activate:
+        post:
+            tags:
+                - SeasonService
+            operationId: SeasonService_ActivateSeason
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/season.v1.ActivateSeasonRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/season.v1.Season'
+    /v1/seasons/{id}/archive:
+        post:
+            tags:
+                - SeasonService
+            operationId: SeasonService_ArchiveSeason
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/season.v1.ArchiveSeasonRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/season.v1.Season'
 components:
     schemas:
-        kratos.admin.v1.Admin:
+        admin.v1.Admin:
             type: object
             properties:
                 id:
@@ -224,19 +375,19 @@ components:
                     description: The latest timestamp at which the user was updated.
                     format: date-time
             description: Admin is the admin message.
-        kratos.admin.v1.AdminSet:
+        admin.v1.AdminSet:
             type: object
             properties:
                 admins:
                     type: array
                     items:
-                        $ref: '#/components/schemas/kratos.admin.v1.Admin'
+                        $ref: '#/components/schemas/admin.v1.Admin'
                     description: The set of admins.
                 nextPageToken:
                     type: string
                     description: The next page token.
             description: AdminSet is the set of admins.
-        kratos.admin.v1.LoginRequest:
+        admin.v1.LoginRequest:
             required:
                 - password
             type: object
@@ -249,5 +400,73 @@ components:
                 email:
                     type: string
             description: LoginRequest is the request message for the Login method.
+        season.v1.ActivateSeasonRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+            description: ActivateSeason 将赛季置为 active，同时归档此前处于 active 的赛季。
+        season.v1.ArchiveSeasonRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+            description: ArchiveSeason 将赛季置为 archived。
+        season.v1.CreateSeasonRequest:
+            type: object
+            properties:
+                season:
+                    $ref: '#/components/schemas/season.v1.Season'
+        season.v1.Season:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                startDate:
+                    type: string
+                    format: date-time
+                endDate:
+                    type: string
+                    format: date-time
+                status:
+                    type: string
+                    description: status 取值：upcoming / active / archived
+                groupRules:
+                    type: string
+                    description: group_rules 是系统级组别年龄规则（JSON），只读，由服务端维护
+                archivedAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Season 是赛季领域模型。领域消息不携带 HTTP 路由，路由由各端 BFF proto 声明。
+        season.v1.SeasonSet:
+            type: object
+            properties:
+                seasons:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/season.v1.Season'
+                nextPageToken:
+                    type: string
+        season.v1.UpdateSeasonRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                season:
+                    $ref: '#/components/schemas/season.v1.Season'
+                updateMask:
+                    type: string
+                    format: field-mask
 tags:
     - name: AdminService
+      description: AdminService is the admin service definition.
+    - name: SeasonService
+      description: SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。

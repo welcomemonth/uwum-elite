@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package season.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/season/v1;seasonv1";
+option java_multiple_files = true;
+option java_package = "api.season.v1";
+
+// ErrorReason 是赛季域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 赛季不存在
+  SEASON_NOT_FOUND = 1;
+  // 赛季 ID 不是合法 UUID
+  INVALID_SEASON_ID = 2;
+  // 字段校验失败（名称、日期区间、状态等）
+  INVALID_SEASON_PARAMETER = 3;
+  // 当前状态不允许执行该操作
+  INVALID_SEASON_STATUS = 4;
+}

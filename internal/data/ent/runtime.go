@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/admin"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/schema"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/season"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -59,4 +60,39 @@ func init() {
 	adminDescID := adminMixinFields0[0].Descriptor()
 	// admin.DefaultID holds the default value on creation for the id field.
 	admin.DefaultID = adminDescID.Default.(func() uuid.UUID)
+	seasonMixin := schema.Season{}.Mixin()
+	seasonMixinFields0 := seasonMixin[0].Fields()
+	_ = seasonMixinFields0
+	seasonMixinFields1 := seasonMixin[1].Fields()
+	_ = seasonMixinFields1
+	seasonFields := schema.Season{}.Fields()
+	_ = seasonFields
+	// seasonDescCreatedAt is the schema descriptor for created_at field.
+	seasonDescCreatedAt := seasonMixinFields1[0].Descriptor()
+	// season.DefaultCreatedAt holds the default value on creation for the created_at field.
+	season.DefaultCreatedAt = seasonDescCreatedAt.Default.(func() time.Time)
+	// seasonDescUpdatedAt is the schema descriptor for updated_at field.
+	seasonDescUpdatedAt := seasonMixinFields1[1].Descriptor()
+	// season.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	season.DefaultUpdatedAt = seasonDescUpdatedAt.Default.(func() time.Time)
+	// season.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	season.UpdateDefaultUpdatedAt = seasonDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// seasonDescName is the schema descriptor for name field.
+	seasonDescName := seasonFields[0].Descriptor()
+	// season.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	season.NameValidator = seasonDescName.Validators[0].(func(string) error)
+	// seasonDescStatus is the schema descriptor for status field.
+	seasonDescStatus := seasonFields[3].Descriptor()
+	// season.DefaultStatus holds the default value on creation for the status field.
+	season.DefaultStatus = seasonDescStatus.Default.(string)
+	// season.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	season.StatusValidator = seasonDescStatus.Validators[0].(func(string) error)
+	// seasonDescGroupRules is the schema descriptor for group_rules field.
+	seasonDescGroupRules := seasonFields[4].Descriptor()
+	// season.DefaultGroupRules holds the default value on creation for the group_rules field.
+	season.DefaultGroupRules = seasonDescGroupRules.Default.(string)
+	// seasonDescID is the schema descriptor for id field.
+	seasonDescID := seasonMixinFields0[0].Descriptor()
+	// season.DefaultID holds the default value on creation for the id field.
+	season.DefaultID = seasonDescID.Default.(func() uuid.UUID)
 }

@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "season/v1/season.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
+service SeasonService {
+  rpc ListSeasons (season.v1.ListSeasonsRequest) returns (season.v1.SeasonSet) {
+    option (google.api.http) = {
+      get: "/v1/seasons"
+    };
+  }
+
+  rpc GetSeason (season.v1.GetSeasonRequest) returns (season.v1.Season) {
+    option (google.api.http) = {
+      get: "/v1/seasons/{id}"
+    };
+  }
+
+  rpc CreateSeason (season.v1.CreateSeasonRequest) returns (season.v1.Season) {
+    option (google.api.http) = {
+      post: "/v1/seasons"
+      body: "*"
+    };
+  }
+
+  rpc UpdateSeason (season.v1.UpdateSeasonRequest) returns (season.v1.Season) {
+    option (google.api.http) = {
+      put: "/v1/seasons/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteSeason (season.v1.DeleteSeasonRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/seasons/{id}"
+    };
+  }
+
+  rpc ActivateSeason (season.v1.ActivateSeasonRequest) returns (season.v1.Season) {
+    option (google.api.http) = {
+      post: "/v1/seasons/{id}/activate"
+      body: "*"
+    };
+  }
+
+  rpc ArchiveSeason (season.v1.ArchiveSeasonRequest) returns (season.v1.Season) {
+    option (google.api.http) = {
+      post: "/v1/seasons/{id}/archive"
+      body: "*"
+    };
+  }
+}

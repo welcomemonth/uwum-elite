@@ -9,6 +9,7 @@ package main
 import (
 	"github.com/go-kratos/kratos/v3"
 	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
+	"github.com/welcomemonth/uwum-elite/internal/biz/season"
 	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/data"
 	"github.com/welcomemonth/uwum-elite/internal/server"
@@ -31,8 +32,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	adminRepo := data.NewAdminRepo(dataData)
 	adminUsecase := admin.NewAdminUsecase(adminRepo)
 	adminService := service.NewAdminService(adminUsecase)
-	grpcServer := server.NewGRPCServer(confServer, adminService)
-	httpServer := server.NewHTTPServer(confServer, adminService)
+	seasonRepo := data.NewSeasonRepo(dataData)
+	seasonUsecase := season.NewSeasonUsecase(seasonRepo)
+	seasonService := service.NewSeasonService(seasonUsecase)
+	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService)
+	httpServer := server.NewHTTPServer(confServer, adminService, seasonService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()

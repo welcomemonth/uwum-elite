@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package season.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/season/v1;seasonv1";
+option java_multiple_files = true;
+option java_package = "api.season.v1";
+
+// Season 是赛季领域模型。领域消息不携带 HTTP 路由，路由由各端 BFF proto 声明。
+message Season {
+  string id = 1;
+  string name = 2;
+  google.protobuf.Timestamp start_date = 3;
+  google.protobuf.Timestamp end_date = 4;
+  // status 取值：upcoming / active / archived
+  string status = 5;
+  // group_rules 是系统级组别年龄规则（JSON），只读，由服务端维护
+  string group_rules = 6;
+  google.protobuf.Timestamp archived_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message SeasonSet {
+  repeated Season seasons = 1;
+  string next_page_token = 2;
+}
+
+message ListSeasonsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // filter 支持字段：name、status、start_date、created_at（AIP-160）
+  string filter = 3;
+  // order_by 支持字段：name、start_date、created_at、updated_at
+  string order_by = 4;
+}
+
+message GetSeasonRequest {
+  string id = 1;
+}
+
+message CreateSeasonRequest {
+  Season season = 1;
+}
+
+message UpdateSeasonRequest {
+  string id = 1;
+  Season season = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}
+
+message DeleteSeasonRequest {
+  string id = 1;
+}
+
+// ActivateSeason 将赛季置为 active，同时归档此前处于 active 的赛季。
+message ActivateSeasonRequest {
+  string id = 1;
+}
+
+// ArchiveSeason 将赛季置为 archived。
+message ArchiveSeasonRequest {
+  string id = 1;
+}
+
+// SeasonService 是赛季领域契约，不带 HTTP 注解。
+service SeasonService {
+  rpc ListSeasons(ListSeasonsRequest) returns (SeasonSet) {}
+  rpc GetSeason(GetSeasonRequest) returns (Season) {}
+  rpc CreateSeason(CreateSeasonRequest) returns (Season) {}
+  rpc UpdateSeason(UpdateSeasonRequest) returns (Season) {}
+  rpc DeleteSeason(DeleteSeasonRequest) returns (google.protobuf.Empty) {}
+  rpc ActivateSeason(ActivateSeasonRequest) returns (Season) {}
+  rpc ArchiveSeason(ArchiveSeasonRequest) returns (Season) {}
+}
