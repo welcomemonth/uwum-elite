@@ -12,7 +12,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService) *http.Server {
+func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService) *http.Server {
 	var opts = []http.ServerOption{
 		http.Filter(
 			auth.Middleware(),
@@ -45,5 +45,15 @@ func NewHTTPServer(c *conf.Server, admin *service.AdminService, season *service.
 	v1.RegisterRefundTicketServiceHTTPServer(srv, refund)
 	v1.RegisterPublicLinkServiceHTTPServer(srv, publicLink)
 	v1.RegisterLotterySessionServiceHTTPServer(srv, lottery)
+	v1.RegisterMaterialServiceHTTPServer(srv, material)
+	// 资料上传使用 multipart/form-data，由原始路由承接；PUT 规范方法与 POST（小程序上传通道）行为一致
+	materialRouter := srv.Route("/")
+	for _, kind := range []string{"photo", "audio"} {
+		uploadPath := "/v1/registrations/{registration_id}/materials/" + kind
+		materialRouter.Handle("PUT", uploadPath, material.UploadMaterialHTTP)
+		materialRouter.Handle("POST", uploadPath, material.UploadMaterialHTTP)
+	}
+	// 上传文件静态访问（免登录，路径不可枚举，不提供目录列表）
+	srv.HandlePrefix("/static/", service.NewMaterialStaticHandler())
 	return srv
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/admin"
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
 	"github.com/welcomemonth/uwum-elite/internal/biz/lottery"
+	"github.com/welcomemonth/uwum-elite/internal/biz/material"
 	"github.com/welcomemonth/uwum-elite/internal/biz/order"
 	"github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	"github.com/welcomemonth/uwum-elite/internal/biz/player"
@@ -78,8 +79,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	lotterySessionRepo := data.NewLotterySessionRepo(dataData)
 	lotterySessionUsecase := lottery.NewLotterySessionUsecase(lotterySessionRepo, eventRepo, registrationRepo, playerRepo)
 	lotterySessionService := service.NewLotterySessionService(lotterySessionUsecase)
-	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService)
-	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService)
+	materialRepo := data.NewMaterialRepo(dataData)
+	materialUsecase := material.NewMaterialUsecase(materialRepo, registrationRepo, eventRepo, playerRepo)
+	materialService := service.NewMaterialService(materialUsecase)
+	grpcServer := server.NewGRPCServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService)
+	httpServer := server.NewHTTPServer(confServer, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
