@@ -355,8 +355,6 @@ const previewColumns = [
   { title: '证件号', dataIndex: 'idCardMasked', key: 'idCardMasked', width: 130 },
   { title: '舞种', dataIndex: 'genreLabel', key: 'genreLabel', width: 90 },
   { title: '年龄组', dataIndex: 'ageGroup', key: 'ageGroup', width: 70 },
-  { title: '机构', dataIndex: 'institution', key: 'institution' },
-  { title: '节目', dataIndex: 'program', key: 'program' },
   { title: '匹配', dataIndex: 'matchStatus', key: 'matchStatus', width: 90 },
   { title: '错误', key: 'error' },
 ]
@@ -707,7 +705,7 @@ function removeSession(session: lotteryv1_LotterySession) {
           <a-form-item label="抽签名单 Excel（.xlsx，≤30MB）" required>
             <input type="file" accept=".xlsx" @change="onExcelFileChange" />
             <div v-if="excelFile" class="muted" style="margin-top: 4px">{{ excelFile.name }}</div>
-            <div class="muted" style="margin-top: 4px">表头需包含：姓名 / 身份证号 / 组别及场次；可选：舞种 / 剧目名称 / 选送机构 / 手机号。</div>
+            <div class="muted" style="margin-top: 4px">表头需包含：姓名 / 身份证号（或护照号）/ 舞种 / 组别（如 U11、U13、U15），无需其他列。</div>
           </a-form-item>
           <a-form-item v-if="createForm.eventId">
             <a-checkbox v-model:checked="createForm.replace" @change="preview = undefined">

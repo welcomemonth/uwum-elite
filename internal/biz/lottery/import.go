@@ -319,8 +319,9 @@ func (uc *LotterySessionUsecase) parseExcelImport(ctx context.Context, input *Lo
 			}
 		}
 		cn := locateColumn(headers, "姓名")
-		ci := locateColumn(headers, "身份证号", "身份证号码", "证件号", "证件号码")
-		cg := locateColumn(headers, "组别及场次", "组别/场次", "组别和场次", "组别场次")
+		ci := locateColumn(headers, "身份证号", "身份证号码", "身份证", "护照号", "护照",
+			"身份证/护照号", "身份证或护照号", "证件号", "证件号码")
+		cg := locateColumn(headers, "组别", "年龄组", "组别及场次", "组别/场次", "组别和场次", "组别场次")
 		if cn >= 0 && ci >= 0 && cg >= 0 {
 			headerRow = i
 			colName, colID, colGroup = cn, ci, cg
@@ -332,7 +333,7 @@ func (uc *LotterySessionUsecase) parseExcelImport(ctx context.Context, input *Lo
 		}
 	}
 	if headerRow < 0 {
-		return nil, invalidLotteryParam("Excel 缺少必需列：姓名、身份证号、组别及场次")
+		return nil, invalidLotteryParam("Excel 缺少必需列：姓名、身份证号/护照号、组别")
 	}
 	if headerRow == len(rows)-1 {
 		return nil, invalidLotteryParam("Excel 中没有数据行")
@@ -454,7 +455,7 @@ func (uc *LotterySessionUsecase) parseExcelImport(ctx context.Context, input *Lo
 			}
 		}
 
-		// 按证件号 HMAC 匹配已有选手；大陆身份证未建档标记为待建档（预览不写库）
+		// 按证件号 HMAC 匹配已有选手（身份证/护照统一口径）；未建档标记为待建档（预览不写库）
 		hash := playerbiz.HashIDCard(normalized)
 		player, findErr := uc.players.FindByIDCardHash(ctx, hash)
 		switch {
@@ -463,12 +464,6 @@ func (uc *LotterySessionUsecase) parseExcelImport(ctx context.Context, input *Lo
 			r.PlayerID = player.ID
 			r.PlayerNo = player.PlayerNo
 		case findErr == nil || errors.Is(findErr, playerbiz.ErrPlayerNotFound):
-			if idType != playerbiz.IDTypeIDCard {
-				r.Error = "非大陆身份证选手需先人工建档"
-				preview.Errors = append(preview.Errors, fmt.Sprintf("第 %d 行：%s", rowNo, r.Error))
-				preview.ErrorCount++
-				continue
-			}
 			r.MatchStatus = ImportMatchCreated
 		default:
 			return nil, findErr
@@ -572,9 +567,12 @@ func (uc *LotterySessionUsecase) PreviewExcelImport(ctx context.Context, input *
 	return parsed.preview, nil
 }
 
-// createImportedPlayer 为大陆身份证新选手建档，复用 Player 证件号 HMAC 口径。
-func (uc *LotterySessionUsecase) createImportedPlayer(ctx context.Context, name, normalized string) (*playerbiz.Player, error) {
+// createImportedPlayer 为新选手建档（支持身份证/护照），复用 Player 证件号 HMAC 口径。
+func (uc *LotterySessionUsecase) createImportedPlayer(ctx context.Context, name, normalized, idType string) (*playerbiz.Player, error) {
 	hash := playerbiz.HashIDCard(normalized)
+	if idType == "" {
+		idType = playerbiz.IDTypeIDCard
+	}
 	for i := 0; i < 5; i++ {
 		no, err := playerbiz.GeneratePlayerNo()
 		if err != nil {
@@ -584,7 +582,7 @@ func (uc *LotterySessionUsecase) createImportedPlayer(ctx context.Context, name,
 			PlayerNo:   no,
 			Name:       name,
 			IDCardHash: &hash,
-			IDType:     playerbiz.IDTypeIDCard,
+			IDType:     idType,
 		})
 		if err == nil {
 			return created, nil
@@ -670,7 +668,7 @@ func (uc *LotterySessionUsecase) ConfirmExcelImport(ctx context.Context, input *
 			row.PlayerID = pid
 			continue
 		}
-		player, err := uc.createImportedPlayer(ctx, row.Name, row.NormalizedIDCard)
+		player, err := uc.createImportedPlayer(ctx, row.Name, row.NormalizedIDCard, row.IDType)
 		if err != nil {
 			return nil, err
 		}

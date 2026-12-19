@@ -376,6 +376,47 @@ func TestPreviewExcelImport_HeaderWarningsAndMatching(t *testing.T) {
 	}
 }
 
+func TestConfirmExcelImport_SimpleFormatWithPassport(t *testing.T) {
+	uc, _, players, _, _ := newImportFixture(t)
+
+	// 简化格式：编号 / 姓名 / 身份证号（含护照）/ 舞种 / 组别，无其他列
+	header := []string{"编号", "姓名", "身份证号", "舞种", "组别"}
+	data := buildImportXLSX(t, header, [][]string{
+		{"1", "张小雨", "110101201501011001", "古典舞", "U11"},
+		{"2", "李四", "E12345678", "民族民间舞", "U13 "},
+	})
+	preview, err := uc.PreviewExcelImport(context.Background(), &LotteryImportInput{File: data})
+	if err != nil {
+		t.Fatalf("预览失败: %v", err)
+	}
+	if !preview.CanImport || preview.Created != 2 || preview.ErrorCount != 0 {
+		t.Fatalf("简化格式应可导入: %+v", preview)
+	}
+	if preview.Rows[0].AgeGroup != "U11" || preview.Rows[1].AgeGroup != "U13" {
+		t.Fatalf("组别解析异常: %+v", preview.Rows)
+	}
+	if preview.Rows[1].IDType != playerbiz.IDTypePassport {
+		t.Fatalf("护照号应识别为 passport: %+v", preview.Rows[1])
+	}
+
+	res, err := uc.ConfirmExcelImport(context.Background(), &LotteryImportInput{File: data, Title: "简化格式抽签"})
+	if err != nil {
+		t.Fatalf("确认导入失败: %v", err)
+	}
+	if len(res.Session.Entries) != 2 {
+		t.Fatalf("条目数量异常: %d", len(res.Session.Entries))
+	}
+	var passportCount int
+	for _, p := range players.items {
+		if p.IDType == playerbiz.IDTypePassport {
+			passportCount++
+		}
+	}
+	if passportCount != 1 {
+		t.Fatalf("护照号选手应按 passport 建档，实际=%d", passportCount)
+	}
+}
+
 func TestConfirmExcelImport_CreatePlayersGroupsAndAudit(t *testing.T) {
 	uc, _, players, _, rec := newImportFixture(t)
 	seedPlayer(t, players, "张小雨", "110101201501011001")
