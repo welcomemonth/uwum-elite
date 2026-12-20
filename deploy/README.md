@@ -32,6 +32,45 @@ docker compose 网络
 | `deploy/Dockerfile.portal` | 门户端镜像 |
 | `deploy/nginx/dashboard.conf` | 管理端容器内 nginx 配置 |
 | `deploy/nginx/portal.conf` | 门户端容器内 nginx 配置 |
+| `deploy/build-push.sh` | 构建并推送镜像到阿里云 ACR 的脚本 |
+
+## 镜像构建与推送（阿里云 ACR）
+
+基础镜像：后端 `golang:1.26.12-alpine` → `alpine:3.21`；前端 `node:20-alpine` → `alpine:3.21`（nginx 通过 apk 安装）。
+
+阿里云镜像仓库名与 Dockerfile 对应：
+
+| 镜像 | 仓库名 | Dockerfile |
+|---|---|---|
+| 后端 | `uwum-elite` | `deploy/Dockerfile.server` |
+| 门户端 | `uwum-elite-portal` | `deploy/Dockerfile.portal` |
+| 管理端 | `uwum-elite-dashboard` | `deploy/Dockerfile.dashboard` |
+
+推送前先登录阿里云镜像仓库（默认地址 namespace 见脚本 `-h`，可用 `-r`/`-n` 或环境变量覆盖）：
+
+```bash
+docker login crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com
+```
+
+使用脚本构建并推送：
+
+```bash
+# 构建并推送全部镜像，tag=latest
+./deploy/build-push.sh
+
+# 指定版本号
+./deploy/build-push.sh -t v1.0.0
+
+# 只构建并推送后端（或 portal / dashboard，逗号分隔）
+./deploy/build-push.sh -i server -t v1.0.0
+
+# 只本地构建不推送 / 查看完整参数
+./deploy/build-push.sh -i server --no-push
+./deploy/build-push.sh -h
+```
+
+推送到 `<REGISTRY>/<NAMESPACE>/<仓库名>:<tag>`，例如
+`crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com/memos_meetmonth/uwum-elite:v1.0.0`。
 
 ## 一、首次部署
 
