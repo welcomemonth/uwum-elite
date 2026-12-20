@@ -1,10 +1,25 @@
 # 优舞盟部署编排：MySQL + Redis + Go 后端 + 管理端 + 门户端
+#
+# 所有镜像从阿里云 ACR 拉取（不再在本机构建）：
+#   server    -> <REGISTRY>/<NAMESPACE>/uwum-elite:<IMAGE_TAG>
+#   dashboard -> <REGISTRY>/<NAMESPACE>/uwum-elite-dashboard:<IMAGE_TAG>
+#   portal    -> <REGISTRY>/<NAMESPACE>/uwum-elite-portal:<IMAGE_TAG>
+#   mysql     -> <REGISTRY>/<NAMESPACE>/mysql:8.4
+#   redis     -> <REGISTRY>/<NAMESPACE>/redis:7.0
+#
 # 在仓库根目录执行（或先 cd deploy）：
-#   docker compose -f deploy/docker-compose.yml up -d --build              # 首次构建并启动全部
-#   docker compose -f deploy/docker-compose.yml up -d --build server       # 仅升级后端
-#   docker compose -f deploy/docker-compose.yml up -d --build dashboard portal  # 仅升级前端
+#   docker compose -f deploy/docker-compose.yml pull            # 拉取/更新镜像
+#   docker compose -f deploy/docker-compose.yml up -d           # 首次启动或升级后重建
+#   docker compose -f deploy/docker-compose.yml ps              # 查看状态
+#
+# 镜像标签默认 latest；需要固定版本时用环境变量覆盖（无需改本文件）：
+#   IMAGE_TAG=v1.0.1 docker compose -f deploy/docker-compose.yml pull
+#   IMAGE_TAG=v1.0.1 docker compose -f deploy/docker-compose.yml up -d
+#
 # 注意：不要执行 `docker compose down -v`，-v 会删除数据卷（MySQL 数据会丢）。
 name: uwum-elite
+
+# 镜像地址可用环境变量覆盖：ALIYUN_REGISTRY / ALIYUN_NAMESPACE / IMAGE_TAG
 
 # 所有容器日志由 Docker 的 json-file 驱动收集并自动轮转：
 # 单文件最大 50MB，最多保留 5 个（每服务上限约 250MB），避免日志打满磁盘。
@@ -17,7 +32,7 @@ x-logging: &default-logging
 services:
   mysql:
     logging: *default-logging
-    image: mysql:8.4
+    image: ${ALIYUN_REGISTRY:-crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com}/${ALIYUN_NAMESPACE:-memos_meetmonth}/mysql:8.4
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: root_pass_change_me
@@ -38,7 +53,7 @@ services:
 
   redis:
     logging: *default-logging
-    image: redis:7-alpine
+    image: ${ALIYUN_REGISTRY:-crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com}/${ALIYUN_NAMESPACE:-memos_meetmonth}/redis:7.0
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
@@ -51,10 +66,7 @@ services:
 
   server:
     logging: *default-logging
-    build:
-      # 路径相对本文件所在目录（deploy/），构建上下文需要是仓库根目录
-      context: ..
-      dockerfile: deploy/Dockerfile.server
+    image: ${ALIYUN_REGISTRY:-crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com}/${ALIYUN_NAMESPACE:-memos_meetmonth}/uwum-elite:${IMAGE_TAG:-latest}
     restart: unless-stopped
     # 仓库根目录 .env 不存在时会启动失败，首次部署请先 cp .env.example .env
     env_file:
@@ -75,9 +87,7 @@ services:
 
   dashboard:
     logging: *default-logging
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.dashboard
+    image: ${ALIYUN_REGISTRY:-crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com}/${ALIYUN_NAMESPACE:-memos_meetmonth}/uwum-elite-dashboard:${IMAGE_TAG:-latest}
     restart: unless-stopped
     # 仅监听本机，由宝塔 nginx 做域名与 HTTPS 反代；本地调试可用 http://127.0.0.1:8081
     ports:
@@ -87,9 +97,7 @@ services:
 
   portal:
     logging: *default-logging
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.portal
+    image: ${ALIYUN_REGISTRY:-crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com}/${ALIYUN_NAMESPACE:-memos_meetmonth}/uwum-elite-portal:${IMAGE_TAG:-latest}
     restart: unless-stopped
     # 仅监听本机，由宝塔 nginx 做域名与 HTTPS 反代；本地调试可用 http://127.0.0.1:8082
     ports:

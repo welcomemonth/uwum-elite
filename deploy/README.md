@@ -38,7 +38,12 @@ docker compose 网络
 
 基础镜像：后端 `golang:1.26.12-alpine` → `alpine:3.21`；前端 `node:20-alpine` → `alpine:3.21`（nginx 通过 apk 安装）。
 
-阿里云镜像仓库名与 Dockerfile 对应：
+除业务镜像外，基础设施镜像也已改为从阿里云 ACR 拉取（需先推送到仓库）：
+
+- `mysql` → `<REGISTRY>/<NAMESPACE>/mysql:8.4`（实际版本 8.4.13）
+- `redis` → `<REGISTRY>/<NAMESPACE>/redis:7.0`
+
+业务镜像仓库名与 Dockerfile 对应：
 
 | 镜像 | 仓库名 | Dockerfile |
 |---|---|---|
@@ -72,6 +77,24 @@ docker login crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com
 推送到 `<REGISTRY>/<NAMESPACE>/<仓库名>:<tag>`，例如
 `crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com/memos_meetmonth/uwum-elite:v1.0.0`。
 
+发布建议使用 `-l/--also-latest` 同时更新 `latest` 标签：
+
+```bash
+./deploy/build-push.sh -t v1.0.1 --also-latest
+```
+
+`deploy/docker-compose.yml` 默认拉取 `latest` 标签，服务器升级时只需 `pull` + `up -d`，
+不需要修改 compose 文件。如果要固定使用某个版本，可用环境变量 `IMAGE_TAG` 指定（不用改文件）：
+
+```bash
+IMAGE_TAG=v1.0.1 docker compose -f deploy/docker-compose.yml pull
+IMAGE_TAG=v1.0.1 docker compose -f deploy/docker-compose.yml up -d
+```
+
+注意：compose 拉取的是镜像，服务器上不需要源码也能运行（但 `deploy/config.yaml`、
+`.env`、`migrations/0001_seed_admin.sql` 仍需存在）。阿里云仓库若为私有，服务器首次拉取前也要
+`docker login crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com`。
+
 ## 一、首次部署
 
 ### 1. 服务器准备
@@ -97,13 +120,22 @@ cp .env.example .env
 # 修改 deploy/config.yaml 中的三个 *_base_url 为正式 https 域名
 ```
 
-### 3. 构建并启动
+### 3. 拉取镜像并启动
 
 ```bash
-docker compose -f deploy/docker-compose.yml up -d --build
+# 首次部署前服务器也要登录阿里云镜像仓库（私有仓库）
+docker login crpi-npw0av7ozhtwtzou.cn-hangzhou.personal.cr.aliyuncs.com
+
+# 拉取后端/前端镜像，再启动容器（不再需要 --build）
+docker compose -f deploy/docker-compose.yml pull
+docker compose -f deploy/docker-compose.yml up -d
 docker compose -f deploy/docker-compose.yml ps
 docker compose -f deploy/docker-compose.yml logs -f server
 ```
+
+> 如果当前还没有推送过 `latest` 标签（例如只推过 `v1.0.0`），首次启动可临时指定版本：
+> `IMAGE_TAG=v1.0.0 docker compose -f deploy/docker-compose.yml up -d`，
+> 或重新执行 `./deploy/build-push.sh -t v1.0.0 --also-latest` 补上 `latest`。
 
 `server` 首次启动会自动建表（`auto_migrate: true`）。看到服务正常监听 8000 后，初始化默认管理员：
 
@@ -163,23 +195,35 @@ location / {
 - 门户端：`https://elite.你的域名`。
 - 检查接口：浏览器打开 `https://admin.你的域名/v1/site-config` 应有 JSON 返回。
 
-## 二、日常升级
+## 二、日常升级（拉取新镜像）
+
+在开发机/CI 上发布新版本（同时更新 `latest`）：
+
+```bash
+./deploy/build-push.sh -t v1.0.1 --also-latest
+```
+
+在服务器上拉取并重建（MySQL / Redis 不会被重启）：
 
 ```bash
 cd /www/wwwroot/uwum-elite
+# 如 deploy/config.yaml、deploy/docker-compose.yml 有更新，先 git pull
 git pull
 
-# 只升级后端（MySQL / Redis 不会被重启）
-docker compose -f deploy/docker-compose.yml up -d --build server
-
-# 只升级前端
-docker compose -f deploy/docker-compose.yml up -d --build dashboard portal
-
-# 全部（只有发生变化的服务会被重建）
-docker compose -f deploy/docker-compose.yml up -d --build
+docker compose -f deploy/docker-compose.yml pull
+docker compose -f deploy/docker-compose.yml up -d
+docker compose -f deploy/docker-compose.yml logs --tail=50 server
 ```
 
-不要只敲 `docker compose restart` 来升级（会重启所有容器）；更不要用 `docker compose down -v`（会删除数据卷）。
+固定使用某个版本（不改 compose 文件，通过环境变量指定）：
+
+```bash
+export IMAGE_TAG=v1.0.1
+docker compose -f deploy/docker-compose.yml pull
+docker compose -f deploy/docker-compose.yml up -d
+```
+
+不要只敲 `docker compose restart` 来升级（不会拉取新镜像）；更不要用 `docker compose down -v`（会删除数据卷）。
 
 ## 三、备份
 
@@ -239,7 +283,7 @@ docker run --rm -v uwum-elite_upload_data:/data -v "$PWD":/backup alpine \
 ## 六、已知注意事项
 
 - **Redis 当前未被代码使用**：`data.redis` 只是预留配置，是否有 redis 容器不影响功能。
-- **MySQL 部分唯一索引**：ent 的 `IndexWhere` 只在 SQLite/PostgreSQL 生效，MySQL 上会退化成普通唯一索引，可能误拦多赛季归档、多收款账户等历史数据；正式上线前需按开发文档 T36 处理。
+- **MySQL 适配（需 MySQL >= 8.0.13）**：ent 的 `IndexWhere` 部分唯一索引在 MySQL 上改用「函数唯一索引」实现（命中条件为 1、否则为 NULL，MySQL 唯一索引允许多个 NULL），并自动处理 CHECK 约束重名与索引前缀长度；首次 `auto_migrate: true` 启动时自动创建/替换旧普通唯一索引。`auto_migrate: false` 时不会自动创建，需自行保证这些约束已存在。compose 使用的阿里云 `mysql:8.4`（原镜像 8.4.13）满足要求。
 - **生产环境关闭 mock**：上线前在 `.env` 设置 `APP_ENV=prod`、`WECHAT_PAY_MOCK=0` 并配齐真实微信支付/公众号/短信参数；否则可能仍走 mock。
 - **只跑一个 server 实例**：调度任务（订单超时、抽签自动开奖、退款看门狗、媒体清理）在进程内执行，多副本会重复跑。
 - **上传目录持久化**：`UWUM_UPLOAD_DIR=/data/uploads` 挂载到 `upload_data` 卷，删容器不丢文件。
