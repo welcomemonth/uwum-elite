@@ -1,0 +1,35 @@
+# Go 后端镜像：编译 cmd/server 并运行
+FROM golang:1.25-bookworm AS builder
+
+# 国内构建优先走 goproxy.cn；工具链版本不足时自动下载
+ENV GOPROXY=https://goproxy.cn,direct \
+    GOTOOLCHAIN=auto \
+    CGO_ENABLED=0
+
+WORKDIR /src
+
+# 先拷依赖清单，利用 Docker 缓存加速重复构建
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN go build -ldflags "-s -w" -o /out/server ./cmd/server
+
+FROM debian:bookworm-slim
+
+# ca-certificates 用于访问微信接口；tzdata 保证 Asia/Shanghai 时区生效
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        tzdata \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=builder /out/server /app/server
+RUN mkdir -p /data/uploads
+
+ENV TZ=Asia/Shanghai \
+    UWUM_UPLOAD_DIR=/data/uploads
+
+EXPOSE 8000 9000
+
+CMD ["./server", "-conf", "/app/configs/config.yaml"]

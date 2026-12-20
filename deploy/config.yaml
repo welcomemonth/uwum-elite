@@ -1,0 +1,36 @@
+# Docker 部署专用配置（挂载到 server 容器的 /app/configs/config.yaml）。
+# 数据库与缓存主机名使用 docker compose 的服务名（mysql / redis）。
+# 上线前把下面三个 *_base_url 改成正式域名（https://...），并修改数据库密码。
+server:
+  http:
+    addr: 0.0.0.0:8000
+    # 上传音频最大 100MB，超时适当放宽（原模板为 1s）
+    timeout: 30s
+  grpc:
+    addr: 0.0.0.0:9000
+    timeout: 30s
+  # 管理端地址
+  dashboard_base_url: http://localhost:8081
+  # 门户端地址（机构端、抽签页 /lottery/{token}、音频核对页 /audio-review/{token}）
+  public_base_url: http://localhost:8082
+  # 官网地址（官网尚未开发，先占位）
+  website_base_url: http://localhost:8082
+data:
+  database:
+    driver: mysql
+    # 密码需与 docker-compose.yml 中的 MYSQL_PASSWORD 一致；主机名是 mysql 不是 127.0.0.1
+    source: uwum:uwum_pass_change_me@tcp(mysql:3306)/uwum?timeout=5s&parseTime=True&loc=Local&charset=utf8mb4
+    debug: false
+    # 首次启动设为 true 由 ent 自动建表；建表并初始化管理员后改回 false 再重启
+    auto_migrate: true
+  redis:
+    addr: redis:6379
+    read_timeout: 0.2s
+    write_timeout: 0.2s
+
+scheduler:
+  # 进程内调度器扫描周期与单任务超时（秒）
+  status_tick_seconds: 60
+  task_timeout_seconds: 30
+  refund_watchdog_minutes: 10
+  material_cleanup_delay_hours: 72

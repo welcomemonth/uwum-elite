@@ -1,0 +1,28 @@
+# 构建镜像时排除本地开发产物与敏感文件
+.git
+.gitignore
+.worktrees
+.env
+.env.*
+!.env.example
+.vscode
+.idea
+
+# 依赖与构建产物
+**/node_modules
+**/dist
+**/dist-ssr
+bin
+*.test
+*.out
+
+# 本地数据库与上传文件
+*.db
+*.db-shm
+*.db-wal
+uploads
+backup_*.sql
+
+# 构建镜像不需要的文档与临时文件
+*.log
+.cache

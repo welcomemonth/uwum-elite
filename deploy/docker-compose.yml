@@ -1,0 +1,90 @@
+# 优舞盟部署编排：MySQL + Redis + Go 后端 + 管理端 + 门户端
+# 在仓库根目录执行（或先 cd deploy）：
+#   docker compose -f deploy/docker-compose.yml up -d --build              # 首次构建并启动全部
+#   docker compose -f deploy/docker-compose.yml up -d --build server       # 仅升级后端
+#   docker compose -f deploy/docker-compose.yml up -d --build dashboard portal  # 仅升级前端
+# 注意：不要执行 `docker compose down -v`，-v 会删除数据卷（MySQL 数据会丢）。
+name: uwum-elite
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass_change_me
+      MYSQL_DATABASE: uwum
+      MYSQL_USER: uwum
+      MYSQL_PASSWORD: uwum_pass_change_me
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  server:
+    build:
+      # 路径相对本文件所在目录（deploy/），构建上下文需要是仓库根目录
+      context: ..
+      dockerfile: deploy/Dockerfile.server
+    restart: unless-stopped
+    # 仓库根目录 .env 不存在时会启动失败，首次部署请先 cp .env.example .env
+    env_file:
+      - ../.env
+    environment:
+      TZ: Asia/Shanghai
+      UWUM_UPLOAD_DIR: /data/uploads
+    volumes:
+      - ./config.yaml:/app/configs/config.yaml:ro
+      - upload_data:/data/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    expose:
+      - "8000"
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.dashboard
+    restart: unless-stopped
+    # 仅监听本机，由宝塔 nginx 做域名与 HTTPS 反代；本地调试可用 http://127.0.0.1:8081
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - server
+
+  portal:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.portal
+    restart: unless-stopped
+    # 仅监听本机，由宝塔 nginx 做域名与 HTTPS 反代；本地调试可用 http://127.0.0.1:8082
+    ports:
+      - "127.0.0.1:8082:80"
+    depends_on:
+      - server
+
+volumes:
+  mysql_data:
+  redis_data:
+  upload_data:

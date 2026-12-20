@@ -1,0 +1,165 @@
+# Docker 部署说明（路线 B：宝塔 nginx + 全 Docker 服务）
+
+架构：
+
+```
+浏览器
+  │  https://admin.你的域名  /  https://elite.你的域名
+  ▼
+宝塔 nginx（域名、HTTPS 证书、反代到本机端口）
+  │  127.0.0.1:8081（管理端）  127.0.0.1:8082（门户端）
+  ▼
+docker compose 网络
+  ├─ dashboard  nginx 容器（dist 静态文件 + /v1 /h5 /static 反代）
+  ├─ portal     nginx 容器（dist 静态文件 + /v1 /h5 /static 反代）
+  │      └──> server 容器（Go，内部 8000）
+  │               ├─> mysql:3306
+  │               └─> redis:6379（当前代码尚未使用，占位）
+  └─ 数据卷：uwum-elite_mysql_data / uwum-elite_redis_data / uwum-elite_upload_data
+```
+
+以下命令默认在**仓库根目录**执行（compose 文件在 `deploy/` 下，统一用 `-f deploy/docker-compose.yml`；也可以先 `cd deploy` 再省略 `-f`）。
+
+## 文件清单
+
+| 文件 | 用途 |
+|---|---|
+| `deploy/docker-compose.yml` | 总编排 |
+| `.dockerignore` | 排除 node_modules、.env、本地数据库等（仓库根目录） |
+| `deploy/config.yaml` | 后端部署配置，挂载到容器 `/app/configs/config.yaml` |
+| `deploy/Dockerfile.server` | Go 后端镜像 |
+| `deploy/Dockerfile.dashboard` | 管理端镜像 |
+| `deploy/Dockerfile.portal` | 门户端镜像 |
+| `deploy/nginx/dashboard.conf` | 管理端容器内 nginx 配置 |
+| `deploy/nginx/portal.conf` | 门户端容器内 nginx 配置 |
+
+## 一、首次部署
+
+### 1. 服务器准备
+
+- 安装宝塔面板，并在宝塔「软件商店」安装 Docker（或终端确认 `docker compose version` 可用）。
+- 国内服务器建议在宝塔 Docker 设置中配置镜像加速地址。
+- 域名添加 A 记录指向服务器 IP；宝塔「网站」后续添加两个站点（管理端、门户端），并申请 SSL 证书。
+
+### 2. 上传代码并配置
+
+```bash
+# 把仓库放到服务器，例如 /www/wwwroot/uwum-elite
+cd /www/wwwroot/uwum-elite
+
+# 准备环境变量（初始可保持 mock 支付，先跑通流程）
+cp .env.example .env
+# 编辑 .env，至少确认：
+#   WECHAT_PAY_MOCK=1   APP_ENV=dev   （上线前再切真实配置）
+#   增加 KRATOS_AUTH_SECRET=<随机长字符串>
+#   增加 ID_CARD_HMAC_KEY=<随机长字符串>
+
+# 修改数据库密码：deploy/docker-compose.yml 的 MYSQL_PASSWORD 与 deploy/config.yaml 的 DSN 密码保持一致
+# 修改 deploy/config.yaml 中的三个 *_base_url 为正式 https 域名
+```
+
+### 3. 构建并启动
+
+```bash
+docker compose -f deploy/docker-compose.yml up -d --build
+docker compose -f deploy/docker-compose.yml ps
+docker compose -f deploy/docker-compose.yml logs -f server
+```
+
+`server` 首次启动会自动建表（`auto_migrate: true`）。看到服务正常监听 8000 后，初始化默认管理员：
+
+```bash
+docker compose -f deploy/docker-compose.yml exec -T mysql mysql -uuwum -puwum_pass_change_me uwum < migrations/0001_seed_admin.sql
+```
+
+然后编辑 `deploy/config.yaml` 把 `auto_migrate` 改为 `false`，重启后端：
+
+```bash
+docker compose -f deploy/docker-compose.yml up -d --force-recreate server
+```
+
+默认管理员账号 `admin / admin`，登录后请立即修改密码。
+
+### 4. 宝塔 nginx 反代（两个站点）
+
+在宝塔为两个域名分别建站点（纯静态/PHP 站点均可，站点根目录随意），在「设置 → 反向代理」或站点配置文件中加入对应规则。
+
+管理端域名（如 `admin.你的域名`）：
+
+```nginx
+client_max_body_size 120m;
+
+location / {
+    proxy_pass http://127.0.0.1:8081;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+}
+```
+
+门户端域名（如 `elite.你的域名`）：
+
+```nginx
+client_max_body_size 120m;
+
+location / {
+    proxy_pass http://127.0.0.1:8082;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+}
+```
+
+宝塔站点 SSL 申请 Let's Encrypt 证书并开启强制 HTTPS。服务器安全组 / 宝塔防火墙放行 80、443；**不要**放行 8081、8082、3306、6379、8000、9000（它们在 compose 里只监听本机或仅内网）。
+
+### 5. 验证
+
+- 管理端：`https://admin.你的域名`，用 `admin / admin` 登录。
+- 门户端：`https://elite.你的域名`。
+- 检查接口：浏览器打开 `https://admin.你的域名/v1/site-config` 应有 JSON 返回。
+
+## 二、日常升级
+
+```bash
+cd /www/wwwroot/uwum-elite
+git pull
+
+# 只升级后端（MySQL / Redis 不会被重启）
+docker compose -f deploy/docker-compose.yml up -d --build server
+
+# 只升级前端
+docker compose -f deploy/docker-compose.yml up -d --build dashboard portal
+
+# 全部（只有发生变化的服务会被重建）
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+不要只敲 `docker compose restart` 来升级（会重启所有容器）；更不要用 `docker compose down -v`（会删除数据卷）。
+
+## 三、备份
+
+```bash
+# 数据库
+docker compose -f deploy/docker-compose.yml exec mysql mysqldump -uuwum -p uwum > backup_$(date +%F).sql
+
+# 上传文件（照片、音频）
+docker run --rm -v uwum-elite_upload_data:/data -v "$PWD":/backup alpine \
+  tar czf /backup/uploads_$(date +%F).tar.gz -C /data .
+```
+
+（compose 顶层指定了 `name: uwum-elite`，数据卷名固定为 `uwum-elite_*`，可用 `docker volume ls` 确认。）
+
+## 四、已知注意事项
+
+- **Redis 当前未被代码使用**：`data.redis` 只是预留配置，是否有 redis 容器不影响功能。
+- **MySQL 部分唯一索引**：ent 的 `IndexWhere` 只在 SQLite/PostgreSQL 生效，MySQL 上会退化成普通唯一索引，可能误拦多赛季归档、多收款账户等历史数据；正式上线前需按开发文档 T36 处理。
+- **生产环境关闭 mock**：上线前在 `.env` 设置 `APP_ENV=prod`、`WECHAT_PAY_MOCK=0` 并配齐真实微信支付/公众号/短信参数；否则可能仍走 mock。
+- **只跑一个 server 实例**：调度任务（订单超时、抽签自动开奖、退款看门狗、媒体清理）在进程内执行，多副本会重复跑。
+- **上传目录持久化**：`UWUM_UPLOAD_DIR=/data/uploads` 挂载到 `upload_data` 卷，删容器不丢文件。
+- **文件路径约定**：compose 文件位于 `deploy/`，其中构建上下文 `..` 指向仓库根目录，环境变量读取仓库根目录 `.env`，后端配置挂载 `deploy/config.yaml`。
