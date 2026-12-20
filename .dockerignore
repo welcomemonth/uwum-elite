@@ -13,6 +13,7 @@
 configs
 deploy/config.yaml
 deploy/README.md
+deploy/certs
 
 # 镜像构建不需要的文档、脚本与样例数据
 docs

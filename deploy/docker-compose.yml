@@ -76,6 +76,9 @@ services:
       UWUM_UPLOAD_DIR: /data/uploads
     volumes:
       - ./config.yaml:/app/configs/config.yaml:ro
+      # 微信支付证书目录（只读）：宿主机 deploy/certs/ -> 容器 /opt/uwum-elite/
+      # 与 .env 中 WECHAT_PAY_PRIVATE_KEY_FILE / WECHAT_PAY_PUBLIC_KEY_FILE 路径对应
+      - ./certs:/opt/uwum-elite:ro
       - upload_data:/data/uploads
     depends_on:
       mysql:
