@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 	httpm "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"github.com/welcomemonth/uwum-elite/pkg/logging"
 )
 
 // Error reasons reported by this middleware. They mirror the wire-visible names
@@ -48,6 +50,7 @@ func MiddlewareWithRevocationStore(store RevocationStore) httpm.FilterFunc {
 			if IsPublicRoute(r.Method, r.URL.Path) {
 				if tokenStr, ok := bearerToken(r); ok {
 					if a, err := ParseToken(tokenStr, authSecretKey); err == nil && isUserToken(a) {
+						logging.SetActor(r.Context(), slog.String("user_id", a.UserID.String()))
 						r = r.WithContext(NewContext(r.Context(), a))
 					}
 				}
@@ -70,6 +73,10 @@ func MiddlewareWithRevocationStore(store RevocationStore) httpm.FilterFunc {
 					httpm.DefaultErrorEncoder(w, r, err)
 					return
 				}
+				logging.SetActor(r.Context(),
+					slog.String("institution_id", institutionAuth.InstitutionID.String()),
+					slog.String("institution_account_id", institutionAuth.AccountID.String()),
+				)
 				ctx := NewInstitutionContext(r.Context(), institutionAuth)
 				next.ServeHTTP(w, r.WithContext(ctx))
 				return
@@ -86,6 +93,7 @@ func MiddlewareWithRevocationStore(store RevocationStore) httpm.FilterFunc {
 					httpm.DefaultErrorEncoder(w, r, err)
 					return
 				}
+				logging.SetActor(r.Context(), slog.String("user_id", parsed.UserID.String()))
 				next.ServeHTTP(w, r.WithContext(NewContext(r.Context(), parsed)))
 				return
 			}
@@ -110,6 +118,10 @@ func MiddlewareWithRevocationStore(store RevocationStore) httpm.FilterFunc {
 				httpm.DefaultErrorEncoder(w, r, ErrUnauthenticated)
 				return
 			}
+			logging.SetActor(r.Context(),
+				slog.String("admin_id", parsed.UserID.String()),
+				slog.String("admin_role", parsed.Access),
+			)
 			ctx := NewContext(r.Context(), parsed)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})

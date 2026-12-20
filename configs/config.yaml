@@ -11,13 +11,20 @@ server:
   public_base_url: https://elite.meetmonth.top
   # 官网地址
   website_base_url: https://www.meetmonth.top
+  # 慢请求阈值（毫秒），0 关闭
+  slow_request_ms: 500
+log:
+  # debug/info/warn/error；本地调试用 debug + console，生产用 info + json
+  level: debug
+  format: console
 data:
   database:
     driver: mysql
     source: ${DATABASE_SOURCE:root:root@tcp(127.0.0.1:3306)/test?timeout=5s&parseTime=True&loc=Local&charset=utf8mb4}
     # Development conveniences. Keep both false in production and apply schema
     # changes as a separate reviewed step.
-    debug: true
+    # 开启后会打印每条 SQL 与参数（含敏感信息，仅排障时临时打开）
+    debug: false
     auto_migrate: true
   redis:
     addr: ${REDIS_ADDR:127.0.0.1:6379}

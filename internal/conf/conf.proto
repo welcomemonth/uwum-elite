@@ -9,6 +9,15 @@ message Bootstrap {
   Server server = 1;
   Data data = 2;
   Scheduler scheduler = 3;
+  Log log = 4;
+}
+
+// Log 是应用日志配置（日志只写 stdout/stderr，由容器负责轮转）。
+message Log {
+  // level 支持 debug/info/warn/error，缺省 info。
+  string level = 1;
+  // format 支持 json/console，缺省 json（生产）或 console（本地调试）。
+  string format = 2;
 }
 
 message Scheduler {
@@ -44,6 +53,8 @@ message Server {
   string institution_base_url = 6;
   string h5_base_url = 7;
   string website_base_url = 8;
+  // slow_request_ms 是慢请求阈值（毫秒）；未配置默认 500，显式设为 0 关闭慢请求告警。
+  optional int32 slow_request_ms = 9;
 }
 
 message Data {

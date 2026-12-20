@@ -6,12 +6,15 @@ import (
 	"testing"
 )
 
-func TestDefaultMiddlewareChain(t *testing.T) {
+func TestMiddlewareChains(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))
 	if got := len(Default(logger)); got != 3 {
-		t.Fatalf("Default 应包含 3 个中间件，实际=%d", got)
+		t.Fatalf("gRPC 默认中间件应为 3 个，实际=%d", got)
 	}
-	if got := len(HTTPFilters()); got != 2 {
-		t.Fatalf("HTTPFilters 应包含 2 个过滤器（鉴权 + 限流），实际=%d", got)
+	if got := len(HTTPMiddleware(logger)); got != 2 {
+		t.Fatalf("HTTP 中间件应为 2 个（恢复 + 校验，访问日志由过滤器负责），实际=%d", got)
+	}
+	if got := len(HTTPFilters(logger, 500)); got != 3 {
+		t.Fatalf("HTTP 过滤器应为 3 个（访问日志 + 鉴权 + 限流），实际=%d", got)
 	}
 }

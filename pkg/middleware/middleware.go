@@ -4,7 +4,6 @@ import (
 	"log/slog"
 
 	kratosmiddleware "github.com/go-kratos/kratos/v3/middleware"
-	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	kratoshttp "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
 	"github.com/welcomemonth/uwum-elite/pkg/logging"
@@ -12,20 +11,30 @@ import (
 	"github.com/welcomemonth/uwum-elite/pkg/validate"
 )
 
-// Default 返回服务端通用中间件链：panic 恢复 -> 请求日志 -> 字段行为校验。
-// HTTP 与 gRPC 服务器共用同一套中间件。
+// Default 返回 gRPC 服务端通用中间件链：panic 恢复 -> 请求日志 -> 字段行为校验。
 func Default(logger *slog.Logger) []kratosmiddleware.Middleware {
 	return []kratosmiddleware.Middleware{
-		recovery.Recovery(),
+		logging.Recovery(logger),
 		logging.Middleware(logger),
 		validate.Middleware(),
 	}
 }
 
-// HTTPFilters 返回 HTTP 过滤器链：登录鉴权 -> 关键接口限流。
-// 鉴权在前，限流可读取已注入的管理员身份按账号限流。
-func HTTPFilters() []kratoshttp.FilterFunc {
+// HTTPMiddleware 返回 HTTP 服务端通用中间件链：panic 恢复 -> 字段行为校验。
+// HTTP 请求日志统一由 HTTPFilters 里的 AccessFilter 按“一次请求一行”输出，这里不再重复记录。
+func HTTPMiddleware(logger *slog.Logger) []kratosmiddleware.Middleware {
+	return []kratosmiddleware.Middleware{
+		logging.Recovery(logger),
+		validate.Middleware(),
+	}
+}
+
+// HTTPFilters 返回 HTTP 过滤器链：访问日志 -> 登录鉴权 -> 关键接口限流。
+// 访问日志放在最外层，确保鉴权/限流拒绝的请求也能记录；鉴权在限流之前，
+// 限流可读取已注入的管理员身份按账号限流。
+func HTTPFilters(logger *slog.Logger, slowRequestMs int64) []kratoshttp.FilterFunc {
 	return []kratoshttp.FilterFunc{
+		logging.AccessFilter(logger, logging.AccessOptions{SlowRequestMs: slowRequestMs}),
 		auth.Middleware(),
 		ratelimit.Middleware(),
 	}

@@ -59,13 +59,6 @@ func main() {
 	if err := godotenv.Load(".env"); err != nil && !errors.Is(err, os.ErrNotExist) {
 		panic(err)
 	}
-	logger := logging.Setup(logging.Options{
-		ServiceID:      id,
-		ServiceName:    Name,
-		ServiceVersion: Version,
-		Level:          slog.LevelInfo,
-		AddSource:      true,
-	})
 	c := config.New(
 		config.WithSource(
 			file.NewSource(flagconf),
@@ -82,6 +75,24 @@ func main() {
 	if err := c.Scan(&bc); err != nil {
 		panic(err)
 	}
+
+	level, err := logging.ParseLevel(bc.GetLog().GetLevel())
+	if err != nil {
+		panic(err)
+	}
+	format, err := logging.ParseFormat(bc.GetLog().GetFormat())
+	if err != nil {
+		panic(err)
+	}
+	// 日志只写 stdout/stderr：生产用 json，本地调试用 console（附带 caller）
+	logger := logging.Setup(logging.Options{
+		ServiceID:      id,
+		ServiceName:    Name,
+		ServiceVersion: Version,
+		Level:          level,
+		Format:         format,
+		AddSource:      format == logging.FormatConsole,
+	})
 
 	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Scheduler, logger)
 	if err != nil {

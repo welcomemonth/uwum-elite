@@ -14,9 +14,14 @@ import (
 
 // NewHTTPServer new an HTTP server.
 func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService, message *service.MessageService, system *service.SystemService, institution *service.InstitutionService, institutionRate *service.InstitutionRateService, institutionAttribution *service.InstitutionAttributionService, institutionAccount *service.InstitutionAccountService, institutionPayoutAccount *service.InstitutionPayoutAccountService, institutionClaim *service.InstitutionClaimService, institutionCommission *service.InstitutionCommissionService, institutionBalance *service.InstitutionBalanceService, institutionWithdrawal *service.InstitutionWithdrawalService, archive *service.MaterialArchiveService, export *service.ExportService, miniapp *service.MiniappService, miniappRegistration *service.MiniappRegistrationService, miniappAccount *service.MiniappAccountService, scoreImport *service.ScoreImportService) *http.Server {
+	// 慢请求阈值：未配置时默认 500ms，显式配置 0 关闭
+	slowRequestMs := int64(500)
+	if c.SlowRequestMs != nil {
+		slowRequestMs = int64(*c.SlowRequestMs)
+	}
 	var opts = []http.ServerOption{
-		http.Filter(servermw.HTTPFilters()...),
-		http.Middleware(servermw.Default(logger)...),
+		http.Filter(servermw.HTTPFilters(logger, slowRequestMs)...),
+		http.Middleware(servermw.HTTPMiddleware(logger)...),
 	}
 	if c.Http.Network != "" {
 		opts = append(opts, http.Network(c.Http.Network))
