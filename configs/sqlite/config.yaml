@@ -8,12 +8,9 @@ server:
   grpc:
     addr: 0.0.0.0:9000
     timeout: 1s
-  # 各独立前端本地地址（不同端口）：后台 5173 / 机构端 5174 / 公共 H5 5175 / 官网 5176
-  admin_base_url: http://localhost:5173
-  public_base_url: http://localhost:5175
+  # 各前端本地地址：后台 5173 / 门户端（机构端 + 公共 H5 + 后续评委端）5174 / 官网 5176
   dashboard_base_url: http://localhost:5173
-  institution_base_url: http://localhost:5174
-  h5_base_url: http://localhost:5175
+  public_base_url: http://localhost:5174
   website_base_url: http://localhost:5176
 data:
   database:

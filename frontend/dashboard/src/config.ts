@@ -1,7 +1,7 @@
 /**
  * 站点地址配置统一由后端 configs/config.yaml 提供：
- * server.dashboard_base_url / institution_base_url / h5_base_url / website_base_url
- * （未配置时后端回退 admin_base_url / public_base_url）。
+ * server.dashboard_base_url / public_base_url（机构端、公共 H5 共用）/ website_base_url
+ * （未单独配置 institution_base_url / h5_base_url 时，后端回退 public_base_url）。
  *
  * 管理端启动时通过公开接口 GET /v1/site-config 读取，运行期无需重新构建前端。
  * 未取到时以当前访问域名兜底。
@@ -35,16 +35,14 @@ export function loadSiteConfig(): Promise<typeof appConfig> {
       })
       if (!response.ok) return appConfig
       const data = (await response.json()) as {
-        adminBaseUrl?: string
         publicBaseUrl?: string
         dashboardBaseUrl?: string
         institutionBaseUrl?: string
         h5BaseUrl?: string
         websiteBaseUrl?: string
       }
-      const fallbackAdmin = trimTrailingSlash(data.adminBaseUrl || '')
       const fallbackPublic = trimTrailingSlash(data.publicBaseUrl || '')
-      if (data.dashboardBaseUrl || fallbackAdmin) appConfig.dashboardUrl = trimTrailingSlash(data.dashboardBaseUrl || fallbackAdmin)
+      if (data.dashboardBaseUrl || fallbackPublic) appConfig.dashboardUrl = trimTrailingSlash(data.dashboardBaseUrl || fallbackPublic)
       if (data.institutionBaseUrl || fallbackPublic) appConfig.institutionUrl = trimTrailingSlash(data.institutionBaseUrl || fallbackPublic)
       if (data.h5BaseUrl || fallbackPublic) appConfig.h5Url = trimTrailingSlash(data.h5BaseUrl || fallbackPublic)
       if (data.websiteBaseUrl || fallbackPublic) appConfig.websiteUrl = trimTrailingSlash(data.websiteBaseUrl || fallbackPublic)

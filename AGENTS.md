@@ -15,8 +15,7 @@ internal/service/         Transport adapters; one file per resource.
 internal/biz/             Domain models, usecases, repo interfaces, errors.
 internal/data/            Repo implementations and storage clients.
 frontend/dashboard/       管理端（管理员/客服，Vue3 + antdv）
-frontend/institution/     机构端（机构账号登录，独立项目）
-frontend/h5-public/       公共 H5（抽签 + 音频核对，免登录 public_links 入口）
+frontend/portal/          门户端（机构端 + 公共 H5 抽签/音频核对 + 后续评委端，Vue3）
 frontend/website/         优舞盟官网（对外展示，SEO 优先）
 ```
 

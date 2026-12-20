@@ -11,7 +11,7 @@ plugins:
   - local: ["go", "run", "github.com/go-kratos/kratos/cmd/protoc-gen-go-http/v3@v3.0.0-20260526000039-30da04b769dc"]
     out: api
     opt: paths=source_relative
-  # 前端共用同一份生成的 TS client（dashboard 与 h5-public 都引用 frontend/shared/services）
+  # 前端共用同一份生成的 TS client（dashboard 与 portal 都引用 frontend/shared/services）
   - local: ["go", "run", "go.einride.tech/protoc-gen-typescript-http@v0.10.0"]
     out: frontend/shared/services
   - local: ["go", "run", "github.com/google/gnostic/cmd/protoc-gen-openapi@v0.7.1"]

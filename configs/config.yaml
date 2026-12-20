@@ -5,14 +5,11 @@ server:
   grpc:
     addr: 0.0.0.0:9000
     timeout: 1s
-  # 后台管理端地址（管理员后台只部署在该域名下）
-  admin_base_url: https://admin.meetmonth.top
-  # 前端用户访问地址（抽签页 /lottery/{token}、音频核对页 /audio-review/{token} 等）
-  public_base_url: https://elite.meetmonth.top
-  # 各独立前端访问地址（可按部署拆分；本地示例见 configs/sqlite/config.yaml）
+  # 管理端地址
   dashboard_base_url: https://admin.meetmonth.top
-  institution_base_url: https://org.meetmonth.top
-  h5_base_url: https://h5.meetmonth.top
+  # 门户端地址（机构端、抽签页 /lottery/{token}、音频核对页 /audio-review/{token}、后续评委端共用）
+  public_base_url: https://elite.meetmonth.top
+  # 官网地址
   website_base_url: https://www.meetmonth.top
 data:
   database:
