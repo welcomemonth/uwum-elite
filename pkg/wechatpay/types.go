@@ -231,6 +231,7 @@ type TransferRequest struct {
 	TransferSceneID string // 为空时依次取配置 / DefaultTransferSceneID
 	UserName        string // 可选收款用户姓名，真实模式使用平台公钥加密上传
 	NotifyURL       string // 可选；为空时使用配置 WECHAT_PAY_TRANSFER_NOTIFY_URL
+	AppID           string // 可选；收款 openid 所属 AppID，为空时使用配置 AppID
 }
 
 // TransferResult 是商家转账/查询结果。

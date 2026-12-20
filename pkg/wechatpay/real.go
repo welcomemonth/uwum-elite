@@ -304,8 +304,12 @@ func (g *RealGateway) Transfer(ctx context.Context, req *TransferRequest) (*Tran
 	if sceneID == "" {
 		sceneID = DefaultTransferSceneID
 	}
+	appID := strings.TrimSpace(req.AppID)
+	if appID == "" {
+		appID = g.cfg.AppID
+	}
 	bm := make(gopay.BodyMap)
-	bm.Set("appid", g.cfg.AppID)
+	bm.Set("appid", appID)
 	bm.Set("out_bill_no", req.OutBillNo)
 	bm.Set("transfer_scene_id", sceneID)
 	bm.Set("openid", req.OpenID)

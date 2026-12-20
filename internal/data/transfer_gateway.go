@@ -49,6 +49,10 @@ func (g *wechatTransferGateway) Transfer(
 	if remark == "" {
 		remark = "机构提现打款"
 	}
+	// 微信商家转账规则：单笔金额满 2000 元（200000 分）时必须提供与收款微信实名一致的真实姓名。
+	if req.Amount >= 200000 && strings.TrimSpace(req.PayeeName) == "" {
+		return nil, fmt.Errorf("wechatpay: 单笔转账满 2000 元必须提供收款人真实姓名")
+	}
 	res, err := g.gw.Transfer(ctx, &wechatpay.TransferRequest{
 		OutBillNo: req.WxTransferNo,
 		OpenID:    req.OpenID,
@@ -56,6 +60,8 @@ func (g *wechatTransferGateway) Transfer(
 		Remark:    remark,
 		// 真实模式使用平台公钥加密收款人姓名；mock 模式用于 fail_once/fail_ 触发失败
 		UserName: req.PayeeName,
+		// 收款 openid 由公众号授权获得时，必须使用对应的公众号 AppID 发起商家转账
+		AppID: req.WxAppID,
 	})
 	if err != nil {
 		return nil, err
