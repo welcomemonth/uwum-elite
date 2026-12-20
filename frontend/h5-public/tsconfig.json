@@ -9,7 +9,8 @@
     "moduleResolution": "bundler",
     "paths": {
       "@/*": ["./src/*"],
-      "@build/*": ["./build/*"]
+      "@build/*": ["./build/*"],
+      "@proto/*": ["../shared/services/*"]
     },
     "resolveJsonModule": true,
     "types": ["node", "vite/client"],

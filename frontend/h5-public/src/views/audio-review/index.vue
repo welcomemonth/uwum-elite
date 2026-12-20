@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { H5AudioReviewEntry } from '@/services/h5'
+import type { audioreviewv1_H5AudioReviewEntry } from '@/services'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { audioReviewApi } from '@/services/h5'
+import { services } from '@/services'
 import { ApiError, apiAssetUrl } from '@/utils/http'
 
 defineOptions({ name: 'AudioReviewH5' })
@@ -11,7 +11,7 @@ const route = useRoute()
 const token = computed(() => String(route.params.token || '').trim())
 
 const eventName = ref('')
-const entries = ref<H5AudioReviewEntry[]>([])
+const entries = ref<audioreviewv1_H5AudioReviewEntry[]>([])
 const keyword = ref('')
 const loading = ref(true)
 const keywordLoading = ref(false)
@@ -76,7 +76,7 @@ async function loadList(silent = false) {
   }
   errorMessage.value = ''
   try {
-    const res = await audioReviewApi.list(token.value, keyword.value.trim())
+    const res = await services.audioReview.GetH5AudioReview({ token: token.value, keyword: keyword.value.trim() })
     eventName.value = res.eventName || ''
     entries.value = res.entries || []
     if (eventName.value) document.title = `${eventName.value} · 音频核对`
@@ -112,7 +112,7 @@ function togglePlay(index: number) {
   currentIndex.value = index
   currentTime.value = 0
   duration.value = 0
-  el.src = apiAssetUrl(entry.audioUrl)
+  el.src = apiAssetUrl(entry.audioUrl || '')
   el.playbackRate = playbackRate.value
   el.load()
   void el.play().catch(() => {

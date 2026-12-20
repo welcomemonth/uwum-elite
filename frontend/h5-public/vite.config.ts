@@ -51,10 +51,15 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
+        '@proto': fileURLToPath(new URL('../shared/services', import.meta.url)),
       },
     },
     server: {
       host: true,
+      // 允许读取 ../shared 下的 proto 生成产物
+      fs: {
+        allow: ['..'],
+      },
       // 本地固定独立端口，与后台 5173 / 机构端 5174 / 官网 5176 区分
       port: Number(env.VITE_DEV_PORT || 5175),
       strictPort: true,

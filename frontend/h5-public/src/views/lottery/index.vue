@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import type { H5LotteryChoice, H5LotteryDrawResponse, H5LotteryEntry, H5LotteryMeta } from '@/services/h5'
+import type {
+  lotteryv1_H5LotteryChoice,
+  lotteryv1_H5LotteryDrawResponse,
+  lotteryv1_H5LotteryEntry,
+  lotteryv1_H5LotteryMetaResponse,
+} from '@/services'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { lotteryApi, lotteryAuthStartUrl } from '@/services/h5'
+import { services } from '@/services'
+import { lotteryAuthStartUrl } from '@/services/h5'
 import { ApiError } from '@/utils/http'
 import { generateLotteryPoster } from '@/utils/lotteryPoster'
 
@@ -11,7 +17,7 @@ defineOptions({ name: 'LotteryH5' })
 const route = useRoute()
 const token = computed(() => String(route.params.token || '').trim())
 
-const meta = ref<H5LotteryMeta | null>(null)
+const meta = ref<lotteryv1_H5LotteryMetaResponse | null>(null)
 const loading = ref(true)
 const errorMessage = ref('')
 const authError = ref(false)
@@ -24,11 +30,11 @@ const identity = reactive({ name: '', idCard: '' })
 const queryIdCard = ref('')
 const submitting = ref(false)
 const errorText = ref('')
-const resultEntries = ref<H5LotteryEntry[]>([])
+const resultEntries = ref<lotteryv1_H5LotteryEntry[]>([])
 const resultStatus = ref('')
 const resultMessage = ref('')
 const showGenreSheet = ref(false)
-const choices = ref<H5LotteryChoice[]>([])
+const choices = ref<lotteryv1_H5LotteryChoice[]>([])
 const toastMessage = ref('')
 let toastTimer: number | undefined
 
@@ -95,8 +101,8 @@ function errorTextOf(error: unknown, fallback: string): string {
   return fallback
 }
 
-function slotText(entry?: H5LotteryEntry | null): string {
-  if (!entry || !entry.slot) return ''
+function slotText(entry?: lotteryv1_H5LotteryEntry | null): string {
+  if (!entry?.slot?.letter || entry.slot.no === undefined) return ''
   return `${entry.slot.letter}${entry.slot.no}`
 }
 
@@ -175,7 +181,7 @@ async function loadMeta() {
   errorMessage.value = ''
   authError.value = false
   try {
-    const res = await lotteryApi.getMeta(token.value)
+    const res = await services.lottery.GetH5LotteryMeta({ token: token.value })
     meta.value = res
     const serverTs = res.serverTime ? Date.parse(res.serverTime) : Number.NaN
     serverOffset = Number.isFinite(serverTs) ? serverTs - Date.now() : 0
@@ -226,11 +232,11 @@ async function submitDraw(genre = '') {
   if (!canSubmit.value) return
   submitting.value = true
   try {
-    const res = await lotteryApi.draw(token.value, { name, id_card: idCard, genre })
+    const res = await services.lottery.DrawH5Lottery({ token: token.value, name, idCard, genre })
     queryIdCard.value = idCard
     if (res.status === 'choose_genre') {
-      choices.value = res.choices || []
-      resultEntries.value = res.entries || []
+      choices.value = res.choices ?? []
+      resultEntries.value = res.entries ?? []
       resultStatus.value = res.status
       resultMessage.value = '该选手报名了多个舞种，请选择要抽取的舞种'
       showGenreSheet.value = true
@@ -245,9 +251,9 @@ async function submitDraw(genre = '') {
   }
 }
 
-function applyDrawResult(res: H5LotteryDrawResponse) {
-  resultEntries.value = res.entries || []
-  resultStatus.value = res.status
+function applyDrawResult(res: lotteryv1_H5LotteryDrawResponse) {
+  resultEntries.value = res.entries ?? []
+  resultStatus.value = res.status || ''
   const drawnEntry = resultEntries.value.find(item => item.drawn)
   if (res.status === 'drawn') {
     resultMessage.value = '抽签成功，请保存您的出场顺序'
@@ -259,9 +265,9 @@ function applyDrawResult(res: H5LotteryDrawResponse) {
   }
 }
 
-function chooseGenre(choice: H5LotteryChoice) {
+function chooseGenre(choice: lotteryv1_H5LotteryChoice) {
   showGenreSheet.value = false
-  submitDraw(choice.key)
+  submitDraw(choice.key || '')
 }
 
 async function submitQuery(silent = false) {
@@ -273,8 +279,8 @@ async function submitQuery(silent = false) {
   }
   submitting.value = true
   try {
-    const res = await lotteryApi.query(token.value, idCard)
-    const entries = res.entries || []
+    const res = await services.lottery.QueryH5Lottery({ token: token.value, idCard })
+    const entries = res.entries ?? []
     resultEntries.value = entries
     const first = entries[0]
     if (first?.name) {
@@ -302,18 +308,18 @@ async function submitQuery(silent = false) {
   }
 }
 
-async function openPoster(entry: H5LotteryEntry) {
+async function openPoster(entry: lotteryv1_H5LotteryEntry) {
   if (!entry.drawn || !entry.slot || !meta.value) return
   posterLoading.value = true
   try {
     posterImage.value = await generateLotteryPoster({
-      eventName: meta.value.eventName,
-      name: entry.name,
-      genreLabel: entry.genreLabel,
-      ageGroup: entry.ageGroup,
+      eventName: meta.value.eventName || '',
+      name: entry.name || '',
+      genreLabel: entry.genreLabel || '',
+      ageGroup: entry.ageGroup || '',
       slot: slotText(entry),
       drawnAt: formatDateTime(entry.drawnAt),
-      autoDrawn: entry.autoDrawn,
+      autoDrawn: entry.autoDrawn ?? false,
     })
   } catch (error) {
     showToast(error instanceof Error ? error.message : '生成图片失败')
@@ -388,8 +394,8 @@ onBeforeUnmount(() => {
             <span class="info-value">{{ meta.competitionVenue }}</span>
           </div>
         </div>
-        <div v-if="meta.genres.length" class="genre-tags">
-          <span v-for="g in meta.genres" :key="g.key" class="genre-tag">{{ g.label }}</span>
+        <div v-if="meta.genres?.length" class="genre-tags">
+          <span v-for="g in meta.genres || []" :key="g.key || g.label" class="genre-tag">{{ g.label }}</span>
         </div>
       </section>
 
@@ -483,7 +489,7 @@ onBeforeUnmount(() => {
 
         <div
           v-for="entry in resultEntries"
-          :key="entry.genre"
+          :key="entry.genre || entry.name || ''"
           class="entry-card"
           :class="{ 'is-drawn': entry.drawn }"
         >
@@ -534,7 +540,7 @@ onBeforeUnmount(() => {
         <div class="choice-list">
           <button
             v-for="choice in choices"
-            :key="choice.key"
+            :key="choice.key || choice.label || ''"
             type="button"
             class="choice-btn"
             @click="chooseGenre(choice)"

@@ -51,19 +51,26 @@ export function h5ApiPath(path: string): string {
   return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`
 }
 
+function send<T>(config: AxiosRequestConfig): Promise<T> {
+  return axiosInstance.request(config).then(res => res.data as T)
+}
+
 export const http = {
+  /** 通用请求：生成客户端（protojson）与自定义接口共用，鉴权/超时/错误处理统一在此收敛。 */
+  request: send,
   get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
-    return axiosInstance.get(url, config).then(res => res.data as T)
+    return send<T>({ ...config, url, method: 'GET' })
   },
   post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
-    return axiosInstance
-      .post(url, data, {
-        ...config,
-        headers: {
-          'Content-Type': 'application/protojson',
-          ...config?.headers,
-        },
-      })
-      .then(res => res.data as T)
+    return send<T>({
+      ...config,
+      url,
+      method: 'POST',
+      data,
+      headers: {
+        'Content-Type': 'application/protojson',
+        ...config?.headers,
+      },
+    })
   },
 }
