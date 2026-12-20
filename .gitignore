@@ -77,4 +77,4 @@ dist-ssr
 !.env.example
 
 uploads/
-data/
+/data/
