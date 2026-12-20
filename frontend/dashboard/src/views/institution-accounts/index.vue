@@ -109,6 +109,9 @@ async function submit() {
         lastLoginAt: undefined,
         createdAt: undefined,
         updatedAt: undefined,
+        wechatBound: undefined,
+        wechatNickname: undefined,
+        wechatAvatarUrl: undefined,
       },
       updateMask: phone ? 'displayName,loginPhone' : 'displayName',
     })
@@ -130,6 +133,9 @@ async function submit() {
         lastLoginAt: undefined,
         createdAt: undefined,
         updatedAt: undefined,
+        wechatBound: undefined,
+        wechatNickname: undefined,
+        wechatAvatarUrl: undefined,
       },
     })
     message.success('创建成功')
