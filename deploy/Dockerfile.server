@@ -1,33 +1,41 @@
-# Go 后端镜像：编译 cmd/server 并运行
-FROM golang:1.25-bookworm AS builder
+# Go 后端镜像（多阶段构建，基于 alpine）
+# 构建上下文：仓库根目录；构建命令：scripts 脚本或 docker compose -f deploy/docker-compose.yml build server
 
-# 国内构建优先走 goproxy.cn；工具链版本不足时自动下载
-ENV GOPROXY=https://goproxy.cn,direct \
-    GOTOOLCHAIN=auto \
-    CGO_ENABLED=0
+# ---------- 构建阶段 ----------
+FROM golang:1.26.12-alpine AS builder
 
 WORKDIR /src
 
-# 先拷依赖清单，利用 Docker 缓存加速重复构建
+# 国内依赖下载走 goproxy.cn；关闭 CGO 生成纯静态二进制（alpine 直接可运行）
+ENV GOPROXY=https://goproxy.cn,direct \
+    CGO_ENABLED=0
+
+# 先拷依赖清单，利用 Docker 层缓存加速重复构建
 COPY go.mod go.sum ./
 RUN go mod download
 
-# 只拷编译所需的 Go 源码，不把 configs/、deploy/、.env 等带进构建上下文
+# 只拷编译所需源码，不把 configs/、deploy/、.env 等带进构建上下文
 COPY api ./api
 COPY cmd ./cmd
 COPY internal ./internal
 COPY pkg ./pkg
-RUN go build -ldflags "-s -w" -o /out/server ./cmd/server
 
-FROM debian:bookworm-slim
+# 版本号可通过 --build-arg VERSION=xxx 注入（默认 dev）
+ARG VERSION=dev
+RUN go build -trimpath \
+        -ldflags "-s -w -X main.Name=uwum-elite -X main.Version=${VERSION}" \
+        -o /out/server ./cmd/server
 
-# ca-certificates 用于访问微信接口；tzdata 保证 Asia/Shanghai 时区生效
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates \
-        tzdata \
-    && rm -rf /var/lib/apt/lists/*
+# ---------- 运行阶段 ----------
+FROM alpine:3.21
+
+# 使用阿里云 alpine 镜像源加速；ca-certificates 用于访问微信接口，tzdata 保证上海时区
+RUN sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories \
+    && apk add --no-cache ca-certificates tzdata
 
 WORKDIR /app
+
+# 只拷贝最终二进制，运行镜像不含源码与配置
 COPY --from=builder /out/server /app/server
 RUN mkdir -p /data/uploads
 
@@ -36,4 +44,5 @@ ENV TZ=Asia/Shanghai \
 
 EXPOSE 8000 9000
 
+# 配置文件由 docker compose 挂载到 /app/configs/config.yaml
 CMD ["./server", "-conf", "/app/configs/config.yaml"]
