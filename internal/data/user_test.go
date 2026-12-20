@@ -309,7 +309,7 @@ func TestUserRepo_ListDetailAndUpdates(t *testing.T) {
 
 func TestWechatProvider_Mock(t *testing.T) {
 	t.Setenv("WECHAT_AUTH_MOCK", "1")
-	t.Setenv("WECHAT_MP_APPID", "wxmockapp")
+	t.Setenv("WECHAT_APPID", "wxmockapp")
 	p := NewWechatProvider(nil, nil)
 	ctx := context.Background()
 

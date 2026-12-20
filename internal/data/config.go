@@ -8,9 +8,10 @@ import (
 	"github.com/welcomemonth/uwum-elite/pkg/wechatpay"
 )
 
-// 本文件集中把 config.yaml 中的非密钥配置转换为各基础设施库的 Config。
-// 规则：config.yaml 优先；字段为空（或布尔字段未显式配置）时回退旧环境变量，
-// 兼容已有本地 .env 与测试脚本；密钥（APIv3Key、各种 Secret、AccessKey）只从环境变量读取。
+// 本文件集中把 config.yaml 中的行为开关转换为各基础设施库的 Config，并统一读取环境变量中的
+// “账户/密钥组”。划分原则：
+//   - config.yaml：mock、回调地址、限流、授权模式等非敏感行为配置；
+//   - .env：密钥以及使用密钥必需配套的 AppID、商户号、证书序列号/文件路径等整组配置。
 
 // appEnvOf 读取运行环境（config.yaml 的 app.env 优先，回退 APP_ENV 环境变量）。
 func appEnvOf(app *conf.App) string {
@@ -22,7 +23,7 @@ func appEnvOf(app *conf.App) string {
 	return strings.ToLower(strings.TrimSpace(os.Getenv("APP_ENV")))
 }
 
-// pickStr 配置值优先，空值时回退环境变量。
+// pickStr 配置值优先，空值时回退环境变量（仅用于非密钥字段，如回调域名/授权模式）。
 func pickStr(configValue, envKey string) string {
 	if v := strings.TrimSpace(configValue); v != "" {
 		return v
@@ -47,46 +48,60 @@ func callbackURL(base, path string) string {
 	return base + path
 }
 
-// NewWechatPayConfig 合并 config.yaml（wechat_pay）与环境变量，生成微信支付配置。
+// wechatMiniappAppID / wechatMiniappSecret 读取小程序凭据组（登录与 JSAPI 支付共用 AppID）。
+func wechatMiniappAppID() string  { return strings.TrimSpace(os.Getenv("WECHAT_APPID")) }
+func wechatMiniappSecret() string { return strings.TrimSpace(os.Getenv("WECHAT_SECRET")) }
+
+// wechatOfficialAppID / wechatOfficialSecret 读取公众号凭据组（新变量名优先，兼容旧 WECHAT_OFFICIAL_*）。
+func wechatOfficialAppID() string {
+	return firstNonEmpty(os.Getenv("WECHAT_MP_APPID"), os.Getenv("WECHAT_OFFICIAL_APPID"))
+}
+func wechatOfficialSecret() string {
+	return firstNonEmpty(os.Getenv("WECHAT_MP_SECRET"), os.Getenv("WECHAT_OFFICIAL_SECRET"))
+}
+
+// NewWechatPayConfig 合并 .env 中的支付凭据组（AppID/商户号/证书/APIv3 密钥）与
+// config.yaml 的 wechat_pay 行为开关，生成微信支付配置。
 // 回调地址优先级：wechat_pay 显式配置 > dashboard_base_url 自动拼接 > 旧环境变量。
 // 注意：微信支付/退款回调真实路由为 /v1/payments/wechat/*（不是 /api/v1/...）。
 func NewWechatPayConfig(server *conf.Server, wp *conf.WechatPay) *wechatpay.Config {
-	var mock, autoFetch, profitSharing, watchdogMock *bool
+	cfg := wechatpay.LoadConfigFromEnv()
 	if wp != nil {
-		mock = wp.Mock
-		autoFetch = wp.AutoFetchCert
-		profitSharing = wp.ProfitSharingEnabled
-		watchdogMock = wp.RefundWatchdogEnableMock
-	}
-	publicKeyFile := pickStr(wp.GetPublicKeyFile(), wechatpay.EnvPublicKeyFile)
-	if publicKeyFile == "" {
-		// 兼容旧别名 WECHAT_PAY_PUBLIC_KEY_PATH
-		publicKeyFile = strings.TrimSpace(os.Getenv("WECHAT_PAY_PUBLIC_KEY_PATH"))
+		if wp.Mock != nil {
+			cfg.Mock = *wp.Mock
+		}
+		if wp.AutoFetchCert != nil {
+			cfg.AutoFetchPlatformCert = *wp.AutoFetchCert
+		}
+		if wp.ProfitSharingEnabled != nil {
+			cfg.ProfitSharingEnabled = *wp.ProfitSharingEnabled
+		}
+		if wp.RefundWatchdogEnableMock != nil {
+			cfg.RefundWatchdogEnableMock = *wp.RefundWatchdogEnableMock
+		}
+		overrideStr := func(dst *string, v string) {
+			if trimmed := strings.TrimSpace(v); trimmed != "" {
+				*dst = trimmed
+			}
+		}
+		overrideStr(&cfg.TransferSceneID, wp.GetTransferSceneId())
+		overrideStr(&cfg.SubMchID, wp.GetSubMchId())
+		overrideStr(&cfg.ProxyHost, wp.GetProxyHost())
+		overrideStr(&cfg.TransferNotifyURL, wp.GetTransferNotifyUrl())
 	}
 	base := ""
 	if server != nil {
 		base = firstNonEmpty(server.GetDashboardBaseUrl(), server.GetPublicBaseUrl())
 	}
-	cfg := &wechatpay.Config{
-		MchID:                    pickStr(wp.GetMchId(), wechatpay.EnvMchID),
-		AppID:                    pickStr(wp.GetAppId(), wechatpay.EnvAppID),
-		APIv3Key:                 strings.TrimSpace(os.Getenv(wechatpay.EnvAPIv3Key)),
-		MchCertSerialNo:          pickStr(wp.GetMchCertSerialNo(), wechatpay.EnvMchCertSerialNo),
-		MchPrivateKeyPath:        pickStr(wp.GetMchPrivateKeyPath(), wechatpay.EnvMchPrivateKeyPath),
-		PlatformCertPath:         pickStr(wp.GetPlatformCertPath(), wechatpay.EnvPlatformCertPath),
-		PlatformCertSerialNo:     pickStr(wp.GetPlatformCertSerialNo(), wechatpay.EnvPlatformCertSerialNo),
-		PublicKeyPath:            publicKeyFile,
-		PublicKeyID:              pickStr(wp.GetPublicKeyId(), wechatpay.EnvPublicKeyID),
-		NotifyURL:                firstNonEmpty(wp.GetNotifyUrl(), callbackURL(base, "/v1/payments/wechat/notify"), os.Getenv(wechatpay.EnvNotifyURL)),
-		RefundNotifyURL:          firstNonEmpty(wp.GetRefundNotifyUrl(), callbackURL(base, "/v1/payments/wechat/refund-notify"), os.Getenv(wechatpay.EnvRefundNotifyURL)),
-		TransferNotifyURL:        pickStr(wp.GetTransferNotifyUrl(), wechatpay.EnvTransferNotifyURL),
-		TransferSceneID:          pickStr(wp.GetTransferSceneId(), wechatpay.EnvTransferSceneID),
-		SubMchID:                 pickStr(wp.GetSubMchId(), wechatpay.EnvSubMchID),
-		ProxyHost:                pickStr(wp.GetProxyHost(), wechatpay.EnvProxyHost),
-		Mock:                     pickBool(mock, wechatpay.EnvMock),
-		AutoFetchPlatformCert:    pickBool(autoFetch, wechatpay.EnvAutoFetchPlatformCert),
-		ProfitSharingEnabled:     pickBool(profitSharing, wechatpay.EnvProfitSharingEnabled),
-		RefundWatchdogEnableMock: pickBool(watchdogMock, wechatpay.EnvRefundWatchdogEnableMock),
-	}
+	cfg.NotifyURL = firstNonEmpty(
+		wp.GetNotifyUrl(),
+		callbackURL(base, "/v1/payments/wechat/notify"),
+		cfg.NotifyURL,
+	)
+	cfg.RefundNotifyURL = firstNonEmpty(
+		wp.GetRefundNotifyUrl(),
+		callbackURL(base, "/v1/payments/wechat/refund-notify"),
+		cfg.RefundNotifyURL,
+	)
 	return cfg
 }

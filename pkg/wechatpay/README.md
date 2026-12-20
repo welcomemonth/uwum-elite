@@ -14,41 +14,50 @@
 
 ## 配置方式
 
-非密钥配置优先读取 `config.yaml` 的 `wechat_pay` 段（示例见 `deploy/config.yaml`），
-字段为空时回退同名环境变量（兼容旧部署与测试脚本）；`WECHAT_PAY_API_V3_KEY` 密钥仅从环境变量读取。
+行为开关（`mock`、回调地址、`auto_fetch_cert`、`profit_sharing_enabled`、转账场景等）读取
+`config.yaml` 的 `wechat_pay` 段（示例见 `deploy/config.yaml`）；真实支付所需的凭据组整体从环境变量读取：
+`WECHAT_MCHID`、`WECHAT_APPID`、`WECHAT_MCH_SERIAL_NO`、`WECHAT_PAY_API_V3_KEY`、
+`WECHAT_PAY_PRIVATE_KEY_FILE`、`WECHAT_PAY_PUBLIC_KEY_FILE`、`WECHAT_PAY_PUBLIC_KEY_ID`
+（兼容旧变量名 `WECHAT_PAY_MCH_ID` / `WECHAT_PAY_APP_ID` / `WECHAT_PAY_MCH_CERT_SERIAL_NO` /
+`WECHAT_PAY_MCH_PRIVATE_KEY_PATH`，新变量名优先）。
 回调地址留空时自动使用 `server.dashboard_base_url` 拼接 `/v1/payments/wechat/notify` 与
-`/v1/payments/wechat/refund-notify`。完整密钥占位见仓库根目录 `.env.example`。
+`/v1/payments/wechat/refund-notify`。完整占位见仓库根目录 `.env.example`。
+
+### 环境变量（凭证组，与 .env 一致）
 
 | 变量 | 说明 |
 |---|---|
-| `WECHAT_PAY_MOCK` | `=1` 强制使用 `MockGateway` |
-| `WECHAT_PAY_MCH_ID` | 商户号 |
-| `WECHAT_PAY_APP_ID` | 小程序/公众号 appid |
+| `WECHAT_APPID` | 小程序 AppID（JSAPI 支付与登录共用；兼容旧 `WECHAT_PAY_APP_ID`） |
+| `WECHAT_MCHID` | 商户号（兼容旧 `WECHAT_PAY_MCH_ID`） |
+| `WECHAT_MCH_SERIAL_NO` | 商户 API 证书序列号（兼容旧 `WECHAT_PAY_MCH_CERT_SERIAL_NO`） |
 | `WECHAT_PAY_API_V3_KEY` | APIv3 密钥，32 字节 |
-| `WECHAT_PAY_MCH_CERT_SERIAL_NO` | 商户 API 证书序列号 |
-| `WECHAT_PAY_MCH_PRIVATE_KEY_PATH` | 商户私钥 `apiclient_key.pem` 路径 |
-| `WECHAT_PAY_PUBLIC_KEY_FILE` / `WECHAT_PAY_PUBLIC_KEY_ID` | 微信支付公钥及公钥 ID（推荐，对应系统 API 文档口径） |
-| `WECHAT_PAY_PLATFORM_CERT_PATH` / `WECHAT_PAY_PLATFORM_CERT_SERIAL_NO` | 微信平台证书文件及序列号（序列号缺省时从证书解析） |
-| `WECHAT_PAY_AUTO_FETCH_CERT` | `=1` 启动时自动获取平台证书（gopay 定期刷新） |
-| `WECHAT_PAY_NOTIFY_URL` | 支付回调地址，请求未传时作为默认值 |
-| `WECHAT_PAY_REFUND_NOTIFY_URL` | 退款回调地址，请求未传时作为默认值 |
-| `WECHAT_PAY_TRANSFER_NOTIFY_URL` | 商家转账回调地址（可选） |
-| `WECHAT_PAY_TRANSFER_SCENE_ID` | 商家转账场景 ID，默认 `1000` |
-| `WECHAT_PAY_SUB_MCH_ID` | 服务商模式子商户号（可选） |
-| `WECHAT_PAY_PROXY_HOST` | 覆盖 gopay 默认域名（可选） |
-| `WECHAT_PAY_PROFIT_SHARING_ENABLED` | `=1` 开启分账能力；默认 `0` 关闭（调用返回 `ErrProfitSharingDisabled`） |
+| `WECHAT_PAY_PRIVATE_KEY_FILE` | 商户私钥 `apiclient_key.pem` 路径（兼容旧 `WECHAT_PAY_MCH_PRIVATE_KEY_PATH`） |
+| `WECHAT_PAY_PUBLIC_KEY_FILE` / `WECHAT_PAY_PUBLIC_KEY_ID` | 微信支付公钥及公钥 ID（推荐） |
+| `WECHAT_PAY_PLATFORM_CERT_PATH` / `WECHAT_PAY_PLATFORM_CERT_SERIAL_NO` | 平台证书模式（与公钥模式二选一） |
 
-真实模式要求：`MchID/AppID/APIv3Key(32字节)/MchCertSerialNo/MchPrivateKeyPath/NotifyURL/RefundNotifyURL` 必填，且三种回调验签材料任选其一。`APP_ENV=dev` 且材料缺失/不可读时 `NewGatewayFromEnv` 自动回退 mock；`APP_ENV=prod` 直接报错。
+### config.yaml `wechat_pay` 行为开关
+
+| 配置项 | 说明 |
+|---|---|
+| `mock` | `true` 强制使用 `MockGateway`（本地/联调），生产改 `false` |
+| `auto_fetch_cert` | 启动时自动获取平台证书（gopay 定期刷新） |
+| `notify_url` / `refund_notify_url` | 留空自动用 `server.dashboard_base_url` 拼接 `/v1/payments/wechat/notify`、`/refund-notify` |
+| `transfer_notify_url` | 商家转账回调地址（当前无回调处理路由，默认留空） |
+| `transfer_scene_id` / `sub_mch_id` / `proxy_host` | 转账场景 ID（默认 `1000`）、服务商子商户号、代理域名 |
+| `profit_sharing_enabled` | 分账能力开关，默认 `false` |
+| `refund_watchdog_enable_mock` | mock 网关下是否启用退款看门狗 |
+
+真实模式要求：`MchID/AppID/APIv3Key(32字节)/MchCertSerialNo/MchPrivateKeyPath/NotifyURL/RefundNotifyURL` 必填，且三种回调验签材料任选其一；`app.env=dev` 且材料缺失/不可读时回退 mock，`prod` 缺配置直接启动失败。
 
 ### 服务接入（T13）
 
-`internal/data/wechatpay.go` 的 `NewWechatPayGateway()` 直接委托 `NewGatewayFromEnv()` 并注册进 Wire：`WECHAT_PAY_MOCK=1` 显式启用 mock；仅 `APP_ENV=dev` 且支付材料缺失/不可读时自动回退 mock；其他环境（`APP_ENV` 未设置、staging、prod 等）缺配置直接启动失败，不静默降级。本地与端到端脚本需显式设置 `WECHAT_PAY_MOCK=1`（或 `APP_ENV=dev`）。后台模拟支付回调接口仅在 `WECHAT_PAY_MOCK=1` 或 `APP_ENV=dev` 时开放，真实模式返回 `PAYMENT_MOCK_NOTIFY_DISABLED`。预下单接口读取 `WECHAT_PAY_NOTIFY_URL` 作为 `notify_url` 默认值，`prepay_id` 持久化在 `orders.prepay_id`，重复预下单复用并调用 `PayParams` 重新生成调起参数。
+`internal/data/wechatpay.go` 的 `NewWechatPayGateway()` 读取 `NewWechatPayConfig()`（`wechat_pay` 开关 + `.env` 凭据组）并注册进 Wire：`wechat_pay.mock=true`（或旧 `WECHAT_PAY_MOCK=1`）显式启用 mock；仅 `app.env=dev`（或旧 `APP_ENV=dev`）且支付材料缺失/不可读时自动回退 mock；staging/prod 缺配置直接启动失败，不静默降级。后台模拟支付回调接口仅在 `WECHAT_PAY_MOCK=1` 或 `APP_ENV=dev` 时开放，真实模式返回 `PAYMENT_MOCK_NOTIFY_DISABLED`。预下单接口读取 `WECHAT_PAY_NOTIFY_URL` 作为 `notify_url` 默认值，`prepay_id` 持久化在 `orders.prepay_id`，重复预下单复用并调用 `PayParams` 重新生成调起参数。
 
 ### 分账与商家转账接入（T16）
 
-- 分账：`pkg/wechatpay` 提供 `ProfitSharingGateway`（添加/删除接收方、请求分账、查询分账、完结分账），真实实现调用 gopay `V3ProfitShare*`，mock 实现为确定性内存实现；`internal/data/wechatpay.go` 的 `NewProfitSharingGateway` 按 `WECHAT_PAY_PROFIT_SHARING_ENABLED=1` 装配，默认关闭并返回 `ErrProfitSharingDisabled`。`internal/biz/payment.ProfitSharingUsecase` 统一抛 `PROFIT_SHARING_DISABLED` 错误、写结构化日志（`profit_sharing.*`）与操作审计（`admin.profit_sharing.*`，`target_type=profit_sharing`），不新增表。
+- 分账：`pkg/wechatpay` 提供 `ProfitSharingGateway`（添加/删除接收方、请求分账、查询分账、完结分账），真实实现调用 gopay `V3ProfitShare*`，mock 实现为确定性内存实现；`internal/data/wechatpay.go` 的 `NewProfitSharingGateway` 按 `wechat_pay.profit_sharing_enabled=true`（或旧 `WECHAT_PAY_PROFIT_SHARING_ENABLED=1`）装配，默认关闭并返回 `ErrProfitSharingDisabled`。`internal/biz/payment.ProfitSharingUsecase` 统一抛 `PROFIT_SHARING_DISABLED` 错误、写结构化日志（`profit_sharing.*`）与操作审计（`admin.profit_sharing.*`，`target_type=profit_sharing`），不新增表。
 - 口径：**机构返点默认采用站内佣金 + 提现，不默认接入微信支付分账 API**；分账能力仅按配置开关预留，供后续按需启用。
-- 提现商家转账：`internal/data/transfer_gateway.go` 的 `NewTransferGateway` 已切换为 `wechatpay.Gateway` 适配器（mock/真实随 `WECHAT_PAY_MOCK` 与真实配置切换）：`wx_transfer_no` 作为 `out_bill_no`（失败重试复用幂等），`transfer_bill_no` 映射为 `wx_transfer_id`，真实模式收款人姓名由 gopay 平台公钥加密上传。mock 模式保持 `fail_once`（同一单号首次 FAIL、重试 SUCCESS）与 `fail_`（始终 FAIL）收款人约定。
+- 提现商家转账：`internal/data/transfer_gateway.go` 的 `NewTransferGateway` 已切换为 `wechatpay.Gateway` 适配器（mock/真实随 `wechat_pay.mock` 与真实凭据切换）：`wx_transfer_no` 作为 `out_bill_no`（失败重试复用幂等），`transfer_bill_no` 映射为 `wx_transfer_id`，真实模式收款人姓名由 gopay 平台公钥加密上传。mock 模式保持 `fail_once`（同一单号首次 FAIL、重试 SUCCESS）与 `fail_`（始终 FAIL）收款人约定。
 
 ### 退款看门狗（T19）
 

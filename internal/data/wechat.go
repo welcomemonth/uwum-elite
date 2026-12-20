@@ -8,7 +8,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"regexp"
 	"strings"
 	"sync"
@@ -41,10 +40,10 @@ type wechatProvider struct {
 }
 
 // NewWechatProvider 创建微信接口适配器：
-// AppID / auth_mock 来自 config.yaml 的 wechat_miniapp（回退旧环境变量），AppSecret 只读 WECHAT_MP_SECRET。
+// AppID/AppSecret 来自 .env 的 WECHAT_APPID / WECHAT_SECRET，auth_mock 来自 config.yaml 的 wechat_miniapp。
 func NewWechatProvider(miniapp *conf.WechatMiniapp, app *conf.App) userbiz.WechatProvider {
-	appID := pickStr(miniapp.GetAppId(), "WECHAT_MP_APPID")
-	secret := strings.TrimSpace(os.Getenv("WECHAT_MP_SECRET"))
+	appID := wechatMiniappAppID()
+	secret := wechatMiniappSecret()
 	var mockPtr *bool
 	if miniapp != nil {
 		mockPtr = miniapp.AuthMock

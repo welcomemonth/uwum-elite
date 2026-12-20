@@ -12,9 +12,9 @@ import (
 )
 
 // NewNotificationSender 按配置创建短信发送器（委托 pkg/sms）：
-//   - sign_name / mock 来自 config.yaml 的 sms（回退旧环境变量）；
-//   - AccessKeyId / AccessKeySecret 只读环境变量；
-//   - mock 或三项配置均未配置：mock 发送器；三项齐全：阿里云短信；只配置部分：返回启动错误。
+//   - AccessKeyId / AccessKeySecret / SignName 作为一组凭据从环境变量读取；
+//   - mock 来自 config.yaml 的 sms（回退旧环境变量 SMS_MOCK）；
+//   - mock 或三项凭据均未配置：mock 发送器；三项齐全：阿里云短信；只配置部分：返回启动错误。
 func NewNotificationSender(smsCfg *conf.Sms) (messagebiz.Sender, error) {
 	var mockPtr *bool
 	if smsCfg != nil {
@@ -23,7 +23,7 @@ func NewNotificationSender(smsCfg *conf.Sms) (messagebiz.Sender, error) {
 	sender, err := sms.New(&sms.Config{
 		AccessKeyID:     strings.TrimSpace(os.Getenv(sms.EnvAccessKeyID)),
 		AccessKeySecret: strings.TrimSpace(os.Getenv(sms.EnvAccessKeySecret)),
-		SignName:        pickStr(smsCfg.GetSignName(), sms.EnvSignName),
+		SignName:        strings.TrimSpace(os.Getenv(sms.EnvSignName)),
 		Mock:            pickBool(mockPtr, sms.EnvMock),
 	})
 	if err != nil {

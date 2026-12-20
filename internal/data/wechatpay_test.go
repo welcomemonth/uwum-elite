@@ -20,6 +20,8 @@ func clearWechatPayEnv(t *testing.T) {
 		wechatpay.EnvPublicKeyID, wechatpay.EnvNotifyURL,
 		wechatpay.EnvRefundNotifyURL, wechatpay.EnvAutoFetchPlatformCert,
 		wechatpay.EnvProfitSharingEnabled, "REFUND_WATCHDOG_ENABLE_MOCK",
+		wechatpay.LegacyEnvMchID, wechatpay.LegacyEnvAppID, wechatpay.LegacyEnvMchCertSerialNo,
+		wechatpay.LegacyEnvMchPrivateKey, wechatpay.LegacyEnvPublicKeyPath,
 	} {
 		t.Setenv(key, "")
 	}

@@ -11,15 +11,24 @@ import (
 
 // 环境变量名。仓库只提供 .env.example，不提交任何真实密钥/证书。
 const (
-	EnvMchID                    = "WECHAT_PAY_MCH_ID"
-	EnvAppID                    = "WECHAT_PAY_APP_ID"
-	EnvAPIv3Key                 = "WECHAT_PAY_API_V3_KEY"
-	EnvMchCertSerialNo          = "WECHAT_PAY_MCH_CERT_SERIAL_NO"
-	EnvMchPrivateKeyPath        = "WECHAT_PAY_MCH_PRIVATE_KEY_PATH"
-	EnvPlatformCertPath         = "WECHAT_PAY_PLATFORM_CERT_PATH"
-	EnvPlatformCertSerialNo     = "WECHAT_PAY_PLATFORM_CERT_SERIAL_NO"
-	EnvPublicKeyFile            = "WECHAT_PAY_PUBLIC_KEY_FILE"
-	EnvPublicKeyID              = "WECHAT_PAY_PUBLIC_KEY_ID"
+	// 凭证组（与 .env 中 WECHAT_* 分组保持一致）；商户号/AppID 与密钥一起放在环境变量。
+	EnvMchID                = "WECHAT_MCHID"
+	EnvAppID                = "WECHAT_APPID" // 小程序 AppID（JSAPI 支付/登录共用）
+	EnvAPIv3Key             = "WECHAT_PAY_API_V3_KEY"
+	EnvMchCertSerialNo      = "WECHAT_MCH_SERIAL_NO"
+	EnvMchPrivateKeyPath    = "WECHAT_PAY_PRIVATE_KEY_FILE"
+	EnvPlatformCertPath     = "WECHAT_PAY_PLATFORM_CERT_PATH"
+	EnvPlatformCertSerialNo = "WECHAT_PAY_PLATFORM_CERT_SERIAL_NO"
+	EnvPublicKeyFile        = "WECHAT_PAY_PUBLIC_KEY_FILE"
+	EnvPublicKeyID          = "WECHAT_PAY_PUBLIC_KEY_ID"
+
+	// 兼容旧变量名（优先级低于上面的新变量名）
+	LegacyEnvMchID           = "WECHAT_PAY_MCH_ID"
+	LegacyEnvAppID           = "WECHAT_PAY_APP_ID"
+	LegacyEnvMchCertSerialNo = "WECHAT_PAY_MCH_CERT_SERIAL_NO"
+	LegacyEnvMchPrivateKey   = "WECHAT_PAY_MCH_PRIVATE_KEY_PATH"
+	LegacyEnvPublicKeyPath   = "WECHAT_PAY_PUBLIC_KEY_PATH"
+
 	EnvNotifyURL                = "WECHAT_PAY_NOTIFY_URL"
 	EnvRefundNotifyURL          = "WECHAT_PAY_REFUND_NOTIFY_URL"
 	EnvTransferNotifyURL        = "WECHAT_PAY_TRANSFER_NOTIFY_URL"
@@ -31,6 +40,16 @@ const (
 	EnvProfitSharingEnabled     = "WECHAT_PAY_PROFIT_SHARING_ENABLED"
 	EnvRefundWatchdogEnableMock = "REFUND_WATCHDOG_ENABLE_MOCK"
 )
+
+// envFirst 按顺序读取第一个非空环境变量，用于新变量名优先、旧变量名兼容。
+func envFirst(keys ...string) string {
+	for _, key := range keys {
+		if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+			return v
+		}
+	}
+	return ""
+}
 
 const (
 	// DefaultNotifyTimestampTolerance 回调时间戳允许的最大偏差。
@@ -80,14 +99,14 @@ type Config struct {
 // WECHAT_PAY_MOCK=1 时强制启用 mock；真实模式在 NewGateway 中严格校验。
 func LoadConfigFromEnv() *Config {
 	cfg := &Config{
-		MchID:                    strings.TrimSpace(os.Getenv(EnvMchID)),
-		AppID:                    strings.TrimSpace(os.Getenv(EnvAppID)),
+		MchID:                    envFirst(EnvMchID, LegacyEnvMchID),
+		AppID:                    envFirst(EnvAppID, LegacyEnvAppID),
 		APIv3Key:                 strings.TrimSpace(os.Getenv(EnvAPIv3Key)),
-		MchCertSerialNo:          strings.TrimSpace(os.Getenv(EnvMchCertSerialNo)),
-		MchPrivateKeyPath:        strings.TrimSpace(os.Getenv(EnvMchPrivateKeyPath)),
+		MchCertSerialNo:          envFirst(EnvMchCertSerialNo, LegacyEnvMchCertSerialNo),
+		MchPrivateKeyPath:        envFirst(EnvMchPrivateKeyPath, LegacyEnvMchPrivateKey),
 		PlatformCertPath:         strings.TrimSpace(os.Getenv(EnvPlatformCertPath)),
 		PlatformCertSerialNo:     strings.TrimSpace(os.Getenv(EnvPlatformCertSerialNo)),
-		PublicKeyPath:            strings.TrimSpace(os.Getenv(EnvPublicKeyFile)),
+		PublicKeyPath:            envFirst(EnvPublicKeyFile, LegacyEnvPublicKeyPath),
 		PublicKeyID:              strings.TrimSpace(os.Getenv(EnvPublicKeyID)),
 		NotifyURL:                strings.TrimSpace(os.Getenv(EnvNotifyURL)),
 		RefundNotifyURL:          strings.TrimSpace(os.Getenv(EnvRefundNotifyURL)),
@@ -99,10 +118,6 @@ func LoadConfigFromEnv() *Config {
 		AutoFetchPlatformCert:    os.Getenv(EnvAutoFetchPlatformCert) == "1",
 		ProfitSharingEnabled:     os.Getenv(EnvProfitSharingEnabled) == "1",
 		RefundWatchdogEnableMock: os.Getenv(EnvRefundWatchdogEnableMock) == "1",
-	}
-	// 兼容别名：部分环境使用 WECHAT_PAY_PUBLIC_KEY_PATH。
-	if cfg.PublicKeyPath == "" {
-		cfg.PublicKeyPath = strings.TrimSpace(os.Getenv("WECHAT_PAY_PUBLIC_KEY_PATH"))
 	}
 	return cfg
 }

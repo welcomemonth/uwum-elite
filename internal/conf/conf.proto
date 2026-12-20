@@ -24,51 +24,41 @@ message App {
   string env = 1;
 }
 
-// WechatPay 是微信支付非密钥配置；APIv3 密钥只能通过环境变量 WECHAT_PAY_API_V3_KEY 提供。
+// WechatPay 是微信支付行为开关与回调配置；凭证类配置（商户号、AppID、APIv3 密钥、
+// 商户证书序列号、私钥/公钥文件、支付公钥 ID）统一放在 .env 中整体管理。
 message WechatPay {
   optional bool mock = 1;
-  string mch_id = 2;
-  string app_id = 3;
-  string mch_cert_serial_no = 4;
-  string mch_private_key_path = 5;
-  string public_key_file = 6;
-  string public_key_id = 7;
-  string platform_cert_path = 8;
-  string platform_cert_serial_no = 9;
-  optional bool auto_fetch_cert = 10;
+  optional bool auto_fetch_cert = 2;
   // 回调地址留空时，使用 server.dashboard_base_url 拼接本服务路由：
   //   notify_url        -> {dashboard_base_url}/v1/payments/wechat/notify
   //   refund_notify_url -> {dashboard_base_url}/v1/payments/wechat/refund-notify
-  string notify_url = 11;
-  string refund_notify_url = 12;
+  string notify_url = 3;
+  string refund_notify_url = 4;
   // transfer_notify_url 当前无回调处理路由，仅在显式配置时透传给微信下单。
-  string transfer_notify_url = 13;
-  string transfer_scene_id = 14;
-  string sub_mch_id = 15;
-  string proxy_host = 16;
-  optional bool profit_sharing_enabled = 17;
-  optional bool refund_watchdog_enable_mock = 18;
+  string transfer_notify_url = 5;
+  string transfer_scene_id = 6;
+  string sub_mch_id = 7;
+  string proxy_host = 8;
+  optional bool profit_sharing_enabled = 9;
+  optional bool refund_watchdog_enable_mock = 10;
 }
 
-// WechatOfficial 是微信公众号非密钥配置；AppSecret 只能通过环境变量 WECHAT_OFFICIAL_SECRET 提供。
+// WechatOfficial 是微信公众号行为开关与回调域名配置；AppID/AppSecret 在 .env 中成对配置。
 message WechatOfficial {
-  string app_id = 1;
-  string redirect_domain = 2;
-  optional bool oauth_mock = 3;
+  string redirect_domain = 1;
+  optional bool oauth_mock = 2;
   // lottery_auth_mode：wechat（默认）/ open（仅非 prod 本地调试）
-  string lottery_auth_mode = 4;
+  string lottery_auth_mode = 3;
 }
 
-// WechatMiniapp 是微信小程序非密钥配置；AppSecret 只能通过环境变量 WECHAT_MP_SECRET 提供。
+// WechatMiniapp 是微信小程序行为开关；AppID/AppSecret 在 .env 中成对配置。
 message WechatMiniapp {
-  string app_id = 1;
-  optional bool auth_mock = 2;
+  optional bool auth_mock = 1;
 }
 
-// Sms 是短信通道非密钥配置；AccessKeyId/AccessKeySecret 只能通过环境变量提供。
+// Sms 是短信通道行为开关；AccessKey/SignName 等凭据在 .env 中整体配置。
 message Sms {
-  string sign_name = 1;
-  optional bool mock = 2;
+  optional bool mock = 1;
 }
 
 // RateLimit 是关键接口限流配置，格式 "请求数/窗口"，例如 "10/60s"。

@@ -26,15 +26,12 @@ wechat_pay:
   refund_notify_url: ""
   transfer_notify_url: ""
 wechat_official:
-  app_id: ""
   redirect_domain: ""
   oauth_mock: false
   lottery_auth_mode: ""
 wechat_miniapp:
-  app_id: ""
   auth_mock: false
 sms:
-  sign_name: ""
   mock: false
 rate_limit:
   disabled: false

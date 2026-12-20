@@ -26,17 +26,10 @@ app:
   # 上线前改为 prod
   env: dev
 wechat_pay:
-  # 微信支付非密钥配置；APIv3 密钥在 .env（WECHAT_PAY_API_V3_KEY）
-  # 上线接真实支付时改为 false 并填好商户号/证书
+  # 微信支付行为开关与回调配置；商户号/AppID/证书/APIv3 密钥等凭据见 .env 的“微信支付”分组
+  # 上线接真实支付时改为 false，并在 .env 配齐真实支付凭据；
+  # 商户私钥/微信支付公钥放宿主机 deploy/certs/（compose 已只读挂载到容器 /opt/uwum-elite/）
   mock: true
-  mch_id: "1900000001"
-  app_id: "wx0000000000000000"
-  mch_cert_serial_no: "MCH_CERT_SERIAL_NO_PLACEHOLDER"
-  mch_private_key_path: "/path/to/apiclient_key.pem"
-  public_key_file: "/path/to/wechatpay_public_key.pem"
-  public_key_id: "PUB_KEY_ID_0000000000000000"
-  platform_cert_path: "/path/to/wechatpay_platform_cert.pem"
-  platform_cert_serial_no: ""
   auto_fetch_cert: false
   # 留空时自动用 server.dashboard_base_url 拼接：
   #   /v1/payments/wechat/notify、/v1/payments/wechat/refund-notify
@@ -50,19 +43,16 @@ wechat_pay:
   profit_sharing_enabled: false
   refund_watchdog_enable_mock: false
 wechat_official:
-  # 公众号 AppID 等非密钥配置；AppSecret 在 .env（WECHAT_OFFICIAL_SECRET）
-  app_id: ""
+  # 公众号回调域名与开关；AppID/AppSecret 成对配置在 .env（WECHAT_MP_APPID / WECHAT_MP_SECRET）
   redirect_domain: ""
   oauth_mock: false
   # wechat（默认）/ open（仅非 prod 本地调试）
   lottery_auth_mode: ""
 wechat_miniapp:
-  # 小程序 AppID 等非密钥配置；AppSecret 在 .env（WECHAT_MP_SECRET）
-  app_id: ""
+  # 小程序开关；AppID/AppSecret 成对配置在 .env（WECHAT_APPID / WECHAT_SECRET）
   auth_mock: false
 sms:
-  # 短信非密钥配置；AccessKey 在 .env（SMS_ACCESS_KEY_ID / SMS_ACCESS_KEY_SECRET）
-  sign_name: ""
+  # 短信行为开关；AccessKey 与签名作为一组凭据配置在 .env（SMS_ACCESS_KEY_ID / SECRET / SIGN_NAME）
   mock: false
 rate_limit:
   # 关键接口限流，格式 "请求数/窗口"

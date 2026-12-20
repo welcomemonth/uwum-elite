@@ -11,10 +11,12 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/infrastructure/wechatofficial"
 )
 
-// NewWechatOfficialProvider 按配置（wechat_official）+ 环境变量密钥创建公众号 Provider：
-// AppID/回调域名/oauth_mock 来自 config.yaml（回退旧环境变量），AppSecret 只读环境变量 WECHAT_OFFICIAL_SECRET。
+// NewWechatOfficialProvider 按配置（wechat_official）+ 环境变量凭据组创建公众号 Provider：
+// AppID/AppSecret 来自 .env 的 WECHAT_MP_APPID / WECHAT_MP_SECRET（兼容旧 WECHAT_OFFICIAL_*），
+// 回调域名/oauth_mock 来自 config.yaml。
 func NewWechatOfficialProvider(official *conf.WechatOfficial, app *conf.App) wechatofficialbiz.Provider {
-	appID := pickStr(official.GetAppId(), "WECHAT_OFFICIAL_APPID")
+	appID := wechatOfficialAppID()
+	secret := wechatOfficialSecret()
 	var mockPtr *bool
 	if official != nil {
 		mockPtr = official.OauthMock
@@ -25,7 +27,7 @@ func NewWechatOfficialProvider(official *conf.WechatOfficial, app *conf.App) wec
 	}
 	return wechatofficial.NewProvider(wechatofficial.Config{
 		AppID:          appID,
-		Secret:         strings.TrimSpace(os.Getenv("WECHAT_OFFICIAL_SECRET")),
+		Secret:         secret,
 		RedirectDomain: pickStr(official.GetRedirectDomain(), "WECHAT_OFFICIAL_REDIRECT_DOMAIN"),
 		Mock:           mock,
 	})
@@ -66,9 +68,7 @@ func resolveLotteryH5AuthMode(official *conf.WechatOfficial, app *conf.App) stri
 		return lotbiz.H5AuthModeWechat
 	}
 	// 仅 dev 且缺少公众号凭据时回退 open（本地联调）
-	if appEnv == "dev" &&
-		pickStr(official.GetAppId(), "WECHAT_OFFICIAL_APPID") == "" &&
-		strings.TrimSpace(os.Getenv("WECHAT_OFFICIAL_SECRET")) == "" {
+	if appEnv == "dev" && wechatOfficialAppID() == "" && wechatOfficialSecret() == "" {
 		return lotbiz.H5AuthModeOpen
 	}
 	return lotbiz.H5AuthModeWechat

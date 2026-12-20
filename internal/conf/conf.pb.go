@@ -184,32 +184,25 @@ func (x *App) GetEnv() string {
 	return ""
 }
 
-// WechatPay 是微信支付非密钥配置；APIv3 密钥只能通过环境变量 WECHAT_PAY_API_V3_KEY 提供。
+// WechatPay 是微信支付行为开关与回调配置；凭证类配置（商户号、AppID、APIv3 密钥、
+// 商户证书序列号、私钥/公钥文件、支付公钥 ID）统一放在 .env 中整体管理。
 type WechatPay struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	Mock                 *bool                  `protobuf:"varint,1,opt,name=mock,proto3,oneof" json:"mock,omitempty"`
-	MchId                string                 `protobuf:"bytes,2,opt,name=mch_id,json=mchId,proto3" json:"mch_id,omitempty"`
-	AppId                string                 `protobuf:"bytes,3,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
-	MchCertSerialNo      string                 `protobuf:"bytes,4,opt,name=mch_cert_serial_no,json=mchCertSerialNo,proto3" json:"mch_cert_serial_no,omitempty"`
-	MchPrivateKeyPath    string                 `protobuf:"bytes,5,opt,name=mch_private_key_path,json=mchPrivateKeyPath,proto3" json:"mch_private_key_path,omitempty"`
-	PublicKeyFile        string                 `protobuf:"bytes,6,opt,name=public_key_file,json=publicKeyFile,proto3" json:"public_key_file,omitempty"`
-	PublicKeyId          string                 `protobuf:"bytes,7,opt,name=public_key_id,json=publicKeyId,proto3" json:"public_key_id,omitempty"`
-	PlatformCertPath     string                 `protobuf:"bytes,8,opt,name=platform_cert_path,json=platformCertPath,proto3" json:"platform_cert_path,omitempty"`
-	PlatformCertSerialNo string                 `protobuf:"bytes,9,opt,name=platform_cert_serial_no,json=platformCertSerialNo,proto3" json:"platform_cert_serial_no,omitempty"`
-	AutoFetchCert        *bool                  `protobuf:"varint,10,opt,name=auto_fetch_cert,json=autoFetchCert,proto3,oneof" json:"auto_fetch_cert,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Mock          *bool                  `protobuf:"varint,1,opt,name=mock,proto3,oneof" json:"mock,omitempty"`
+	AutoFetchCert *bool                  `protobuf:"varint,2,opt,name=auto_fetch_cert,json=autoFetchCert,proto3,oneof" json:"auto_fetch_cert,omitempty"`
 	// 回调地址留空时，使用 server.dashboard_base_url 拼接本服务路由：
 	//
 	//	notify_url        -> {dashboard_base_url}/v1/payments/wechat/notify
 	//	refund_notify_url -> {dashboard_base_url}/v1/payments/wechat/refund-notify
-	NotifyUrl       string `protobuf:"bytes,11,opt,name=notify_url,json=notifyUrl,proto3" json:"notify_url,omitempty"`
-	RefundNotifyUrl string `protobuf:"bytes,12,opt,name=refund_notify_url,json=refundNotifyUrl,proto3" json:"refund_notify_url,omitempty"`
+	NotifyUrl       string `protobuf:"bytes,3,opt,name=notify_url,json=notifyUrl,proto3" json:"notify_url,omitempty"`
+	RefundNotifyUrl string `protobuf:"bytes,4,opt,name=refund_notify_url,json=refundNotifyUrl,proto3" json:"refund_notify_url,omitempty"`
 	// transfer_notify_url 当前无回调处理路由，仅在显式配置时透传给微信下单。
-	TransferNotifyUrl        string `protobuf:"bytes,13,opt,name=transfer_notify_url,json=transferNotifyUrl,proto3" json:"transfer_notify_url,omitempty"`
-	TransferSceneId          string `protobuf:"bytes,14,opt,name=transfer_scene_id,json=transferSceneId,proto3" json:"transfer_scene_id,omitempty"`
-	SubMchId                 string `protobuf:"bytes,15,opt,name=sub_mch_id,json=subMchId,proto3" json:"sub_mch_id,omitempty"`
-	ProxyHost                string `protobuf:"bytes,16,opt,name=proxy_host,json=proxyHost,proto3" json:"proxy_host,omitempty"`
-	ProfitSharingEnabled     *bool  `protobuf:"varint,17,opt,name=profit_sharing_enabled,json=profitSharingEnabled,proto3,oneof" json:"profit_sharing_enabled,omitempty"`
-	RefundWatchdogEnableMock *bool  `protobuf:"varint,18,opt,name=refund_watchdog_enable_mock,json=refundWatchdogEnableMock,proto3,oneof" json:"refund_watchdog_enable_mock,omitempty"`
+	TransferNotifyUrl        string `protobuf:"bytes,5,opt,name=transfer_notify_url,json=transferNotifyUrl,proto3" json:"transfer_notify_url,omitempty"`
+	TransferSceneId          string `protobuf:"bytes,6,opt,name=transfer_scene_id,json=transferSceneId,proto3" json:"transfer_scene_id,omitempty"`
+	SubMchId                 string `protobuf:"bytes,7,opt,name=sub_mch_id,json=subMchId,proto3" json:"sub_mch_id,omitempty"`
+	ProxyHost                string `protobuf:"bytes,8,opt,name=proxy_host,json=proxyHost,proto3" json:"proxy_host,omitempty"`
+	ProfitSharingEnabled     *bool  `protobuf:"varint,9,opt,name=profit_sharing_enabled,json=profitSharingEnabled,proto3,oneof" json:"profit_sharing_enabled,omitempty"`
+	RefundWatchdogEnableMock *bool  `protobuf:"varint,10,opt,name=refund_watchdog_enable_mock,json=refundWatchdogEnableMock,proto3,oneof" json:"refund_watchdog_enable_mock,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -249,62 +242,6 @@ func (x *WechatPay) GetMock() bool {
 		return *x.Mock
 	}
 	return false
-}
-
-func (x *WechatPay) GetMchId() string {
-	if x != nil {
-		return x.MchId
-	}
-	return ""
-}
-
-func (x *WechatPay) GetAppId() string {
-	if x != nil {
-		return x.AppId
-	}
-	return ""
-}
-
-func (x *WechatPay) GetMchCertSerialNo() string {
-	if x != nil {
-		return x.MchCertSerialNo
-	}
-	return ""
-}
-
-func (x *WechatPay) GetMchPrivateKeyPath() string {
-	if x != nil {
-		return x.MchPrivateKeyPath
-	}
-	return ""
-}
-
-func (x *WechatPay) GetPublicKeyFile() string {
-	if x != nil {
-		return x.PublicKeyFile
-	}
-	return ""
-}
-
-func (x *WechatPay) GetPublicKeyId() string {
-	if x != nil {
-		return x.PublicKeyId
-	}
-	return ""
-}
-
-func (x *WechatPay) GetPlatformCertPath() string {
-	if x != nil {
-		return x.PlatformCertPath
-	}
-	return ""
-}
-
-func (x *WechatPay) GetPlatformCertSerialNo() string {
-	if x != nil {
-		return x.PlatformCertSerialNo
-	}
-	return ""
 }
 
 func (x *WechatPay) GetAutoFetchCert() bool {
@@ -370,14 +307,13 @@ func (x *WechatPay) GetRefundWatchdogEnableMock() bool {
 	return false
 }
 
-// WechatOfficial 是微信公众号非密钥配置；AppSecret 只能通过环境变量 WECHAT_OFFICIAL_SECRET 提供。
+// WechatOfficial 是微信公众号行为开关与回调域名配置；AppID/AppSecret 在 .env 中成对配置。
 type WechatOfficial struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	AppId          string                 `protobuf:"bytes,1,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
-	RedirectDomain string                 `protobuf:"bytes,2,opt,name=redirect_domain,json=redirectDomain,proto3" json:"redirect_domain,omitempty"`
-	OauthMock      *bool                  `protobuf:"varint,3,opt,name=oauth_mock,json=oauthMock,proto3,oneof" json:"oauth_mock,omitempty"`
+	RedirectDomain string                 `protobuf:"bytes,1,opt,name=redirect_domain,json=redirectDomain,proto3" json:"redirect_domain,omitempty"`
+	OauthMock      *bool                  `protobuf:"varint,2,opt,name=oauth_mock,json=oauthMock,proto3,oneof" json:"oauth_mock,omitempty"`
 	// lottery_auth_mode：wechat（默认）/ open（仅非 prod 本地调试）
-	LotteryAuthMode string `protobuf:"bytes,4,opt,name=lottery_auth_mode,json=lotteryAuthMode,proto3" json:"lottery_auth_mode,omitempty"`
+	LotteryAuthMode string `protobuf:"bytes,3,opt,name=lottery_auth_mode,json=lotteryAuthMode,proto3" json:"lottery_auth_mode,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -412,13 +348,6 @@ func (*WechatOfficial) Descriptor() ([]byte, []int) {
 	return file_conf_conf_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *WechatOfficial) GetAppId() string {
-	if x != nil {
-		return x.AppId
-	}
-	return ""
-}
-
 func (x *WechatOfficial) GetRedirectDomain() string {
 	if x != nil {
 		return x.RedirectDomain
@@ -440,11 +369,10 @@ func (x *WechatOfficial) GetLotteryAuthMode() string {
 	return ""
 }
 
-// WechatMiniapp 是微信小程序非密钥配置；AppSecret 只能通过环境变量 WECHAT_MP_SECRET 提供。
+// WechatMiniapp 是微信小程序行为开关；AppID/AppSecret 在 .env 中成对配置。
 type WechatMiniapp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AppId         string                 `protobuf:"bytes,1,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
-	AuthMock      *bool                  `protobuf:"varint,2,opt,name=auth_mock,json=authMock,proto3,oneof" json:"auth_mock,omitempty"`
+	AuthMock      *bool                  `protobuf:"varint,1,opt,name=auth_mock,json=authMock,proto3,oneof" json:"auth_mock,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -479,13 +407,6 @@ func (*WechatMiniapp) Descriptor() ([]byte, []int) {
 	return file_conf_conf_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *WechatMiniapp) GetAppId() string {
-	if x != nil {
-		return x.AppId
-	}
-	return ""
-}
-
 func (x *WechatMiniapp) GetAuthMock() bool {
 	if x != nil && x.AuthMock != nil {
 		return *x.AuthMock
@@ -493,11 +414,10 @@ func (x *WechatMiniapp) GetAuthMock() bool {
 	return false
 }
 
-// Sms 是短信通道非密钥配置；AccessKeyId/AccessKeySecret 只能通过环境变量提供。
+// Sms 是短信通道行为开关；AccessKey/SignName 等凭据在 .env 中整体配置。
 type Sms struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	SignName      string                 `protobuf:"bytes,1,opt,name=sign_name,json=signName,proto3" json:"sign_name,omitempty"`
-	Mock          *bool                  `protobuf:"varint,2,opt,name=mock,proto3,oneof" json:"mock,omitempty"`
+	Mock          *bool                  `protobuf:"varint,1,opt,name=mock,proto3,oneof" json:"mock,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -530,13 +450,6 @@ func (x *Sms) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Sms.ProtoReflect.Descriptor instead.
 func (*Sms) Descriptor() ([]byte, []int) {
 	return file_conf_conf_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *Sms) GetSignName() string {
-	if x != nil {
-		return x.SignName
-	}
-	return ""
 }
 
 func (x *Sms) GetMock() bool {
@@ -1218,49 +1131,38 @@ const file_conf_conf_proto_rawDesc = "" +
 	"rate_limit\x18\n" +
 	" \x01(\v2\x15.kratos.api.RateLimitR\trateLimit\"\x17\n" +
 	"\x03App\x12\x10\n" +
-	"\x03env\x18\x01 \x01(\tR\x03env\"\xc9\x06\n" +
+	"\x03env\x18\x01 \x01(\tR\x03env\"\x8c\x04\n" +
 	"\tWechatPay\x12\x17\n" +
-	"\x04mock\x18\x01 \x01(\bH\x00R\x04mock\x88\x01\x01\x12\x15\n" +
-	"\x06mch_id\x18\x02 \x01(\tR\x05mchId\x12\x15\n" +
-	"\x06app_id\x18\x03 \x01(\tR\x05appId\x12+\n" +
-	"\x12mch_cert_serial_no\x18\x04 \x01(\tR\x0fmchCertSerialNo\x12/\n" +
-	"\x14mch_private_key_path\x18\x05 \x01(\tR\x11mchPrivateKeyPath\x12&\n" +
-	"\x0fpublic_key_file\x18\x06 \x01(\tR\rpublicKeyFile\x12\"\n" +
-	"\rpublic_key_id\x18\a \x01(\tR\vpublicKeyId\x12,\n" +
-	"\x12platform_cert_path\x18\b \x01(\tR\x10platformCertPath\x125\n" +
-	"\x17platform_cert_serial_no\x18\t \x01(\tR\x14platformCertSerialNo\x12+\n" +
-	"\x0fauto_fetch_cert\x18\n" +
-	" \x01(\bH\x01R\rautoFetchCert\x88\x01\x01\x12\x1d\n" +
+	"\x04mock\x18\x01 \x01(\bH\x00R\x04mock\x88\x01\x01\x12+\n" +
+	"\x0fauto_fetch_cert\x18\x02 \x01(\bH\x01R\rautoFetchCert\x88\x01\x01\x12\x1d\n" +
 	"\n" +
-	"notify_url\x18\v \x01(\tR\tnotifyUrl\x12*\n" +
-	"\x11refund_notify_url\x18\f \x01(\tR\x0frefundNotifyUrl\x12.\n" +
-	"\x13transfer_notify_url\x18\r \x01(\tR\x11transferNotifyUrl\x12*\n" +
-	"\x11transfer_scene_id\x18\x0e \x01(\tR\x0ftransferSceneId\x12\x1c\n" +
+	"notify_url\x18\x03 \x01(\tR\tnotifyUrl\x12*\n" +
+	"\x11refund_notify_url\x18\x04 \x01(\tR\x0frefundNotifyUrl\x12.\n" +
+	"\x13transfer_notify_url\x18\x05 \x01(\tR\x11transferNotifyUrl\x12*\n" +
+	"\x11transfer_scene_id\x18\x06 \x01(\tR\x0ftransferSceneId\x12\x1c\n" +
 	"\n" +
-	"sub_mch_id\x18\x0f \x01(\tR\bsubMchId\x12\x1d\n" +
+	"sub_mch_id\x18\a \x01(\tR\bsubMchId\x12\x1d\n" +
 	"\n" +
-	"proxy_host\x18\x10 \x01(\tR\tproxyHost\x129\n" +
-	"\x16profit_sharing_enabled\x18\x11 \x01(\bH\x02R\x14profitSharingEnabled\x88\x01\x01\x12B\n" +
-	"\x1brefund_watchdog_enable_mock\x18\x12 \x01(\bH\x03R\x18refundWatchdogEnableMock\x88\x01\x01B\a\n" +
+	"proxy_host\x18\b \x01(\tR\tproxyHost\x129\n" +
+	"\x16profit_sharing_enabled\x18\t \x01(\bH\x02R\x14profitSharingEnabled\x88\x01\x01\x12B\n" +
+	"\x1brefund_watchdog_enable_mock\x18\n" +
+	" \x01(\bH\x03R\x18refundWatchdogEnableMock\x88\x01\x01B\a\n" +
 	"\x05_mockB\x12\n" +
 	"\x10_auto_fetch_certB\x19\n" +
 	"\x17_profit_sharing_enabledB\x1e\n" +
-	"\x1c_refund_watchdog_enable_mock\"\xaf\x01\n" +
-	"\x0eWechatOfficial\x12\x15\n" +
-	"\x06app_id\x18\x01 \x01(\tR\x05appId\x12'\n" +
-	"\x0fredirect_domain\x18\x02 \x01(\tR\x0eredirectDomain\x12\"\n" +
+	"\x1c_refund_watchdog_enable_mock\"\x98\x01\n" +
+	"\x0eWechatOfficial\x12'\n" +
+	"\x0fredirect_domain\x18\x01 \x01(\tR\x0eredirectDomain\x12\"\n" +
 	"\n" +
-	"oauth_mock\x18\x03 \x01(\bH\x00R\toauthMock\x88\x01\x01\x12*\n" +
-	"\x11lottery_auth_mode\x18\x04 \x01(\tR\x0flotteryAuthModeB\r\n" +
-	"\v_oauth_mock\"V\n" +
-	"\rWechatMiniapp\x12\x15\n" +
-	"\x06app_id\x18\x01 \x01(\tR\x05appId\x12 \n" +
-	"\tauth_mock\x18\x02 \x01(\bH\x00R\bauthMock\x88\x01\x01B\f\n" +
+	"oauth_mock\x18\x02 \x01(\bH\x00R\toauthMock\x88\x01\x01\x12*\n" +
+	"\x11lottery_auth_mode\x18\x03 \x01(\tR\x0flotteryAuthModeB\r\n" +
+	"\v_oauth_mock\"?\n" +
+	"\rWechatMiniapp\x12 \n" +
+	"\tauth_mock\x18\x01 \x01(\bH\x00R\bauthMock\x88\x01\x01B\f\n" +
 	"\n" +
-	"_auth_mock\"D\n" +
-	"\x03Sms\x12\x1b\n" +
-	"\tsign_name\x18\x01 \x01(\tR\bsignName\x12\x17\n" +
-	"\x04mock\x18\x02 \x01(\bH\x00R\x04mock\x88\x01\x01B\a\n" +
+	"_auth_mock\"'\n" +
+	"\x03Sms\x12\x17\n" +
+	"\x04mock\x18\x01 \x01(\bH\x00R\x04mock\x88\x01\x01B\a\n" +
 	"\x05_mock\"\x9e\x02\n" +
 	"\tRateLimit\x12\x1f\n" +
 	"\bdisabled\x18\x01 \x01(\bH\x00R\bdisabled\x88\x01\x01\x12\x1f\n" +

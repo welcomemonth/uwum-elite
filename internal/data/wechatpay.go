@@ -141,7 +141,7 @@ func (r *payerResolver) ResolveOrderOpenID(ctx context.Context, order *orderbiz.
 		preferred = strings.TrimSpace(os.Getenv(wechatpay.EnvAppID))
 	}
 	if preferred == "" {
-		preferred = strings.TrimSpace(os.Getenv("WECHAT_MP_APPID"))
+		preferred = strings.TrimSpace(os.Getenv(wechatpay.LegacyEnvAppID))
 	}
 	if preferred != "" {
 		for _, id := range identities {

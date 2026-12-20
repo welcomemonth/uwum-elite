@@ -286,6 +286,8 @@ func TestConfigLoadValidateAndEnvFactory(t *testing.T) {
 			EnvNotifyURL, EnvRefundNotifyURL, EnvTransferNotifyURL, EnvTransferSceneID,
 			EnvSubMchID, EnvProxyHost, EnvMock, EnvAutoFetchPlatformCert, EnvProfitSharingEnabled,
 			"WECHAT_PAY_PUBLIC_KEY_PATH", "APP_ENV",
+			LegacyEnvMchID, LegacyEnvAppID, LegacyEnvMchCertSerialNo,
+			LegacyEnvMchPrivateKey, LegacyEnvPublicKeyPath,
 		}
 		for _, k := range keys {
 			t.Setenv(k, "")

@@ -100,7 +100,7 @@ assert_field() { local got; got="$(json_path "$1" || true)"; [[ "$got" == "$2" ]
 
 echo ">>> 构建服务..."
 go build -o "$TMP_DIR/server" ./cmd/server
-WECHAT_AUTH_MOCK=1 WECHAT_MP_APPID=wxmockapp WECHAT_PAY_MOCK=1 "$TMP_DIR/server" -conf "$CONF_DIR" > "$TMP_DIR/server.log" 2>&1 &
+WECHAT_AUTH_MOCK=1 WECHAT_APPID=wxmockapp WECHAT_PAY_MOCK=1 "$TMP_DIR/server" -conf "$CONF_DIR" > "$TMP_DIR/server.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 1 50); do curl -s -o /dev/null "${BASE}/v1/config" && break; kill -0 "$SERVER_PID" 2>/dev/null || fail "服务启动失败"; sleep 0.2; done
 curl -s -o /dev/null "${BASE}/v1/config" || fail "服务未就绪"

@@ -58,6 +58,8 @@ func clearWechatEnv(t *testing.T) {
 	for _, key := range []string{
 		"WECHAT_OFFICIAL_APPID",
 		"WECHAT_OFFICIAL_SECRET",
+		"WECHAT_MP_APPID",
+		"WECHAT_MP_SECRET",
 		"WECHAT_OFFICIAL_REDIRECT_DOMAIN",
 		"WECHAT_OAUTH_MOCK",
 		"APP_ENV",
