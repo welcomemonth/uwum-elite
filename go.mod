@@ -1,6 +1,6 @@
 module github.com/welcomemonth/uwum-elite
 
-go 1.25.7
+go 1.26.12
 
 require (
 	entgo.io/ent v0.14.6
