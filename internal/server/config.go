@@ -35,3 +35,43 @@ func rateLimitConfig(c *conf.RateLimit) ratelimit.Config {
 	apply(&cfg.PhoneView, c.GetPhoneView())
 	return cfg
 }
+
+// corsAllowedOrigins 从配置的前端访问地址派生 CORS 白名单。
+// app.env=dev 时额外允许本地 Vite 调试端口（5173 后台 / 5174 门户 / 5176 官网）。
+func corsAllowedOrigins(c *conf.Server, app *conf.App) []string {
+	raw := []string{}
+	if c != nil {
+		raw = append(raw,
+			c.GetDashboardBaseUrl(),
+			c.GetPublicBaseUrl(),
+			c.GetWebsiteBaseUrl(),
+			c.GetAdminBaseUrl(),
+			c.GetInstitutionBaseUrl(),
+			c.GetH5BaseUrl(),
+		)
+	}
+	env := ""
+	if app != nil {
+		env = strings.ToLower(strings.TrimSpace(app.GetEnv()))
+	}
+	if env == "dev" {
+		raw = append(raw,
+			"http://localhost:5173", "http://localhost:5174", "http://localhost:5176",
+			"http://127.0.0.1:5173", "http://127.0.0.1:5174", "http://127.0.0.1:5176",
+		)
+	}
+	seen := make(map[string]struct{}, len(raw))
+	out := make([]string, 0, len(raw))
+	for _, item := range raw {
+		item = strings.TrimRight(strings.TrimSpace(item), "/")
+		if item == "" {
+			continue
+		}
+		if _, ok := seen[item]; ok {
+			continue
+		}
+		seen[item] = struct{}{}
+		out = append(out, item)
+	}
+	return out
+}

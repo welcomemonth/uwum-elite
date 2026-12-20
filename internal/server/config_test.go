@@ -40,3 +40,23 @@ func TestRateLimitConfigFromProto(t *testing.T) {
 		t.Fatalf("未配置项应保留默认值: %+v", cfg.InstitutionLogin)
 	}
 }
+
+func TestCORSAllowedOrigins(t *testing.T) {
+	prod := &conf.App{Env: "prod"}
+	origins := corsAllowedOrigins(&conf.Server{
+		DashboardBaseUrl: "https://admin.example.com/",
+		PublicBaseUrl:    "https://elite.example.com",
+		WebsiteBaseUrl:   "https://www.example.com",
+	}, prod)
+	if len(origins) != 3 {
+		t.Fatalf("应解析 3 个前端域名，实际=%v", origins)
+	}
+	devOrigins := corsAllowedOrigins(&conf.Server{
+		DashboardBaseUrl: "https://admin.example.com/",
+		PublicBaseUrl:    "https://elite.example.com",
+		WebsiteBaseUrl:   "https://www.example.com",
+	}, &conf.App{Env: "dev"})
+	if len(devOrigins) != 9 {
+		t.Fatalf("dev 环境应额外包含本地 Vite 端口，实际=%v", devOrigins)
+	}
+}

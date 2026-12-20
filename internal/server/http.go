@@ -21,9 +21,10 @@ func NewHTTPServer(c *conf.Server, rateLimit *conf.RateLimit, app *conf.App, log
 	}
 	var opts = []http.ServerOption{
 		http.Filter(servermw.HTTPFilters(servermw.HTTPFiltersOptions{
-			Logger:        logger,
-			SlowRequestMs: slowRequestMs,
-			RateLimit:     rateLimitConfig(rateLimit),
+			Logger:         logger,
+			SlowRequestMs:  slowRequestMs,
+			AllowedOrigins: corsAllowedOrigins(c, app),
+			RateLimit:      rateLimitConfig(rateLimit),
 		})...),
 		http.Middleware(servermw.HTTPMiddleware(logger)...),
 	}
