@@ -15,6 +15,10 @@ export default defineConfig({
     },
   },
   server: {
+    // 允许读取 ../shared 下的 proto 生成产物
+    fs: {
+      allow: ['..'],
+    },
     port: 5173,
     strictPort: true,
     proxy: {
