@@ -26,21 +26,33 @@ type Data struct {
 // the pure-Go modernc.org/sqlite driver (registered as "sqlite"), which ent
 // does not recognize by name, so it is wrapped in ent's SQLite dialect
 // explicitly. Accept both "sqlite" and ent's own "sqlite3" spelling in config.
-func openClient(driver, source string) (*ent.Client, error) {
+func openClient(driver, source string) (*ent.Client, *entsql.Driver, error) {
 	if driver == "sqlite" || driver == dialect.SQLite {
 		db, err := sql.Open("sqlite", source)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		return ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, db))), nil
+		drv := entsql.OpenDB(dialect.SQLite, db)
+		return ent.NewClient(ent.Driver(drv)), drv, nil
 	}
-	return ent.Open(driver, source)
+	if driver == dialect.MySQL {
+		drv, err := entsql.Open(dialect.MySQL, source)
+		if err != nil {
+			return nil, nil, err
+		}
+		return ent.NewClient(ent.Driver(drv)), drv, nil
+	}
+	client, err := ent.Open(driver, source)
+	if err != nil {
+		return nil, nil, err
+	}
+	return client, nil, nil
 }
 
 // NewData creates a new Data instance.
 func NewData(c *conf.Data) (*Data, func(), error) {
 	dc := c.GetDatabase()
-	db, err := openClient(dc.Driver, dc.Source)
+	db, drv, err := openClient(dc.Driver, dc.Source)
 	if err != nil {
 		log.Fatalf("failed opening connection to database: %v", err)
 	}
@@ -50,7 +62,14 @@ func NewData(c *conf.Data) (*Data, func(), error) {
 	// Auto migration is a convenience for local development. In production,
 	// apply schema changes as a separate reviewed step instead.
 	if dc.GetAutoMigrate() {
-		if err := db.Schema.Create(context.Background()); err != nil {
+		ctx := context.Background()
+		// MySQL 需要特殊处理部分唯一索引（ent IndexWhere 在 MySQL 不生效）
+		if drv != nil && drv.Dialect() == dialect.MySQL {
+			err = migrateMySQL(ctx, drv)
+		} else {
+			err = db.Schema.Create(ctx)
+		}
+		if err != nil {
 			db.Close()
 			return nil, nil, err
 		}
