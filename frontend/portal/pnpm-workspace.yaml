@@ -1,0 +1,10 @@
+shamefullyHoist: true
+strictPeerDependencies: false
+enablePrePostScripts: false
+shellEmulator: true
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
+  vue-demi: true
+  core-js: false
+  "@tailwindcss/oxide": false
