@@ -12,9 +12,12 @@
 - `gateway.go`：`NewGateway` / `NewGatewayFromEnv`
 - `profit_sharing.go`：`NewProfitSharingGateway` 分账开关包装（关闭时返回 `ErrProfitSharingDisabled`）
 
-## 环境变量
+## 配置方式
 
-完整占位示例见仓库根目录 `.env.example`。
+非密钥配置优先读取 `config.yaml` 的 `wechat_pay` 段（示例见 `deploy/config.yaml`），
+字段为空时回退同名环境变量（兼容旧部署与测试脚本）；`WECHAT_PAY_API_V3_KEY` 密钥仅从环境变量读取。
+回调地址留空时自动使用 `server.dashboard_base_url` 拼接 `/v1/payments/wechat/notify` 与
+`/v1/payments/wechat/refund-notify`。完整密钥占位见仓库根目录 `.env.example`。
 
 | 变量 | 说明 |
 |---|---|

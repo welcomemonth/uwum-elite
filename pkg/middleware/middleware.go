@@ -29,13 +29,20 @@ func HTTPMiddleware(logger *slog.Logger) []kratosmiddleware.Middleware {
 	}
 }
 
+// HTTPFiltersOptions 汇总 HTTP 过滤器链所需配置。
+type HTTPFiltersOptions struct {
+	Logger        *slog.Logger
+	SlowRequestMs int64
+	RateLimit     ratelimit.Config
+}
+
 // HTTPFilters 返回 HTTP 过滤器链：访问日志 -> 登录鉴权 -> 关键接口限流。
 // 访问日志放在最外层，确保鉴权/限流拒绝的请求也能记录；鉴权在限流之前，
 // 限流可读取已注入的管理员身份按账号限流。
-func HTTPFilters(logger *slog.Logger, slowRequestMs int64) []kratoshttp.FilterFunc {
+func HTTPFilters(opts HTTPFiltersOptions) []kratoshttp.FilterFunc {
 	return []kratoshttp.FilterFunc{
-		logging.AccessFilter(logger, logging.AccessOptions{SlowRequestMs: slowRequestMs}),
+		logging.AccessFilter(opts.Logger, logging.AccessOptions{SlowRequestMs: opts.SlowRequestMs}),
 		auth.Middleware(),
-		ratelimit.Middleware(),
+		ratelimit.MiddlewareWithConfig(opts.RateLimit),
 	}
 }

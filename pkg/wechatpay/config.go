@@ -11,24 +11,25 @@ import (
 
 // 环境变量名。仓库只提供 .env.example，不提交任何真实密钥/证书。
 const (
-	EnvMchID                 = "WECHAT_PAY_MCH_ID"
-	EnvAppID                 = "WECHAT_PAY_APP_ID"
-	EnvAPIv3Key              = "WECHAT_PAY_API_V3_KEY"
-	EnvMchCertSerialNo       = "WECHAT_PAY_MCH_CERT_SERIAL_NO"
-	EnvMchPrivateKeyPath     = "WECHAT_PAY_MCH_PRIVATE_KEY_PATH"
-	EnvPlatformCertPath      = "WECHAT_PAY_PLATFORM_CERT_PATH"
-	EnvPlatformCertSerialNo  = "WECHAT_PAY_PLATFORM_CERT_SERIAL_NO"
-	EnvPublicKeyFile         = "WECHAT_PAY_PUBLIC_KEY_FILE"
-	EnvPublicKeyID           = "WECHAT_PAY_PUBLIC_KEY_ID"
-	EnvNotifyURL             = "WECHAT_PAY_NOTIFY_URL"
-	EnvRefundNotifyURL       = "WECHAT_PAY_REFUND_NOTIFY_URL"
-	EnvTransferNotifyURL     = "WECHAT_PAY_TRANSFER_NOTIFY_URL"
-	EnvTransferSceneID       = "WECHAT_PAY_TRANSFER_SCENE_ID"
-	EnvSubMchID              = "WECHAT_PAY_SUB_MCH_ID"
-	EnvProxyHost             = "WECHAT_PAY_PROXY_HOST"
-	EnvMock                  = "WECHAT_PAY_MOCK"
-	EnvAutoFetchPlatformCert = "WECHAT_PAY_AUTO_FETCH_CERT"
-	EnvProfitSharingEnabled  = "WECHAT_PAY_PROFIT_SHARING_ENABLED"
+	EnvMchID                    = "WECHAT_PAY_MCH_ID"
+	EnvAppID                    = "WECHAT_PAY_APP_ID"
+	EnvAPIv3Key                 = "WECHAT_PAY_API_V3_KEY"
+	EnvMchCertSerialNo          = "WECHAT_PAY_MCH_CERT_SERIAL_NO"
+	EnvMchPrivateKeyPath        = "WECHAT_PAY_MCH_PRIVATE_KEY_PATH"
+	EnvPlatformCertPath         = "WECHAT_PAY_PLATFORM_CERT_PATH"
+	EnvPlatformCertSerialNo     = "WECHAT_PAY_PLATFORM_CERT_SERIAL_NO"
+	EnvPublicKeyFile            = "WECHAT_PAY_PUBLIC_KEY_FILE"
+	EnvPublicKeyID              = "WECHAT_PAY_PUBLIC_KEY_ID"
+	EnvNotifyURL                = "WECHAT_PAY_NOTIFY_URL"
+	EnvRefundNotifyURL          = "WECHAT_PAY_REFUND_NOTIFY_URL"
+	EnvTransferNotifyURL        = "WECHAT_PAY_TRANSFER_NOTIFY_URL"
+	EnvTransferSceneID          = "WECHAT_PAY_TRANSFER_SCENE_ID"
+	EnvSubMchID                 = "WECHAT_PAY_SUB_MCH_ID"
+	EnvProxyHost                = "WECHAT_PAY_PROXY_HOST"
+	EnvMock                     = "WECHAT_PAY_MOCK"
+	EnvAutoFetchPlatformCert    = "WECHAT_PAY_AUTO_FETCH_CERT"
+	EnvProfitSharingEnabled     = "WECHAT_PAY_PROFIT_SHARING_ENABLED"
+	EnvRefundWatchdogEnableMock = "REFUND_WATCHDOG_ENABLE_MOCK"
 )
 
 const (
@@ -66,6 +67,8 @@ type Config struct {
 	AutoFetchPlatformCert bool
 	// ProfitSharingEnabled 是分账能力开关（默认关闭，按需开启；机构返点默认仍走站内佣金+提现）。
 	ProfitSharingEnabled bool
+	// RefundWatchdogEnableMock 控制 mock 网关下是否仍启用退款看门狗（默认跳过）。
+	RefundWatchdogEnableMock bool
 
 	// Now 可选时钟，测试用；为空时使用 time.Now。
 	Now func() time.Time
@@ -77,24 +80,25 @@ type Config struct {
 // WECHAT_PAY_MOCK=1 时强制启用 mock；真实模式在 NewGateway 中严格校验。
 func LoadConfigFromEnv() *Config {
 	cfg := &Config{
-		MchID:                 strings.TrimSpace(os.Getenv(EnvMchID)),
-		AppID:                 strings.TrimSpace(os.Getenv(EnvAppID)),
-		APIv3Key:              strings.TrimSpace(os.Getenv(EnvAPIv3Key)),
-		MchCertSerialNo:       strings.TrimSpace(os.Getenv(EnvMchCertSerialNo)),
-		MchPrivateKeyPath:     strings.TrimSpace(os.Getenv(EnvMchPrivateKeyPath)),
-		PlatformCertPath:      strings.TrimSpace(os.Getenv(EnvPlatformCertPath)),
-		PlatformCertSerialNo:  strings.TrimSpace(os.Getenv(EnvPlatformCertSerialNo)),
-		PublicKeyPath:         strings.TrimSpace(os.Getenv(EnvPublicKeyFile)),
-		PublicKeyID:           strings.TrimSpace(os.Getenv(EnvPublicKeyID)),
-		NotifyURL:             strings.TrimSpace(os.Getenv(EnvNotifyURL)),
-		RefundNotifyURL:       strings.TrimSpace(os.Getenv(EnvRefundNotifyURL)),
-		TransferNotifyURL:     strings.TrimSpace(os.Getenv(EnvTransferNotifyURL)),
-		TransferSceneID:       strings.TrimSpace(os.Getenv(EnvTransferSceneID)),
-		SubMchID:              strings.TrimSpace(os.Getenv(EnvSubMchID)),
-		ProxyHost:             strings.TrimSpace(os.Getenv(EnvProxyHost)),
-		Mock:                  os.Getenv(EnvMock) == "1",
-		AutoFetchPlatformCert: os.Getenv(EnvAutoFetchPlatformCert) == "1",
-		ProfitSharingEnabled:  os.Getenv(EnvProfitSharingEnabled) == "1",
+		MchID:                    strings.TrimSpace(os.Getenv(EnvMchID)),
+		AppID:                    strings.TrimSpace(os.Getenv(EnvAppID)),
+		APIv3Key:                 strings.TrimSpace(os.Getenv(EnvAPIv3Key)),
+		MchCertSerialNo:          strings.TrimSpace(os.Getenv(EnvMchCertSerialNo)),
+		MchPrivateKeyPath:        strings.TrimSpace(os.Getenv(EnvMchPrivateKeyPath)),
+		PlatformCertPath:         strings.TrimSpace(os.Getenv(EnvPlatformCertPath)),
+		PlatformCertSerialNo:     strings.TrimSpace(os.Getenv(EnvPlatformCertSerialNo)),
+		PublicKeyPath:            strings.TrimSpace(os.Getenv(EnvPublicKeyFile)),
+		PublicKeyID:              strings.TrimSpace(os.Getenv(EnvPublicKeyID)),
+		NotifyURL:                strings.TrimSpace(os.Getenv(EnvNotifyURL)),
+		RefundNotifyURL:          strings.TrimSpace(os.Getenv(EnvRefundNotifyURL)),
+		TransferNotifyURL:        strings.TrimSpace(os.Getenv(EnvTransferNotifyURL)),
+		TransferSceneID:          strings.TrimSpace(os.Getenv(EnvTransferSceneID)),
+		SubMchID:                 strings.TrimSpace(os.Getenv(EnvSubMchID)),
+		ProxyHost:                strings.TrimSpace(os.Getenv(EnvProxyHost)),
+		Mock:                     os.Getenv(EnvMock) == "1",
+		AutoFetchPlatformCert:    os.Getenv(EnvAutoFetchPlatformCert) == "1",
+		ProfitSharingEnabled:     os.Getenv(EnvProfitSharingEnabled) == "1",
+		RefundWatchdogEnableMock: os.Getenv(EnvRefundWatchdogEnableMock) == "1",
 	}
 	// 兼容别名：部分环境使用 WECHAT_PAY_PUBLIC_KEY_PATH。
 	if cfg.PublicKeyPath == "" {

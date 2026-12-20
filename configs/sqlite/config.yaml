@@ -18,6 +18,35 @@ log:
   # 本地调试：debug + console；生产用 info + json
   level: debug
   format: console
+app:
+  env: dev
+wechat_pay:
+  mock: true
+  # 回调地址留空时按 server.dashboard_base_url 自动拼接
+  notify_url: ""
+  refund_notify_url: ""
+  transfer_notify_url: ""
+wechat_official:
+  app_id: ""
+  redirect_domain: ""
+  oauth_mock: false
+  lottery_auth_mode: ""
+wechat_miniapp:
+  app_id: ""
+  auth_mock: false
+sms:
+  sign_name: ""
+  mock: false
+rate_limit:
+  disabled: false
+  admin_login: "10/60s"
+  institution_login: "30/60s"
+  user_login: "30/60s"
+  public_h5: "60/60s"
+  public_read: "120/60s"
+  sms_send: "20/60s"
+  phone_view: "30/60s"
+
 data:
   database:
     driver: sqlite3

@@ -149,7 +149,7 @@ func TestNotificationSender_MockAndConfig(t *testing.T) {
 	t.Setenv("SMS_ACCESS_KEY_ID", "")
 	t.Setenv("SMS_ACCESS_KEY_SECRET", "")
 	t.Setenv("SMS_SIGN_NAME", "")
-	sender, err := NewNotificationSender()
+	sender, err := NewNotificationSender(nil)
 	if err != nil {
 		t.Fatalf("mock 模式初始化失败: %v", err)
 	}
@@ -168,13 +168,13 @@ func TestNotificationSender_MockAndConfig(t *testing.T) {
 
 	// 未配置任何密钥且未开 mock：默认可作为本地 mock
 	t.Setenv("SMS_MOCK", "")
-	if _, err := NewNotificationSender(); err != nil {
+	if _, err := NewNotificationSender(nil); err != nil {
 		t.Fatalf("无密钥应回退 mock: %v", err)
 	}
 
 	// 只配置部分密钥应启动失败
 	t.Setenv("SMS_ACCESS_KEY_ID", "ak")
-	if _, err := NewNotificationSender(); err == nil {
+	if _, err := NewNotificationSender(nil); err == nil {
 		t.Fatal("部分密钥配置应返回错误")
 	}
 }

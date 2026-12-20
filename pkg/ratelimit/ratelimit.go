@@ -87,6 +87,11 @@ func override(limit *Limit, envKey string) {
 	limit.Window = window
 }
 
+// ParseLimit 解析 "请求数/窗口" 格式的限流规则（如 10/60s）；窗口缺省使用 defaultWindow。
+func ParseLimit(raw string, defaultWindow time.Duration) (int, time.Duration, bool) {
+	return parseLimit(raw, defaultWindow)
+}
+
 func parseLimit(raw string, defaultWindow time.Duration) (int, time.Duration, bool) {
 	parts := strings.SplitN(raw, "/", 2)
 	requests, err := strconv.Atoi(strings.TrimSpace(parts[0]))

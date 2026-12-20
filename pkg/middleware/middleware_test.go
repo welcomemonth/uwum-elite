@@ -14,7 +14,7 @@ func TestMiddlewareChains(t *testing.T) {
 	if got := len(HTTPMiddleware(logger)); got != 2 {
 		t.Fatalf("HTTP 中间件应为 2 个（恢复 + 校验，访问日志由过滤器负责），实际=%d", got)
 	}
-	if got := len(HTTPFilters(logger, 500)); got != 3 {
+	if got := len(HTTPFilters(HTTPFiltersOptions{Logger: logger, SlowRequestMs: 500})); got != 3 {
 		t.Fatalf("HTTP 过滤器应为 3 个（访问日志 + 鉴权 + 限流），实际=%d", got)
 	}
 }

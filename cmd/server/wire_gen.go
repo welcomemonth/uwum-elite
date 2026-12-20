@@ -42,7 +42,7 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Scheduler, logger *slog.Logger) (*kratos.App, func(), error) {
+func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Scheduler, app *conf.App, wechatPay *conf.WechatPay, wechatOfficial *conf.WechatOfficial, wechatMiniapp *conf.WechatMiniapp, sms *conf.Sms, rateLimit *conf.RateLimit, logger *slog.Logger) (*kratos.App, func(), error) {
 	dataData, cleanup, err := data.NewData(confData)
 	if err != nil {
 		return nil, nil, err
@@ -88,20 +88,21 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	commissionUsecase := institution.NewCommissionUsecase(commissionRepo, attributionRepo, institutionRepo, institutionRateUsecase, settingRepo, balanceUsecase, recorder)
 	commissionAccruer := data.NewPaymentAccruer(commissionUsecase)
 	paymentRepo := data.NewPaymentRepoWithAccruer(dataData, commissionAccruer)
-	gateway, err := data.NewWechatPayGateway()
+	config := data.NewWechatPayConfig(confServer, wechatPay)
+	gateway, err := data.NewWechatPayGateway(config, app)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
 	}
 	paymentGateway := data.NewPaymentGateway(gateway)
-	payerResolver := data.NewPayerResolver(dataData)
-	prepayOptions := data.NewPrepayOptions()
+	payerResolver := data.NewPayerResolver(dataData, config)
+	prepayOptions := data.NewPrepayOptions(config, app)
 	paymentUsecase := payment.NewPaymentUsecase(paymentRepo, orderRepo, paymentGateway, payerResolver, prepayOptions, recorder, logger)
 	paymentService := service.NewPaymentService(paymentUsecase)
 	commissionReverser := data.NewRefundCommissionReverser(commissionUsecase)
 	refundTicketRepo := data.NewRefundTicketRepoWithReverser(dataData, commissionReverser)
 	refundGateway := data.NewRefundGateway(gateway)
-	refundOptions := data.NewRefundOptions()
+	refundOptions := data.NewRefundOptions(config, app)
 	refundTicketUsecase := refund.NewRefundTicketUsecase(refundTicketRepo, orderRepo, refundGateway, refundOptions, recorder, logger)
 	refundTicketService := service.NewRefundTicketService(refundTicketUsecase)
 	publicLinkRepo := data.NewPublicLinkRepo(dataData)
@@ -109,12 +110,12 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	publicLinkService := service.NewPublicLinkService(publicLinkUsecase)
 	lotterySessionRepo := data.NewLotterySessionRepo(dataData)
 	lotterySessionUsecase := lottery.NewLotterySessionUsecase(lotterySessionRepo, eventRepo, registrationRepo, playerRepo, recorder)
-	provider := data.NewWechatOfficialProvider()
+	provider := data.NewWechatOfficialProvider(wechatOfficial, app)
 	userRepo := data.NewUserRepo(dataData)
-	wechatProvider := data.NewWechatProvider()
+	wechatProvider := data.NewWechatProvider(wechatMiniapp, app)
 	userUsecase := user.NewUserUsecase(userRepo, wechatProvider, recorder)
 	officialIdentityResolver := data.NewOfficialIdentityResolver(userUsecase)
-	h5Options := data.NewLotteryH5Options(confServer)
+	h5Options := data.NewLotteryH5Options(confServer, wechatOfficial, app)
 	lotteryH5Usecase := lottery.NewLotteryH5Usecase(lotterySessionRepo, playerRepo, eventRepo, provider, officialIdentityResolver, h5Options, recorder)
 	lotterySessionService := service.NewLotterySessionService(lotterySessionUsecase, lotteryH5Usecase)
 	materialRepo := data.NewMaterialRepo(dataData)
@@ -128,7 +129,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	rankingUsecase := ranking.NewRankingUsecase(rankingRepo, seasonRepo, eventRepo, playerRepo, settingRepo, recorder)
 	rankingService := service.NewRankingService(rankingUsecase)
 	messageRepo := data.NewMessageLogRepo(dataData)
-	sender, err := data.NewNotificationSender()
+	sender, err := data.NewNotificationSender(sms)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
@@ -145,9 +146,6 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	attributionUsecase := institution.NewAttributionUsecase(attributionRepo, institutionUsecase, eventRepo, playerRepo, recorder)
 	institutionAccountRepo := data.NewInstitutionAccountRepo(dataData)
 	institutionAccountUsecase := institution.NewInstitutionAccountUsecase(institutionAccountRepo, institutionRepo, recorder)
-	institutionWechatAuthRepo := data.NewInstitutionWechatAuthRepo(dataData)
-	institutionWechatOptions := data.NewInstitutionWechatOptions(confServer)
-	institutionWechatUsecase := institution.NewInstitutionWechatUsecase(institutionAccountRepo, institutionRepo, institutionWechatAuthRepo, institutionAccountUsecase, provider, institutionWechatOptions, recorder)
 	institutionAttributionService := service.NewInstitutionAttributionService(attributionUsecase, institutionAccountUsecase)
 	userRegistrationRepo := data.NewMiniappRegistrationRepo(dataData)
 	usecase := miniapp.NewUsecase(eventRepo, eventGroupRepo, seasonRepo, userRegistrationRepo, settingRepo)
@@ -161,6 +159,9 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	myRegistrationUsecase := miniapp.NewMyRegistrationUsecase(myRegistrationRepo)
 	orderQueryUsecase := miniapp.NewOrderQueryUsecase(orderRepo)
 	miniappAccountService := service.NewMiniappAccountService(miniappWaitlistUsecase, myRegistrationUsecase, orderQueryUsecase)
+	institutionWechatAuthRepo := data.NewInstitutionWechatAuthRepo(dataData)
+	wechatOAuthOptions := data.NewInstitutionWechatOptions(confServer)
+	institutionWechatUsecase := institution.NewInstitutionWechatUsecase(institutionAccountRepo, institutionRepo, institutionWechatAuthRepo, institutionAccountUsecase, provider, wechatOAuthOptions, recorder)
 	institutionAccountService := service.NewInstitutionAccountService(institutionAccountUsecase, institutionWechatUsecase)
 	institutionStudentClaimRepo := data.NewInstitutionStudentClaimRepo(dataData)
 	commissionBackfiller := institution.NewCommissionBackfiller(commissionUsecase)
@@ -186,7 +187,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	exportService := service.NewExportService(registrationExportUsecase, orderExportUsecase, waitlistUsecase, materialUsecase, auditUsecase)
 	scoreImportUsecase := ranking.NewScoreImportUsecase(rankingUsecase, playerUsecase)
 	scoreImportService := service.NewScoreImportService(scoreImportUsecase, rankingUsecase, auditUsecase)
-	httpServer := server.NewHTTPServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService, institutionService, institutionRateService, institutionAttributionService, institutionAccountService, institutionPayoutAccountService, institutionClaimService, institutionCommissionService, institutionBalanceService, institutionWithdrawalService, materialArchiveService, exportService, miniappService, miniappRegistrationService, miniappAccountService, scoreImportService)
+	httpServer := server.NewHTTPServer(confServer, rateLimit, app, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService, institutionService, institutionRateService, institutionAttributionService, institutionAccountService, institutionPayoutAccountService, institutionClaimService, institutionCommissionService, institutionBalanceService, institutionWithdrawalService, materialArchiveService, exportService, miniappService, miniappRegistrationService, miniappAccountService, scoreImportService)
 	materialCleanupRepo := data.NewMaterialCleanupRepo(dataData)
 	materialCleanupUsecase := material.NewMaterialCleanupUsecase(materialCleanupRepo, recorder)
 	schedulerServer, err := server.NewSchedulerServer(scheduler, logger, paymentUsecase, lotterySessionUsecase, refundTicketUsecase, materialCleanupUsecase)
@@ -194,8 +195,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 		cleanup()
 		return nil, nil, err
 	}
-	app := newApp(logger, grpcServer, httpServer, schedulerServer)
-	return app, func() {
+	kratosApp := newApp(logger, grpcServer, httpServer, schedulerServer)
+	return kratosApp, func() {
 		cleanup()
 	}, nil
 }

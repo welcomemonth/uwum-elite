@@ -310,7 +310,7 @@ func TestUserRepo_ListDetailAndUpdates(t *testing.T) {
 func TestWechatProvider_Mock(t *testing.T) {
 	t.Setenv("WECHAT_AUTH_MOCK", "1")
 	t.Setenv("WECHAT_MP_APPID", "wxmockapp")
-	p := NewWechatProvider()
+	p := NewWechatProvider(nil, nil)
 	ctx := context.Background()
 
 	sess, err := p.Code2Session(ctx, "mock:openid-1:union-1:1")

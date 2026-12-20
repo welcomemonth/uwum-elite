@@ -15,6 +15,7 @@ import (
 	"time"
 
 	userbiz "github.com/welcomemonth/uwum-elite/internal/biz/user"
+	"github.com/welcomemonth/uwum-elite/internal/conf"
 )
 
 const (
@@ -39,12 +40,19 @@ type wechatProvider struct {
 	used map[string]struct{}
 }
 
-// NewWechatProvider 创建微信接口适配器（支持环境变量控制 mock 模式）。
-func NewWechatProvider() userbiz.WechatProvider {
-	appID := strings.TrimSpace(os.Getenv("WECHAT_MP_APPID"))
+// NewWechatProvider 创建微信接口适配器：
+// AppID / auth_mock 来自 config.yaml 的 wechat_miniapp（回退旧环境变量），AppSecret 只读 WECHAT_MP_SECRET。
+func NewWechatProvider(miniapp *conf.WechatMiniapp, app *conf.App) userbiz.WechatProvider {
+	appID := pickStr(miniapp.GetAppId(), "WECHAT_MP_APPID")
 	secret := strings.TrimSpace(os.Getenv("WECHAT_MP_SECRET"))
-	mock := os.Getenv("WECHAT_AUTH_MOCK") == "1" ||
-		(os.Getenv("APP_ENV") == "dev" && appID == "")
+	var mockPtr *bool
+	if miniapp != nil {
+		mockPtr = miniapp.AuthMock
+	}
+	mock := pickBool(mockPtr, "WECHAT_AUTH_MOCK")
+	if mockPtr == nil && !mock && appEnvOf(app) == "dev" && appID == "" {
+		mock = true
+	}
 	if mock && appID == "" {
 		appID = defaultMockAppID
 	}

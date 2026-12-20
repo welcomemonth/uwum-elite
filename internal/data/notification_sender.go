@@ -3,17 +3,29 @@ package data
 import (
 	"context"
 	"fmt"
+	"os"
+	"strings"
 
 	messagebiz "github.com/welcomemonth/uwum-elite/internal/biz/message"
+	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/pkg/sms"
 )
 
-// NewNotificationSender 根据环境变量创建短信发送器（委托 pkg/sms）：
-//   - SMS_MOCK=1 或三项密钥均未配置：mock 发送器（只写日志，template=mock_fail 模拟失败）
-//   - 三项密钥（SMS_ACCESS_KEY_ID / SMS_ACCESS_KEY_SECRET / SMS_SIGN_NAME）齐全：阿里云短信
-//   - 只配置部分密钥：返回启动错误
-func NewNotificationSender() (messagebiz.Sender, error) {
-	sender, err := sms.NewFromEnv()
+// NewNotificationSender 按配置创建短信发送器（委托 pkg/sms）：
+//   - sign_name / mock 来自 config.yaml 的 sms（回退旧环境变量）；
+//   - AccessKeyId / AccessKeySecret 只读环境变量；
+//   - mock 或三项配置均未配置：mock 发送器；三项齐全：阿里云短信；只配置部分：返回启动错误。
+func NewNotificationSender(smsCfg *conf.Sms) (messagebiz.Sender, error) {
+	var mockPtr *bool
+	if smsCfg != nil {
+		mockPtr = smsCfg.Mock
+	}
+	sender, err := sms.New(&sms.Config{
+		AccessKeyID:     strings.TrimSpace(os.Getenv(sms.EnvAccessKeyID)),
+		AccessKeySecret: strings.TrimSpace(os.Getenv(sms.EnvAccessKeySecret)),
+		SignName:        pickStr(smsCfg.GetSignName(), sms.EnvSignName),
+		Mock:            pickBool(mockPtr, sms.EnvMock),
+	})
 	if err != nil {
 		return nil, err
 	}

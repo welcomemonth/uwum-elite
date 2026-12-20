@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strings"
 
@@ -10,19 +11,23 @@ import (
 	paybiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	refundbiz "github.com/welcomemonth/uwum-elite/internal/biz/refund"
 	userbiz "github.com/welcomemonth/uwum-elite/internal/biz/user"
+	"github.com/welcomemonth/uwum-elite/internal/conf"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/userwechatidentity"
 	"github.com/welcomemonth/uwum-elite/pkg/wechatpay"
 )
 
-// NewWechatPayGateway 按环境变量创建微信支付网关：
-//   - WECHAT_PAY_MOCK=1 显式启用 MockGateway；
-//   - APP_ENV=dev 且真实支付材料缺失/不可读时回退 MockGateway（由 wechatpay.NewGatewayFromEnv 处理）；
-//   - 其他环境（含 APP_ENV 未设置/staging/prod）缺配置直接返回错误，不静默降级；
-//   - 本地与端到端脚本须显式设置 WECHAT_PAY_MOCK=1 或 APP_ENV=dev。
-func NewWechatPayGateway() (wechatpay.Gateway, error) {
-	return wechatpay.NewGatewayFromEnv()
+// NewWechatPayGateway 按配置创建微信支付网关：
+//   - wechat_pay.mock=true 显式启用 MockGateway；
+//   - app.env=dev 且真实支付材料缺失/不可读时回退 MockGateway；
+//   - 其他环境（staging/prod/未设置）缺配置直接返回错误，不静默降级。
+func NewWechatPayGateway(cfg *wechatpay.Config, app *conf.App) (wechatpay.Gateway, error) {
+	gw, err := wechatpay.NewGateway(cfg)
+	if err != nil && !cfg.Mock && appEnvOf(app) == "dev" && errors.Is(err, wechatpay.ErrNotConfigured) {
+		return wechatpay.NewMockGateway(cfg), nil
+	}
+	return gw, err
 }
 
 // NewPaymentGateway 将完整 Gateway 适配为支付子接口注入 biz。
@@ -30,11 +35,13 @@ func NewPaymentGateway(gw wechatpay.Gateway) wechatpay.PaymentGateway {
 	return gw
 }
 
-// NewProfitSharingGateway 按配置开关装配分账网关：
-// WECHAT_PAY_PROFIT_SHARING_ENABLED=1 时启用，默认关闭并返回 ErrProfitSharingDisabled。
-func NewProfitSharingGateway(gw wechatpay.Gateway) wechatpay.ProfitSharingGateway {
-	cfg := wechatpay.LoadConfigFromEnv()
-	return wechatpay.NewProfitSharingGateway(gw, cfg.ProfitSharingEnabled)
+// NewProfitSharingGateway 按配置开关装配分账网关（wechat_pay.profit_sharing_enabled）。
+func NewProfitSharingGateway(gw wechatpay.Gateway, cfg *wechatpay.Config) wechatpay.ProfitSharingGateway {
+	enabled := false
+	if cfg != nil {
+		enabled = cfg.ProfitSharingEnabled
+	}
+	return wechatpay.NewProfitSharingGateway(gw, enabled)
 }
 
 // NewRefundGateway 将完整 Gateway 适配为退款子接口注入 biz。
@@ -42,37 +49,42 @@ func NewRefundGateway(gw wechatpay.Gateway) wechatpay.RefundGateway {
 	return gw
 }
 
-// NewRefundOptions 从环境变量读取退款配置。
-// 后台模拟退款完成接口仅在显式 WECHAT_PAY_MOCK=1 或 APP_ENV=dev 时开放。
-func NewRefundOptions() refundbiz.RefundOptions {
-	cfg := wechatpay.LoadConfigFromEnv()
-	isMock := cfg.Mock || os.Getenv("APP_ENV") == "dev"
-	allowMockComplete := isMock
-	// mock 网关默认跳过退款看门狗；测试/联调可设置 REFUND_WATCHDOG_ENABLE_MOCK=1 显式开启
-	allowMockWatchdog := os.Getenv("REFUND_WATCHDOG_ENABLE_MOCK") == "1"
+// NewRefundOptions 读取退款配置（config.yaml 优先，环境变量兜底）。
+// 后台模拟退款完成接口仅在 mock 或 app.env=dev 时开放。
+func NewRefundOptions(cfg *wechatpay.Config, app *conf.App) refundbiz.RefundOptions {
+	if cfg == nil {
+		cfg = NewWechatPayConfig(nil, nil)
+	}
+	isMock := cfg.Mock || appEnvOf(app) == "dev"
 	return refundbiz.RefundOptions{
 		NotifyURL:         cfg.RefundNotifyURL,
-		AllowMockComplete: allowMockComplete,
-		SkipMockWatchdog:  isMock && !allowMockWatchdog,
+		AllowMockComplete: isMock,
+		// mock 网关默认跳过退款看门狗；wechat_pay.refund_watchdog_enable_mock 可显式开启
+		SkipMockWatchdog: isMock && !cfg.RefundWatchdogEnableMock,
 	}
 }
 
-// NewPrepayOptions 从环境变量读取预下单配置。
-// 后台模拟支付回调仅在显式 WECHAT_PAY_MOCK=1 或 APP_ENV=dev 时开放。
-func NewPrepayOptions() paybiz.PrepayOptions {
-	cfg := wechatpay.LoadConfigFromEnv()
-	allowMockNotify := cfg.Mock || os.Getenv("APP_ENV") == "dev"
-	return paybiz.PrepayOptions{NotifyURL: cfg.NotifyURL, AllowMockNotify: allowMockNotify}
+// NewPrepayOptions 读取预下单配置（config.yaml 优先，环境变量兜底）。
+// 后台模拟支付回调仅在 mock 或 app.env=dev 时开放。
+func NewPrepayOptions(cfg *wechatpay.Config, app *conf.App) paybiz.PrepayOptions {
+	if cfg == nil {
+		cfg = NewWechatPayConfig(nil, nil)
+	}
+	return paybiz.PrepayOptions{
+		NotifyURL:       cfg.NotifyURL,
+		AllowMockNotify: cfg.Mock || appEnvOf(app) == "dev",
+	}
 }
 
 // payerResolver 实现 paybiz.PayerResolver，从订单用户或关联报名单用户解析小程序 openid。
 type payerResolver struct {
 	data *Data
+	cfg  *wechatpay.Config
 }
 
 // NewPayerResolver 创建付款人 openid 解析器。
-func NewPayerResolver(d *Data) paybiz.PayerResolver {
-	return &payerResolver{data: d}
+func NewPayerResolver(d *Data, cfg *wechatpay.Config) paybiz.PayerResolver {
+	return &payerResolver{data: d, cfg: cfg}
 }
 
 // ResolveOrderOpenID 优先取订单 user_id；人工/小程序订单缺失时回退到明细关联报名单的 user_id。
@@ -121,7 +133,13 @@ func (r *payerResolver) ResolveOrderOpenID(ctx context.Context, order *orderbiz.
 	if len(identities) == 0 {
 		return "", paybiz.ErrPaymentOpenIDMissing
 	}
-	preferred := strings.TrimSpace(os.Getenv(wechatpay.EnvAppID))
+	preferred := ""
+	if r.cfg != nil {
+		preferred = strings.TrimSpace(r.cfg.AppID)
+	}
+	if preferred == "" {
+		preferred = strings.TrimSpace(os.Getenv(wechatpay.EnvAppID))
+	}
 	if preferred == "" {
 		preferred = strings.TrimSpace(os.Getenv("WECHAT_MP_APPID"))
 	}

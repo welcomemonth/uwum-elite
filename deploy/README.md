@@ -109,15 +109,17 @@ IMAGE_TAG=v1.0.1 docker compose -f deploy/docker-compose.yml up -d
 # 把仓库放到服务器，例如 /www/wwwroot/uwum-elite
 cd /www/wwwroot/uwum-elite
 
-# 准备环境变量（初始可保持 mock 支付，先跑通流程）
+# 准备密钥环境变量（.env 只放密钥：KRATOS_AUTH_SECRET、ID_CARD_HMAC_KEY、
+# WECHAT_PAY_API_V3_KEY、WECHAT_OFFICIAL_SECRET、WECHAT_MP_SECRET、LOTTERY_AUTH_SECRET、SMS AccessKey 等）
 cp .env.example .env
-# 编辑 .env，至少确认：
-#   WECHAT_PAY_MOCK=1   APP_ENV=dev   （上线前再切真实配置）
-#   增加 KRATOS_AUTH_SECRET=<随机长字符串>
-#   增加 ID_CARD_HMAC_KEY=<随机长字符串>
+# 编辑 .env，至少填好：KRATOS_AUTH_SECRET、ID_CARD_HMAC_KEY 等随机长字符串
 
 # 修改数据库密码：deploy/docker-compose.yml 的 MYSQL_PASSWORD 与 deploy/config.yaml 的 DSN 密码保持一致
-# 修改 deploy/config.yaml 中的三个 *_base_url 为正式 https 域名
+# 修改 deploy/config.yaml：
+#   - 三个 *_base_url 为正式 https 域名
+#   - app.env（初始可 dev）、wechat_pay.mock=true（先跑通流程，上线切 prod/false 并填真实商户配置）
+#   - 微信支付/退款回调地址留空即可：自动用 dashboard_base_url 拼 /v1/payments/wechat/notify 与 refund-notify
+#   - 限流在 rate_limit 段配置
 ```
 
 ### 3. 拉取镜像并启动
@@ -284,7 +286,8 @@ docker run --rm -v uwum-elite_upload_data:/data -v "$PWD":/backup alpine \
 
 - **Redis 当前未被代码使用**：`data.redis` 只是预留配置，是否有 redis 容器不影响功能。
 - **MySQL 适配（需 MySQL >= 8.0.13）**：ent 的 `IndexWhere` 部分唯一索引在 MySQL 上改用「函数唯一索引」实现（命中条件为 1、否则为 NULL，MySQL 唯一索引允许多个 NULL），并自动处理 CHECK 约束重名与索引前缀长度；首次 `auto_migrate: true` 启动时自动创建/替换旧普通唯一索引。`auto_migrate: false` 时不会自动创建，需自行保证这些约束已存在。compose 使用的阿里云 `mysql:8.4`（原镜像 8.4.13）满足要求。
-- **生产环境关闭 mock**：上线前在 `.env` 设置 `APP_ENV=prod`、`WECHAT_PAY_MOCK=0` 并配齐真实微信支付/公众号/短信参数；否则可能仍走 mock。
+- **生产环境关闭 mock**：上线前在 `deploy/config.yaml` 设置 `app.env: prod`、`wechat_pay.mock: false` 并配齐真实微信支付/公众号/小程序/短信非密钥配置，在 `.env` 配置对应密钥（`WECHAT_PAY_API_V3_KEY`、`WECHAT_OFFICIAL_SECRET`、`SMS_ACCESS_KEY_ID/SECRET` 等）；否则可能仍走 mock。
+- **CORS 白名单**：HTTP 层已增加 CORS 过滤器，只允许 `server.dashboard_base_url / public_base_url / website_base_url`（以及可选的 admin/institution/h5 base_url）这三个前端域名带 `Origin` 访问；无 `Origin` 的小程序、微信回调、服务端调用不受影响。
 - **只跑一个 server 实例**：调度任务（订单超时、抽签自动开奖、退款看门狗、媒体清理）在进程内执行，多副本会重复跑。
 - **上传目录持久化**：`UWUM_UPLOAD_DIR=/data/uploads` 挂载到 `upload_data` 卷，删容器不丢文件。
 - **文件路径约定**：compose 文件位于 `deploy/`，其中构建上下文 `..` 指向仓库根目录，环境变量读取仓库根目录 `.env`，后端配置挂载 `deploy/config.yaml`。

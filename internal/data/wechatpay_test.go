@@ -29,7 +29,7 @@ func TestNewWechatPayGateway_MockAndFallback(t *testing.T) {
 	// WECHAT_PAY_MOCK=1 强制 mock
 	clearWechatPayEnv(t)
 	t.Setenv("WECHAT_PAY_MOCK", "1")
-	gw, err := NewWechatPayGateway()
+	gw, err := NewWechatPayGateway(NewWechatPayConfig(nil, nil), nil)
 	if err != nil {
 		t.Fatalf("mock 模式不应失败: %v", err)
 	}
@@ -46,7 +46,7 @@ func TestNewWechatPayGateway_MockAndFallback(t *testing.T) {
 	// APP_ENV=dev 且未配置支付材料时回退 mock（与 pkg/wechatpay 约定一致）
 	clearWechatPayEnv(t)
 	t.Setenv("APP_ENV", "dev")
-	gw, err = NewWechatPayGateway()
+	gw, err = NewWechatPayGateway(NewWechatPayConfig(nil, nil), nil)
 	if err != nil {
 		t.Fatalf("APP_ENV=dev 未配置微信支付时应回退 mock: %v", err)
 	}
@@ -56,7 +56,7 @@ func TestNewWechatPayGateway_MockAndFallback(t *testing.T) {
 
 	// 未设置 APP_ENV 必须 fail-closed（避免测试/预发环境静默使用接受明文回调的 mock）
 	clearWechatPayEnv(t)
-	if _, err := NewWechatPayGateway(); !errors.Is(err, wechatpay.ErrNotConfigured) {
+	if _, err := NewWechatPayGateway(NewWechatPayConfig(nil, nil), nil); !errors.Is(err, wechatpay.ErrNotConfigured) {
 		t.Fatalf("APP_ENV 未设置且缺配置应返回 ErrNotConfigured，实际=%v", err)
 	}
 
@@ -64,7 +64,7 @@ func TestNewWechatPayGateway_MockAndFallback(t *testing.T) {
 	for _, env := range []string{"staging", "prod"} {
 		clearWechatPayEnv(t)
 		t.Setenv("APP_ENV", env)
-		if _, err := NewWechatPayGateway(); !errors.Is(err, wechatpay.ErrNotConfigured) {
+		if _, err := NewWechatPayGateway(NewWechatPayConfig(nil, nil), nil); !errors.Is(err, wechatpay.ErrNotConfigured) {
 			t.Fatalf("APP_ENV=%s 缺配置应返回 ErrNotConfigured，实际=%v", env, err)
 		}
 	}
@@ -89,7 +89,7 @@ func TestNewPrepayOptions_MockNotifyGate(t *testing.T) {
 			for k, v := range tc.env {
 				t.Setenv(k, v)
 			}
-			opts := NewPrepayOptions()
+			opts := NewPrepayOptions(NewWechatPayConfig(nil, nil), nil)
 			if opts.AllowMockNotify != tc.allowMock {
 				t.Fatalf("AllowMockNotify=%v，期望 %v", opts.AllowMockNotify, tc.allowMock)
 			}
@@ -119,7 +119,7 @@ func TestNewRefundOptions_MockCompleteGate(t *testing.T) {
 			for k, v := range tc.env {
 				t.Setenv(k, v)
 			}
-			opts := NewRefundOptions()
+			opts := NewRefundOptions(NewWechatPayConfig(nil, nil), nil)
 			if opts.AllowMockComplete != tc.allowMock {
 				t.Fatalf("AllowMockComplete=%v，期望 %v", opts.AllowMockComplete, tc.allowMock)
 			}
@@ -136,7 +136,7 @@ func TestNewProfitSharingGateway_ConfigSwitch(t *testing.T) {
 	gw := wechatpay.NewMockGateway(&wechatpay.Config{Mock: true})
 
 	// 默认关闭：所有分账调用返回 ErrProfitSharingDisabled
-	disabled := NewProfitSharingGateway(gw)
+	disabled := NewProfitSharingGateway(gw, NewWechatPayConfig(nil, nil))
 	if _, err := disabled.AddReceiver(ctx, &wechatpay.ProfitReceiverRequest{
 		Type: "PERSONAL_OPENID", Account: "openid-1",
 	}); !errors.Is(err, wechatpay.ErrProfitSharingDisabled) {
@@ -145,7 +145,7 @@ func TestNewProfitSharingGateway_ConfigSwitch(t *testing.T) {
 
 	// 显式开启：透传底层 mock 网关
 	t.Setenv(wechatpay.EnvProfitSharingEnabled, "1")
-	enabled := NewProfitSharingGateway(gw)
+	enabled := NewProfitSharingGateway(gw, NewWechatPayConfig(nil, nil))
 	if _, err := enabled.AddReceiver(ctx, &wechatpay.ProfitReceiverRequest{
 		Type: "PERSONAL_OPENID", Account: "openid-1",
 	}); err != nil {
@@ -178,7 +178,7 @@ func TestNewRefundOptions_WatchdogMockSkip(t *testing.T) {
 			for k, v := range tc.env {
 				t.Setenv(k, v)
 			}
-			opts := NewRefundOptions()
+			opts := NewRefundOptions(NewWechatPayConfig(nil, nil), nil)
 			if opts.SkipMockWatchdog != tc.wantSkip {
 				t.Fatalf("SkipMockWatchdog=%v，期望 %v", opts.SkipMockWatchdog, tc.wantSkip)
 			}

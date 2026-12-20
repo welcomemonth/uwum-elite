@@ -21,6 +21,60 @@ log:
   # 生产：info + json（由 Docker 收集并按大小轮转）；排障时可临时改 debug 后重启
   level: info
   format: json
+app:
+  # 运行环境：dev / staging / prod；仅 dev 允许部分外部能力未配置时回退 mock
+  # 上线前改为 prod
+  env: dev
+wechat_pay:
+  # 微信支付非密钥配置；APIv3 密钥在 .env（WECHAT_PAY_API_V3_KEY）
+  # 上线接真实支付时改为 false 并填好商户号/证书
+  mock: true
+  mch_id: "1900000001"
+  app_id: "wx0000000000000000"
+  mch_cert_serial_no: "MCH_CERT_SERIAL_NO_PLACEHOLDER"
+  mch_private_key_path: "/path/to/apiclient_key.pem"
+  public_key_file: "/path/to/wechatpay_public_key.pem"
+  public_key_id: "PUB_KEY_ID_0000000000000000"
+  platform_cert_path: "/path/to/wechatpay_platform_cert.pem"
+  platform_cert_serial_no: ""
+  auto_fetch_cert: false
+  # 留空时自动用 server.dashboard_base_url 拼接：
+  #   /v1/payments/wechat/notify、/v1/payments/wechat/refund-notify
+  notify_url: ""
+  refund_notify_url: ""
+  # 当前服务端未实现商家转账回调路由，保持留空；如后续实现再配置
+  transfer_notify_url: ""
+  transfer_scene_id: "1000"
+  sub_mch_id: ""
+  proxy_host: ""
+  profit_sharing_enabled: false
+  refund_watchdog_enable_mock: false
+wechat_official:
+  # 公众号 AppID 等非密钥配置；AppSecret 在 .env（WECHAT_OFFICIAL_SECRET）
+  app_id: ""
+  redirect_domain: ""
+  oauth_mock: false
+  # wechat（默认）/ open（仅非 prod 本地调试）
+  lottery_auth_mode: ""
+wechat_miniapp:
+  # 小程序 AppID 等非密钥配置；AppSecret 在 .env（WECHAT_MP_SECRET）
+  app_id: ""
+  auth_mock: false
+sms:
+  # 短信非密钥配置；AccessKey 在 .env（SMS_ACCESS_KEY_ID / SMS_ACCESS_KEY_SECRET）
+  sign_name: ""
+  mock: false
+rate_limit:
+  # 关键接口限流，格式 "请求数/窗口"
+  disabled: false
+  admin_login: "10/60s"
+  institution_login: "30/60s"
+  user_login: "30/60s"
+  public_h5: "60/60s"
+  public_read: "120/60s"
+  sms_send: "20/60s"
+  phone_view: "30/60s"
+
 data:
   database:
     driver: mysql

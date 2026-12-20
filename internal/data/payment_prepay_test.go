@@ -94,7 +94,7 @@ func newTestPayer(t *testing.T, d *Data, appID, openID string) uuid.UUID {
 func TestPayerResolver_ResolveOrderOpenID(t *testing.T) {
 	d := newTestData(t)
 	ctx := context.Background()
-	resolver := NewPayerResolver(d)
+	resolver := NewPayerResolver(d, nil)
 
 	// 1. 订单直接关联用户
 	userID := newTestPayer(t, d, "wx-app-1", "openid-user")

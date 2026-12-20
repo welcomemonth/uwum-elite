@@ -94,7 +94,7 @@ func main() {
 		AddSource:      format == logging.FormatConsole,
 	})
 
-	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Scheduler, logger)
+	app, cleanup, err := wireApp(bc.GetServer(), bc.GetData(), bc.GetScheduler(), bc.GetApp(), bc.GetWechatPay(), bc.GetWechatOfficial(), bc.GetWechatMiniapp(), bc.GetSms(), bc.GetRateLimit(), logger)
 	if err != nil {
 		panic(err)
 	}
