@@ -15,6 +15,12 @@ server:
   public_base_url: http://localhost:8082
   # 官网地址（官网尚未开发，先占位）
   website_base_url: http://localhost:8082
+  # 慢请求阈值（毫秒），0 关闭
+  slow_request_ms: 500
+log:
+  # 生产：info + json（由 Docker 收集并按大小轮转）；排障时可临时改 debug 后重启
+  level: info
+  format: json
 data:
   database:
     driver: mysql

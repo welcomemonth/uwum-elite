@@ -155,7 +155,49 @@ docker run --rm -v uwum-elite_upload_data:/data -v "$PWD":/backup alpine \
 
 （compose 顶层指定了 `name: uwum-elite`，数据卷名固定为 `uwum-elite_*`，可用 `docker volume ls` 确认。）
 
-## 四、已知注意事项
+## 四、日志管理
+
+- **日志去向**：后端与 nginx 都只写 stdout/stderr，由 Docker `json-file` 驱动收集。
+- **自动轮转**：`deploy/docker-compose.yml` 已为每个服务配置 `max-size=50m`、`max-file=5`，
+  每个服务最多保留约 250MB（最多 5 个文件，旧的自动删除），不会把服务器磁盘撑满。
+- **宿主机位置**：`/var/lib/docker/containers/<容器ID>/<容器ID>-json.log*`。
+- **宝塔 nginx 日志**：位于 `/www/wwwlogs/`，可在宝塔面板设置日志切割/定期清理。
+- **业务审计日志**：存数据库 `admin_logs` 表，与文件日志分开；按需定期备份清理。
+- **常用命令**：
+  ```bash
+  # 实时查看后端日志（生产为 JSON 格式）
+  docker compose -f deploy/docker-compose.yml logs -f --tail=100 server
+  # 只看最近 1 小时 / 只看错误
+  docker compose -f deploy/docker-compose.yml logs --since 1h server
+  docker compose -f deploy/docker-compose.yml logs server | grep '"level":"error"'
+  # 按 request_id 追踪一次请求（前端响应头 X-Request-ID 可拿到）
+  docker compose -f deploy/docker-compose.yml logs server | grep '"request_id":"<id>"'
+  ```
+- **调日志级别**：临时排障把 `deploy/config.yaml` 的 `log.level` 改为 `debug`，执行
+  `docker compose -f deploy/docker-compose.yml up -d --force-recreate server`；排障完改回 `info`。
+- **SQL 日志**：`deploy/config.yaml` 中 `data.database.debug` 必须保持 `false`，开启会打印每条 SQL 与参数。
+
+## 五、服务器挂掉自动重启
+
+- 所有服务已配置 `restart: unless-stopped`：
+  - 进程崩溃 / 异常退出（如 panic、OOM、被 kill）→ Docker 自动拉起容器；
+  - 整台服务器重启 → Docker 服务开机自启后自动拉起这些容器（前提是之前不是手动 `stop` 的）。
+- 首次部署后确认 Docker 开机自启：
+  ```bash
+  systemctl enable docker
+  systemctl is-enabled docker
+  ```
+  宝塔安装的 Docker 同样需要确保其服务为开机启动状态。
+- 查看重启策略与运行状态：
+  ```bash
+  docker compose -f deploy/docker-compose.yml ps
+  docker inspect --format '{{.Name}} restart={{.HostConfig.RestartPolicy.Name}} status={{.State.Status}}' $(docker ps -q)
+  ```
+- 注意：`restart` 只处理"进程退出"，进程卡死不退出时不会自动重启（当前未配置健康检查自愈）；
+  如以后需要可在 compose 中为 `server` 增加 healthcheck + autoheal。
+- 修改 compose 配置后执行 `docker compose -f deploy/docker-compose.yml up -d` 使其生效。
+
+## 六、已知注意事项
 
 - **Redis 当前未被代码使用**：`data.redis` 只是预留配置，是否有 redis 容器不影响功能。
 - **MySQL 部分唯一索引**：ent 的 `IndexWhere` 只在 SQLite/PostgreSQL 生效，MySQL 上会退化成普通唯一索引，可能误拦多赛季归档、多收款账户等历史数据；正式上线前需按开发文档 T36 处理。
