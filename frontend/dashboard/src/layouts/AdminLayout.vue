@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, type Component } from 'vue'
+import { computed, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import {
@@ -132,7 +132,28 @@ const visibleGroups = computed(() =>
     .filter((group) => group.items.length > 0),
 )
 
-const openKeys = ref<string[]>(menuGroups.map((g) => g.key))
+function groupKeyForPath(path: string): string | undefined {
+  return menuGroups.find((group) =>
+    group.items.some(
+      (item) => path === item.path || path.startsWith(`${item.path}/`),
+    ),
+  )?.key
+}
+
+const currentMenuPath = () => String(route.meta.activeMenu || route.path)
+// 默认只展开当前页面所在分组，避免刷新后全部菜单展开
+const openKeys = ref<string[]>(
+  (() => {
+    const key = groupKeyForPath(currentMenuPath())
+    return key ? [key] : []
+  })(),
+)
+watch(currentMenuPath, (path) => {
+  const key = groupKeyForPath(path)
+  if (key && !openKeys.value.includes(key)) {
+    openKeys.value = [...openKeys.value, key]
+  }
+})
 const selectedKeys = computed(() => [route.meta.activeMenu || route.path])
 const pageTitle = computed(() => route.meta.title || '')
 
