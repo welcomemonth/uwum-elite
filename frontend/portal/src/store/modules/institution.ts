@@ -16,15 +16,32 @@ export const useInstitutionStore = defineStore("institution", () => {
   const loading = ref(false);
   const loaded = ref(false);
 
+  function applyLoginResponse(res: {
+    token?: string;
+    account?: institutionv1_InstitutionAccount;
+    institution?: institutionv1_Institution;
+  }) {
+    if (res.token) setServiceToken(res.token);
+    account.value = res.account ?? null;
+    institution.value = res.institution ?? null;
+    loaded.value = true;
+  }
+
   async function login(loginPhone: string, password: string) {
     const res = await services.institutionAccount.Login({
       loginPhone,
       password
     });
-    if (res.token) setServiceToken(res.token);
-    account.value = res.account ?? null;
-    institution.value = res.institution ?? null;
-    loaded.value = true;
+    applyLoginResponse(res);
+    return res;
+  }
+
+  /** 微信登录回调后使用一次性票据兑换登录态。 */
+  async function exchangeWechatLogin(ticket: string) {
+    const res = await services.institutionAccount.WechatLoginExchange({
+      ticket
+    });
+    applyLoginResponse(res);
     return res;
   }
 
@@ -73,6 +90,7 @@ export const useInstitutionStore = defineStore("institution", () => {
     loading,
     loaded,
     login,
+    exchangeWechatLogin,
     fetchCurrent,
     logout,
     reset

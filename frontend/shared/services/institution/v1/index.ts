@@ -118,7 +118,21 @@ export type ErrorReason =
   // 微信转账单号重复
   | "INSTITUTION_WITHDRAWAL_TRANSFER_ID_CONFLICT"
   // 同机构同 request_id 提现申请冲突
-  | "INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT";
+  | "INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT"
+  // 微信公众号授权 state 无效或已过期
+  | "INSTITUTION_WECHAT_STATE_INVALID"
+  // 微信公众号授权 code 无效或已使用
+  | "INSTITUTION_WECHAT_CODE_INVALID"
+  // 该微信尚未绑定机构账号
+  | "INSTITUTION_WECHAT_NOT_BOUND"
+  // 该微信已绑定其他机构账号
+  | "INSTITUTION_WECHAT_ALREADY_BOUND"
+  // 微信公众号授权未配置
+  | "INSTITUTION_WECHAT_NOT_CONFIGURED"
+  // 微信登录一次性票据无效或已过期
+  | "INSTITUTION_WECHAT_TICKET_INVALID"
+  // 微信收款授权记录不存在（或不属于当前机构）
+  | "INSTITUTION_WECHAT_AUTH_NOT_FOUND";
 // Institution 是机构实体。机构是独立于 users / admins 的第三类主体。
 export type Institution = {
   id: string | undefined;
@@ -250,6 +264,12 @@ export type InstitutionAccount = {
   lastLoginAt: wellKnownTimestamp | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
+  // wechat_bound 是否已绑定微信公众号登录
+  wechatBound: boolean | undefined;
+  // wechat_nickname 已绑定微信昵称
+  wechatNickname: string | undefined;
+  // wechat_avatar_url 已绑定微信头像
+  wechatAvatarUrl: string | undefined;
 };
 
 export type InstitutionAccountSet = {
@@ -312,6 +332,48 @@ export type InstitutionLoginResponse = {
 export type InstitutionCurrentResponse = {
   account: InstitutionAccount | undefined;
   institution: Institution | undefined;
+};
+
+// StartInstitutionWechatRequest 是发起机构微信授权请求。
+export type StartInstitutionWechatRequest = {
+  // redirect_path 授权完成后的前端回跳路径（须以 /institution 开头）
+  redirectPath: string | undefined;
+  // qr 为 true 时前端以二维码展示授权地址并轮询结果（非微信浏览器场景）
+  qr: boolean | undefined;
+};
+
+// InstitutionWechatAuthorizeResponse 是微信授权跳转地址与一次性流程标识。
+export type InstitutionWechatAuthorizeResponse = {
+  authorizeUrl: string | undefined;
+  // flow_id 用于二维码模式轮询授权结果
+  flowId: string | undefined;
+};
+
+// WechatLoginExchangeRequest 是微信登录一次性票据兑换请求。
+export type WechatLoginExchangeRequest = {
+  ticket: string | undefined;
+};
+
+// UnbindInstitutionWechatRequest 是解绑机构账号微信请求。
+export type UnbindInstitutionWechatRequest = {
+};
+
+// InstitutionWechatAuthorization 是机构已授权的微信收款账号（用于收款账户绑定）。
+export type InstitutionWechatAuthorization = {
+  id: string | undefined;
+  appId: string | undefined;
+  nickname: string | undefined;
+  avatarUrl: string | undefined;
+  // openid_masked 脱敏后的 openid
+  openidMasked: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionWechatAuthorizationSet = {
+  authorizations: InstitutionWechatAuthorization[] | undefined;
+};
+
+export type ListMyInstitutionWechatAuthorizationsRequest = {
 };
 
 // 机构端独立登录/登出/当前身份契约（HTTP 绑定见 admin/v1/i_institution_account.proto）。
@@ -589,6 +651,21 @@ export type RejectInstitutionStudentClaimRequest = {
   rejectReason: string | undefined;
 };
 
+// InstitutionClaimableEvent 是机构可发起认领的赛事（仅已结束赛事）。
+export type InstitutionClaimableEvent = {
+  id: string | undefined;
+  name: string | undefined;
+  eventDate: wellKnownTimestamp | undefined;
+  startAt: wellKnownTimestamp | undefined;
+};
+
+export type InstitutionClaimableEventSet = {
+  events: InstitutionClaimableEvent[] | undefined;
+};
+
+export type ListInstitutionClaimableEventsRequest = {
+};
+
 // InstitutionClaimService 是机构申请学生与审核领域契约，不带 HTTP 注解。
 export interface InstitutionClaimService {
 }
@@ -723,6 +800,8 @@ export type InstitutionPayoutAccount = {
   status: string | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
+  // wx_auth_id 仅创建/更新时传入：机构已授权的微信收款账号 ID，后端据此解析 wx_app_id/wx_openid
+  wxAuthId: string | undefined;
 };
 
 export type InstitutionPayoutAccountSet = {

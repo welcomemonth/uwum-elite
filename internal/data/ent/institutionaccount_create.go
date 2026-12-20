@@ -112,6 +112,90 @@ func (_c *InstitutionAccountCreate) SetNillableLastLoginAt(v *time.Time) *Instit
 	return _c
 }
 
+// SetWechatAppID sets the "wechat_app_id" field.
+func (_c *InstitutionAccountCreate) SetWechatAppID(v string) *InstitutionAccountCreate {
+	_c.mutation.SetWechatAppID(v)
+	return _c
+}
+
+// SetNillableWechatAppID sets the "wechat_app_id" field if the given value is not nil.
+func (_c *InstitutionAccountCreate) SetNillableWechatAppID(v *string) *InstitutionAccountCreate {
+	if v != nil {
+		_c.SetWechatAppID(*v)
+	}
+	return _c
+}
+
+// SetWechatOpenid sets the "wechat_openid" field.
+func (_c *InstitutionAccountCreate) SetWechatOpenid(v string) *InstitutionAccountCreate {
+	_c.mutation.SetWechatOpenid(v)
+	return _c
+}
+
+// SetNillableWechatOpenid sets the "wechat_openid" field if the given value is not nil.
+func (_c *InstitutionAccountCreate) SetNillableWechatOpenid(v *string) *InstitutionAccountCreate {
+	if v != nil {
+		_c.SetWechatOpenid(*v)
+	}
+	return _c
+}
+
+// SetWechatUnionID sets the "wechat_union_id" field.
+func (_c *InstitutionAccountCreate) SetWechatUnionID(v string) *InstitutionAccountCreate {
+	_c.mutation.SetWechatUnionID(v)
+	return _c
+}
+
+// SetNillableWechatUnionID sets the "wechat_union_id" field if the given value is not nil.
+func (_c *InstitutionAccountCreate) SetNillableWechatUnionID(v *string) *InstitutionAccountCreate {
+	if v != nil {
+		_c.SetWechatUnionID(*v)
+	}
+	return _c
+}
+
+// SetWechatNickname sets the "wechat_nickname" field.
+func (_c *InstitutionAccountCreate) SetWechatNickname(v string) *InstitutionAccountCreate {
+	_c.mutation.SetWechatNickname(v)
+	return _c
+}
+
+// SetNillableWechatNickname sets the "wechat_nickname" field if the given value is not nil.
+func (_c *InstitutionAccountCreate) SetNillableWechatNickname(v *string) *InstitutionAccountCreate {
+	if v != nil {
+		_c.SetWechatNickname(*v)
+	}
+	return _c
+}
+
+// SetWechatAvatarURL sets the "wechat_avatar_url" field.
+func (_c *InstitutionAccountCreate) SetWechatAvatarURL(v string) *InstitutionAccountCreate {
+	_c.mutation.SetWechatAvatarURL(v)
+	return _c
+}
+
+// SetNillableWechatAvatarURL sets the "wechat_avatar_url" field if the given value is not nil.
+func (_c *InstitutionAccountCreate) SetNillableWechatAvatarURL(v *string) *InstitutionAccountCreate {
+	if v != nil {
+		_c.SetWechatAvatarURL(*v)
+	}
+	return _c
+}
+
+// SetWechatBoundAt sets the "wechat_bound_at" field.
+func (_c *InstitutionAccountCreate) SetWechatBoundAt(v time.Time) *InstitutionAccountCreate {
+	_c.mutation.SetWechatBoundAt(v)
+	return _c
+}
+
+// SetNillableWechatBoundAt sets the "wechat_bound_at" field if the given value is not nil.
+func (_c *InstitutionAccountCreate) SetNillableWechatBoundAt(v *time.Time) *InstitutionAccountCreate {
+	if v != nil {
+		_c.SetWechatBoundAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *InstitutionAccountCreate) SetID(v uuid.UUID) *InstitutionAccountCreate {
 	_c.mutation.SetID(v)
@@ -282,6 +366,30 @@ func (_c *InstitutionAccountCreate) createSpec() (*InstitutionAccount, *sqlgraph
 		_spec.SetField(institutionaccount.FieldLastLoginAt, field.TypeTime, value)
 		_node.LastLoginAt = &value
 	}
+	if value, ok := _c.mutation.WechatAppID(); ok {
+		_spec.SetField(institutionaccount.FieldWechatAppID, field.TypeString, value)
+		_node.WechatAppID = &value
+	}
+	if value, ok := _c.mutation.WechatOpenid(); ok {
+		_spec.SetField(institutionaccount.FieldWechatOpenid, field.TypeString, value)
+		_node.WechatOpenid = &value
+	}
+	if value, ok := _c.mutation.WechatUnionID(); ok {
+		_spec.SetField(institutionaccount.FieldWechatUnionID, field.TypeString, value)
+		_node.WechatUnionID = &value
+	}
+	if value, ok := _c.mutation.WechatNickname(); ok {
+		_spec.SetField(institutionaccount.FieldWechatNickname, field.TypeString, value)
+		_node.WechatNickname = &value
+	}
+	if value, ok := _c.mutation.WechatAvatarURL(); ok {
+		_spec.SetField(institutionaccount.FieldWechatAvatarURL, field.TypeString, value)
+		_node.WechatAvatarURL = &value
+	}
+	if value, ok := _c.mutation.WechatBoundAt(); ok {
+		_spec.SetField(institutionaccount.FieldWechatBoundAt, field.TypeTime, value)
+		_node.WechatBoundAt = &value
+	}
 	return _node, _spec
 }
 
@@ -427,6 +535,114 @@ func (u *InstitutionAccountUpsert) UpdateLastLoginAt() *InstitutionAccountUpsert
 // ClearLastLoginAt clears the value of the "last_login_at" field.
 func (u *InstitutionAccountUpsert) ClearLastLoginAt() *InstitutionAccountUpsert {
 	u.SetNull(institutionaccount.FieldLastLoginAt)
+	return u
+}
+
+// SetWechatAppID sets the "wechat_app_id" field.
+func (u *InstitutionAccountUpsert) SetWechatAppID(v string) *InstitutionAccountUpsert {
+	u.Set(institutionaccount.FieldWechatAppID, v)
+	return u
+}
+
+// UpdateWechatAppID sets the "wechat_app_id" field to the value that was provided on create.
+func (u *InstitutionAccountUpsert) UpdateWechatAppID() *InstitutionAccountUpsert {
+	u.SetExcluded(institutionaccount.FieldWechatAppID)
+	return u
+}
+
+// ClearWechatAppID clears the value of the "wechat_app_id" field.
+func (u *InstitutionAccountUpsert) ClearWechatAppID() *InstitutionAccountUpsert {
+	u.SetNull(institutionaccount.FieldWechatAppID)
+	return u
+}
+
+// SetWechatOpenid sets the "wechat_openid" field.
+func (u *InstitutionAccountUpsert) SetWechatOpenid(v string) *InstitutionAccountUpsert {
+	u.Set(institutionaccount.FieldWechatOpenid, v)
+	return u
+}
+
+// UpdateWechatOpenid sets the "wechat_openid" field to the value that was provided on create.
+func (u *InstitutionAccountUpsert) UpdateWechatOpenid() *InstitutionAccountUpsert {
+	u.SetExcluded(institutionaccount.FieldWechatOpenid)
+	return u
+}
+
+// ClearWechatOpenid clears the value of the "wechat_openid" field.
+func (u *InstitutionAccountUpsert) ClearWechatOpenid() *InstitutionAccountUpsert {
+	u.SetNull(institutionaccount.FieldWechatOpenid)
+	return u
+}
+
+// SetWechatUnionID sets the "wechat_union_id" field.
+func (u *InstitutionAccountUpsert) SetWechatUnionID(v string) *InstitutionAccountUpsert {
+	u.Set(institutionaccount.FieldWechatUnionID, v)
+	return u
+}
+
+// UpdateWechatUnionID sets the "wechat_union_id" field to the value that was provided on create.
+func (u *InstitutionAccountUpsert) UpdateWechatUnionID() *InstitutionAccountUpsert {
+	u.SetExcluded(institutionaccount.FieldWechatUnionID)
+	return u
+}
+
+// ClearWechatUnionID clears the value of the "wechat_union_id" field.
+func (u *InstitutionAccountUpsert) ClearWechatUnionID() *InstitutionAccountUpsert {
+	u.SetNull(institutionaccount.FieldWechatUnionID)
+	return u
+}
+
+// SetWechatNickname sets the "wechat_nickname" field.
+func (u *InstitutionAccountUpsert) SetWechatNickname(v string) *InstitutionAccountUpsert {
+	u.Set(institutionaccount.FieldWechatNickname, v)
+	return u
+}
+
+// UpdateWechatNickname sets the "wechat_nickname" field to the value that was provided on create.
+func (u *InstitutionAccountUpsert) UpdateWechatNickname() *InstitutionAccountUpsert {
+	u.SetExcluded(institutionaccount.FieldWechatNickname)
+	return u
+}
+
+// ClearWechatNickname clears the value of the "wechat_nickname" field.
+func (u *InstitutionAccountUpsert) ClearWechatNickname() *InstitutionAccountUpsert {
+	u.SetNull(institutionaccount.FieldWechatNickname)
+	return u
+}
+
+// SetWechatAvatarURL sets the "wechat_avatar_url" field.
+func (u *InstitutionAccountUpsert) SetWechatAvatarURL(v string) *InstitutionAccountUpsert {
+	u.Set(institutionaccount.FieldWechatAvatarURL, v)
+	return u
+}
+
+// UpdateWechatAvatarURL sets the "wechat_avatar_url" field to the value that was provided on create.
+func (u *InstitutionAccountUpsert) UpdateWechatAvatarURL() *InstitutionAccountUpsert {
+	u.SetExcluded(institutionaccount.FieldWechatAvatarURL)
+	return u
+}
+
+// ClearWechatAvatarURL clears the value of the "wechat_avatar_url" field.
+func (u *InstitutionAccountUpsert) ClearWechatAvatarURL() *InstitutionAccountUpsert {
+	u.SetNull(institutionaccount.FieldWechatAvatarURL)
+	return u
+}
+
+// SetWechatBoundAt sets the "wechat_bound_at" field.
+func (u *InstitutionAccountUpsert) SetWechatBoundAt(v time.Time) *InstitutionAccountUpsert {
+	u.Set(institutionaccount.FieldWechatBoundAt, v)
+	return u
+}
+
+// UpdateWechatBoundAt sets the "wechat_bound_at" field to the value that was provided on create.
+func (u *InstitutionAccountUpsert) UpdateWechatBoundAt() *InstitutionAccountUpsert {
+	u.SetExcluded(institutionaccount.FieldWechatBoundAt)
+	return u
+}
+
+// ClearWechatBoundAt clears the value of the "wechat_bound_at" field.
+func (u *InstitutionAccountUpsert) ClearWechatBoundAt() *InstitutionAccountUpsert {
+	u.SetNull(institutionaccount.FieldWechatBoundAt)
 	return u
 }
 
@@ -590,6 +806,132 @@ func (u *InstitutionAccountUpsertOne) UpdateLastLoginAt() *InstitutionAccountUps
 func (u *InstitutionAccountUpsertOne) ClearLastLoginAt() *InstitutionAccountUpsertOne {
 	return u.Update(func(s *InstitutionAccountUpsert) {
 		s.ClearLastLoginAt()
+	})
+}
+
+// SetWechatAppID sets the "wechat_app_id" field.
+func (u *InstitutionAccountUpsertOne) SetWechatAppID(v string) *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatAppID(v)
+	})
+}
+
+// UpdateWechatAppID sets the "wechat_app_id" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertOne) UpdateWechatAppID() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatAppID()
+	})
+}
+
+// ClearWechatAppID clears the value of the "wechat_app_id" field.
+func (u *InstitutionAccountUpsertOne) ClearWechatAppID() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatAppID()
+	})
+}
+
+// SetWechatOpenid sets the "wechat_openid" field.
+func (u *InstitutionAccountUpsertOne) SetWechatOpenid(v string) *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatOpenid(v)
+	})
+}
+
+// UpdateWechatOpenid sets the "wechat_openid" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertOne) UpdateWechatOpenid() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatOpenid()
+	})
+}
+
+// ClearWechatOpenid clears the value of the "wechat_openid" field.
+func (u *InstitutionAccountUpsertOne) ClearWechatOpenid() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatOpenid()
+	})
+}
+
+// SetWechatUnionID sets the "wechat_union_id" field.
+func (u *InstitutionAccountUpsertOne) SetWechatUnionID(v string) *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatUnionID(v)
+	})
+}
+
+// UpdateWechatUnionID sets the "wechat_union_id" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertOne) UpdateWechatUnionID() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatUnionID()
+	})
+}
+
+// ClearWechatUnionID clears the value of the "wechat_union_id" field.
+func (u *InstitutionAccountUpsertOne) ClearWechatUnionID() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatUnionID()
+	})
+}
+
+// SetWechatNickname sets the "wechat_nickname" field.
+func (u *InstitutionAccountUpsertOne) SetWechatNickname(v string) *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatNickname(v)
+	})
+}
+
+// UpdateWechatNickname sets the "wechat_nickname" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertOne) UpdateWechatNickname() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatNickname()
+	})
+}
+
+// ClearWechatNickname clears the value of the "wechat_nickname" field.
+func (u *InstitutionAccountUpsertOne) ClearWechatNickname() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatNickname()
+	})
+}
+
+// SetWechatAvatarURL sets the "wechat_avatar_url" field.
+func (u *InstitutionAccountUpsertOne) SetWechatAvatarURL(v string) *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatAvatarURL(v)
+	})
+}
+
+// UpdateWechatAvatarURL sets the "wechat_avatar_url" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertOne) UpdateWechatAvatarURL() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatAvatarURL()
+	})
+}
+
+// ClearWechatAvatarURL clears the value of the "wechat_avatar_url" field.
+func (u *InstitutionAccountUpsertOne) ClearWechatAvatarURL() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatAvatarURL()
+	})
+}
+
+// SetWechatBoundAt sets the "wechat_bound_at" field.
+func (u *InstitutionAccountUpsertOne) SetWechatBoundAt(v time.Time) *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatBoundAt(v)
+	})
+}
+
+// UpdateWechatBoundAt sets the "wechat_bound_at" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertOne) UpdateWechatBoundAt() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatBoundAt()
+	})
+}
+
+// ClearWechatBoundAt clears the value of the "wechat_bound_at" field.
+func (u *InstitutionAccountUpsertOne) ClearWechatBoundAt() *InstitutionAccountUpsertOne {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatBoundAt()
 	})
 }
 
@@ -920,6 +1262,132 @@ func (u *InstitutionAccountUpsertBulk) UpdateLastLoginAt() *InstitutionAccountUp
 func (u *InstitutionAccountUpsertBulk) ClearLastLoginAt() *InstitutionAccountUpsertBulk {
 	return u.Update(func(s *InstitutionAccountUpsert) {
 		s.ClearLastLoginAt()
+	})
+}
+
+// SetWechatAppID sets the "wechat_app_id" field.
+func (u *InstitutionAccountUpsertBulk) SetWechatAppID(v string) *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatAppID(v)
+	})
+}
+
+// UpdateWechatAppID sets the "wechat_app_id" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertBulk) UpdateWechatAppID() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatAppID()
+	})
+}
+
+// ClearWechatAppID clears the value of the "wechat_app_id" field.
+func (u *InstitutionAccountUpsertBulk) ClearWechatAppID() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatAppID()
+	})
+}
+
+// SetWechatOpenid sets the "wechat_openid" field.
+func (u *InstitutionAccountUpsertBulk) SetWechatOpenid(v string) *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatOpenid(v)
+	})
+}
+
+// UpdateWechatOpenid sets the "wechat_openid" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertBulk) UpdateWechatOpenid() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatOpenid()
+	})
+}
+
+// ClearWechatOpenid clears the value of the "wechat_openid" field.
+func (u *InstitutionAccountUpsertBulk) ClearWechatOpenid() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatOpenid()
+	})
+}
+
+// SetWechatUnionID sets the "wechat_union_id" field.
+func (u *InstitutionAccountUpsertBulk) SetWechatUnionID(v string) *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatUnionID(v)
+	})
+}
+
+// UpdateWechatUnionID sets the "wechat_union_id" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertBulk) UpdateWechatUnionID() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatUnionID()
+	})
+}
+
+// ClearWechatUnionID clears the value of the "wechat_union_id" field.
+func (u *InstitutionAccountUpsertBulk) ClearWechatUnionID() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatUnionID()
+	})
+}
+
+// SetWechatNickname sets the "wechat_nickname" field.
+func (u *InstitutionAccountUpsertBulk) SetWechatNickname(v string) *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatNickname(v)
+	})
+}
+
+// UpdateWechatNickname sets the "wechat_nickname" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertBulk) UpdateWechatNickname() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatNickname()
+	})
+}
+
+// ClearWechatNickname clears the value of the "wechat_nickname" field.
+func (u *InstitutionAccountUpsertBulk) ClearWechatNickname() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatNickname()
+	})
+}
+
+// SetWechatAvatarURL sets the "wechat_avatar_url" field.
+func (u *InstitutionAccountUpsertBulk) SetWechatAvatarURL(v string) *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatAvatarURL(v)
+	})
+}
+
+// UpdateWechatAvatarURL sets the "wechat_avatar_url" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertBulk) UpdateWechatAvatarURL() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatAvatarURL()
+	})
+}
+
+// ClearWechatAvatarURL clears the value of the "wechat_avatar_url" field.
+func (u *InstitutionAccountUpsertBulk) ClearWechatAvatarURL() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatAvatarURL()
+	})
+}
+
+// SetWechatBoundAt sets the "wechat_bound_at" field.
+func (u *InstitutionAccountUpsertBulk) SetWechatBoundAt(v time.Time) *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.SetWechatBoundAt(v)
+	})
+}
+
+// UpdateWechatBoundAt sets the "wechat_bound_at" field to the value that was provided on create.
+func (u *InstitutionAccountUpsertBulk) UpdateWechatBoundAt() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.UpdateWechatBoundAt()
+	})
+}
+
+// ClearWechatBoundAt clears the value of the "wechat_bound_at" field.
+func (u *InstitutionAccountUpsertBulk) ClearWechatBoundAt() *InstitutionAccountUpsertBulk {
+	return u.Update(func(s *InstitutionAccountUpsert) {
+		s.ClearWechatBoundAt()
 	})
 }
 

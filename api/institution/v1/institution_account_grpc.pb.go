@@ -30,6 +30,12 @@ const (
 	InstitutionAccountService_DisableInstitutionAccount_FullMethodName       = "/institution.v1.InstitutionAccountService/DisableInstitutionAccount"
 	InstitutionAccountService_EnableInstitutionAccount_FullMethodName        = "/institution.v1.InstitutionAccountService/EnableInstitutionAccount"
 	InstitutionAccountService_ResetInstitutionAccountPassword_FullMethodName = "/institution.v1.InstitutionAccountService/ResetInstitutionAccountPassword"
+	InstitutionAccountService_StartWechatLogin_FullMethodName                = "/institution.v1.InstitutionAccountService/StartWechatLogin"
+	InstitutionAccountService_StartWechatBind_FullMethodName                 = "/institution.v1.InstitutionAccountService/StartWechatBind"
+	InstitutionAccountService_UnbindWechat_FullMethodName                    = "/institution.v1.InstitutionAccountService/UnbindWechat"
+	InstitutionAccountService_WechatLoginExchange_FullMethodName             = "/institution.v1.InstitutionAccountService/WechatLoginExchange"
+	InstitutionAccountService_StartPayoutWechatAuthorize_FullMethodName      = "/institution.v1.InstitutionAccountService/StartPayoutWechatAuthorize"
+	InstitutionAccountService_ListMyWechatAuthorizations_FullMethodName      = "/institution.v1.InstitutionAccountService/ListMyWechatAuthorizations"
 )
 
 // InstitutionAccountServiceClient is the client API for InstitutionAccountService service.
@@ -48,6 +54,13 @@ type InstitutionAccountServiceClient interface {
 	DisableInstitutionAccount(ctx context.Context, in *DisableInstitutionAccountRequest, opts ...grpc.CallOption) (*InstitutionAccount, error)
 	EnableInstitutionAccount(ctx context.Context, in *EnableInstitutionAccountRequest, opts ...grpc.CallOption) (*InstitutionAccount, error)
 	ResetInstitutionAccountPassword(ctx context.Context, in *ResetInstitutionAccountPasswordRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 机构端微信登录/绑定（HTTP 绑定见 admin/v1/i_institution_account.proto）
+	StartWechatLogin(ctx context.Context, in *StartInstitutionWechatRequest, opts ...grpc.CallOption) (*InstitutionWechatAuthorizeResponse, error)
+	StartWechatBind(ctx context.Context, in *StartInstitutionWechatRequest, opts ...grpc.CallOption) (*InstitutionWechatAuthorizeResponse, error)
+	UnbindWechat(ctx context.Context, in *UnbindInstitutionWechatRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	WechatLoginExchange(ctx context.Context, in *WechatLoginExchangeRequest, opts ...grpc.CallOption) (*InstitutionLoginResponse, error)
+	StartPayoutWechatAuthorize(ctx context.Context, in *StartInstitutionWechatRequest, opts ...grpc.CallOption) (*InstitutionWechatAuthorizeResponse, error)
+	ListMyWechatAuthorizations(ctx context.Context, in *ListMyInstitutionWechatAuthorizationsRequest, opts ...grpc.CallOption) (*InstitutionWechatAuthorizationSet, error)
 }
 
 type institutionAccountServiceClient struct {
@@ -158,6 +171,66 @@ func (c *institutionAccountServiceClient) ResetInstitutionAccountPassword(ctx co
 	return out, nil
 }
 
+func (c *institutionAccountServiceClient) StartWechatLogin(ctx context.Context, in *StartInstitutionWechatRequest, opts ...grpc.CallOption) (*InstitutionWechatAuthorizeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionWechatAuthorizeResponse)
+	err := c.cc.Invoke(ctx, InstitutionAccountService_StartWechatLogin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionAccountServiceClient) StartWechatBind(ctx context.Context, in *StartInstitutionWechatRequest, opts ...grpc.CallOption) (*InstitutionWechatAuthorizeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionWechatAuthorizeResponse)
+	err := c.cc.Invoke(ctx, InstitutionAccountService_StartWechatBind_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionAccountServiceClient) UnbindWechat(ctx context.Context, in *UnbindInstitutionWechatRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, InstitutionAccountService_UnbindWechat_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionAccountServiceClient) WechatLoginExchange(ctx context.Context, in *WechatLoginExchangeRequest, opts ...grpc.CallOption) (*InstitutionLoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionLoginResponse)
+	err := c.cc.Invoke(ctx, InstitutionAccountService_WechatLoginExchange_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionAccountServiceClient) StartPayoutWechatAuthorize(ctx context.Context, in *StartInstitutionWechatRequest, opts ...grpc.CallOption) (*InstitutionWechatAuthorizeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionWechatAuthorizeResponse)
+	err := c.cc.Invoke(ctx, InstitutionAccountService_StartPayoutWechatAuthorize_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionAccountServiceClient) ListMyWechatAuthorizations(ctx context.Context, in *ListMyInstitutionWechatAuthorizationsRequest, opts ...grpc.CallOption) (*InstitutionWechatAuthorizationSet, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionWechatAuthorizationSet)
+	err := c.cc.Invoke(ctx, InstitutionAccountService_ListMyWechatAuthorizations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InstitutionAccountServiceServer is the server API for InstitutionAccountService service.
 // All implementations must embed UnimplementedInstitutionAccountServiceServer
 // for forward compatibility.
@@ -174,6 +247,13 @@ type InstitutionAccountServiceServer interface {
 	DisableInstitutionAccount(context.Context, *DisableInstitutionAccountRequest) (*InstitutionAccount, error)
 	EnableInstitutionAccount(context.Context, *EnableInstitutionAccountRequest) (*InstitutionAccount, error)
 	ResetInstitutionAccountPassword(context.Context, *ResetInstitutionAccountPasswordRequest) (*emptypb.Empty, error)
+	// 机构端微信登录/绑定（HTTP 绑定见 admin/v1/i_institution_account.proto）
+	StartWechatLogin(context.Context, *StartInstitutionWechatRequest) (*InstitutionWechatAuthorizeResponse, error)
+	StartWechatBind(context.Context, *StartInstitutionWechatRequest) (*InstitutionWechatAuthorizeResponse, error)
+	UnbindWechat(context.Context, *UnbindInstitutionWechatRequest) (*emptypb.Empty, error)
+	WechatLoginExchange(context.Context, *WechatLoginExchangeRequest) (*InstitutionLoginResponse, error)
+	StartPayoutWechatAuthorize(context.Context, *StartInstitutionWechatRequest) (*InstitutionWechatAuthorizeResponse, error)
+	ListMyWechatAuthorizations(context.Context, *ListMyInstitutionWechatAuthorizationsRequest) (*InstitutionWechatAuthorizationSet, error)
 	mustEmbedUnimplementedInstitutionAccountServiceServer()
 }
 
@@ -213,6 +293,24 @@ func (UnimplementedInstitutionAccountServiceServer) EnableInstitutionAccount(con
 }
 func (UnimplementedInstitutionAccountServiceServer) ResetInstitutionAccountPassword(context.Context, *ResetInstitutionAccountPasswordRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method ResetInstitutionAccountPassword not implemented")
+}
+func (UnimplementedInstitutionAccountServiceServer) StartWechatLogin(context.Context, *StartInstitutionWechatRequest) (*InstitutionWechatAuthorizeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartWechatLogin not implemented")
+}
+func (UnimplementedInstitutionAccountServiceServer) StartWechatBind(context.Context, *StartInstitutionWechatRequest) (*InstitutionWechatAuthorizeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartWechatBind not implemented")
+}
+func (UnimplementedInstitutionAccountServiceServer) UnbindWechat(context.Context, *UnbindInstitutionWechatRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnbindWechat not implemented")
+}
+func (UnimplementedInstitutionAccountServiceServer) WechatLoginExchange(context.Context, *WechatLoginExchangeRequest) (*InstitutionLoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WechatLoginExchange not implemented")
+}
+func (UnimplementedInstitutionAccountServiceServer) StartPayoutWechatAuthorize(context.Context, *StartInstitutionWechatRequest) (*InstitutionWechatAuthorizeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartPayoutWechatAuthorize not implemented")
+}
+func (UnimplementedInstitutionAccountServiceServer) ListMyWechatAuthorizations(context.Context, *ListMyInstitutionWechatAuthorizationsRequest) (*InstitutionWechatAuthorizationSet, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMyWechatAuthorizations not implemented")
 }
 func (UnimplementedInstitutionAccountServiceServer) mustEmbedUnimplementedInstitutionAccountServiceServer() {
 }
@@ -416,6 +514,114 @@ func _InstitutionAccountService_ResetInstitutionAccountPassword_Handler(srv inte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InstitutionAccountService_StartWechatLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartInstitutionWechatRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionAccountServiceServer).StartWechatLogin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionAccountService_StartWechatLogin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionAccountServiceServer).StartWechatLogin(ctx, req.(*StartInstitutionWechatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionAccountService_StartWechatBind_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartInstitutionWechatRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionAccountServiceServer).StartWechatBind(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionAccountService_StartWechatBind_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionAccountServiceServer).StartWechatBind(ctx, req.(*StartInstitutionWechatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionAccountService_UnbindWechat_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnbindInstitutionWechatRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionAccountServiceServer).UnbindWechat(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionAccountService_UnbindWechat_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionAccountServiceServer).UnbindWechat(ctx, req.(*UnbindInstitutionWechatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionAccountService_WechatLoginExchange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WechatLoginExchangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionAccountServiceServer).WechatLoginExchange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionAccountService_WechatLoginExchange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionAccountServiceServer).WechatLoginExchange(ctx, req.(*WechatLoginExchangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionAccountService_StartPayoutWechatAuthorize_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartInstitutionWechatRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionAccountServiceServer).StartPayoutWechatAuthorize(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionAccountService_StartPayoutWechatAuthorize_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionAccountServiceServer).StartPayoutWechatAuthorize(ctx, req.(*StartInstitutionWechatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionAccountService_ListMyWechatAuthorizations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMyInstitutionWechatAuthorizationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionAccountServiceServer).ListMyWechatAuthorizations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionAccountService_ListMyWechatAuthorizations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionAccountServiceServer).ListMyWechatAuthorizations(ctx, req.(*ListMyInstitutionWechatAuthorizationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // InstitutionAccountService_ServiceDesc is the grpc.ServiceDesc for InstitutionAccountService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -462,6 +668,30 @@ var InstitutionAccountService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ResetInstitutionAccountPassword",
 			Handler:    _InstitutionAccountService_ResetInstitutionAccountPassword_Handler,
+		},
+		{
+			MethodName: "StartWechatLogin",
+			Handler:    _InstitutionAccountService_StartWechatLogin_Handler,
+		},
+		{
+			MethodName: "StartWechatBind",
+			Handler:    _InstitutionAccountService_StartWechatBind_Handler,
+		},
+		{
+			MethodName: "UnbindWechat",
+			Handler:    _InstitutionAccountService_UnbindWechat_Handler,
+		},
+		{
+			MethodName: "WechatLoginExchange",
+			Handler:    _InstitutionAccountService_WechatLoginExchange_Handler,
+		},
+		{
+			MethodName: "StartPayoutWechatAuthorize",
+			Handler:    _InstitutionAccountService_StartPayoutWechatAuthorize_Handler,
+		},
+		{
+			MethodName: "ListMyWechatAuthorizations",
+			Handler:    _InstitutionAccountService_ListMyWechatAuthorizations_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

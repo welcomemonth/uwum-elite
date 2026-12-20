@@ -123,4 +123,18 @@ enum ErrorReason {
   INSTITUTION_WITHDRAWAL_TRANSFER_ID_CONFLICT = 56;
   // 同机构同 request_id 提现申请冲突
   INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT = 57;
+  // 微信公众号授权 state 无效或已过期
+  INSTITUTION_WECHAT_STATE_INVALID = 58;
+  // 微信公众号授权 code 无效或已使用
+  INSTITUTION_WECHAT_CODE_INVALID = 59;
+  // 该微信尚未绑定机构账号
+  INSTITUTION_WECHAT_NOT_BOUND = 60;
+  // 该微信已绑定其他机构账号
+  INSTITUTION_WECHAT_ALREADY_BOUND = 61;
+  // 微信公众号授权未配置
+  INSTITUTION_WECHAT_NOT_CONFIGURED = 62;
+  // 微信登录一次性票据无效或已过期
+  INSTITUTION_WECHAT_TICKET_INVALID = 63;
+  // 微信收款授权记录不存在（或不属于当前机构）
+  INSTITUTION_WECHAT_AUTH_NOT_FOUND = 64;
 }

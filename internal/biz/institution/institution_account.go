@@ -42,8 +42,30 @@ type InstitutionAccount struct {
 	DisplayName *string
 	Status      string
 	LastLoginAt *time.Time
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	// 微信公众号登录绑定信息（为空表示未绑定）
+	WechatAppID     *string
+	WechatOpenID    *string
+	WechatUnionID   *string
+	WechatNickname  *string
+	WechatAvatarURL *string
+	WechatBoundAt   *time.Time
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}
+
+// WechatBinding 是机构账号绑定微信公众号的身份信息。
+type WechatBinding struct {
+	AppID     string
+	OpenID    string
+	UnionID   *string
+	Nickname  *string
+	AvatarURL *string
+	BoundAt   time.Time
+}
+
+// HasWechatBinding 判断账号是否已绑定微信。
+func (a *InstitutionAccount) HasWechatBinding() bool {
+	return a != nil && a.WechatAppID != nil && *a.WechatAppID != "" && a.WechatOpenID != nil && *a.WechatOpenID != ""
 }
 
 // IsActive 判断账号是否处于 active 状态。
@@ -59,6 +81,8 @@ type InstitutionAccountRepo interface {
 	CreateAccount(context.Context, *InstitutionAccount) (*InstitutionAccount, error)
 	UpdateAccount(context.Context, *InstitutionAccount) (*InstitutionAccount, error)
 	UpdateLastLogin(context.Context, uuid.UUID, time.Time) error
+	FindByWechat(context.Context, string, string) (*InstitutionAccount, error)
+	UpdateWechatBinding(context.Context, uuid.UUID, *WechatBinding) (*InstitutionAccount, error)
 }
 
 // InstitutionAccountUsecase 负责机构账号登录、账号管理与机构状态校验。

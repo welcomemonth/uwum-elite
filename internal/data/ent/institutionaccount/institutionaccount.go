@@ -30,6 +30,18 @@ const (
 	FieldStatus = "status"
 	// FieldLastLoginAt holds the string denoting the last_login_at field in the database.
 	FieldLastLoginAt = "last_login_at"
+	// FieldWechatAppID holds the string denoting the wechat_app_id field in the database.
+	FieldWechatAppID = "wechat_app_id"
+	// FieldWechatOpenid holds the string denoting the wechat_openid field in the database.
+	FieldWechatOpenid = "wechat_openid"
+	// FieldWechatUnionID holds the string denoting the wechat_union_id field in the database.
+	FieldWechatUnionID = "wechat_union_id"
+	// FieldWechatNickname holds the string denoting the wechat_nickname field in the database.
+	FieldWechatNickname = "wechat_nickname"
+	// FieldWechatAvatarURL holds the string denoting the wechat_avatar_url field in the database.
+	FieldWechatAvatarURL = "wechat_avatar_url"
+	// FieldWechatBoundAt holds the string denoting the wechat_bound_at field in the database.
+	FieldWechatBoundAt = "wechat_bound_at"
 	// Table holds the table name of the institutionaccount in the database.
 	Table = "institution_accounts"
 )
@@ -45,6 +57,12 @@ var Columns = []string{
 	FieldDisplayName,
 	FieldStatus,
 	FieldLastLoginAt,
+	FieldWechatAppID,
+	FieldWechatOpenid,
+	FieldWechatUnionID,
+	FieldWechatNickname,
+	FieldWechatAvatarURL,
+	FieldWechatBoundAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -122,4 +140,34 @@ func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 // ByLastLoginAt orders the results by the last_login_at field.
 func ByLastLoginAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastLoginAt, opts...).ToFunc()
+}
+
+// ByWechatAppID orders the results by the wechat_app_id field.
+func ByWechatAppID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWechatAppID, opts...).ToFunc()
+}
+
+// ByWechatOpenid orders the results by the wechat_openid field.
+func ByWechatOpenid(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWechatOpenid, opts...).ToFunc()
+}
+
+// ByWechatUnionID orders the results by the wechat_union_id field.
+func ByWechatUnionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWechatUnionID, opts...).ToFunc()
+}
+
+// ByWechatNickname orders the results by the wechat_nickname field.
+func ByWechatNickname(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWechatNickname, opts...).ToFunc()
+}
+
+// ByWechatAvatarURL orders the results by the wechat_avatar_url field.
+func ByWechatAvatarURL(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWechatAvatarURL, opts...).ToFunc()
+}
+
+// ByWechatBoundAt orders the results by the wechat_bound_at field.
+func ByWechatBoundAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWechatBoundAt, opts...).ToFunc()
 }

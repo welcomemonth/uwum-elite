@@ -29,6 +29,12 @@ message InstitutionAccount {
   google.protobuf.Timestamp last_login_at = 8;
   google.protobuf.Timestamp created_at = 9;
   google.protobuf.Timestamp updated_at = 10;
+  // wechat_bound 是否已绑定微信公众号登录
+  bool wechat_bound = 11;
+  // wechat_nickname 已绑定微信昵称
+  string wechat_nickname = 12;
+  // wechat_avatar_url 已绑定微信头像
+  string wechat_avatar_url = 13;
 }
 
 message InstitutionAccountSet {
@@ -93,6 +99,46 @@ message InstitutionCurrentResponse {
   Institution institution = 2;
 }
 
+// StartInstitutionWechatRequest 是发起机构微信授权请求。
+message StartInstitutionWechatRequest {
+  // redirect_path 授权完成后的前端回跳路径（须以 /institution 开头）
+  string redirect_path = 1;
+  // qr 为 true 时前端以二维码展示授权地址并轮询结果（非微信浏览器场景）
+  bool qr = 2;
+}
+
+// InstitutionWechatAuthorizeResponse 是微信授权跳转地址与一次性流程标识。
+message InstitutionWechatAuthorizeResponse {
+  string authorize_url = 1;
+  // flow_id 用于二维码模式轮询授权结果
+  string flow_id = 2;
+}
+
+// WechatLoginExchangeRequest 是微信登录一次性票据兑换请求。
+message WechatLoginExchangeRequest {
+  string ticket = 1;
+}
+
+// UnbindInstitutionWechatRequest 是解绑机构账号微信请求。
+message UnbindInstitutionWechatRequest {}
+
+// InstitutionWechatAuthorization 是机构已授权的微信收款账号（用于收款账户绑定）。
+message InstitutionWechatAuthorization {
+  string id = 1;
+  string app_id = 2;
+  string nickname = 3;
+  string avatar_url = 4;
+  // openid_masked 脱敏后的 openid
+  string openid_masked = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message InstitutionWechatAuthorizationSet {
+  repeated InstitutionWechatAuthorization authorizations = 1;
+}
+
+message ListMyInstitutionWechatAuthorizationsRequest {}
+
 // 机构端独立登录/登出/当前身份契约（HTTP 绑定见 admin/v1/i_institution_account.proto）。
 service InstitutionAccountService {
   rpc Login(InstitutionLoginRequest) returns (InstitutionLoginResponse) {}
@@ -105,4 +151,11 @@ service InstitutionAccountService {
   rpc DisableInstitutionAccount(DisableInstitutionAccountRequest) returns (InstitutionAccount) {}
   rpc EnableInstitutionAccount(EnableInstitutionAccountRequest) returns (InstitutionAccount) {}
   rpc ResetInstitutionAccountPassword(ResetInstitutionAccountPasswordRequest) returns (google.protobuf.Empty) {}
+  // 机构端微信登录/绑定（HTTP 绑定见 admin/v1/i_institution_account.proto）
+  rpc StartWechatLogin(StartInstitutionWechatRequest) returns (InstitutionWechatAuthorizeResponse) {}
+  rpc StartWechatBind(StartInstitutionWechatRequest) returns (InstitutionWechatAuthorizeResponse) {}
+  rpc UnbindWechat(UnbindInstitutionWechatRequest) returns (google.protobuf.Empty) {}
+  rpc WechatLoginExchange(WechatLoginExchangeRequest) returns (InstitutionLoginResponse) {}
+  rpc StartPayoutWechatAuthorize(StartInstitutionWechatRequest) returns (InstitutionWechatAuthorizeResponse) {}
+  rpc ListMyWechatAuthorizations(ListMyInstitutionWechatAuthorizationsRequest) returns (InstitutionWechatAuthorizationSet) {}
 }

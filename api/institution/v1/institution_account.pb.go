@@ -38,12 +38,18 @@ type InstitutionAccount struct {
 	Password    string `protobuf:"bytes,5,opt,name=password,proto3" json:"password,omitempty"`
 	DisplayName string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// status 取值：active / disabled
-	Status        string                 `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"`
-	LastLoginAt   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=last_login_at,json=lastLoginAt,proto3" json:"last_login_at,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Status      string                 `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"`
+	LastLoginAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=last_login_at,json=lastLoginAt,proto3" json:"last_login_at,omitempty"`
+	CreatedAt   *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt   *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// wechat_bound 是否已绑定微信公众号登录
+	WechatBound bool `protobuf:"varint,11,opt,name=wechat_bound,json=wechatBound,proto3" json:"wechat_bound,omitempty"`
+	// wechat_nickname 已绑定微信昵称
+	WechatNickname string `protobuf:"bytes,12,opt,name=wechat_nickname,json=wechatNickname,proto3" json:"wechat_nickname,omitempty"`
+	// wechat_avatar_url 已绑定微信头像
+	WechatAvatarUrl string `protobuf:"bytes,13,opt,name=wechat_avatar_url,json=wechatAvatarUrl,proto3" json:"wechat_avatar_url,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *InstitutionAccount) Reset() {
@@ -144,6 +150,27 @@ func (x *InstitutionAccount) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *InstitutionAccount) GetWechatBound() bool {
+	if x != nil {
+		return x.WechatBound
+	}
+	return false
+}
+
+func (x *InstitutionAccount) GetWechatNickname() string {
+	if x != nil {
+		return x.WechatNickname
+	}
+	return ""
+}
+
+func (x *InstitutionAccount) GetWechatAvatarUrl() string {
+	if x != nil {
+		return x.WechatAvatarUrl
+	}
+	return ""
 }
 
 type InstitutionAccountSet struct {
@@ -732,11 +759,368 @@ func (x *InstitutionCurrentResponse) GetInstitution() *Institution {
 	return nil
 }
 
+// StartInstitutionWechatRequest 是发起机构微信授权请求。
+type StartInstitutionWechatRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// redirect_path 授权完成后的前端回跳路径（须以 /institution 开头）
+	RedirectPath string `protobuf:"bytes,1,opt,name=redirect_path,json=redirectPath,proto3" json:"redirect_path,omitempty"`
+	// qr 为 true 时前端以二维码展示授权地址并轮询结果（非微信浏览器场景）
+	Qr            bool `protobuf:"varint,2,opt,name=qr,proto3" json:"qr,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartInstitutionWechatRequest) Reset() {
+	*x = StartInstitutionWechatRequest{}
+	mi := &file_institution_v1_institution_account_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartInstitutionWechatRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartInstitutionWechatRequest) ProtoMessage() {}
+
+func (x *StartInstitutionWechatRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_account_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartInstitutionWechatRequest.ProtoReflect.Descriptor instead.
+func (*StartInstitutionWechatRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_account_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *StartInstitutionWechatRequest) GetRedirectPath() string {
+	if x != nil {
+		return x.RedirectPath
+	}
+	return ""
+}
+
+func (x *StartInstitutionWechatRequest) GetQr() bool {
+	if x != nil {
+		return x.Qr
+	}
+	return false
+}
+
+// InstitutionWechatAuthorizeResponse 是微信授权跳转地址与一次性流程标识。
+type InstitutionWechatAuthorizeResponse struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	AuthorizeUrl string                 `protobuf:"bytes,1,opt,name=authorize_url,json=authorizeUrl,proto3" json:"authorize_url,omitempty"`
+	// flow_id 用于二维码模式轮询授权结果
+	FlowId        string `protobuf:"bytes,2,opt,name=flow_id,json=flowId,proto3" json:"flow_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstitutionWechatAuthorizeResponse) Reset() {
+	*x = InstitutionWechatAuthorizeResponse{}
+	mi := &file_institution_v1_institution_account_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstitutionWechatAuthorizeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstitutionWechatAuthorizeResponse) ProtoMessage() {}
+
+func (x *InstitutionWechatAuthorizeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_account_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstitutionWechatAuthorizeResponse.ProtoReflect.Descriptor instead.
+func (*InstitutionWechatAuthorizeResponse) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_account_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *InstitutionWechatAuthorizeResponse) GetAuthorizeUrl() string {
+	if x != nil {
+		return x.AuthorizeUrl
+	}
+	return ""
+}
+
+func (x *InstitutionWechatAuthorizeResponse) GetFlowId() string {
+	if x != nil {
+		return x.FlowId
+	}
+	return ""
+}
+
+// WechatLoginExchangeRequest 是微信登录一次性票据兑换请求。
+type WechatLoginExchangeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ticket        string                 `protobuf:"bytes,1,opt,name=ticket,proto3" json:"ticket,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WechatLoginExchangeRequest) Reset() {
+	*x = WechatLoginExchangeRequest{}
+	mi := &file_institution_v1_institution_account_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WechatLoginExchangeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WechatLoginExchangeRequest) ProtoMessage() {}
+
+func (x *WechatLoginExchangeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_account_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WechatLoginExchangeRequest.ProtoReflect.Descriptor instead.
+func (*WechatLoginExchangeRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_account_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *WechatLoginExchangeRequest) GetTicket() string {
+	if x != nil {
+		return x.Ticket
+	}
+	return ""
+}
+
+// UnbindInstitutionWechatRequest 是解绑机构账号微信请求。
+type UnbindInstitutionWechatRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnbindInstitutionWechatRequest) Reset() {
+	*x = UnbindInstitutionWechatRequest{}
+	mi := &file_institution_v1_institution_account_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnbindInstitutionWechatRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnbindInstitutionWechatRequest) ProtoMessage() {}
+
+func (x *UnbindInstitutionWechatRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_account_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnbindInstitutionWechatRequest.ProtoReflect.Descriptor instead.
+func (*UnbindInstitutionWechatRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_account_proto_rawDescGZIP(), []int{15}
+}
+
+// InstitutionWechatAuthorization 是机构已授权的微信收款账号（用于收款账户绑定）。
+type InstitutionWechatAuthorization struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	AppId     string                 `protobuf:"bytes,2,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	Nickname  string                 `protobuf:"bytes,3,opt,name=nickname,proto3" json:"nickname,omitempty"`
+	AvatarUrl string                 `protobuf:"bytes,4,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	// openid_masked 脱敏后的 openid
+	OpenidMasked  string                 `protobuf:"bytes,5,opt,name=openid_masked,json=openidMasked,proto3" json:"openid_masked,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstitutionWechatAuthorization) Reset() {
+	*x = InstitutionWechatAuthorization{}
+	mi := &file_institution_v1_institution_account_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstitutionWechatAuthorization) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstitutionWechatAuthorization) ProtoMessage() {}
+
+func (x *InstitutionWechatAuthorization) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_account_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstitutionWechatAuthorization.ProtoReflect.Descriptor instead.
+func (*InstitutionWechatAuthorization) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_account_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *InstitutionWechatAuthorization) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *InstitutionWechatAuthorization) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *InstitutionWechatAuthorization) GetNickname() string {
+	if x != nil {
+		return x.Nickname
+	}
+	return ""
+}
+
+func (x *InstitutionWechatAuthorization) GetAvatarUrl() string {
+	if x != nil {
+		return x.AvatarUrl
+	}
+	return ""
+}
+
+func (x *InstitutionWechatAuthorization) GetOpenidMasked() string {
+	if x != nil {
+		return x.OpenidMasked
+	}
+	return ""
+}
+
+func (x *InstitutionWechatAuthorization) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type InstitutionWechatAuthorizationSet struct {
+	state          protoimpl.MessageState            `protogen:"open.v1"`
+	Authorizations []*InstitutionWechatAuthorization `protobuf:"bytes,1,rep,name=authorizations,proto3" json:"authorizations,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *InstitutionWechatAuthorizationSet) Reset() {
+	*x = InstitutionWechatAuthorizationSet{}
+	mi := &file_institution_v1_institution_account_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstitutionWechatAuthorizationSet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstitutionWechatAuthorizationSet) ProtoMessage() {}
+
+func (x *InstitutionWechatAuthorizationSet) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_account_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstitutionWechatAuthorizationSet.ProtoReflect.Descriptor instead.
+func (*InstitutionWechatAuthorizationSet) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_account_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *InstitutionWechatAuthorizationSet) GetAuthorizations() []*InstitutionWechatAuthorization {
+	if x != nil {
+		return x.Authorizations
+	}
+	return nil
+}
+
+type ListMyInstitutionWechatAuthorizationsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMyInstitutionWechatAuthorizationsRequest) Reset() {
+	*x = ListMyInstitutionWechatAuthorizationsRequest{}
+	mi := &file_institution_v1_institution_account_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMyInstitutionWechatAuthorizationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMyInstitutionWechatAuthorizationsRequest) ProtoMessage() {}
+
+func (x *ListMyInstitutionWechatAuthorizationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_account_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMyInstitutionWechatAuthorizationsRequest.ProtoReflect.Descriptor instead.
+func (*ListMyInstitutionWechatAuthorizationsRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_account_proto_rawDescGZIP(), []int{18}
+}
+
 var File_institution_v1_institution_account_proto protoreflect.FileDescriptor
 
 const file_institution_v1_institution_account_proto_rawDesc = "" +
 	"\n" +
-	"(institution/v1/institution_account.proto\x12\x0einstitution.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a institution/v1/institution.proto\"\xa7\x03\n" +
+	"(institution/v1/institution_account.proto\x12\x0einstitution.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a institution/v1/institution.proto\"\x9f\x04\n" +
 	"\x12InstitutionAccount\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12%\n" +
 	"\x0einstitution_id\x18\x02 \x01(\tR\rinstitutionId\x12\x1f\n" +
@@ -751,7 +1135,10 @@ const file_institution_v1_institution_account_proto_rawDesc = "" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x7f\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12!\n" +
+	"\fwechat_bound\x18\v \x01(\bR\vwechatBound\x12'\n" +
+	"\x0fwechat_nickname\x18\f \x01(\tR\x0ewechatNickname\x12*\n" +
+	"\x11wechat_avatar_url\x18\r \x01(\tR\x0fwechatAvatarUrl\"\x7f\n" +
 	"\x15InstitutionAccountSet\x12>\n" +
 	"\baccounts\x18\x01 \x03(\v2\".institution.v1.InstitutionAccountR\baccounts\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8f\x01\n" +
@@ -789,7 +1176,28 @@ const file_institution_v1_institution_account_proto_rawDesc = "" +
 	"\vinstitution\x18\x04 \x01(\v2\x1b.institution.v1.InstitutionR\vinstitution\"\x99\x01\n" +
 	"\x1aInstitutionCurrentResponse\x12<\n" +
 	"\aaccount\x18\x01 \x01(\v2\".institution.v1.InstitutionAccountR\aaccount\x12=\n" +
-	"\vinstitution\x18\x02 \x01(\v2\x1b.institution.v1.InstitutionR\vinstitution2\xaa\b\n" +
+	"\vinstitution\x18\x02 \x01(\v2\x1b.institution.v1.InstitutionR\vinstitution\"T\n" +
+	"\x1dStartInstitutionWechatRequest\x12#\n" +
+	"\rredirect_path\x18\x01 \x01(\tR\fredirectPath\x12\x0e\n" +
+	"\x02qr\x18\x02 \x01(\bR\x02qr\"b\n" +
+	"\"InstitutionWechatAuthorizeResponse\x12#\n" +
+	"\rauthorize_url\x18\x01 \x01(\tR\fauthorizeUrl\x12\x17\n" +
+	"\aflow_id\x18\x02 \x01(\tR\x06flowId\"4\n" +
+	"\x1aWechatLoginExchangeRequest\x12\x16\n" +
+	"\x06ticket\x18\x01 \x01(\tR\x06ticket\" \n" +
+	"\x1eUnbindInstitutionWechatRequest\"\xe2\x01\n" +
+	"\x1eInstitutionWechatAuthorization\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
+	"\x06app_id\x18\x02 \x01(\tR\x05appId\x12\x1a\n" +
+	"\bnickname\x18\x03 \x01(\tR\bnickname\x12\x1d\n" +
+	"\n" +
+	"avatar_url\x18\x04 \x01(\tR\tavatarUrl\x12#\n" +
+	"\ropenid_masked\x18\x05 \x01(\tR\fopenidMasked\x129\n" +
+	"\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"{\n" +
+	"!InstitutionWechatAuthorizationSet\x12V\n" +
+	"\x0eauthorizations\x18\x01 \x03(\v2..institution.v1.InstitutionWechatAuthorizationR\x0eauthorizations\".\n" +
+	",ListMyInstitutionWechatAuthorizationsRequest2\xfa\r\n" +
 	"\x19InstitutionAccountService\x12\\\n" +
 	"\x05Login\x12'.institution.v1.InstitutionLoginRequest\x1a(.institution.v1.InstitutionLoginResponse\"\x00\x12:\n" +
 	"\x06Logout\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x00\x12O\n" +
@@ -800,7 +1208,13 @@ const file_institution_v1_institution_account_proto_rawDesc = "" +
 	"\x18UpdateInstitutionAccount\x12/.institution.v1.UpdateInstitutionAccountRequest\x1a\".institution.v1.InstitutionAccount\"\x00\x12s\n" +
 	"\x19DisableInstitutionAccount\x120.institution.v1.DisableInstitutionAccountRequest\x1a\".institution.v1.InstitutionAccount\"\x00\x12q\n" +
 	"\x18EnableInstitutionAccount\x12/.institution.v1.EnableInstitutionAccountRequest\x1a\".institution.v1.InstitutionAccount\"\x00\x12s\n" +
-	"\x1fResetInstitutionAccountPassword\x126.institution.v1.ResetInstitutionAccountPasswordRequest\x1a\x16.google.protobuf.Empty\"\x00B[\n" +
+	"\x1fResetInstitutionAccountPassword\x126.institution.v1.ResetInstitutionAccountPasswordRequest\x1a\x16.google.protobuf.Empty\"\x00\x12w\n" +
+	"\x10StartWechatLogin\x12-.institution.v1.StartInstitutionWechatRequest\x1a2.institution.v1.InstitutionWechatAuthorizeResponse\"\x00\x12v\n" +
+	"\x0fStartWechatBind\x12-.institution.v1.StartInstitutionWechatRequest\x1a2.institution.v1.InstitutionWechatAuthorizeResponse\"\x00\x12X\n" +
+	"\fUnbindWechat\x12..institution.v1.UnbindInstitutionWechatRequest\x1a\x16.google.protobuf.Empty\"\x00\x12m\n" +
+	"\x13WechatLoginExchange\x12*.institution.v1.WechatLoginExchangeRequest\x1a(.institution.v1.InstitutionLoginResponse\"\x00\x12\x81\x01\n" +
+	"\x1aStartPayoutWechatAuthorize\x12-.institution.v1.StartInstitutionWechatRequest\x1a2.institution.v1.InstitutionWechatAuthorizeResponse\"\x00\x12\x8f\x01\n" +
+	"\x1aListMyWechatAuthorizations\x12<.institution.v1.ListMyInstitutionWechatAuthorizationsRequest\x1a1.institution.v1.InstitutionWechatAuthorizationSet\"\x00B[\n" +
 	"\x12api.institution.v1P\x01ZCgithub.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1b\x06proto3"
 
 var (
@@ -815,62 +1229,83 @@ func file_institution_v1_institution_account_proto_rawDescGZIP() []byte {
 	return file_institution_v1_institution_account_proto_rawDescData
 }
 
-var file_institution_v1_institution_account_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_institution_v1_institution_account_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_institution_v1_institution_account_proto_goTypes = []any{
-	(*InstitutionAccount)(nil),                     // 0: institution.v1.InstitutionAccount
-	(*InstitutionAccountSet)(nil),                  // 1: institution.v1.InstitutionAccountSet
-	(*ListInstitutionAccountsRequest)(nil),         // 2: institution.v1.ListInstitutionAccountsRequest
-	(*GetInstitutionAccountRequest)(nil),           // 3: institution.v1.GetInstitutionAccountRequest
-	(*CreateInstitutionAccountRequest)(nil),        // 4: institution.v1.CreateInstitutionAccountRequest
-	(*UpdateInstitutionAccountRequest)(nil),        // 5: institution.v1.UpdateInstitutionAccountRequest
-	(*DisableInstitutionAccountRequest)(nil),       // 6: institution.v1.DisableInstitutionAccountRequest
-	(*EnableInstitutionAccountRequest)(nil),        // 7: institution.v1.EnableInstitutionAccountRequest
-	(*ResetInstitutionAccountPasswordRequest)(nil), // 8: institution.v1.ResetInstitutionAccountPasswordRequest
-	(*InstitutionLoginRequest)(nil),                // 9: institution.v1.InstitutionLoginRequest
-	(*InstitutionLoginResponse)(nil),               // 10: institution.v1.InstitutionLoginResponse
-	(*InstitutionCurrentResponse)(nil),             // 11: institution.v1.InstitutionCurrentResponse
-	(*timestamppb.Timestamp)(nil),                  // 12: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                  // 13: google.protobuf.FieldMask
-	(*Institution)(nil),                            // 14: institution.v1.Institution
-	(*emptypb.Empty)(nil),                          // 15: google.protobuf.Empty
+	(*InstitutionAccount)(nil),                           // 0: institution.v1.InstitutionAccount
+	(*InstitutionAccountSet)(nil),                        // 1: institution.v1.InstitutionAccountSet
+	(*ListInstitutionAccountsRequest)(nil),               // 2: institution.v1.ListInstitutionAccountsRequest
+	(*GetInstitutionAccountRequest)(nil),                 // 3: institution.v1.GetInstitutionAccountRequest
+	(*CreateInstitutionAccountRequest)(nil),              // 4: institution.v1.CreateInstitutionAccountRequest
+	(*UpdateInstitutionAccountRequest)(nil),              // 5: institution.v1.UpdateInstitutionAccountRequest
+	(*DisableInstitutionAccountRequest)(nil),             // 6: institution.v1.DisableInstitutionAccountRequest
+	(*EnableInstitutionAccountRequest)(nil),              // 7: institution.v1.EnableInstitutionAccountRequest
+	(*ResetInstitutionAccountPasswordRequest)(nil),       // 8: institution.v1.ResetInstitutionAccountPasswordRequest
+	(*InstitutionLoginRequest)(nil),                      // 9: institution.v1.InstitutionLoginRequest
+	(*InstitutionLoginResponse)(nil),                     // 10: institution.v1.InstitutionLoginResponse
+	(*InstitutionCurrentResponse)(nil),                   // 11: institution.v1.InstitutionCurrentResponse
+	(*StartInstitutionWechatRequest)(nil),                // 12: institution.v1.StartInstitutionWechatRequest
+	(*InstitutionWechatAuthorizeResponse)(nil),           // 13: institution.v1.InstitutionWechatAuthorizeResponse
+	(*WechatLoginExchangeRequest)(nil),                   // 14: institution.v1.WechatLoginExchangeRequest
+	(*UnbindInstitutionWechatRequest)(nil),               // 15: institution.v1.UnbindInstitutionWechatRequest
+	(*InstitutionWechatAuthorization)(nil),               // 16: institution.v1.InstitutionWechatAuthorization
+	(*InstitutionWechatAuthorizationSet)(nil),            // 17: institution.v1.InstitutionWechatAuthorizationSet
+	(*ListMyInstitutionWechatAuthorizationsRequest)(nil), // 18: institution.v1.ListMyInstitutionWechatAuthorizationsRequest
+	(*timestamppb.Timestamp)(nil),                        // 19: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                        // 20: google.protobuf.FieldMask
+	(*Institution)(nil),                                  // 21: institution.v1.Institution
+	(*emptypb.Empty)(nil),                                // 22: google.protobuf.Empty
 }
 var file_institution_v1_institution_account_proto_depIdxs = []int32{
-	12, // 0: institution.v1.InstitutionAccount.last_login_at:type_name -> google.protobuf.Timestamp
-	12, // 1: institution.v1.InstitutionAccount.created_at:type_name -> google.protobuf.Timestamp
-	12, // 2: institution.v1.InstitutionAccount.updated_at:type_name -> google.protobuf.Timestamp
+	19, // 0: institution.v1.InstitutionAccount.last_login_at:type_name -> google.protobuf.Timestamp
+	19, // 1: institution.v1.InstitutionAccount.created_at:type_name -> google.protobuf.Timestamp
+	19, // 2: institution.v1.InstitutionAccount.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: institution.v1.InstitutionAccountSet.accounts:type_name -> institution.v1.InstitutionAccount
 	0,  // 4: institution.v1.CreateInstitutionAccountRequest.account:type_name -> institution.v1.InstitutionAccount
 	0,  // 5: institution.v1.UpdateInstitutionAccountRequest.account:type_name -> institution.v1.InstitutionAccount
-	13, // 6: institution.v1.UpdateInstitutionAccountRequest.update_mask:type_name -> google.protobuf.FieldMask
+	20, // 6: institution.v1.UpdateInstitutionAccountRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 7: institution.v1.InstitutionLoginResponse.account:type_name -> institution.v1.InstitutionAccount
-	14, // 8: institution.v1.InstitutionLoginResponse.institution:type_name -> institution.v1.Institution
+	21, // 8: institution.v1.InstitutionLoginResponse.institution:type_name -> institution.v1.Institution
 	0,  // 9: institution.v1.InstitutionCurrentResponse.account:type_name -> institution.v1.InstitutionAccount
-	14, // 10: institution.v1.InstitutionCurrentResponse.institution:type_name -> institution.v1.Institution
-	9,  // 11: institution.v1.InstitutionAccountService.Login:input_type -> institution.v1.InstitutionLoginRequest
-	15, // 12: institution.v1.InstitutionAccountService.Logout:input_type -> google.protobuf.Empty
-	15, // 13: institution.v1.InstitutionAccountService.Current:input_type -> google.protobuf.Empty
-	2,  // 14: institution.v1.InstitutionAccountService.ListInstitutionAccounts:input_type -> institution.v1.ListInstitutionAccountsRequest
-	3,  // 15: institution.v1.InstitutionAccountService.GetInstitutionAccount:input_type -> institution.v1.GetInstitutionAccountRequest
-	4,  // 16: institution.v1.InstitutionAccountService.CreateInstitutionAccount:input_type -> institution.v1.CreateInstitutionAccountRequest
-	5,  // 17: institution.v1.InstitutionAccountService.UpdateInstitutionAccount:input_type -> institution.v1.UpdateInstitutionAccountRequest
-	6,  // 18: institution.v1.InstitutionAccountService.DisableInstitutionAccount:input_type -> institution.v1.DisableInstitutionAccountRequest
-	7,  // 19: institution.v1.InstitutionAccountService.EnableInstitutionAccount:input_type -> institution.v1.EnableInstitutionAccountRequest
-	8,  // 20: institution.v1.InstitutionAccountService.ResetInstitutionAccountPassword:input_type -> institution.v1.ResetInstitutionAccountPasswordRequest
-	10, // 21: institution.v1.InstitutionAccountService.Login:output_type -> institution.v1.InstitutionLoginResponse
-	15, // 22: institution.v1.InstitutionAccountService.Logout:output_type -> google.protobuf.Empty
-	11, // 23: institution.v1.InstitutionAccountService.Current:output_type -> institution.v1.InstitutionCurrentResponse
-	1,  // 24: institution.v1.InstitutionAccountService.ListInstitutionAccounts:output_type -> institution.v1.InstitutionAccountSet
-	0,  // 25: institution.v1.InstitutionAccountService.GetInstitutionAccount:output_type -> institution.v1.InstitutionAccount
-	0,  // 26: institution.v1.InstitutionAccountService.CreateInstitutionAccount:output_type -> institution.v1.InstitutionAccount
-	0,  // 27: institution.v1.InstitutionAccountService.UpdateInstitutionAccount:output_type -> institution.v1.InstitutionAccount
-	0,  // 28: institution.v1.InstitutionAccountService.DisableInstitutionAccount:output_type -> institution.v1.InstitutionAccount
-	0,  // 29: institution.v1.InstitutionAccountService.EnableInstitutionAccount:output_type -> institution.v1.InstitutionAccount
-	15, // 30: institution.v1.InstitutionAccountService.ResetInstitutionAccountPassword:output_type -> google.protobuf.Empty
-	21, // [21:31] is the sub-list for method output_type
-	11, // [11:21] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	21, // 10: institution.v1.InstitutionCurrentResponse.institution:type_name -> institution.v1.Institution
+	19, // 11: institution.v1.InstitutionWechatAuthorization.created_at:type_name -> google.protobuf.Timestamp
+	16, // 12: institution.v1.InstitutionWechatAuthorizationSet.authorizations:type_name -> institution.v1.InstitutionWechatAuthorization
+	9,  // 13: institution.v1.InstitutionAccountService.Login:input_type -> institution.v1.InstitutionLoginRequest
+	22, // 14: institution.v1.InstitutionAccountService.Logout:input_type -> google.protobuf.Empty
+	22, // 15: institution.v1.InstitutionAccountService.Current:input_type -> google.protobuf.Empty
+	2,  // 16: institution.v1.InstitutionAccountService.ListInstitutionAccounts:input_type -> institution.v1.ListInstitutionAccountsRequest
+	3,  // 17: institution.v1.InstitutionAccountService.GetInstitutionAccount:input_type -> institution.v1.GetInstitutionAccountRequest
+	4,  // 18: institution.v1.InstitutionAccountService.CreateInstitutionAccount:input_type -> institution.v1.CreateInstitutionAccountRequest
+	5,  // 19: institution.v1.InstitutionAccountService.UpdateInstitutionAccount:input_type -> institution.v1.UpdateInstitutionAccountRequest
+	6,  // 20: institution.v1.InstitutionAccountService.DisableInstitutionAccount:input_type -> institution.v1.DisableInstitutionAccountRequest
+	7,  // 21: institution.v1.InstitutionAccountService.EnableInstitutionAccount:input_type -> institution.v1.EnableInstitutionAccountRequest
+	8,  // 22: institution.v1.InstitutionAccountService.ResetInstitutionAccountPassword:input_type -> institution.v1.ResetInstitutionAccountPasswordRequest
+	12, // 23: institution.v1.InstitutionAccountService.StartWechatLogin:input_type -> institution.v1.StartInstitutionWechatRequest
+	12, // 24: institution.v1.InstitutionAccountService.StartWechatBind:input_type -> institution.v1.StartInstitutionWechatRequest
+	15, // 25: institution.v1.InstitutionAccountService.UnbindWechat:input_type -> institution.v1.UnbindInstitutionWechatRequest
+	14, // 26: institution.v1.InstitutionAccountService.WechatLoginExchange:input_type -> institution.v1.WechatLoginExchangeRequest
+	12, // 27: institution.v1.InstitutionAccountService.StartPayoutWechatAuthorize:input_type -> institution.v1.StartInstitutionWechatRequest
+	18, // 28: institution.v1.InstitutionAccountService.ListMyWechatAuthorizations:input_type -> institution.v1.ListMyInstitutionWechatAuthorizationsRequest
+	10, // 29: institution.v1.InstitutionAccountService.Login:output_type -> institution.v1.InstitutionLoginResponse
+	22, // 30: institution.v1.InstitutionAccountService.Logout:output_type -> google.protobuf.Empty
+	11, // 31: institution.v1.InstitutionAccountService.Current:output_type -> institution.v1.InstitutionCurrentResponse
+	1,  // 32: institution.v1.InstitutionAccountService.ListInstitutionAccounts:output_type -> institution.v1.InstitutionAccountSet
+	0,  // 33: institution.v1.InstitutionAccountService.GetInstitutionAccount:output_type -> institution.v1.InstitutionAccount
+	0,  // 34: institution.v1.InstitutionAccountService.CreateInstitutionAccount:output_type -> institution.v1.InstitutionAccount
+	0,  // 35: institution.v1.InstitutionAccountService.UpdateInstitutionAccount:output_type -> institution.v1.InstitutionAccount
+	0,  // 36: institution.v1.InstitutionAccountService.DisableInstitutionAccount:output_type -> institution.v1.InstitutionAccount
+	0,  // 37: institution.v1.InstitutionAccountService.EnableInstitutionAccount:output_type -> institution.v1.InstitutionAccount
+	22, // 38: institution.v1.InstitutionAccountService.ResetInstitutionAccountPassword:output_type -> google.protobuf.Empty
+	13, // 39: institution.v1.InstitutionAccountService.StartWechatLogin:output_type -> institution.v1.InstitutionWechatAuthorizeResponse
+	13, // 40: institution.v1.InstitutionAccountService.StartWechatBind:output_type -> institution.v1.InstitutionWechatAuthorizeResponse
+	22, // 41: institution.v1.InstitutionAccountService.UnbindWechat:output_type -> google.protobuf.Empty
+	10, // 42: institution.v1.InstitutionAccountService.WechatLoginExchange:output_type -> institution.v1.InstitutionLoginResponse
+	13, // 43: institution.v1.InstitutionAccountService.StartPayoutWechatAuthorize:output_type -> institution.v1.InstitutionWechatAuthorizeResponse
+	17, // 44: institution.v1.InstitutionAccountService.ListMyWechatAuthorizations:output_type -> institution.v1.InstitutionWechatAuthorizationSet
+	29, // [29:45] is the sub-list for method output_type
+	13, // [13:29] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_institution_v1_institution_account_proto_init() }
@@ -885,7 +1320,7 @@ func file_institution_v1_institution_account_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_institution_v1_institution_account_proto_rawDesc), len(file_institution_v1_institution_account_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

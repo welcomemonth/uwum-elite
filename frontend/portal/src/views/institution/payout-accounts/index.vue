@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import {
   services,
-  type institutionv1_InstitutionPayoutAccount
+  type institutionv1_InstitutionPayoutAccount,
+  type institutionv1_InstitutionWechatAuthorization
 } from "@/services";
 import { errorTextOf, usePagedList } from "@/composables/usePagedList";
 import { useToast } from "@/composables/useToast";
 import { useInstitutionStore } from "@/store/modules/institution";
 import PageHeader from "@/views/institution/components/PageHeader.vue";
 import ConfirmDialog from "@/views/institution/components/ConfirmDialog.vue";
+import WechatQrDialog from "@/views/institution/components/WechatQrDialog.vue";
 import { formatTime } from "@/utils/format";
 import {
   PAYOUT_CHANNEL_LABELS,
@@ -17,12 +20,22 @@ import {
   statusTagClass,
   toOptions
 } from "@/utils/institutionLabels";
+import {
+  isWechatBrowser,
+  wechatErrorMessage,
+  type WechatFlowStatus
+} from "@/utils/institutionWechat";
 
+const route = useRoute();
+const router = useRouter();
 const store = useInstitutionStore();
 const { toastMessage, toast } = useToast();
 const canOperate = computed(() => store.institution?.status === "active");
 
+const WX_INTENT_KEY = "institution:payout:wx_intent";
+
 const statusFilter = ref("");
+const authorizations = ref<institutionv1_InstitutionWechatAuthorization[]>([]);
 
 const { rows, loading, loadingMore, error, nextToken, reload, loadMore } =
   usePagedList<institutionv1_InstitutionPayoutAccount>(async pageToken => {
@@ -38,14 +51,34 @@ const { rows, loading, loadingMore, error, nextToken, reload, loadMore } =
     return { items: res.accounts ?? [], nextToken: res.nextPageToken };
   });
 
+async function loadAuthorizations() {
+  if (!canOperate.value) {
+    authorizations.value = [];
+    return;
+  }
+  try {
+    const res = await services.institutionAccount.ListMyWechatAuthorizations({});
+    authorizations.value = res.authorizations ?? [];
+  } catch {
+    authorizations.value = [];
+  }
+}
+
 const formOpen = ref(false);
 const editing = ref<institutionv1_InstitutionPayoutAccount | null>(null);
 const saving = ref(false);
+const authorizing = ref(false);
 const formError = ref("");
+const qrDialog = reactive({
+  open: false,
+  title: "微信收款账号授权",
+  description: "请使用微信扫一扫，授权收款微信账号",
+  authorizeUrl: "",
+  flowId: ""
+});
 const form = reactive({
   channel: "wx_transfer",
-  wxAppId: "",
-  wxOpenid: "",
+  wxAuthId: "",
   payeeName: "",
   bankName: "",
   bankAccount: "",
@@ -53,10 +86,13 @@ const form = reactive({
   isDefault: false
 });
 
+const selectedAuth = computed(
+  () => authorizations.value.find(item => item.id === form.wxAuthId) || null
+);
+
 function resetForm() {
   form.channel = "wx_transfer";
-  form.wxAppId = "";
-  form.wxOpenid = "";
+  form.wxAuthId = "";
   form.payeeName = "";
   form.bankName = "";
   form.bankAccount = "";
@@ -64,22 +100,98 @@ function resetForm() {
   form.isDefault = false;
 }
 
-function openCreate() {
+function openCreate(prefillAuthId = "") {
   editing.value = null;
   resetForm();
+  form.wxAuthId =
+    prefillAuthId || authorizations.value[0]?.id || "";
   formError.value = "";
   formOpen.value = true;
 }
 
-function openEdit(item: institutionv1_InstitutionPayoutAccount) {
+function openEdit(
+  item: institutionv1_InstitutionPayoutAccount,
+  prefillAuthId = ""
+) {
   editing.value = item;
   resetForm();
   form.channel = item.channel || "wx_transfer";
-  form.wxAppId = item.wxAppId || "";
+  form.wxAuthId = prefillAuthId || "";
   form.bankName = item.bankName || "";
   form.isDefault = !!item.isDefault;
   formError.value = "";
   formOpen.value = true;
+}
+
+async function startPayoutAuthorize() {
+  if (!canOperate.value || authorizing.value) return;
+  formError.value = "";
+  authorizing.value = true;
+  const useQr = !isWechatBrowser();
+  try {
+    sessionStorage.setItem(
+      WX_INTENT_KEY,
+      editing.value?.id ? `edit:${editing.value.id}` : "create"
+    );
+    const res =
+      await services.institutionAccount.StartPayoutWechatAuthorize({
+        redirectPath: "/institution/payout-accounts",
+        qr: useQr
+      });
+    if (!res.authorizeUrl) {
+      formError.value = "未获取到微信授权地址，请稍后重试";
+      authorizing.value = false;
+      return;
+    }
+    if (useQr) {
+      if (!res.flowId) {
+        sessionStorage.removeItem(WX_INTENT_KEY);
+        formError.value = "未获取到授权流程标识，请稍后重试";
+        authorizing.value = false;
+        return;
+      }
+      qrDialog.title = "微信收款账号授权";
+      qrDialog.description = "请使用微信扫一扫，授权收款微信账号";
+      qrDialog.authorizeUrl = res.authorizeUrl;
+      qrDialog.flowId = res.flowId;
+      qrDialog.open = true;
+      formOpen.value = false;
+      authorizing.value = false;
+      return;
+    }
+    window.location.href = res.authorizeUrl;
+  } catch (e) {
+    sessionStorage.removeItem(WX_INTENT_KEY);
+    formError.value = errorTextOf(e, "发起微信授权失败，请稍后重试");
+    authorizing.value = false;
+  }
+}
+
+/** OAuth / 扫码授权成功后恢复原表单弹窗并预选最新授权账号。 */
+async function restoreFormAfterAuthorize() {
+  await loadAuthorizations();
+  const intent = sessionStorage.getItem(WX_INTENT_KEY) || "";
+  sessionStorage.removeItem(WX_INTENT_KEY);
+  const latest = authorizations.value[0];
+  if (intent === "create") {
+    openCreate(latest?.id);
+  } else if (intent.startsWith("edit:")) {
+    const id = intent.slice(5);
+    const item = rows.value.find(row => row.id === id);
+    if (item) openEdit(item, latest?.id);
+  }
+}
+
+async function handlePayoutQrSuccess(_payload: WechatFlowStatus) {
+  qrDialog.open = false;
+  toast("微信收款账号授权成功");
+  await restoreFormAfterAuthorize();
+}
+
+function handlePayoutQrError(code: string) {
+  qrDialog.open = false;
+  sessionStorage.removeItem(WX_INTENT_KEY);
+  toast(wechatErrorMessage(code));
 }
 
 function buildAccountPayload(): institutionv1_InstitutionPayoutAccount {
@@ -87,10 +199,8 @@ function buildAccountPayload(): institutionv1_InstitutionPayoutAccount {
     id: undefined,
     institutionId: undefined,
     channel: form.channel,
-    wxAppId:
-      form.channel === "wx_transfer" ? form.wxAppId.trim() : undefined,
-    wxOpenid:
-      form.channel === "wx_transfer" ? form.wxOpenid.trim() : undefined,
+    wxAppId: undefined,
+    wxOpenid: undefined,
     wxOpenidMasked: undefined,
     payeeName: form.payeeName.trim(),
     payeeNameMasked: undefined,
@@ -106,7 +216,11 @@ function buildAccountPayload(): institutionv1_InstitutionPayoutAccount {
     isDefault: form.isDefault,
     status: undefined,
     createdAt: undefined,
-    updatedAt: undefined
+    updatedAt: undefined,
+    wxAuthId:
+      form.channel === "wx_transfer" && form.wxAuthId
+        ? form.wxAuthId
+        : undefined
   };
 }
 
@@ -117,16 +231,12 @@ async function submitForm() {
     return;
   }
   if (form.channel === "wx_transfer") {
-    if (!form.wxAppId.trim()) {
-      formError.value = "请填写微信 AppID";
-      return;
-    }
-    if (!form.wxOpenid.trim()) {
-      formError.value = "请填写收款人微信 OpenID";
+    if (!editing.value && !form.wxAuthId) {
+      formError.value = "请先授权并选择微信收款账号";
       return;
     }
     if (!form.payeeName.trim()) {
-      formError.value = "请填写收款人姓名";
+      formError.value = "请填写收款人真实姓名";
       return;
     }
   } else {
@@ -155,7 +265,10 @@ async function submitForm() {
       await services.institutionPayoutAccount.UpdateMyInstitutionPayoutAccount({
         id: editing.value.id,
         account: payload,
-        updateMask: undefined
+        updateMask:
+          form.channel === "wx_transfer"
+            ? "payeeName"
+            : "payeeName,bankName,bankAccount,bankHolder"
       });
       toast("收款账户已更新，需等待平台重新核验");
     } else {
@@ -233,12 +346,32 @@ async function confirmAction() {
   }
 }
 
+async function handleOAuthResult() {
+  const authResult = String(route.query.wx_auth || "");
+  const wxError = String(route.query.wx_error || "");
+  if (!authResult && !wxError) return;
+  if (authResult === "success") {
+    toast("微信收款账号授权成功");
+    await restoreFormAfterAuthorize();
+  } else if (wxError) {
+    sessionStorage.removeItem(WX_INTENT_KEY);
+    toast(wechatErrorMessage(wxError));
+  }
+  const query = { ...route.query };
+  delete query.wx_auth;
+  delete query.wx_error;
+  await router.replace({ path: route.path, query });
+}
+
 function resetFilter() {
   statusFilter.value = "";
   reload();
 }
 
-onMounted(reload);
+onMounted(async () => {
+  await Promise.all([reload(), loadAuthorizations()]);
+  await handleOAuthResult();
+});
 </script>
 
 <template>
@@ -252,7 +385,7 @@ onMounted(reload);
           type="button"
           class="uw-btn uw-btn--primary"
           :disabled="!canOperate"
-          @click="openCreate"
+          @click="openCreate()"
         >
           新增收款账户
         </button>
@@ -308,7 +441,7 @@ onMounted(reload);
         v-if="canOperate"
         type="button"
         class="uw-btn uw-btn--primary"
-        @click="openCreate"
+        @click="openCreate()"
       >
         新增收款账户
       </button>
@@ -390,10 +523,7 @@ onMounted(reload);
             </div>
           </div>
 
-          <div
-            v-if="item.status === 'active'"
-            class="uw-actions-row"
-          >
+          <div v-if="item.status === 'active'" class="uw-actions-row">
             <button
               v-if="!item.isDefault"
               type="button"
@@ -447,7 +577,7 @@ onMounted(reload);
         <p class="modal-desc">
           {{
             editing
-              ? "敏感信息仅展示脱敏结果，保存修改需重新填写完整收款信息；修改后需平台重新核验。"
+              ? "修改收款信息后需平台重新核验；敏感信息仅展示脱敏结果。"
               : "提交后需等待平台核验，核验通过后可用于提现。"
           }}
         </p>
@@ -473,39 +603,84 @@ onMounted(reload);
           </div>
 
           <template v-if="form.channel === 'wx_transfer'">
-            <div class="uw-field">
-              <label class="uw-label" for="payout-wx-app-id">
-                微信 AppID<span class="uw-req">*</span>
-              </label>
-              <input
-                id="payout-wx-app-id"
-                v-model="form.wxAppId"
-                class="uw-input"
-                type="text"
-                placeholder="例如 wx1234567890abcdef"
-                autocomplete="off"
-                maxlength="64"
-              />
+            <div class="wx-auth-box">
+              <div class="uw-field">
+                <label class="uw-label" for="payout-wx-auth">
+                  微信收款账号<span class="uw-req">*</span>
+                </label>
+                <select
+                  id="payout-wx-auth"
+                  v-model="form.wxAuthId"
+                  class="uw-select"
+                  :disabled="!authorizations.length"
+                >
+                  <option v-if="editing" value="">
+                    保持当前微信账号（{{ editing.wxOpenidMasked || "-" }}）
+                  </option>
+                  <option v-else value="" disabled>
+                    {{
+                      authorizations.length
+                        ? "请选择已授权的微信账号"
+                        : "尚未授权微信账号"
+                    }}
+                  </option>
+                  <option
+                    v-for="auth in authorizations"
+                    :key="auth.id"
+                    :value="auth.id"
+                  >
+                    {{ auth.nickname || "微信用户" }} · {{ auth.openidMasked }}
+                  </option>
+                </select>
+              </div>
+
+              <div v-if="selectedAuth" class="wx-auth-preview">
+                <img
+                  v-if="selectedAuth.avatarUrl"
+                  :src="selectedAuth.avatarUrl"
+                  alt="微信头像"
+                  class="wx-auth-avatar"
+                />
+                <div v-else class="wx-auth-avatar wx-auth-avatar--empty">微</div>
+                <div class="wx-auth-preview-text">
+                  <strong>{{ selectedAuth.nickname || "微信用户" }}</strong>
+                  <span class="uw-hint">
+                    OpenID：{{ selectedAuth.openidMasked || "-" }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="wx-auth-actions">
+                <button
+                  type="button"
+                  class="uw-btn uw-btn--secondary uw-btn--sm"
+                  :disabled="authorizing"
+                  @click="startPayoutAuthorize"
+                >
+                  {{
+                    authorizing
+                      ? "正在跳转微信…"
+                      : authorizations.length
+                        ? "授权新的微信账号"
+                        : "微信授权收款账号"
+                  }}
+                </button>
+                <span class="uw-hint">
+                  通过微信公众号授权获取 OpenID，无需手动填写 AppID / OpenID。
+                </span>
+              </div>
+
+              <p
+                v-if="!authorizations.length && !editing"
+                class="uw-notice uw-notice--purple"
+              >
+                暂无已授权的微信收款账号，请先点击「微信授权收款账号」完成授权后再保存。
+              </p>
             </div>
-            <div class="uw-field">
-              <label class="uw-label" for="payout-wx-openid">
-                收款人微信 OpenID<span class="uw-req">*</span>
-              </label>
-              <input
-                id="payout-wx-openid"
-                v-model="form.wxOpenid"
-                class="uw-input"
-                type="text"
-                :placeholder="
-                  editing ? '请重新输入完整的微信 OpenID' : '请输入微信 OpenID'
-                "
-                autocomplete="off"
-                maxlength="128"
-              />
-            </div>
+
             <div class="uw-field">
               <label class="uw-label" for="payout-wx-payee">
-                收款人姓名<span class="uw-req">*</span>
+                收款人真实姓名<span class="uw-req">*</span>
               </label>
               <input
                 id="payout-wx-payee"
@@ -518,6 +693,10 @@ onMounted(reload);
                 autocomplete="off"
                 maxlength="40"
               />
+              <p class="uw-hint">
+                需与收款微信的实名认证姓名一致。按微信商家转账规则，单笔转账金额满
+                2000 元时必须校验收款人真实姓名，请务必准确填写。
+              </p>
             </div>
           </template>
 
@@ -613,6 +792,17 @@ onMounted(reload);
       </div>
     </div>
 
+    <WechatQrDialog
+      :open="qrDialog.open"
+      :title="qrDialog.title"
+      :description="qrDialog.description"
+      :authorize-url="qrDialog.authorizeUrl"
+      :flow-id="qrDialog.flowId"
+      @success="handlePayoutQrSuccess"
+      @error="handlePayoutQrError"
+      @cancel="qrDialog.open = false"
+    />
+
     <ConfirmDialog
       :open="!!actionTarget"
       :title="actionDialog.title"
@@ -648,6 +838,55 @@ onMounted(reload);
 .payout-form {
   display: grid;
   gap: 16px;
+}
+
+.wx-auth-box {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 2px solid var(--uw-ink);
+  background: var(--uw-bg);
+}
+
+.wx-auth-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wx-auth-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--uw-ink);
+  object-fit: cover;
+}
+
+.wx-auth-avatar--empty {
+  display: grid;
+  place-items: center;
+  background: var(--uw-yellow);
+  color: var(--uw-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.wx-auth-preview-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.wx-auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.wx-auth-actions .uw-hint {
+  flex: 1 1 180px;
 }
 
 .modal-actions {

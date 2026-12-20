@@ -52,6 +52,30 @@ func (InstitutionAccount) Fields() []ent.Field {
 			Comment("最近登录时间").
 			Optional().
 			Nillable(),
+		field.String("wechat_app_id").
+			Comment("已绑定的微信公众号 AppID").
+			Optional().
+			Nillable(),
+		field.String("wechat_openid").
+			Comment("已绑定的微信公众号 openid").
+			Optional().
+			Nillable(),
+		field.String("wechat_union_id").
+			Comment("已绑定的微信公众号 unionid").
+			Optional().
+			Nillable(),
+		field.String("wechat_nickname").
+			Comment("已绑定微信昵称").
+			Optional().
+			Nillable(),
+		field.String("wechat_avatar_url").
+			Comment("已绑定微信头像").
+			Optional().
+			Nillable(),
+		field.Time("wechat_bound_at").
+			Comment("微信绑定时间").
+			Optional().
+			Nillable(),
 	}
 }
 
@@ -59,6 +83,7 @@ func (InstitutionAccount) Fields() []ent.Field {
 func (InstitutionAccount) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("login_phone").Unique().StorageKey("uq_institution_accounts_phone"),
+		index.Fields("wechat_app_id", "wechat_openid").Unique().StorageKey("uq_institution_accounts_wechat"),
 		index.Fields("institution_id").StorageKey("idx_institution_accounts_institution"),
 	}
 }

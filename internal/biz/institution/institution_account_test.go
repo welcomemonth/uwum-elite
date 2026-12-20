@@ -43,6 +43,16 @@ func cloneAccount(a *InstitutionAccount) *InstitutionAccount {
 		v := *a.LastLoginAt
 		out.LastLoginAt = &v
 	}
+	for _, ptr := range []**string{&a.WechatAppID, &a.WechatOpenID, &a.WechatUnionID, &a.WechatNickname, &a.WechatAvatarURL} {
+		if *ptr != nil {
+			v := **ptr
+			*ptr = &v
+		}
+	}
+	if a.WechatBoundAt != nil {
+		v := *a.WechatBoundAt
+		out.WechatBoundAt = &v
+	}
 	return &out
 }
 
@@ -138,6 +148,44 @@ func (r *fakeAccountRepo) UpdateLastLogin(_ context.Context, id uuid.UUID, now t
 	a.UpdatedAt = now
 	r.lastLogin = now
 	return nil
+}
+
+func (r *fakeAccountRepo) FindByWechat(_ context.Context, appID, openid string) (*InstitutionAccount, error) {
+	for _, a := range r.byID {
+		if a.WechatAppID != nil && *a.WechatAppID == appID && a.WechatOpenID != nil && *a.WechatOpenID == openid {
+			return cloneAccount(a), nil
+		}
+	}
+	return nil, ErrInstitutionAccountNotFound
+}
+
+func (r *fakeAccountRepo) UpdateWechatBinding(_ context.Context, id uuid.UUID, b *WechatBinding) (*InstitutionAccount, error) {
+	a, ok := r.byID[id]
+	if !ok {
+		return nil, ErrInstitutionAccountNotFound
+	}
+	if b == nil {
+		a.WechatAppID = nil
+		a.WechatOpenID = nil
+		a.WechatUnionID = nil
+		a.WechatNickname = nil
+		a.WechatAvatarURL = nil
+		a.WechatBoundAt = nil
+	} else {
+		if other, err := r.FindByWechat(context.Background(), b.AppID, b.OpenID); err == nil && other.ID != id {
+			return nil, ErrInstitutionWechatAlreadyBound
+		}
+		appID, openID := b.AppID, b.OpenID
+		a.WechatAppID = &appID
+		a.WechatOpenID = &openID
+		a.WechatUnionID = b.UnionID
+		a.WechatNickname = b.Nickname
+		a.WechatAvatarURL = b.AvatarURL
+		boundAt := b.BoundAt
+		a.WechatBoundAt = &boundAt
+	}
+	a.UpdatedAt = time.Now().UTC()
+	return cloneAccount(a), nil
 }
 
 // fakeAuditRecorder 记录审计条目。

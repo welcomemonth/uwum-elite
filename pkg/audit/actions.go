@@ -185,3 +185,12 @@ const (
 	ActionSensitiveMediaClean = "admin.sensitive.media_clean"
 	ActionSensitiveExport     = "admin.sensitive.export"
 )
+
+const (
+	// ActionInstitutionWechatBind 机构账号绑定微信公众号。
+	ActionInstitutionWechatBind = "institution.account.wechat_bind"
+	// ActionInstitutionWechatUnbind 机构账号解绑微信公众号。
+	ActionInstitutionWechatUnbind = "institution.account.wechat_unbind"
+	// ActionInstitutionWechatPayoutAuthorize 机构授权微信收款账号。
+	ActionInstitutionWechatPayoutAuthorize = "institution.wechat.payout_authorize"
+)

@@ -131,6 +131,126 @@ func (_u *InstitutionAccountUpdate) ClearLastLoginAt() *InstitutionAccountUpdate
 	return _u
 }
 
+// SetWechatAppID sets the "wechat_app_id" field.
+func (_u *InstitutionAccountUpdate) SetWechatAppID(v string) *InstitutionAccountUpdate {
+	_u.mutation.SetWechatAppID(v)
+	return _u
+}
+
+// SetNillableWechatAppID sets the "wechat_app_id" field if the given value is not nil.
+func (_u *InstitutionAccountUpdate) SetNillableWechatAppID(v *string) *InstitutionAccountUpdate {
+	if v != nil {
+		_u.SetWechatAppID(*v)
+	}
+	return _u
+}
+
+// ClearWechatAppID clears the value of the "wechat_app_id" field.
+func (_u *InstitutionAccountUpdate) ClearWechatAppID() *InstitutionAccountUpdate {
+	_u.mutation.ClearWechatAppID()
+	return _u
+}
+
+// SetWechatOpenid sets the "wechat_openid" field.
+func (_u *InstitutionAccountUpdate) SetWechatOpenid(v string) *InstitutionAccountUpdate {
+	_u.mutation.SetWechatOpenid(v)
+	return _u
+}
+
+// SetNillableWechatOpenid sets the "wechat_openid" field if the given value is not nil.
+func (_u *InstitutionAccountUpdate) SetNillableWechatOpenid(v *string) *InstitutionAccountUpdate {
+	if v != nil {
+		_u.SetWechatOpenid(*v)
+	}
+	return _u
+}
+
+// ClearWechatOpenid clears the value of the "wechat_openid" field.
+func (_u *InstitutionAccountUpdate) ClearWechatOpenid() *InstitutionAccountUpdate {
+	_u.mutation.ClearWechatOpenid()
+	return _u
+}
+
+// SetWechatUnionID sets the "wechat_union_id" field.
+func (_u *InstitutionAccountUpdate) SetWechatUnionID(v string) *InstitutionAccountUpdate {
+	_u.mutation.SetWechatUnionID(v)
+	return _u
+}
+
+// SetNillableWechatUnionID sets the "wechat_union_id" field if the given value is not nil.
+func (_u *InstitutionAccountUpdate) SetNillableWechatUnionID(v *string) *InstitutionAccountUpdate {
+	if v != nil {
+		_u.SetWechatUnionID(*v)
+	}
+	return _u
+}
+
+// ClearWechatUnionID clears the value of the "wechat_union_id" field.
+func (_u *InstitutionAccountUpdate) ClearWechatUnionID() *InstitutionAccountUpdate {
+	_u.mutation.ClearWechatUnionID()
+	return _u
+}
+
+// SetWechatNickname sets the "wechat_nickname" field.
+func (_u *InstitutionAccountUpdate) SetWechatNickname(v string) *InstitutionAccountUpdate {
+	_u.mutation.SetWechatNickname(v)
+	return _u
+}
+
+// SetNillableWechatNickname sets the "wechat_nickname" field if the given value is not nil.
+func (_u *InstitutionAccountUpdate) SetNillableWechatNickname(v *string) *InstitutionAccountUpdate {
+	if v != nil {
+		_u.SetWechatNickname(*v)
+	}
+	return _u
+}
+
+// ClearWechatNickname clears the value of the "wechat_nickname" field.
+func (_u *InstitutionAccountUpdate) ClearWechatNickname() *InstitutionAccountUpdate {
+	_u.mutation.ClearWechatNickname()
+	return _u
+}
+
+// SetWechatAvatarURL sets the "wechat_avatar_url" field.
+func (_u *InstitutionAccountUpdate) SetWechatAvatarURL(v string) *InstitutionAccountUpdate {
+	_u.mutation.SetWechatAvatarURL(v)
+	return _u
+}
+
+// SetNillableWechatAvatarURL sets the "wechat_avatar_url" field if the given value is not nil.
+func (_u *InstitutionAccountUpdate) SetNillableWechatAvatarURL(v *string) *InstitutionAccountUpdate {
+	if v != nil {
+		_u.SetWechatAvatarURL(*v)
+	}
+	return _u
+}
+
+// ClearWechatAvatarURL clears the value of the "wechat_avatar_url" field.
+func (_u *InstitutionAccountUpdate) ClearWechatAvatarURL() *InstitutionAccountUpdate {
+	_u.mutation.ClearWechatAvatarURL()
+	return _u
+}
+
+// SetWechatBoundAt sets the "wechat_bound_at" field.
+func (_u *InstitutionAccountUpdate) SetWechatBoundAt(v time.Time) *InstitutionAccountUpdate {
+	_u.mutation.SetWechatBoundAt(v)
+	return _u
+}
+
+// SetNillableWechatBoundAt sets the "wechat_bound_at" field if the given value is not nil.
+func (_u *InstitutionAccountUpdate) SetNillableWechatBoundAt(v *time.Time) *InstitutionAccountUpdate {
+	if v != nil {
+		_u.SetWechatBoundAt(*v)
+	}
+	return _u
+}
+
+// ClearWechatBoundAt clears the value of the "wechat_bound_at" field.
+func (_u *InstitutionAccountUpdate) ClearWechatBoundAt() *InstitutionAccountUpdate {
+	_u.mutation.ClearWechatBoundAt()
+	return _u
+}
+
 // Mutation returns the InstitutionAccountMutation object of the builder.
 func (_u *InstitutionAccountUpdate) Mutation() *InstitutionAccountMutation {
 	return _u.mutation
@@ -230,6 +350,42 @@ func (_u *InstitutionAccountUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.LastLoginAtCleared() {
 		_spec.ClearField(institutionaccount.FieldLastLoginAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.WechatAppID(); ok {
+		_spec.SetField(institutionaccount.FieldWechatAppID, field.TypeString, value)
+	}
+	if _u.mutation.WechatAppIDCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatAppID, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatOpenid(); ok {
+		_spec.SetField(institutionaccount.FieldWechatOpenid, field.TypeString, value)
+	}
+	if _u.mutation.WechatOpenidCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatOpenid, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatUnionID(); ok {
+		_spec.SetField(institutionaccount.FieldWechatUnionID, field.TypeString, value)
+	}
+	if _u.mutation.WechatUnionIDCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatUnionID, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatNickname(); ok {
+		_spec.SetField(institutionaccount.FieldWechatNickname, field.TypeString, value)
+	}
+	if _u.mutation.WechatNicknameCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatNickname, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatAvatarURL(); ok {
+		_spec.SetField(institutionaccount.FieldWechatAvatarURL, field.TypeString, value)
+	}
+	if _u.mutation.WechatAvatarURLCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatAvatarURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatBoundAt(); ok {
+		_spec.SetField(institutionaccount.FieldWechatBoundAt, field.TypeTime, value)
+	}
+	if _u.mutation.WechatBoundAtCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatBoundAt, field.TypeTime)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -350,6 +506,126 @@ func (_u *InstitutionAccountUpdateOne) SetNillableLastLoginAt(v *time.Time) *Ins
 // ClearLastLoginAt clears the value of the "last_login_at" field.
 func (_u *InstitutionAccountUpdateOne) ClearLastLoginAt() *InstitutionAccountUpdateOne {
 	_u.mutation.ClearLastLoginAt()
+	return _u
+}
+
+// SetWechatAppID sets the "wechat_app_id" field.
+func (_u *InstitutionAccountUpdateOne) SetWechatAppID(v string) *InstitutionAccountUpdateOne {
+	_u.mutation.SetWechatAppID(v)
+	return _u
+}
+
+// SetNillableWechatAppID sets the "wechat_app_id" field if the given value is not nil.
+func (_u *InstitutionAccountUpdateOne) SetNillableWechatAppID(v *string) *InstitutionAccountUpdateOne {
+	if v != nil {
+		_u.SetWechatAppID(*v)
+	}
+	return _u
+}
+
+// ClearWechatAppID clears the value of the "wechat_app_id" field.
+func (_u *InstitutionAccountUpdateOne) ClearWechatAppID() *InstitutionAccountUpdateOne {
+	_u.mutation.ClearWechatAppID()
+	return _u
+}
+
+// SetWechatOpenid sets the "wechat_openid" field.
+func (_u *InstitutionAccountUpdateOne) SetWechatOpenid(v string) *InstitutionAccountUpdateOne {
+	_u.mutation.SetWechatOpenid(v)
+	return _u
+}
+
+// SetNillableWechatOpenid sets the "wechat_openid" field if the given value is not nil.
+func (_u *InstitutionAccountUpdateOne) SetNillableWechatOpenid(v *string) *InstitutionAccountUpdateOne {
+	if v != nil {
+		_u.SetWechatOpenid(*v)
+	}
+	return _u
+}
+
+// ClearWechatOpenid clears the value of the "wechat_openid" field.
+func (_u *InstitutionAccountUpdateOne) ClearWechatOpenid() *InstitutionAccountUpdateOne {
+	_u.mutation.ClearWechatOpenid()
+	return _u
+}
+
+// SetWechatUnionID sets the "wechat_union_id" field.
+func (_u *InstitutionAccountUpdateOne) SetWechatUnionID(v string) *InstitutionAccountUpdateOne {
+	_u.mutation.SetWechatUnionID(v)
+	return _u
+}
+
+// SetNillableWechatUnionID sets the "wechat_union_id" field if the given value is not nil.
+func (_u *InstitutionAccountUpdateOne) SetNillableWechatUnionID(v *string) *InstitutionAccountUpdateOne {
+	if v != nil {
+		_u.SetWechatUnionID(*v)
+	}
+	return _u
+}
+
+// ClearWechatUnionID clears the value of the "wechat_union_id" field.
+func (_u *InstitutionAccountUpdateOne) ClearWechatUnionID() *InstitutionAccountUpdateOne {
+	_u.mutation.ClearWechatUnionID()
+	return _u
+}
+
+// SetWechatNickname sets the "wechat_nickname" field.
+func (_u *InstitutionAccountUpdateOne) SetWechatNickname(v string) *InstitutionAccountUpdateOne {
+	_u.mutation.SetWechatNickname(v)
+	return _u
+}
+
+// SetNillableWechatNickname sets the "wechat_nickname" field if the given value is not nil.
+func (_u *InstitutionAccountUpdateOne) SetNillableWechatNickname(v *string) *InstitutionAccountUpdateOne {
+	if v != nil {
+		_u.SetWechatNickname(*v)
+	}
+	return _u
+}
+
+// ClearWechatNickname clears the value of the "wechat_nickname" field.
+func (_u *InstitutionAccountUpdateOne) ClearWechatNickname() *InstitutionAccountUpdateOne {
+	_u.mutation.ClearWechatNickname()
+	return _u
+}
+
+// SetWechatAvatarURL sets the "wechat_avatar_url" field.
+func (_u *InstitutionAccountUpdateOne) SetWechatAvatarURL(v string) *InstitutionAccountUpdateOne {
+	_u.mutation.SetWechatAvatarURL(v)
+	return _u
+}
+
+// SetNillableWechatAvatarURL sets the "wechat_avatar_url" field if the given value is not nil.
+func (_u *InstitutionAccountUpdateOne) SetNillableWechatAvatarURL(v *string) *InstitutionAccountUpdateOne {
+	if v != nil {
+		_u.SetWechatAvatarURL(*v)
+	}
+	return _u
+}
+
+// ClearWechatAvatarURL clears the value of the "wechat_avatar_url" field.
+func (_u *InstitutionAccountUpdateOne) ClearWechatAvatarURL() *InstitutionAccountUpdateOne {
+	_u.mutation.ClearWechatAvatarURL()
+	return _u
+}
+
+// SetWechatBoundAt sets the "wechat_bound_at" field.
+func (_u *InstitutionAccountUpdateOne) SetWechatBoundAt(v time.Time) *InstitutionAccountUpdateOne {
+	_u.mutation.SetWechatBoundAt(v)
+	return _u
+}
+
+// SetNillableWechatBoundAt sets the "wechat_bound_at" field if the given value is not nil.
+func (_u *InstitutionAccountUpdateOne) SetNillableWechatBoundAt(v *time.Time) *InstitutionAccountUpdateOne {
+	if v != nil {
+		_u.SetWechatBoundAt(*v)
+	}
+	return _u
+}
+
+// ClearWechatBoundAt clears the value of the "wechat_bound_at" field.
+func (_u *InstitutionAccountUpdateOne) ClearWechatBoundAt() *InstitutionAccountUpdateOne {
+	_u.mutation.ClearWechatBoundAt()
 	return _u
 }
 
@@ -482,6 +758,42 @@ func (_u *InstitutionAccountUpdateOne) sqlSave(ctx context.Context) (_node *Inst
 	}
 	if _u.mutation.LastLoginAtCleared() {
 		_spec.ClearField(institutionaccount.FieldLastLoginAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.WechatAppID(); ok {
+		_spec.SetField(institutionaccount.FieldWechatAppID, field.TypeString, value)
+	}
+	if _u.mutation.WechatAppIDCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatAppID, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatOpenid(); ok {
+		_spec.SetField(institutionaccount.FieldWechatOpenid, field.TypeString, value)
+	}
+	if _u.mutation.WechatOpenidCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatOpenid, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatUnionID(); ok {
+		_spec.SetField(institutionaccount.FieldWechatUnionID, field.TypeString, value)
+	}
+	if _u.mutation.WechatUnionIDCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatUnionID, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatNickname(); ok {
+		_spec.SetField(institutionaccount.FieldWechatNickname, field.TypeString, value)
+	}
+	if _u.mutation.WechatNicknameCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatNickname, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatAvatarURL(); ok {
+		_spec.SetField(institutionaccount.FieldWechatAvatarURL, field.TypeString, value)
+	}
+	if _u.mutation.WechatAvatarURLCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatAvatarURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.WechatBoundAt(); ok {
+		_spec.SetField(institutionaccount.FieldWechatBoundAt, field.TypeTime, value)
+	}
+	if _u.mutation.WechatBoundAtCleared() {
+		_spec.ClearField(institutionaccount.FieldWechatBoundAt, field.TypeTime)
 	}
 	_node = &InstitutionAccount{config: _u.config}
 	_spec.Assign = _node.assignValues

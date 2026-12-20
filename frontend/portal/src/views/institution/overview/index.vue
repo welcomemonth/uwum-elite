@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import {
   services,
   type institutionv1_InstitutionBalance
@@ -9,7 +10,14 @@ import { useToast } from "@/composables/useToast";
 import { useInstitutionStore } from "@/store/modules/institution";
 import PageHeader from "@/views/institution/components/PageHeader.vue";
 import BalanceCards from "@/views/institution/components/BalanceCards.vue";
+import ConfirmDialog from "@/views/institution/components/ConfirmDialog.vue";
+import WechatQrDialog from "@/views/institution/components/WechatQrDialog.vue";
 import { formatRate, formatTime } from "@/utils/format";
+import {
+  isWechatBrowser,
+  wechatErrorMessage,
+  type WechatFlowStatus
+} from "@/utils/institutionWechat";
 import {
   ACCOUNT_STATUS_LABELS,
   INSTITUTION_STATUS_LABELS,
@@ -17,8 +25,21 @@ import {
   statusTagClass
 } from "@/utils/institutionLabels";
 
+const route = useRoute();
+const router = useRouter();
 const store = useInstitutionStore();
 const { toastMessage, toast } = useToast();
+
+const bindLoading = ref(false);
+const unbindConfirmOpen = ref(false);
+const unbinding = ref(false);
+const qrDialog = reactive({
+  open: false,
+  title: "绑定微信",
+  description: "请使用微信扫一扫绑定当前机构账号",
+  authorizeUrl: "",
+  flowId: ""
+});
 
 const balance = ref<institutionv1_InstitutionBalance | null>(null);
 const balanceLoading = ref(true);
@@ -85,7 +106,91 @@ async function copyReferral() {
   }
 }
 
-onMounted(loadBalance);
+async function startWechatBind() {
+  if (bindLoading.value) return;
+  bindLoading.value = true;
+  const useQr = !isWechatBrowser();
+  try {
+    const res = await services.institutionAccount.StartWechatBind({
+      redirectPath: "/institution/overview",
+      qr: useQr
+    });
+    if (!res.authorizeUrl) {
+      toast("未获取到微信授权地址，请稍后重试");
+      bindLoading.value = false;
+      return;
+    }
+    if (useQr) {
+      if (!res.flowId) {
+        toast("未获取到授权流程标识，请稍后重试");
+        bindLoading.value = false;
+        return;
+      }
+      qrDialog.title = "微信扫码绑定";
+      qrDialog.description = "请使用微信扫一扫绑定当前机构账号";
+      qrDialog.authorizeUrl = res.authorizeUrl;
+      qrDialog.flowId = res.flowId;
+      qrDialog.open = true;
+      bindLoading.value = false;
+      return;
+    }
+    window.location.href = res.authorizeUrl;
+  } catch (error) {
+    toast(errorTextOf(error, "发起微信绑定失败，请稍后重试"));
+    bindLoading.value = false;
+  }
+}
+
+async function handleBindQrSuccess(_payload: WechatFlowStatus) {
+  qrDialog.open = false;
+  try {
+    await store.fetchCurrent(true);
+    toast("微信绑定成功，现在可以使用微信登录");
+  } catch (error) {
+    toast(errorTextOf(error, "刷新机构信息失败，请稍后重试"));
+  }
+}
+
+function handleBindQrError(code: string) {
+  qrDialog.open = false;
+  toast(wechatErrorMessage(code));
+}
+
+async function unbindWechat() {
+  if (unbinding.value) return;
+  unbinding.value = true;
+  try {
+    await services.institutionAccount.UnbindWechat({});
+    await store.fetchCurrent(true);
+    unbindConfirmOpen.value = false;
+    toast("已解绑微信");
+  } catch (error) {
+    toast(errorTextOf(error, "解绑微信失败，请稍后重试"));
+  } finally {
+    unbinding.value = false;
+  }
+}
+
+async function handleWechatCallback() {
+  const bindResult = String(route.query.wx_bind || "");
+  const wxError = String(route.query.wx_error || "");
+  if (!bindResult && !wxError) return;
+  if (bindResult === "success") {
+    await store.fetchCurrent(true);
+    toast("微信绑定成功，现在可以使用微信登录");
+  } else if (wxError) {
+    toast(wechatErrorMessage(wxError));
+  }
+  const query = { ...route.query };
+  delete query.wx_bind;
+  delete query.wx_error;
+  await router.replace({ path: route.path, query });
+}
+
+onMounted(() => {
+  loadBalance();
+  handleWechatCallback();
+});
 </script>
 
 <template>
@@ -213,8 +318,44 @@ onMounted(loadBalance);
             <span class="uw-kv-value uw-break">{{ account?.id || "-" }}</span>
           </div>
         </div>
+        <div class="wechat-bind-row">
+          <div class="wechat-info">
+            <img
+              v-if="account?.wechatBound && account?.wechatAvatarUrl"
+              :src="account.wechatAvatarUrl"
+              alt="微信头像"
+              class="wechat-avatar"
+            />
+            <div v-else class="wechat-avatar wechat-avatar--empty">微</div>
+            <div class="wechat-text">
+              <span class="uw-kv-label">微信绑定</span>
+              <span v-if="account?.wechatBound" class="uw-kv-value">
+                {{ account.wechatNickname || "已绑定微信" }}
+              </span>
+              <span v-else class="uw-kv-value uw-muted">未绑定微信</span>
+            </div>
+          </div>
+          <button
+            v-if="!account?.wechatBound"
+            type="button"
+            class="uw-btn uw-btn--primary uw-btn--sm"
+            :disabled="bindLoading"
+            @click="startWechatBind"
+          >
+            {{ bindLoading ? "跳转中…" : "绑定微信" }}
+          </button>
+          <button
+            v-else
+            type="button"
+            class="uw-btn uw-btn--secondary uw-btn--sm"
+            :disabled="unbinding"
+            @click="unbindConfirmOpen = true"
+          >
+            解绑微信
+          </button>
+        </div>
         <p class="uw-hint account-hint">
-          账号手机号与密码由赛事组委会统一维护，如需变更请联系组委会。
+          账号手机号与密码由赛事组委会统一维护；绑定微信公众号后，可在登录页直接使用微信登录。
         </p>
       </section>
     </div>
@@ -234,6 +375,28 @@ onMounted(loadBalance);
         </router-link>
       </div>
     </section>
+
+    <WechatQrDialog
+      :open="qrDialog.open"
+      :title="qrDialog.title"
+      :description="qrDialog.description"
+      :authorize-url="qrDialog.authorizeUrl"
+      :flow-id="qrDialog.flowId"
+      @success="handleBindQrSuccess"
+      @error="handleBindQrError"
+      @cancel="qrDialog.open = false"
+    />
+
+    <ConfirmDialog
+      :open="unbindConfirmOpen"
+      title="解绑微信"
+      message="解绑后将无法使用该微信登录当前机构账号，确定继续吗？"
+      confirm-text="解绑"
+      :danger="true"
+      :loading="unbinding"
+      @confirm="unbindWechat"
+      @cancel="unbindConfirmOpen = false"
+    />
 
     <div v-if="toastMessage" class="uw-toast" role="status">
       {{ toastMessage }}
@@ -295,8 +458,50 @@ onMounted(loadBalance);
   font-size: 12px;
 }
 
-.account-hint {
+.wechat-bind-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
   margin-top: 16px;
+  padding: 12px;
+  border: 2px solid var(--uw-ink);
+  background: var(--uw-bg);
+}
+
+.wechat-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wechat-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--uw-ink);
+  object-fit: cover;
+}
+
+.wechat-avatar--empty {
+  display: grid;
+  place-items: center;
+  background: var(--uw-yellow);
+  color: var(--uw-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.wechat-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.account-hint {
+  margin-top: 12px;
 }
 
 .quick-title {

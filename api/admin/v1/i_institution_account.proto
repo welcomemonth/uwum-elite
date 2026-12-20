@@ -81,4 +81,43 @@ service InstitutionAccountService {
       body: "*"
     };
   }
+
+  rpc StartWechatLogin (institution.v1.StartInstitutionWechatRequest) returns (institution.v1.InstitutionWechatAuthorizeResponse) {
+    option (google.api.http) = {
+      post: "/v1/institution/auth/wechat/login"
+      body: "*"
+    };
+  }
+
+  rpc WechatLoginExchange (institution.v1.WechatLoginExchangeRequest) returns (institution.v1.InstitutionLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/institution/auth/wechat/exchange"
+      body: "*"
+    };
+  }
+
+  rpc StartWechatBind (institution.v1.StartInstitutionWechatRequest) returns (institution.v1.InstitutionWechatAuthorizeResponse) {
+    option (google.api.http) = {
+      get: "/v1/institution/auth/wechat/bind"
+    };
+  }
+
+  rpc UnbindWechat (institution.v1.UnbindInstitutionWechatRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/v1/institution/auth/wechat/unbind"
+      body: "*"
+    };
+  }
+
+  rpc StartPayoutWechatAuthorize (institution.v1.StartInstitutionWechatRequest) returns (institution.v1.InstitutionWechatAuthorizeResponse) {
+    option (google.api.http) = {
+      get: "/v1/institution/wechat/authorize"
+    };
+  }
+
+  rpc ListMyWechatAuthorizations (institution.v1.ListMyInstitutionWechatAuthorizationsRequest) returns (institution.v1.InstitutionWechatAuthorizationSet) {
+    option (google.api.http) = {
+      get: "/v1/institution/wechat/authorizations"
+    };
+  }
 }

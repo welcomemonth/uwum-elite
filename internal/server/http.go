@@ -103,6 +103,9 @@ func NewHTTPServer(c *conf.Server, logger *slog.Logger, admin *service.AdminServ
 	h5AuthRouter := srv.Route("/")
 	h5AuthRouter.Handle("GET", "/h5/lottery/{token}/auth/start", lottery.H5AuthStartHTTP)
 	h5AuthRouter.Handle("GET", "/h5/lottery/{token}/auth/callback", lottery.H5AuthCallbackHTTP)
+	// 机构端微信公众号授权回调（免登录，按 state 用途完成登录/绑定/收款授权）
+	h5AuthRouter.Handle("GET", "/h5/institution/wechat/callback", institutionAccount.WechatOAuthCallbackHTTP)
+	h5AuthRouter.Handle("GET", "/h5/institution/wechat/poll", institutionAccount.WechatOAuthPollHTTP)
 	// 微信支付/退款结果回调（免登录，验签解密后处理）
 	uploadRouter.Handle("POST", "/v1/payments/wechat/notify", payment.WechatPayNotifyHTTP)
 	uploadRouter.Handle("POST", "/v1/payments/wechat/refund-notify", refund.WechatRefundNotifyHTTP)

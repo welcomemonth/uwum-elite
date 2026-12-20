@@ -25,10 +25,16 @@ const OperationInstitutionAccountServiceDisableInstitutionAccount = "/admin.v1.I
 const OperationInstitutionAccountServiceEnableInstitutionAccount = "/admin.v1.InstitutionAccountService/EnableInstitutionAccount"
 const OperationInstitutionAccountServiceGetInstitutionAccount = "/admin.v1.InstitutionAccountService/GetInstitutionAccount"
 const OperationInstitutionAccountServiceListInstitutionAccounts = "/admin.v1.InstitutionAccountService/ListInstitutionAccounts"
+const OperationInstitutionAccountServiceListMyWechatAuthorizations = "/admin.v1.InstitutionAccountService/ListMyWechatAuthorizations"
 const OperationInstitutionAccountServiceLogin = "/admin.v1.InstitutionAccountService/Login"
 const OperationInstitutionAccountServiceLogout = "/admin.v1.InstitutionAccountService/Logout"
 const OperationInstitutionAccountServiceResetInstitutionAccountPassword = "/admin.v1.InstitutionAccountService/ResetInstitutionAccountPassword"
+const OperationInstitutionAccountServiceStartPayoutWechatAuthorize = "/admin.v1.InstitutionAccountService/StartPayoutWechatAuthorize"
+const OperationInstitutionAccountServiceStartWechatBind = "/admin.v1.InstitutionAccountService/StartWechatBind"
+const OperationInstitutionAccountServiceStartWechatLogin = "/admin.v1.InstitutionAccountService/StartWechatLogin"
+const OperationInstitutionAccountServiceUnbindWechat = "/admin.v1.InstitutionAccountService/UnbindWechat"
 const OperationInstitutionAccountServiceUpdateInstitutionAccount = "/admin.v1.InstitutionAccountService/UpdateInstitutionAccount"
+const OperationInstitutionAccountServiceWechatLoginExchange = "/admin.v1.InstitutionAccountService/WechatLoginExchange"
 
 type InstitutionAccountServiceHTTPServer interface {
 	CreateInstitutionAccount(context.Context, *v1.CreateInstitutionAccountRequest) (*v1.InstitutionAccount, error)
@@ -37,10 +43,16 @@ type InstitutionAccountServiceHTTPServer interface {
 	EnableInstitutionAccount(context.Context, *v1.EnableInstitutionAccountRequest) (*v1.InstitutionAccount, error)
 	GetInstitutionAccount(context.Context, *v1.GetInstitutionAccountRequest) (*v1.InstitutionAccount, error)
 	ListInstitutionAccounts(context.Context, *v1.ListInstitutionAccountsRequest) (*v1.InstitutionAccountSet, error)
+	ListMyWechatAuthorizations(context.Context, *v1.ListMyInstitutionWechatAuthorizationsRequest) (*v1.InstitutionWechatAuthorizationSet, error)
 	Login(context.Context, *v1.InstitutionLoginRequest) (*v1.InstitutionLoginResponse, error)
 	Logout(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	ResetInstitutionAccountPassword(context.Context, *v1.ResetInstitutionAccountPasswordRequest) (*emptypb.Empty, error)
+	StartPayoutWechatAuthorize(context.Context, *v1.StartInstitutionWechatRequest) (*v1.InstitutionWechatAuthorizeResponse, error)
+	StartWechatBind(context.Context, *v1.StartInstitutionWechatRequest) (*v1.InstitutionWechatAuthorizeResponse, error)
+	StartWechatLogin(context.Context, *v1.StartInstitutionWechatRequest) (*v1.InstitutionWechatAuthorizeResponse, error)
+	UnbindWechat(context.Context, *v1.UnbindInstitutionWechatRequest) (*emptypb.Empty, error)
 	UpdateInstitutionAccount(context.Context, *v1.UpdateInstitutionAccountRequest) (*v1.InstitutionAccount, error)
+	WechatLoginExchange(context.Context, *v1.WechatLoginExchangeRequest) (*v1.InstitutionLoginResponse, error)
 }
 
 func RegisterInstitutionAccountServiceHTTPServer(s *http.Server, srv InstitutionAccountServiceHTTPServer) {
@@ -55,6 +67,12 @@ func RegisterInstitutionAccountServiceHTTPServer(s *http.Server, srv Institution
 	r.Handle("POST", "/v1/institution-accounts/{id}/disable", _InstitutionAccountService_DisableInstitutionAccount0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/institution-accounts/{id}/enable", _InstitutionAccountService_EnableInstitutionAccount0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/institution-accounts/{id}/reset-password", _InstitutionAccountService_ResetInstitutionAccountPassword0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/institution/auth/wechat/login", _InstitutionAccountService_StartWechatLogin0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/institution/auth/wechat/exchange", _InstitutionAccountService_WechatLoginExchange0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/institution/auth/wechat/bind", _InstitutionAccountService_StartWechatBind0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/institution/auth/wechat/unbind", _InstitutionAccountService_UnbindWechat0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/institution/wechat/authorize", _InstitutionAccountService_StartPayoutWechatAuthorize0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/institution/wechat/authorizations", _InstitutionAccountService_ListMyWechatAuthorizations0_HTTP_Handler(srv))
 }
 
 func _InstitutionAccountService_Login1_HTTP_Handler(srv InstitutionAccountServiceHTTPServer) func(ctx http.Context) error {
@@ -262,6 +280,120 @@ func _InstitutionAccountService_ResetInstitutionAccountPassword0_HTTP_Handler(sr
 	}
 }
 
+func _InstitutionAccountService_StartWechatLogin0_HTTP_Handler(srv InstitutionAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.StartInstitutionWechatRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionAccountServiceStartWechatLogin)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.StartWechatLogin(ctx, req.(*v1.StartInstitutionWechatRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionWechatAuthorizeResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionAccountService_WechatLoginExchange0_HTTP_Handler(srv InstitutionAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.WechatLoginExchangeRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionAccountServiceWechatLoginExchange)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.WechatLoginExchange(ctx, req.(*v1.WechatLoginExchangeRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionLoginResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionAccountService_StartWechatBind0_HTTP_Handler(srv InstitutionAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.StartInstitutionWechatRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionAccountServiceStartWechatBind)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.StartWechatBind(ctx, req.(*v1.StartInstitutionWechatRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionWechatAuthorizeResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionAccountService_UnbindWechat0_HTTP_Handler(srv InstitutionAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.UnbindInstitutionWechatRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionAccountServiceUnbindWechat)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UnbindWechat(ctx, req.(*v1.UnbindInstitutionWechatRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionAccountService_StartPayoutWechatAuthorize0_HTTP_Handler(srv InstitutionAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.StartInstitutionWechatRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionAccountServiceStartPayoutWechatAuthorize)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.StartPayoutWechatAuthorize(ctx, req.(*v1.StartInstitutionWechatRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionWechatAuthorizeResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionAccountService_ListMyWechatAuthorizations0_HTTP_Handler(srv InstitutionAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListMyInstitutionWechatAuthorizationsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionAccountServiceListMyWechatAuthorizations)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListMyWechatAuthorizations(ctx, req.(*v1.ListMyInstitutionWechatAuthorizationsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionWechatAuthorizationSet)
+		return ctx.Result(200, reply)
+	}
+}
+
 type InstitutionAccountServiceHTTPClient interface {
 	CreateInstitutionAccount(ctx context.Context, req *v1.CreateInstitutionAccountRequest, opts ...http.CallOption) (rsp *v1.InstitutionAccount, err error)
 	Current(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.InstitutionCurrentResponse, err error)
@@ -269,10 +401,16 @@ type InstitutionAccountServiceHTTPClient interface {
 	EnableInstitutionAccount(ctx context.Context, req *v1.EnableInstitutionAccountRequest, opts ...http.CallOption) (rsp *v1.InstitutionAccount, err error)
 	GetInstitutionAccount(ctx context.Context, req *v1.GetInstitutionAccountRequest, opts ...http.CallOption) (rsp *v1.InstitutionAccount, err error)
 	ListInstitutionAccounts(ctx context.Context, req *v1.ListInstitutionAccountsRequest, opts ...http.CallOption) (rsp *v1.InstitutionAccountSet, err error)
+	ListMyWechatAuthorizations(ctx context.Context, req *v1.ListMyInstitutionWechatAuthorizationsRequest, opts ...http.CallOption) (rsp *v1.InstitutionWechatAuthorizationSet, err error)
 	Login(ctx context.Context, req *v1.InstitutionLoginRequest, opts ...http.CallOption) (rsp *v1.InstitutionLoginResponse, err error)
 	Logout(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	ResetInstitutionAccountPassword(ctx context.Context, req *v1.ResetInstitutionAccountPasswordRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	StartPayoutWechatAuthorize(ctx context.Context, req *v1.StartInstitutionWechatRequest, opts ...http.CallOption) (rsp *v1.InstitutionWechatAuthorizeResponse, err error)
+	StartWechatBind(ctx context.Context, req *v1.StartInstitutionWechatRequest, opts ...http.CallOption) (rsp *v1.InstitutionWechatAuthorizeResponse, err error)
+	StartWechatLogin(ctx context.Context, req *v1.StartInstitutionWechatRequest, opts ...http.CallOption) (rsp *v1.InstitutionWechatAuthorizeResponse, err error)
+	UnbindWechat(ctx context.Context, req *v1.UnbindInstitutionWechatRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	UpdateInstitutionAccount(ctx context.Context, req *v1.UpdateInstitutionAccountRequest, opts ...http.CallOption) (rsp *v1.InstitutionAccount, err error)
+	WechatLoginExchange(ctx context.Context, req *v1.WechatLoginExchangeRequest, opts ...http.CallOption) (rsp *v1.InstitutionLoginResponse, err error)
 }
 
 type InstitutionAccountServiceHTTPClientImpl struct {
@@ -382,6 +520,22 @@ func (c *InstitutionAccountServiceHTTPClientImpl) ListInstitutionAccounts(ctx co
 	return &out, nil
 }
 
+func (c *InstitutionAccountServiceHTTPClientImpl) ListMyWechatAuthorizations(ctx context.Context, in *v1.ListMyInstitutionWechatAuthorizationsRequest, opts ...http.CallOption) (*v1.InstitutionWechatAuthorizationSet, error) {
+	var out v1.InstitutionWechatAuthorizationSet
+	pattern := "/v1/institution/wechat/authorizations"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionAccountServiceListMyWechatAuthorizations),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *InstitutionAccountServiceHTTPClientImpl) Login(ctx context.Context, in *v1.InstitutionLoginRequest, opts ...http.CallOption) (*v1.InstitutionLoginResponse, error) {
 	var out v1.InstitutionLoginResponse
 	pattern := "/v1/institution/auth/login"
@@ -433,6 +587,72 @@ func (c *InstitutionAccountServiceHTTPClientImpl) ResetInstitutionAccountPasswor
 	return &out, nil
 }
 
+func (c *InstitutionAccountServiceHTTPClientImpl) StartPayoutWechatAuthorize(ctx context.Context, in *v1.StartInstitutionWechatRequest, opts ...http.CallOption) (*v1.InstitutionWechatAuthorizeResponse, error) {
+	var out v1.InstitutionWechatAuthorizeResponse
+	pattern := "/v1/institution/wechat/authorize"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionAccountServiceStartPayoutWechatAuthorize),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *InstitutionAccountServiceHTTPClientImpl) StartWechatBind(ctx context.Context, in *v1.StartInstitutionWechatRequest, opts ...http.CallOption) (*v1.InstitutionWechatAuthorizeResponse, error) {
+	var out v1.InstitutionWechatAuthorizeResponse
+	pattern := "/v1/institution/auth/wechat/bind"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionAccountServiceStartWechatBind),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *InstitutionAccountServiceHTTPClientImpl) StartWechatLogin(ctx context.Context, in *v1.StartInstitutionWechatRequest, opts ...http.CallOption) (*v1.InstitutionWechatAuthorizeResponse, error) {
+	var out v1.InstitutionWechatAuthorizeResponse
+	pattern := "/v1/institution/auth/wechat/login"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationInstitutionAccountServiceStartWechatLogin),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *InstitutionAccountServiceHTTPClientImpl) UnbindWechat(ctx context.Context, in *v1.UnbindInstitutionWechatRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/v1/institution/auth/wechat/unbind"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationInstitutionAccountServiceUnbindWechat),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *InstitutionAccountServiceHTTPClientImpl) UpdateInstitutionAccount(ctx context.Context, in *v1.UpdateInstitutionAccountRequest, opts ...http.CallOption) (*v1.InstitutionAccount, error) {
 	var out v1.InstitutionAccount
 	pattern := "/v1/institution-accounts/{id}"
@@ -444,6 +664,23 @@ func (c *InstitutionAccountServiceHTTPClientImpl) UpdateInstitutionAccount(ctx c
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *InstitutionAccountServiceHTTPClientImpl) WechatLoginExchange(ctx context.Context, in *v1.WechatLoginExchangeRequest, opts ...http.CallOption) (*v1.InstitutionLoginResponse, error) {
+	var out v1.InstitutionLoginResponse
+	pattern := "/v1/institution/auth/wechat/exchange"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationInstitutionAccountServiceWechatLoginExchange),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

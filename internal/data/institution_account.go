@@ -19,16 +19,91 @@ func toBizInstitutionAccount(po *ent.InstitutionAccount) *institutionbiz.Institu
 		return nil
 	}
 	return &institutionbiz.InstitutionAccount{
-		ID:            po.ID,
-		InstitutionID: po.InstitutionID,
-		LoginPhone:    po.LoginPhone,
-		PasswordHash:  po.PasswordHash,
-		DisplayName:   po.DisplayName,
-		Status:        po.Status,
-		LastLoginAt:   po.LastLoginAt,
-		CreatedAt:     po.CreatedAt,
-		UpdatedAt:     po.UpdatedAt,
+		ID:              po.ID,
+		InstitutionID:   po.InstitutionID,
+		LoginPhone:      po.LoginPhone,
+		PasswordHash:    po.PasswordHash,
+		DisplayName:     po.DisplayName,
+		Status:          po.Status,
+		LastLoginAt:     po.LastLoginAt,
+		WechatAppID:     po.WechatAppID,
+		WechatOpenID:    po.WechatOpenid,
+		WechatUnionID:   po.WechatUnionID,
+		WechatNickname:  po.WechatNickname,
+		WechatAvatarURL: po.WechatAvatarURL,
+		WechatBoundAt:   po.WechatBoundAt,
+		CreatedAt:       po.CreatedAt,
+		UpdatedAt:       po.UpdatedAt,
 	}
+}
+
+// FindByWechat 按 (app_id, openid) 查询已绑定微信的机构账号。
+func (r *institutionAccountRepo) FindByWechat(ctx context.Context, appID, openid string) (*institutionbiz.InstitutionAccount, error) {
+	po, err := r.data.db.InstitutionAccount.Query().
+		Where(
+			entinstitutionaccount.WechatAppIDEQ(strings.TrimSpace(appID)),
+			entinstitutionaccount.WechatOpenidEQ(strings.TrimSpace(openid)),
+		).
+		Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, institutionbiz.ErrInstitutionAccountNotFound
+		}
+		return nil, err
+	}
+	return toBizInstitutionAccount(po), nil
+}
+
+// UpdateWechatBinding 更新或清除机构账号的微信绑定信息；binding 为 nil 时清空。
+func (r *institutionAccountRepo) UpdateWechatBinding(ctx context.Context, id uuid.UUID, b *institutionbiz.WechatBinding) (*institutionbiz.InstitutionAccount, error) {
+	update := r.data.db.InstitutionAccount.UpdateOneID(id)
+	if b == nil {
+		update.
+			ClearWechatAppID().
+			ClearWechatOpenid().
+			ClearWechatUnionID().
+			ClearWechatNickname().
+			ClearWechatAvatarURL().
+			ClearWechatBoundAt()
+	} else {
+		update.
+			SetWechatAppID(strings.TrimSpace(b.AppID)).
+			SetWechatOpenid(strings.TrimSpace(b.OpenID))
+		if b.UnionID != nil {
+			update.SetWechatUnionID(*b.UnionID)
+		} else {
+			update.ClearWechatUnionID()
+		}
+		if b.Nickname != nil {
+			update.SetWechatNickname(*b.Nickname)
+		} else {
+			update.ClearWechatNickname()
+		}
+		if b.AvatarURL != nil {
+			update.SetWechatAvatarURL(*b.AvatarURL)
+		} else {
+			update.ClearWechatAvatarURL()
+		}
+		boundAt := b.BoundAt
+		if boundAt.IsZero() {
+			boundAt = time.Now().UTC()
+		}
+		update.SetWechatBoundAt(boundAt)
+	}
+	po, err := update.Save(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, institutionbiz.ErrInstitutionAccountNotFound
+		}
+		if ent.IsConstraintError(err) {
+			msg := strings.ToLower(err.Error())
+			if strings.Contains(msg, "uq_institution_accounts_wechat") || strings.Contains(msg, "wechat_openid") {
+				return nil, institutionbiz.ErrInstitutionWechatAlreadyBound
+			}
+		}
+		return nil, err
+	}
+	return toBizInstitutionAccount(po), nil
 }
 
 // mapInstitutionAccountConstraintError 将数据库唯一约束冲突映射为领域错误。

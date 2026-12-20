@@ -249,6 +249,18 @@ func (f InstitutionStudentClaimFunc) Mutate(ctx context.Context, m ent.Mutation)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionStudentClaimMutation", m)
 }
 
+// The InstitutionWechatAuthFunc type is an adapter to allow the use of ordinary
+// function as InstitutionWechatAuth mutator.
+type InstitutionWechatAuthFunc func(context.Context, *ent.InstitutionWechatAuthMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InstitutionWechatAuthFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InstitutionWechatAuthMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionWechatAuthMutation", m)
+}
+
 // The InstitutionWithdrawalFunc type is an adapter to allow the use of ordinary
 // function as InstitutionWithdrawal mutator.
 type InstitutionWithdrawalFunc func(context.Context, *ent.InstitutionWithdrawalMutation) (ent.Value, error)

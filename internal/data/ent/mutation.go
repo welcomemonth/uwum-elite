@@ -32,6 +32,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwechatauth"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
@@ -88,6 +89,7 @@ const (
 	TypeInstitutionPayoutAccount = "InstitutionPayoutAccount"
 	TypeInstitutionPoint         = "InstitutionPoint"
 	TypeInstitutionStudentClaim  = "InstitutionStudentClaim"
+	TypeInstitutionWechatAuth    = "InstitutionWechatAuth"
 	TypeInstitutionWithdrawal    = "InstitutionWithdrawal"
 	TypeLotteryEntry             = "LotteryEntry"
 	TypeLotteryGroup             = "LotteryGroup"
@@ -10837,21 +10839,27 @@ func (m *InstitutionMutation) ResetEdge(name string) error {
 // InstitutionAccountMutation represents an operation that mutates the InstitutionAccount nodes in the graph.
 type InstitutionAccountMutation struct {
 	config
-	op             Op
-	typ            string
-	id             *uuid.UUID
-	created_at     *time.Time
-	updated_at     *time.Time
-	institution_id *uuid.UUID
-	login_phone    *string
-	password_hash  *string
-	display_name   *string
-	status         *string
-	last_login_at  *time.Time
-	clearedFields  map[string]struct{}
-	done           bool
-	oldValue       func(context.Context) (*InstitutionAccount, error)
-	predicates     []predicate.InstitutionAccount
+	op                Op
+	typ               string
+	id                *uuid.UUID
+	created_at        *time.Time
+	updated_at        *time.Time
+	institution_id    *uuid.UUID
+	login_phone       *string
+	password_hash     *string
+	display_name      *string
+	status            *string
+	last_login_at     *time.Time
+	wechat_app_id     *string
+	wechat_openid     *string
+	wechat_union_id   *string
+	wechat_nickname   *string
+	wechat_avatar_url *string
+	wechat_bound_at   *time.Time
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*InstitutionAccount, error)
+	predicates        []predicate.InstitutionAccount
 }
 
 var _ ent.Mutation = (*InstitutionAccountMutation)(nil)
@@ -11272,6 +11280,300 @@ func (m *InstitutionAccountMutation) ResetLastLoginAt() {
 	delete(m.clearedFields, institutionaccount.FieldLastLoginAt)
 }
 
+// SetWechatAppID sets the "wechat_app_id" field.
+func (m *InstitutionAccountMutation) SetWechatAppID(s string) {
+	m.wechat_app_id = &s
+}
+
+// WechatAppID returns the value of the "wechat_app_id" field in the mutation.
+func (m *InstitutionAccountMutation) WechatAppID() (r string, exists bool) {
+	v := m.wechat_app_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWechatAppID returns the old "wechat_app_id" field's value of the InstitutionAccount entity.
+// If the InstitutionAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionAccountMutation) OldWechatAppID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWechatAppID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWechatAppID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWechatAppID: %w", err)
+	}
+	return oldValue.WechatAppID, nil
+}
+
+// ClearWechatAppID clears the value of the "wechat_app_id" field.
+func (m *InstitutionAccountMutation) ClearWechatAppID() {
+	m.wechat_app_id = nil
+	m.clearedFields[institutionaccount.FieldWechatAppID] = struct{}{}
+}
+
+// WechatAppIDCleared returns if the "wechat_app_id" field was cleared in this mutation.
+func (m *InstitutionAccountMutation) WechatAppIDCleared() bool {
+	_, ok := m.clearedFields[institutionaccount.FieldWechatAppID]
+	return ok
+}
+
+// ResetWechatAppID resets all changes to the "wechat_app_id" field.
+func (m *InstitutionAccountMutation) ResetWechatAppID() {
+	m.wechat_app_id = nil
+	delete(m.clearedFields, institutionaccount.FieldWechatAppID)
+}
+
+// SetWechatOpenid sets the "wechat_openid" field.
+func (m *InstitutionAccountMutation) SetWechatOpenid(s string) {
+	m.wechat_openid = &s
+}
+
+// WechatOpenid returns the value of the "wechat_openid" field in the mutation.
+func (m *InstitutionAccountMutation) WechatOpenid() (r string, exists bool) {
+	v := m.wechat_openid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWechatOpenid returns the old "wechat_openid" field's value of the InstitutionAccount entity.
+// If the InstitutionAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionAccountMutation) OldWechatOpenid(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWechatOpenid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWechatOpenid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWechatOpenid: %w", err)
+	}
+	return oldValue.WechatOpenid, nil
+}
+
+// ClearWechatOpenid clears the value of the "wechat_openid" field.
+func (m *InstitutionAccountMutation) ClearWechatOpenid() {
+	m.wechat_openid = nil
+	m.clearedFields[institutionaccount.FieldWechatOpenid] = struct{}{}
+}
+
+// WechatOpenidCleared returns if the "wechat_openid" field was cleared in this mutation.
+func (m *InstitutionAccountMutation) WechatOpenidCleared() bool {
+	_, ok := m.clearedFields[institutionaccount.FieldWechatOpenid]
+	return ok
+}
+
+// ResetWechatOpenid resets all changes to the "wechat_openid" field.
+func (m *InstitutionAccountMutation) ResetWechatOpenid() {
+	m.wechat_openid = nil
+	delete(m.clearedFields, institutionaccount.FieldWechatOpenid)
+}
+
+// SetWechatUnionID sets the "wechat_union_id" field.
+func (m *InstitutionAccountMutation) SetWechatUnionID(s string) {
+	m.wechat_union_id = &s
+}
+
+// WechatUnionID returns the value of the "wechat_union_id" field in the mutation.
+func (m *InstitutionAccountMutation) WechatUnionID() (r string, exists bool) {
+	v := m.wechat_union_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWechatUnionID returns the old "wechat_union_id" field's value of the InstitutionAccount entity.
+// If the InstitutionAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionAccountMutation) OldWechatUnionID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWechatUnionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWechatUnionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWechatUnionID: %w", err)
+	}
+	return oldValue.WechatUnionID, nil
+}
+
+// ClearWechatUnionID clears the value of the "wechat_union_id" field.
+func (m *InstitutionAccountMutation) ClearWechatUnionID() {
+	m.wechat_union_id = nil
+	m.clearedFields[institutionaccount.FieldWechatUnionID] = struct{}{}
+}
+
+// WechatUnionIDCleared returns if the "wechat_union_id" field was cleared in this mutation.
+func (m *InstitutionAccountMutation) WechatUnionIDCleared() bool {
+	_, ok := m.clearedFields[institutionaccount.FieldWechatUnionID]
+	return ok
+}
+
+// ResetWechatUnionID resets all changes to the "wechat_union_id" field.
+func (m *InstitutionAccountMutation) ResetWechatUnionID() {
+	m.wechat_union_id = nil
+	delete(m.clearedFields, institutionaccount.FieldWechatUnionID)
+}
+
+// SetWechatNickname sets the "wechat_nickname" field.
+func (m *InstitutionAccountMutation) SetWechatNickname(s string) {
+	m.wechat_nickname = &s
+}
+
+// WechatNickname returns the value of the "wechat_nickname" field in the mutation.
+func (m *InstitutionAccountMutation) WechatNickname() (r string, exists bool) {
+	v := m.wechat_nickname
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWechatNickname returns the old "wechat_nickname" field's value of the InstitutionAccount entity.
+// If the InstitutionAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionAccountMutation) OldWechatNickname(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWechatNickname is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWechatNickname requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWechatNickname: %w", err)
+	}
+	return oldValue.WechatNickname, nil
+}
+
+// ClearWechatNickname clears the value of the "wechat_nickname" field.
+func (m *InstitutionAccountMutation) ClearWechatNickname() {
+	m.wechat_nickname = nil
+	m.clearedFields[institutionaccount.FieldWechatNickname] = struct{}{}
+}
+
+// WechatNicknameCleared returns if the "wechat_nickname" field was cleared in this mutation.
+func (m *InstitutionAccountMutation) WechatNicknameCleared() bool {
+	_, ok := m.clearedFields[institutionaccount.FieldWechatNickname]
+	return ok
+}
+
+// ResetWechatNickname resets all changes to the "wechat_nickname" field.
+func (m *InstitutionAccountMutation) ResetWechatNickname() {
+	m.wechat_nickname = nil
+	delete(m.clearedFields, institutionaccount.FieldWechatNickname)
+}
+
+// SetWechatAvatarURL sets the "wechat_avatar_url" field.
+func (m *InstitutionAccountMutation) SetWechatAvatarURL(s string) {
+	m.wechat_avatar_url = &s
+}
+
+// WechatAvatarURL returns the value of the "wechat_avatar_url" field in the mutation.
+func (m *InstitutionAccountMutation) WechatAvatarURL() (r string, exists bool) {
+	v := m.wechat_avatar_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWechatAvatarURL returns the old "wechat_avatar_url" field's value of the InstitutionAccount entity.
+// If the InstitutionAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionAccountMutation) OldWechatAvatarURL(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWechatAvatarURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWechatAvatarURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWechatAvatarURL: %w", err)
+	}
+	return oldValue.WechatAvatarURL, nil
+}
+
+// ClearWechatAvatarURL clears the value of the "wechat_avatar_url" field.
+func (m *InstitutionAccountMutation) ClearWechatAvatarURL() {
+	m.wechat_avatar_url = nil
+	m.clearedFields[institutionaccount.FieldWechatAvatarURL] = struct{}{}
+}
+
+// WechatAvatarURLCleared returns if the "wechat_avatar_url" field was cleared in this mutation.
+func (m *InstitutionAccountMutation) WechatAvatarURLCleared() bool {
+	_, ok := m.clearedFields[institutionaccount.FieldWechatAvatarURL]
+	return ok
+}
+
+// ResetWechatAvatarURL resets all changes to the "wechat_avatar_url" field.
+func (m *InstitutionAccountMutation) ResetWechatAvatarURL() {
+	m.wechat_avatar_url = nil
+	delete(m.clearedFields, institutionaccount.FieldWechatAvatarURL)
+}
+
+// SetWechatBoundAt sets the "wechat_bound_at" field.
+func (m *InstitutionAccountMutation) SetWechatBoundAt(t time.Time) {
+	m.wechat_bound_at = &t
+}
+
+// WechatBoundAt returns the value of the "wechat_bound_at" field in the mutation.
+func (m *InstitutionAccountMutation) WechatBoundAt() (r time.Time, exists bool) {
+	v := m.wechat_bound_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWechatBoundAt returns the old "wechat_bound_at" field's value of the InstitutionAccount entity.
+// If the InstitutionAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionAccountMutation) OldWechatBoundAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWechatBoundAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWechatBoundAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWechatBoundAt: %w", err)
+	}
+	return oldValue.WechatBoundAt, nil
+}
+
+// ClearWechatBoundAt clears the value of the "wechat_bound_at" field.
+func (m *InstitutionAccountMutation) ClearWechatBoundAt() {
+	m.wechat_bound_at = nil
+	m.clearedFields[institutionaccount.FieldWechatBoundAt] = struct{}{}
+}
+
+// WechatBoundAtCleared returns if the "wechat_bound_at" field was cleared in this mutation.
+func (m *InstitutionAccountMutation) WechatBoundAtCleared() bool {
+	_, ok := m.clearedFields[institutionaccount.FieldWechatBoundAt]
+	return ok
+}
+
+// ResetWechatBoundAt resets all changes to the "wechat_bound_at" field.
+func (m *InstitutionAccountMutation) ResetWechatBoundAt() {
+	m.wechat_bound_at = nil
+	delete(m.clearedFields, institutionaccount.FieldWechatBoundAt)
+}
+
 // Where appends a list predicates to the InstitutionAccountMutation builder.
 func (m *InstitutionAccountMutation) Where(ps ...predicate.InstitutionAccount) {
 	m.predicates = append(m.predicates, ps...)
@@ -11306,7 +11608,7 @@ func (m *InstitutionAccountMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *InstitutionAccountMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, institutionaccount.FieldCreatedAt)
 	}
@@ -11330,6 +11632,24 @@ func (m *InstitutionAccountMutation) Fields() []string {
 	}
 	if m.last_login_at != nil {
 		fields = append(fields, institutionaccount.FieldLastLoginAt)
+	}
+	if m.wechat_app_id != nil {
+		fields = append(fields, institutionaccount.FieldWechatAppID)
+	}
+	if m.wechat_openid != nil {
+		fields = append(fields, institutionaccount.FieldWechatOpenid)
+	}
+	if m.wechat_union_id != nil {
+		fields = append(fields, institutionaccount.FieldWechatUnionID)
+	}
+	if m.wechat_nickname != nil {
+		fields = append(fields, institutionaccount.FieldWechatNickname)
+	}
+	if m.wechat_avatar_url != nil {
+		fields = append(fields, institutionaccount.FieldWechatAvatarURL)
+	}
+	if m.wechat_bound_at != nil {
+		fields = append(fields, institutionaccount.FieldWechatBoundAt)
 	}
 	return fields
 }
@@ -11355,6 +11675,18 @@ func (m *InstitutionAccountMutation) Field(name string) (ent.Value, bool) {
 		return m.Status()
 	case institutionaccount.FieldLastLoginAt:
 		return m.LastLoginAt()
+	case institutionaccount.FieldWechatAppID:
+		return m.WechatAppID()
+	case institutionaccount.FieldWechatOpenid:
+		return m.WechatOpenid()
+	case institutionaccount.FieldWechatUnionID:
+		return m.WechatUnionID()
+	case institutionaccount.FieldWechatNickname:
+		return m.WechatNickname()
+	case institutionaccount.FieldWechatAvatarURL:
+		return m.WechatAvatarURL()
+	case institutionaccount.FieldWechatBoundAt:
+		return m.WechatBoundAt()
 	}
 	return nil, false
 }
@@ -11380,6 +11712,18 @@ func (m *InstitutionAccountMutation) OldField(ctx context.Context, name string) 
 		return m.OldStatus(ctx)
 	case institutionaccount.FieldLastLoginAt:
 		return m.OldLastLoginAt(ctx)
+	case institutionaccount.FieldWechatAppID:
+		return m.OldWechatAppID(ctx)
+	case institutionaccount.FieldWechatOpenid:
+		return m.OldWechatOpenid(ctx)
+	case institutionaccount.FieldWechatUnionID:
+		return m.OldWechatUnionID(ctx)
+	case institutionaccount.FieldWechatNickname:
+		return m.OldWechatNickname(ctx)
+	case institutionaccount.FieldWechatAvatarURL:
+		return m.OldWechatAvatarURL(ctx)
+	case institutionaccount.FieldWechatBoundAt:
+		return m.OldWechatBoundAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown InstitutionAccount field %s", name)
 }
@@ -11445,6 +11789,48 @@ func (m *InstitutionAccountMutation) SetField(name string, value ent.Value) erro
 		}
 		m.SetLastLoginAt(v)
 		return nil
+	case institutionaccount.FieldWechatAppID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWechatAppID(v)
+		return nil
+	case institutionaccount.FieldWechatOpenid:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWechatOpenid(v)
+		return nil
+	case institutionaccount.FieldWechatUnionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWechatUnionID(v)
+		return nil
+	case institutionaccount.FieldWechatNickname:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWechatNickname(v)
+		return nil
+	case institutionaccount.FieldWechatAvatarURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWechatAvatarURL(v)
+		return nil
+	case institutionaccount.FieldWechatBoundAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWechatBoundAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown InstitutionAccount field %s", name)
 }
@@ -11481,6 +11867,24 @@ func (m *InstitutionAccountMutation) ClearedFields() []string {
 	if m.FieldCleared(institutionaccount.FieldLastLoginAt) {
 		fields = append(fields, institutionaccount.FieldLastLoginAt)
 	}
+	if m.FieldCleared(institutionaccount.FieldWechatAppID) {
+		fields = append(fields, institutionaccount.FieldWechatAppID)
+	}
+	if m.FieldCleared(institutionaccount.FieldWechatOpenid) {
+		fields = append(fields, institutionaccount.FieldWechatOpenid)
+	}
+	if m.FieldCleared(institutionaccount.FieldWechatUnionID) {
+		fields = append(fields, institutionaccount.FieldWechatUnionID)
+	}
+	if m.FieldCleared(institutionaccount.FieldWechatNickname) {
+		fields = append(fields, institutionaccount.FieldWechatNickname)
+	}
+	if m.FieldCleared(institutionaccount.FieldWechatAvatarURL) {
+		fields = append(fields, institutionaccount.FieldWechatAvatarURL)
+	}
+	if m.FieldCleared(institutionaccount.FieldWechatBoundAt) {
+		fields = append(fields, institutionaccount.FieldWechatBoundAt)
+	}
 	return fields
 }
 
@@ -11500,6 +11904,24 @@ func (m *InstitutionAccountMutation) ClearField(name string) error {
 		return nil
 	case institutionaccount.FieldLastLoginAt:
 		m.ClearLastLoginAt()
+		return nil
+	case institutionaccount.FieldWechatAppID:
+		m.ClearWechatAppID()
+		return nil
+	case institutionaccount.FieldWechatOpenid:
+		m.ClearWechatOpenid()
+		return nil
+	case institutionaccount.FieldWechatUnionID:
+		m.ClearWechatUnionID()
+		return nil
+	case institutionaccount.FieldWechatNickname:
+		m.ClearWechatNickname()
+		return nil
+	case institutionaccount.FieldWechatAvatarURL:
+		m.ClearWechatAvatarURL()
+		return nil
+	case institutionaccount.FieldWechatBoundAt:
+		m.ClearWechatBoundAt()
 		return nil
 	}
 	return fmt.Errorf("unknown InstitutionAccount nullable field %s", name)
@@ -11532,6 +11954,24 @@ func (m *InstitutionAccountMutation) ResetField(name string) error {
 		return nil
 	case institutionaccount.FieldLastLoginAt:
 		m.ResetLastLoginAt()
+		return nil
+	case institutionaccount.FieldWechatAppID:
+		m.ResetWechatAppID()
+		return nil
+	case institutionaccount.FieldWechatOpenid:
+		m.ResetWechatOpenid()
+		return nil
+	case institutionaccount.FieldWechatUnionID:
+		m.ResetWechatUnionID()
+		return nil
+	case institutionaccount.FieldWechatNickname:
+		m.ResetWechatNickname()
+		return nil
+	case institutionaccount.FieldWechatAvatarURL:
+		m.ResetWechatAvatarURL()
+		return nil
+	case institutionaccount.FieldWechatBoundAt:
+		m.ResetWechatBoundAt()
 		return nil
 	}
 	return fmt.Errorf("unknown InstitutionAccount field %s", name)
@@ -18761,6 +19201,830 @@ func (m *InstitutionStudentClaimMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *InstitutionStudentClaimMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown InstitutionStudentClaim edge %s", name)
+}
+
+// InstitutionWechatAuthMutation represents an operation that mutates the InstitutionWechatAuth nodes in the graph.
+type InstitutionWechatAuthMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	created_at     *time.Time
+	updated_at     *time.Time
+	institution_id *uuid.UUID
+	account_id     *uuid.UUID
+	app_id         *string
+	openid         *string
+	union_id       *string
+	nickname       *string
+	avatar_url     *string
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*InstitutionWechatAuth, error)
+	predicates     []predicate.InstitutionWechatAuth
+}
+
+var _ ent.Mutation = (*InstitutionWechatAuthMutation)(nil)
+
+// institutionwechatauthOption allows management of the mutation configuration using functional options.
+type institutionwechatauthOption func(*InstitutionWechatAuthMutation)
+
+// newInstitutionWechatAuthMutation creates new mutation for the InstitutionWechatAuth entity.
+func newInstitutionWechatAuthMutation(c config, op Op, opts ...institutionwechatauthOption) *InstitutionWechatAuthMutation {
+	m := &InstitutionWechatAuthMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInstitutionWechatAuth,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInstitutionWechatAuthID sets the ID field of the mutation.
+func withInstitutionWechatAuthID(id uuid.UUID) institutionwechatauthOption {
+	return func(m *InstitutionWechatAuthMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InstitutionWechatAuth
+		)
+		m.oldValue = func(ctx context.Context) (*InstitutionWechatAuth, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InstitutionWechatAuth.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInstitutionWechatAuth sets the old InstitutionWechatAuth of the mutation.
+func withInstitutionWechatAuth(node *InstitutionWechatAuth) institutionwechatauthOption {
+	return func(m *InstitutionWechatAuthMutation) {
+		m.oldValue = func(context.Context) (*InstitutionWechatAuth, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InstitutionWechatAuthMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InstitutionWechatAuthMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of InstitutionWechatAuth entities.
+func (m *InstitutionWechatAuthMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InstitutionWechatAuthMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InstitutionWechatAuthMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().InstitutionWechatAuth.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *InstitutionWechatAuthMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *InstitutionWechatAuthMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *InstitutionWechatAuthMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *InstitutionWechatAuthMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *InstitutionWechatAuthMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *InstitutionWechatAuthMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetInstitutionID sets the "institution_id" field.
+func (m *InstitutionWechatAuthMutation) SetInstitutionID(u uuid.UUID) {
+	m.institution_id = &u
+}
+
+// InstitutionID returns the value of the "institution_id" field in the mutation.
+func (m *InstitutionWechatAuthMutation) InstitutionID() (r uuid.UUID, exists bool) {
+	v := m.institution_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstitutionID returns the old "institution_id" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldInstitutionID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstitutionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstitutionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstitutionID: %w", err)
+	}
+	return oldValue.InstitutionID, nil
+}
+
+// ResetInstitutionID resets all changes to the "institution_id" field.
+func (m *InstitutionWechatAuthMutation) ResetInstitutionID() {
+	m.institution_id = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *InstitutionWechatAuthMutation) SetAccountID(u uuid.UUID) {
+	m.account_id = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *InstitutionWechatAuthMutation) AccountID() (r uuid.UUID, exists bool) {
+	v := m.account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldAccountID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *InstitutionWechatAuthMutation) ResetAccountID() {
+	m.account_id = nil
+}
+
+// SetAppID sets the "app_id" field.
+func (m *InstitutionWechatAuthMutation) SetAppID(s string) {
+	m.app_id = &s
+}
+
+// AppID returns the value of the "app_id" field in the mutation.
+func (m *InstitutionWechatAuthMutation) AppID() (r string, exists bool) {
+	v := m.app_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppID returns the old "app_id" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldAppID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppID: %w", err)
+	}
+	return oldValue.AppID, nil
+}
+
+// ResetAppID resets all changes to the "app_id" field.
+func (m *InstitutionWechatAuthMutation) ResetAppID() {
+	m.app_id = nil
+}
+
+// SetOpenid sets the "openid" field.
+func (m *InstitutionWechatAuthMutation) SetOpenid(s string) {
+	m.openid = &s
+}
+
+// Openid returns the value of the "openid" field in the mutation.
+func (m *InstitutionWechatAuthMutation) Openid() (r string, exists bool) {
+	v := m.openid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOpenid returns the old "openid" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldOpenid(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOpenid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOpenid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOpenid: %w", err)
+	}
+	return oldValue.Openid, nil
+}
+
+// ResetOpenid resets all changes to the "openid" field.
+func (m *InstitutionWechatAuthMutation) ResetOpenid() {
+	m.openid = nil
+}
+
+// SetUnionID sets the "union_id" field.
+func (m *InstitutionWechatAuthMutation) SetUnionID(s string) {
+	m.union_id = &s
+}
+
+// UnionID returns the value of the "union_id" field in the mutation.
+func (m *InstitutionWechatAuthMutation) UnionID() (r string, exists bool) {
+	v := m.union_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUnionID returns the old "union_id" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldUnionID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUnionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUnionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUnionID: %w", err)
+	}
+	return oldValue.UnionID, nil
+}
+
+// ClearUnionID clears the value of the "union_id" field.
+func (m *InstitutionWechatAuthMutation) ClearUnionID() {
+	m.union_id = nil
+	m.clearedFields[institutionwechatauth.FieldUnionID] = struct{}{}
+}
+
+// UnionIDCleared returns if the "union_id" field was cleared in this mutation.
+func (m *InstitutionWechatAuthMutation) UnionIDCleared() bool {
+	_, ok := m.clearedFields[institutionwechatauth.FieldUnionID]
+	return ok
+}
+
+// ResetUnionID resets all changes to the "union_id" field.
+func (m *InstitutionWechatAuthMutation) ResetUnionID() {
+	m.union_id = nil
+	delete(m.clearedFields, institutionwechatauth.FieldUnionID)
+}
+
+// SetNickname sets the "nickname" field.
+func (m *InstitutionWechatAuthMutation) SetNickname(s string) {
+	m.nickname = &s
+}
+
+// Nickname returns the value of the "nickname" field in the mutation.
+func (m *InstitutionWechatAuthMutation) Nickname() (r string, exists bool) {
+	v := m.nickname
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNickname returns the old "nickname" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldNickname(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNickname is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNickname requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNickname: %w", err)
+	}
+	return oldValue.Nickname, nil
+}
+
+// ClearNickname clears the value of the "nickname" field.
+func (m *InstitutionWechatAuthMutation) ClearNickname() {
+	m.nickname = nil
+	m.clearedFields[institutionwechatauth.FieldNickname] = struct{}{}
+}
+
+// NicknameCleared returns if the "nickname" field was cleared in this mutation.
+func (m *InstitutionWechatAuthMutation) NicknameCleared() bool {
+	_, ok := m.clearedFields[institutionwechatauth.FieldNickname]
+	return ok
+}
+
+// ResetNickname resets all changes to the "nickname" field.
+func (m *InstitutionWechatAuthMutation) ResetNickname() {
+	m.nickname = nil
+	delete(m.clearedFields, institutionwechatauth.FieldNickname)
+}
+
+// SetAvatarURL sets the "avatar_url" field.
+func (m *InstitutionWechatAuthMutation) SetAvatarURL(s string) {
+	m.avatar_url = &s
+}
+
+// AvatarURL returns the value of the "avatar_url" field in the mutation.
+func (m *InstitutionWechatAuthMutation) AvatarURL() (r string, exists bool) {
+	v := m.avatar_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAvatarURL returns the old "avatar_url" field's value of the InstitutionWechatAuth entity.
+// If the InstitutionWechatAuth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstitutionWechatAuthMutation) OldAvatarURL(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAvatarURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAvatarURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAvatarURL: %w", err)
+	}
+	return oldValue.AvatarURL, nil
+}
+
+// ClearAvatarURL clears the value of the "avatar_url" field.
+func (m *InstitutionWechatAuthMutation) ClearAvatarURL() {
+	m.avatar_url = nil
+	m.clearedFields[institutionwechatauth.FieldAvatarURL] = struct{}{}
+}
+
+// AvatarURLCleared returns if the "avatar_url" field was cleared in this mutation.
+func (m *InstitutionWechatAuthMutation) AvatarURLCleared() bool {
+	_, ok := m.clearedFields[institutionwechatauth.FieldAvatarURL]
+	return ok
+}
+
+// ResetAvatarURL resets all changes to the "avatar_url" field.
+func (m *InstitutionWechatAuthMutation) ResetAvatarURL() {
+	m.avatar_url = nil
+	delete(m.clearedFields, institutionwechatauth.FieldAvatarURL)
+}
+
+// Where appends a list predicates to the InstitutionWechatAuthMutation builder.
+func (m *InstitutionWechatAuthMutation) Where(ps ...predicate.InstitutionWechatAuth) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InstitutionWechatAuthMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InstitutionWechatAuthMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.InstitutionWechatAuth, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InstitutionWechatAuthMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InstitutionWechatAuthMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (InstitutionWechatAuth).
+func (m *InstitutionWechatAuthMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InstitutionWechatAuthMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.created_at != nil {
+		fields = append(fields, institutionwechatauth.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, institutionwechatauth.FieldUpdatedAt)
+	}
+	if m.institution_id != nil {
+		fields = append(fields, institutionwechatauth.FieldInstitutionID)
+	}
+	if m.account_id != nil {
+		fields = append(fields, institutionwechatauth.FieldAccountID)
+	}
+	if m.app_id != nil {
+		fields = append(fields, institutionwechatauth.FieldAppID)
+	}
+	if m.openid != nil {
+		fields = append(fields, institutionwechatauth.FieldOpenid)
+	}
+	if m.union_id != nil {
+		fields = append(fields, institutionwechatauth.FieldUnionID)
+	}
+	if m.nickname != nil {
+		fields = append(fields, institutionwechatauth.FieldNickname)
+	}
+	if m.avatar_url != nil {
+		fields = append(fields, institutionwechatauth.FieldAvatarURL)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InstitutionWechatAuthMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case institutionwechatauth.FieldCreatedAt:
+		return m.CreatedAt()
+	case institutionwechatauth.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case institutionwechatauth.FieldInstitutionID:
+		return m.InstitutionID()
+	case institutionwechatauth.FieldAccountID:
+		return m.AccountID()
+	case institutionwechatauth.FieldAppID:
+		return m.AppID()
+	case institutionwechatauth.FieldOpenid:
+		return m.Openid()
+	case institutionwechatauth.FieldUnionID:
+		return m.UnionID()
+	case institutionwechatauth.FieldNickname:
+		return m.Nickname()
+	case institutionwechatauth.FieldAvatarURL:
+		return m.AvatarURL()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InstitutionWechatAuthMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case institutionwechatauth.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case institutionwechatauth.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case institutionwechatauth.FieldInstitutionID:
+		return m.OldInstitutionID(ctx)
+	case institutionwechatauth.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case institutionwechatauth.FieldAppID:
+		return m.OldAppID(ctx)
+	case institutionwechatauth.FieldOpenid:
+		return m.OldOpenid(ctx)
+	case institutionwechatauth.FieldUnionID:
+		return m.OldUnionID(ctx)
+	case institutionwechatauth.FieldNickname:
+		return m.OldNickname(ctx)
+	case institutionwechatauth.FieldAvatarURL:
+		return m.OldAvatarURL(ctx)
+	}
+	return nil, fmt.Errorf("unknown InstitutionWechatAuth field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InstitutionWechatAuthMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case institutionwechatauth.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case institutionwechatauth.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case institutionwechatauth.FieldInstitutionID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstitutionID(v)
+		return nil
+	case institutionwechatauth.FieldAccountID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case institutionwechatauth.FieldAppID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppID(v)
+		return nil
+	case institutionwechatauth.FieldOpenid:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOpenid(v)
+		return nil
+	case institutionwechatauth.FieldUnionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUnionID(v)
+		return nil
+	case institutionwechatauth.FieldNickname:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNickname(v)
+		return nil
+	case institutionwechatauth.FieldAvatarURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAvatarURL(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionWechatAuth field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InstitutionWechatAuthMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InstitutionWechatAuthMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InstitutionWechatAuthMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown InstitutionWechatAuth numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InstitutionWechatAuthMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(institutionwechatauth.FieldUnionID) {
+		fields = append(fields, institutionwechatauth.FieldUnionID)
+	}
+	if m.FieldCleared(institutionwechatauth.FieldNickname) {
+		fields = append(fields, institutionwechatauth.FieldNickname)
+	}
+	if m.FieldCleared(institutionwechatauth.FieldAvatarURL) {
+		fields = append(fields, institutionwechatauth.FieldAvatarURL)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InstitutionWechatAuthMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InstitutionWechatAuthMutation) ClearField(name string) error {
+	switch name {
+	case institutionwechatauth.FieldUnionID:
+		m.ClearUnionID()
+		return nil
+	case institutionwechatauth.FieldNickname:
+		m.ClearNickname()
+		return nil
+	case institutionwechatauth.FieldAvatarURL:
+		m.ClearAvatarURL()
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionWechatAuth nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InstitutionWechatAuthMutation) ResetField(name string) error {
+	switch name {
+	case institutionwechatauth.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case institutionwechatauth.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case institutionwechatauth.FieldInstitutionID:
+		m.ResetInstitutionID()
+		return nil
+	case institutionwechatauth.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case institutionwechatauth.FieldAppID:
+		m.ResetAppID()
+		return nil
+	case institutionwechatauth.FieldOpenid:
+		m.ResetOpenid()
+		return nil
+	case institutionwechatauth.FieldUnionID:
+		m.ResetUnionID()
+		return nil
+	case institutionwechatauth.FieldNickname:
+		m.ResetNickname()
+		return nil
+	case institutionwechatauth.FieldAvatarURL:
+		m.ResetAvatarURL()
+		return nil
+	}
+	return fmt.Errorf("unknown InstitutionWechatAuth field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InstitutionWechatAuthMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InstitutionWechatAuthMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InstitutionWechatAuthMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InstitutionWechatAuthMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InstitutionWechatAuthMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InstitutionWechatAuthMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InstitutionWechatAuthMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown InstitutionWechatAuth unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InstitutionWechatAuthMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown InstitutionWechatAuth edge %s", name)
 }
 
 // InstitutionWithdrawalMutation represents an operation that mutates the InstitutionWithdrawal nodes in the graph.

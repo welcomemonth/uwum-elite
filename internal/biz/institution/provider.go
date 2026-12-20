@@ -8,6 +8,7 @@ var ProviderSet = wire.NewSet(
 	NewInstitutionRateUsecase,
 	NewAttributionUsecase,
 	NewInstitutionAccountUsecase,
+	NewInstitutionWechatUsecase,
 	NewInstitutionPayoutAccountUsecase,
 	NewInstitutionStudentClaimUsecase,
 	NewCommissionUsecase,

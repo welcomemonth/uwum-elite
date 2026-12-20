@@ -438,6 +438,12 @@ var (
 		{Name: "display_name", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeString, Default: "active"},
 		{Name: "last_login_at", Type: field.TypeTime, Nullable: true},
+		{Name: "wechat_app_id", Type: field.TypeString, Nullable: true},
+		{Name: "wechat_openid", Type: field.TypeString, Nullable: true},
+		{Name: "wechat_union_id", Type: field.TypeString, Nullable: true},
+		{Name: "wechat_nickname", Type: field.TypeString, Nullable: true},
+		{Name: "wechat_avatar_url", Type: field.TypeString, Nullable: true},
+		{Name: "wechat_bound_at", Type: field.TypeTime, Nullable: true},
 	}
 	// InstitutionAccountsTable holds the schema information for the "institution_accounts" table.
 	InstitutionAccountsTable = &schema.Table{
@@ -454,6 +460,11 @@ var (
 				Name:    "uq_institution_accounts_phone",
 				Unique:  true,
 				Columns: []*schema.Column{InstitutionAccountsColumns[4]},
+			},
+			{
+				Name:    "uq_institution_accounts_wechat",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionAccountsColumns[9], InstitutionAccountsColumns[10]},
 			},
 			{
 				Name:    "idx_institution_accounts_institution",
@@ -724,6 +735,42 @@ var (
 				Name:    "idx_institution_student_claims_player",
 				Unique:  false,
 				Columns: []*schema.Column{InstitutionStudentClaimsColumns[5]},
+			},
+		},
+	}
+	// InstitutionWechatAuthsColumns holds the columns for the "institution_wechat_auths" table.
+	InstitutionWechatAuthsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "institution_id", Type: field.TypeUUID},
+		{Name: "account_id", Type: field.TypeUUID},
+		{Name: "app_id", Type: field.TypeString},
+		{Name: "openid", Type: field.TypeString},
+		{Name: "union_id", Type: field.TypeString, Nullable: true},
+		{Name: "nickname", Type: field.TypeString, Nullable: true},
+		{Name: "avatar_url", Type: field.TypeString, Nullable: true},
+	}
+	// InstitutionWechatAuthsTable holds the schema information for the "institution_wechat_auths" table.
+	InstitutionWechatAuthsTable = &schema.Table{
+		Name:       "institution_wechat_auths",
+		Columns:    InstitutionWechatAuthsColumns,
+		PrimaryKey: []*schema.Column{InstitutionWechatAuthsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "institutionwechatauth_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionWechatAuthsColumns[2]},
+			},
+			{
+				Name:    "uq_institution_wechat_auths_institution_openid",
+				Unique:  true,
+				Columns: []*schema.Column{InstitutionWechatAuthsColumns[3], InstitutionWechatAuthsColumns[5], InstitutionWechatAuthsColumns[6]},
+			},
+			{
+				Name:    "idx_institution_wechat_auths_institution",
+				Unique:  false,
+				Columns: []*schema.Column{InstitutionWechatAuthsColumns[3]},
 			},
 		},
 	}
@@ -1796,6 +1843,7 @@ var (
 		InstitutionPayoutAccountsTable,
 		InstitutionPointsTable,
 		InstitutionStudentClaimsTable,
+		InstitutionWechatAuthsTable,
 		InstitutionWithdrawalsTable,
 		LotteryEntriesTable,
 		LotteryGroupsTable,
@@ -1921,6 +1969,9 @@ func init() {
 	}
 	InstitutionStudentClaimsTable.Annotation.Checks = map[string]string{
 		"claim_status_valid": "status IN ('pending', 'approved', 'rejected', 'canceled')",
+	}
+	InstitutionWechatAuthsTable.Annotation = &entsql.Annotation{
+		Table: "institution_wechat_auths",
 	}
 	InstitutionWithdrawalsTable.Annotation = &entsql.Annotation{
 		Table: "institution_withdrawals",

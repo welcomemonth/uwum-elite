@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"strings"
 
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
@@ -109,12 +110,44 @@ func parsePayoutAccountListRequest(req *institutionv1.ListInstitutionPayoutAccou
 type InstitutionPayoutAccountService struct {
 	adminv1.UnimplementedInstitutionPayoutAccountServiceServer
 
-	uc *institutionbiz.InstitutionPayoutAccountUsecase
+	uc     *institutionbiz.InstitutionPayoutAccountUsecase
+	wechat *institutionbiz.InstitutionWechatUsecase
 }
 
 // NewInstitutionPayoutAccountService 构造机构收款账户服务。
-func NewInstitutionPayoutAccountService(uc *institutionbiz.InstitutionPayoutAccountUsecase) *InstitutionPayoutAccountService {
-	return &InstitutionPayoutAccountService{uc: uc}
+func NewInstitutionPayoutAccountService(
+	uc *institutionbiz.InstitutionPayoutAccountUsecase,
+	wechat *institutionbiz.InstitutionWechatUsecase,
+) *InstitutionPayoutAccountService {
+	return &InstitutionPayoutAccountService{uc: uc, wechat: wechat}
+}
+
+// applyWechatAuthorization 将前端传入的微信收款授权 ID 解析为 AppID/OpenID。
+func (s *InstitutionPayoutAccountService) applyWechatAuthorization(
+	ctx context.Context,
+	institutionID uuid.UUID,
+	account *institutionbiz.InstitutionPayoutAccount,
+	authID string,
+) error {
+	authID = strings.TrimSpace(authID)
+	if authID == "" {
+		return nil
+	}
+	if account == nil || account.Channel != institutionbiz.ChannelWxTransfer {
+		return institutionbiz.ErrInvalidInstitutionPayoutAccountParameter
+	}
+	if s.wechat == nil {
+		return institutionbiz.ErrInstitutionWechatNotConfigured
+	}
+	auth, err := s.wechat.ResolvePayoutAuthorization(ctx, institutionID, authID)
+	if err != nil {
+		return err
+	}
+	appID := auth.AppID
+	openID := auth.OpenID
+	account.WxAppID = &appID
+	account.WxOpenID = &openID
+	return nil
 }
 
 // ListMyInstitutionPayoutAccounts 机构端查询本机构收款账户列表（pending 机构可读）。
@@ -178,7 +211,11 @@ func (s *InstitutionPayoutAccountService) CreateMyInstitutionPayoutAccount(
 	if req.Account == nil {
 		return nil, institutionbiz.ErrInvalidInstitutionPayoutAccountParameter
 	}
-	created, err := s.uc.Create(ctx, ia.AccountID, ia.InstitutionID, convertInstitutionPayoutAccountDO(req.Account))
+	do := convertInstitutionPayoutAccountDO(req.Account)
+	if err := s.applyWechatAuthorization(ctx, ia.InstitutionID, do, req.Account.WxAuthId); err != nil {
+		return nil, err
+	}
+	created, err := s.uc.Create(ctx, ia.AccountID, ia.InstitutionID, do)
 	if err != nil {
 		return nil, err
 	}
@@ -219,7 +256,18 @@ func (s *InstitutionPayoutAccountService) UpdateMyInstitutionPayoutAccount(
 	} else {
 		merged = req.Account
 	}
-	updated, err := s.uc.Update(ctx, ia.AccountID, ia.InstitutionID, id, convertInstitutionPayoutAccountDO(merged))
+	do := convertInstitutionPayoutAccountDO(merged)
+	if do.Channel == "" {
+		do.Channel = existing.Channel
+		if do.Channel == institutionbiz.ChannelWxTransfer {
+			do.WxAppID = existing.WxAppID
+			do.WxOpenID = existing.WxOpenID
+		}
+	}
+	if err := s.applyWechatAuthorization(ctx, ia.InstitutionID, do, req.Account.WxAuthId); err != nil {
+		return nil, err
+	}
+	updated, err := s.uc.Update(ctx, ia.AccountID, ia.InstitutionID, id, do)
 	if err != nil {
 		return nil, err
 	}

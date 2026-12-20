@@ -54,6 +54,8 @@ type Tx struct {
 	InstitutionPoint *InstitutionPointClient
 	// InstitutionStudentClaim is the client for interacting with the InstitutionStudentClaim builders.
 	InstitutionStudentClaim *InstitutionStudentClaimClient
+	// InstitutionWechatAuth is the client for interacting with the InstitutionWechatAuth builders.
+	InstitutionWechatAuth *InstitutionWechatAuthClient
 	// InstitutionWithdrawal is the client for interacting with the InstitutionWithdrawal builders.
 	InstitutionWithdrawal *InstitutionWithdrawalClient
 	// LotteryEntry is the client for interacting with the LotteryEntry builders.
@@ -253,6 +255,7 @@ func (tx *Tx) init() {
 	tx.InstitutionPayoutAccount = NewInstitutionPayoutAccountClient(tx.config)
 	tx.InstitutionPoint = NewInstitutionPointClient(tx.config)
 	tx.InstitutionStudentClaim = NewInstitutionStudentClaimClient(tx.config)
+	tx.InstitutionWechatAuth = NewInstitutionWechatAuthClient(tx.config)
 	tx.InstitutionWithdrawal = NewInstitutionWithdrawalClient(tx.config)
 	tx.LotteryEntry = NewLotteryEntryClient(tx.config)
 	tx.LotteryGroup = NewLotteryGroupClient(tx.config)

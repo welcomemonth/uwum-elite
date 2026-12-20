@@ -56,9 +56,11 @@ type InstitutionPayoutAccount struct {
 	// is_default 是否默认收款账户（同一机构最多一条 active 默认）
 	IsDefault bool `protobuf:"varint,15,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
 	// status 取值：active / disabled
-	Status        string                 `protobuf:"bytes,16,opt,name=status,proto3" json:"status,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Status    string                 `protobuf:"bytes,16,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// wx_auth_id 仅创建/更新时传入：机构已授权的微信收款账号 ID，后端据此解析 wx_app_id/wx_openid
+	WxAuthId      string `protobuf:"bytes,19,opt,name=wx_auth_id,json=wxAuthId,proto3" json:"wx_auth_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -217,6 +219,13 @@ func (x *InstitutionPayoutAccount) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *InstitutionPayoutAccount) GetWxAuthId() string {
+	if x != nil {
+		return x.WxAuthId
+	}
+	return ""
 }
 
 type InstitutionPayoutAccountSet struct {
@@ -634,7 +643,7 @@ var File_institution_v1_institution_payout_account_proto protoreflect.FileDescri
 
 const file_institution_v1_institution_payout_account_proto_rawDesc = "" +
 	"\n" +
-	"/institution/v1/institution_payout_account.proto\x12\x0einstitution.v1\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa1\x05\n" +
+	"/institution/v1/institution_payout_account.proto\x12\x0einstitution.v1\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbf\x05\n" +
 	"\x18InstitutionPayoutAccount\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12%\n" +
 	"\x0einstitution_id\x18\x02 \x01(\tR\rinstitutionId\x12\x18\n" +
@@ -659,7 +668,9 @@ const file_institution_v1_institution_payout_account_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x8b\x01\n" +
+	"updated_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1c\n" +
+	"\n" +
+	"wx_auth_id\x18\x13 \x01(\tR\bwxAuthId\"\x8b\x01\n" +
 	"\x1bInstitutionPayoutAccountSet\x12D\n" +
 	"\baccounts\x18\x01 \x03(\v2(.institution.v1.InstitutionPayoutAccountR\baccounts\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x95\x01\n" +

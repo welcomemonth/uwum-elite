@@ -140,6 +140,20 @@ const (
 	ErrorReason_INSTITUTION_WITHDRAWAL_TRANSFER_ID_CONFLICT ErrorReason = 56
 	// 同机构同 request_id 提现申请冲突
 	ErrorReason_INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT ErrorReason = 57
+	// 微信公众号授权 state 无效或已过期
+	ErrorReason_INSTITUTION_WECHAT_STATE_INVALID ErrorReason = 58
+	// 微信公众号授权 code 无效或已使用
+	ErrorReason_INSTITUTION_WECHAT_CODE_INVALID ErrorReason = 59
+	// 该微信尚未绑定机构账号
+	ErrorReason_INSTITUTION_WECHAT_NOT_BOUND ErrorReason = 60
+	// 该微信已绑定其他机构账号
+	ErrorReason_INSTITUTION_WECHAT_ALREADY_BOUND ErrorReason = 61
+	// 微信公众号授权未配置
+	ErrorReason_INSTITUTION_WECHAT_NOT_CONFIGURED ErrorReason = 62
+	// 微信登录一次性票据无效或已过期
+	ErrorReason_INSTITUTION_WECHAT_TICKET_INVALID ErrorReason = 63
+	// 微信收款授权记录不存在（或不属于当前机构）
+	ErrorReason_INSTITUTION_WECHAT_AUTH_NOT_FOUND ErrorReason = 64
 )
 
 // Enum value maps for ErrorReason.
@@ -203,6 +217,13 @@ var (
 		55: "INSTITUTION_PAYOUT_ACCOUNT_NOT_VERIFIED",
 		56: "INSTITUTION_WITHDRAWAL_TRANSFER_ID_CONFLICT",
 		57: "INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT",
+		58: "INSTITUTION_WECHAT_STATE_INVALID",
+		59: "INSTITUTION_WECHAT_CODE_INVALID",
+		60: "INSTITUTION_WECHAT_NOT_BOUND",
+		61: "INSTITUTION_WECHAT_ALREADY_BOUND",
+		62: "INSTITUTION_WECHAT_NOT_CONFIGURED",
+		63: "INSTITUTION_WECHAT_TICKET_INVALID",
+		64: "INSTITUTION_WECHAT_AUTH_NOT_FOUND",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":                     0,
@@ -263,6 +284,13 @@ var (
 		"INSTITUTION_PAYOUT_ACCOUNT_NOT_VERIFIED":      55,
 		"INSTITUTION_WITHDRAWAL_TRANSFER_ID_CONFLICT":  56,
 		"INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT":      57,
+		"INSTITUTION_WECHAT_STATE_INVALID":             58,
+		"INSTITUTION_WECHAT_CODE_INVALID":              59,
+		"INSTITUTION_WECHAT_NOT_BOUND":                 60,
+		"INSTITUTION_WECHAT_ALREADY_BOUND":             61,
+		"INSTITUTION_WECHAT_NOT_CONFIGURED":            62,
+		"INSTITUTION_WECHAT_TICKET_INVALID":            63,
+		"INSTITUTION_WECHAT_AUTH_NOT_FOUND":            64,
 	}
 )
 
@@ -297,7 +325,7 @@ var File_institution_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_institution_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"!institution/v1/error_reason.proto\x12\x0einstitution.v1*\xa8\x11\n" +
+	"!institution/v1/error_reason.proto\x12\x0einstitution.v1*\xb0\x13\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15INSTITUTION_NOT_FOUND\x10\x01\x12\x1a\n" +
@@ -357,7 +385,14 @@ const file_institution_v1_error_reason_proto_rawDesc = "" +
 	"\"INSTITUTION_WITHDRAWAL_NO_CONFLICT\x106\x12+\n" +
 	"'INSTITUTION_PAYOUT_ACCOUNT_NOT_VERIFIED\x107\x12/\n" +
 	"+INSTITUTION_WITHDRAWAL_TRANSFER_ID_CONFLICT\x108\x12+\n" +
-	"'INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT\x109B[\n" +
+	"'INSTITUTION_WITHDRAWAL_REQUEST_CONFLICT\x109\x12$\n" +
+	" INSTITUTION_WECHAT_STATE_INVALID\x10:\x12#\n" +
+	"\x1fINSTITUTION_WECHAT_CODE_INVALID\x10;\x12 \n" +
+	"\x1cINSTITUTION_WECHAT_NOT_BOUND\x10<\x12$\n" +
+	" INSTITUTION_WECHAT_ALREADY_BOUND\x10=\x12%\n" +
+	"!INSTITUTION_WECHAT_NOT_CONFIGURED\x10>\x12%\n" +
+	"!INSTITUTION_WECHAT_TICKET_INVALID\x10?\x12%\n" +
+	"!INSTITUTION_WECHAT_AUTH_NOT_FOUND\x10@B[\n" +
 	"\x12api.institution.v1P\x01ZCgithub.com/welcomemonth/uwum-elite/api/institution/v1;institutionv1b\x06proto3"
 
 var (

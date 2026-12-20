@@ -26,6 +26,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpayoutaccount"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionpoint"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwechatauth"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
@@ -812,6 +813,35 @@ func init() {
 	institutionstudentclaimDescID := institutionstudentclaimMixinFields0[0].Descriptor()
 	// institutionstudentclaim.DefaultID holds the default value on creation for the id field.
 	institutionstudentclaim.DefaultID = institutionstudentclaimDescID.Default.(func() uuid.UUID)
+	institutionwechatauthMixin := schema.InstitutionWechatAuth{}.Mixin()
+	institutionwechatauthMixinFields0 := institutionwechatauthMixin[0].Fields()
+	_ = institutionwechatauthMixinFields0
+	institutionwechatauthMixinFields1 := institutionwechatauthMixin[1].Fields()
+	_ = institutionwechatauthMixinFields1
+	institutionwechatauthFields := schema.InstitutionWechatAuth{}.Fields()
+	_ = institutionwechatauthFields
+	// institutionwechatauthDescCreatedAt is the schema descriptor for created_at field.
+	institutionwechatauthDescCreatedAt := institutionwechatauthMixinFields1[0].Descriptor()
+	// institutionwechatauth.DefaultCreatedAt holds the default value on creation for the created_at field.
+	institutionwechatauth.DefaultCreatedAt = institutionwechatauthDescCreatedAt.Default.(func() time.Time)
+	// institutionwechatauthDescUpdatedAt is the schema descriptor for updated_at field.
+	institutionwechatauthDescUpdatedAt := institutionwechatauthMixinFields1[1].Descriptor()
+	// institutionwechatauth.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	institutionwechatauth.DefaultUpdatedAt = institutionwechatauthDescUpdatedAt.Default.(func() time.Time)
+	// institutionwechatauth.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	institutionwechatauth.UpdateDefaultUpdatedAt = institutionwechatauthDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// institutionwechatauthDescAppID is the schema descriptor for app_id field.
+	institutionwechatauthDescAppID := institutionwechatauthFields[2].Descriptor()
+	// institutionwechatauth.AppIDValidator is a validator for the "app_id" field. It is called by the builders before save.
+	institutionwechatauth.AppIDValidator = institutionwechatauthDescAppID.Validators[0].(func(string) error)
+	// institutionwechatauthDescOpenid is the schema descriptor for openid field.
+	institutionwechatauthDescOpenid := institutionwechatauthFields[3].Descriptor()
+	// institutionwechatauth.OpenidValidator is a validator for the "openid" field. It is called by the builders before save.
+	institutionwechatauth.OpenidValidator = institutionwechatauthDescOpenid.Validators[0].(func(string) error)
+	// institutionwechatauthDescID is the schema descriptor for id field.
+	institutionwechatauthDescID := institutionwechatauthMixinFields0[0].Descriptor()
+	// institutionwechatauth.DefaultID holds the default value on creation for the id field.
+	institutionwechatauth.DefaultID = institutionwechatauthDescID.Default.(func() uuid.UUID)
 	institutionwithdrawalMixin := schema.InstitutionWithdrawal{}.Mixin()
 	institutionwithdrawalMixinFields0 := institutionwithdrawalMixin[0].Fields()
 	_ = institutionwithdrawalMixinFields0

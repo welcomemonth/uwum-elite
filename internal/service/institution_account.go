@@ -2,8 +2,14 @@ package service
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
+	"html"
+	"log/slog"
+	"net/http"
 	"time"
 
+	httpk "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	institutionv1 "github.com/welcomemonth/uwum-elite/api/institution/v1"
@@ -41,6 +47,9 @@ func convertInstitutionAccount(a *institutionbiz.InstitutionAccount) *institutio
 		DisplayName:      conv.DerefString(a.DisplayName),
 		Status:           a.Status,
 		LastLoginAt:      conv.TimestampOrNil(a.LastLoginAt),
+		WechatBound:      a.HasWechatBinding(),
+		WechatNickname:   conv.DerefString(a.WechatNickname),
+		WechatAvatarUrl:  conv.DerefString(a.WechatAvatarURL),
 		CreatedAt:        timestamppb.New(a.CreatedAt),
 		UpdatedAt:        timestamppb.New(a.UpdatedAt),
 	}
@@ -62,12 +71,217 @@ func convertInstitutionAccountDO(m *institutionv1.InstitutionAccount) *instituti
 type InstitutionAccountService struct {
 	adminv1.UnimplementedInstitutionAccountServiceServer
 
-	uc *institutionbiz.InstitutionAccountUsecase
+	uc     *institutionbiz.InstitutionAccountUsecase
+	wechat *institutionbiz.InstitutionWechatUsecase
 }
 
 // NewInstitutionAccountService 构造机构账号服务。
-func NewInstitutionAccountService(uc *institutionbiz.InstitutionAccountUsecase) *InstitutionAccountService {
-	return &InstitutionAccountService{uc: uc}
+func NewInstitutionAccountService(
+	uc *institutionbiz.InstitutionAccountUsecase,
+	wechat *institutionbiz.InstitutionWechatUsecase,
+) *InstitutionAccountService {
+	return &InstitutionAccountService{uc: uc, wechat: wechat}
+}
+
+// buildInstitutionLoginResponse 签发机构 token 并组装登录响应。
+func buildInstitutionLoginResponse(acct *institutionbiz.InstitutionAccount, inst *institutionbiz.Institution) (*institutionv1.InstitutionLoginResponse, error) {
+	token, err := auth.GenerateInstitutionToken(acct.InstitutionID, acct.ID, time.Now().Add(institutionTokenTTL))
+	if err != nil {
+		return nil, err
+	}
+	return &institutionv1.InstitutionLoginResponse{
+		Token:       token,
+		ExpiresIn:   int64(institutionTokenTTL / time.Second),
+		Account:     convertInstitutionAccount(acct),
+		Institution: convertInstitution(inst),
+	}, nil
+}
+
+// StartWechatLogin 发起机构端微信登录授权（公开接口，返回微信授权地址）。
+func (s *InstitutionAccountService) StartWechatLogin(ctx context.Context, req *institutionv1.StartInstitutionWechatRequest) (*institutionv1.InstitutionWechatAuthorizeResponse, error) {
+	if s.wechat == nil {
+		return nil, institutionbiz.ErrInstitutionWechatNotConfigured
+	}
+	url, flowID, err := s.wechat.StartLogin(req.GetRedirectPath(), req.GetQr())
+	if err != nil {
+		return nil, err
+	}
+	return &institutionv1.InstitutionWechatAuthorizeResponse{AuthorizeUrl: url, FlowId: flowID}, nil
+}
+
+// WechatLoginExchange 用微信登录一次性票据兑换机构 token（公开接口）。
+func (s *InstitutionAccountService) WechatLoginExchange(ctx context.Context, req *institutionv1.WechatLoginExchangeRequest) (*institutionv1.InstitutionLoginResponse, error) {
+	if s.wechat == nil {
+		return nil, institutionbiz.ErrInstitutionWechatNotConfigured
+	}
+	acct, inst, err := s.wechat.ExchangeLogin(ctx, req.GetTicket())
+	if err != nil {
+		return nil, err
+	}
+	return buildInstitutionLoginResponse(acct, inst)
+}
+
+// StartWechatBind 发起当前机构账号绑定微信授权。
+func (s *InstitutionAccountService) StartWechatBind(ctx context.Context, req *institutionv1.StartInstitutionWechatRequest) (*institutionv1.InstitutionWechatAuthorizeResponse, error) {
+	if s.wechat == nil {
+		return nil, institutionbiz.ErrInstitutionWechatNotConfigured
+	}
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	url, flowID, err := s.wechat.StartBind(ctx, ia.InstitutionID, ia.AccountID, req.GetRedirectPath(), req.GetQr())
+	if err != nil {
+		return nil, err
+	}
+	return &institutionv1.InstitutionWechatAuthorizeResponse{AuthorizeUrl: url, FlowId: flowID}, nil
+}
+
+// UnbindWechat 解除当前机构账号的微信绑定。
+func (s *InstitutionAccountService) UnbindWechat(ctx context.Context, _ *institutionv1.UnbindInstitutionWechatRequest) (*emptypb.Empty, error) {
+	if s.wechat == nil {
+		return nil, institutionbiz.ErrInstitutionWechatNotConfigured
+	}
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.wechat.Unbind(ctx, ia.InstitutionID, ia.AccountID); err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, nil
+}
+
+// StartPayoutWechatAuthorize 发起微信收款账号授权。
+func (s *InstitutionAccountService) StartPayoutWechatAuthorize(ctx context.Context, req *institutionv1.StartInstitutionWechatRequest) (*institutionv1.InstitutionWechatAuthorizeResponse, error) {
+	if s.wechat == nil {
+		return nil, institutionbiz.ErrInstitutionWechatNotConfigured
+	}
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	url, flowID, err := s.wechat.StartPayoutAuthorize(ctx, ia.InstitutionID, ia.AccountID, req.GetRedirectPath(), req.GetQr())
+	if err != nil {
+		return nil, err
+	}
+	return &institutionv1.InstitutionWechatAuthorizeResponse{AuthorizeUrl: url, FlowId: flowID}, nil
+}
+
+// ListMyWechatAuthorizations 查询本机构已授权的微信收款账号。
+func (s *InstitutionAccountService) ListMyWechatAuthorizations(ctx context.Context, _ *institutionv1.ListMyInstitutionWechatAuthorizationsRequest) (*institutionv1.InstitutionWechatAuthorizationSet, error) {
+	if s.wechat == nil {
+		return nil, institutionbiz.ErrInstitutionWechatNotConfigured
+	}
+	ia, err := institutionAuthFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list, err := s.wechat.ListAuthorizations(ctx, ia.InstitutionID, ia.AccountID)
+	if err != nil {
+		return nil, err
+	}
+	set := &institutionv1.InstitutionWechatAuthorizationSet{
+		Authorizations: make([]*institutionv1.InstitutionWechatAuthorization, 0, len(list)),
+	}
+	for _, item := range list {
+		set.Authorizations = append(set.Authorizations, &institutionv1.InstitutionWechatAuthorization{
+			Id:           item.ID.String(),
+			AppId:        item.AppID,
+			Nickname:     conv.DerefString(item.Nickname),
+			AvatarUrl:    conv.DerefString(item.AvatarURL),
+			OpenidMasked: mask.OpenID(item.OpenID),
+			CreatedAt:    timestamppb.New(item.CreatedAt),
+		})
+	}
+	return set, nil
+}
+
+// WechatOAuthCallbackHTTP 处理 GET /h5/institution/wechat/callback（免登录）：
+// 校验 state、换取公众号资料、完成登录/绑定/收款授权；微信内直接 302 回跳前端，
+// 二维码模式返回结果提示页，前端通过 /h5/institution/wechat/poll 轮询结果。
+func (s *InstitutionAccountService) WechatOAuthCallbackHTTP(ctx httpk.Context) error {
+	r := ctx.Request()
+	w := ctx.Response()
+	if s.wechat == nil {
+		http.Error(w, "wechat oauth not configured", http.StatusServiceUnavailable)
+		return nil
+	}
+	code := r.URL.Query().Get("code")
+	state := r.URL.Query().Get("state")
+	outcome := s.wechat.HandleCallback(r.Context(), code, state)
+	if outcome == nil {
+		http.Error(w, "invalid callback", http.StatusBadRequest)
+		return nil
+	}
+	if outcome.ErrorCode != "" {
+		slog.WarnContext(r.Context(), "机构微信授权失败",
+			slog.String("event", "institution.wechat_oauth_failed"),
+			slog.String("error", outcome.ErrorCode),
+		)
+	}
+	if outcome.QrMode {
+		renderWechatQrResultPage(w, outcome)
+		return nil
+	}
+	redirectURL := outcome.RedirectURL
+	if redirectURL == "" {
+		redirectURL = "/institution/login?wx_error=oauth_failed"
+	}
+	w.Header().Set("Location", redirectURL)
+	w.WriteHeader(http.StatusFound)
+	return nil
+}
+
+// renderWechatQrResultPage 输出二维码扫码授权后的手机端提示页。
+func renderWechatQrResultPage(w http.ResponseWriter, outcome *institutionbiz.WechatCallbackOutcome) {
+	ok := outcome.Status == institutionbiz.WechatFlowStatusSuccess
+	title := "授权失败"
+	accent := "#5423e7"
+	message := outcome.Message
+	if ok {
+		title = "授权成功"
+		accent = "#ffc233"
+		if message == "" {
+			message = "请返回电脑端继续操作"
+		}
+	}
+	if message == "" {
+		message = "微信授权失败，请返回电脑端重试"
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+	_, _ = fmt.Fprintf(w, `<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title>
+<style>
+body{margin:0;background:#f4f1e8;color:#121217;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.box{max-width:420px;margin:20vh auto 0;padding:28px 22px;border:2px solid #121217;background:#fffdf8;text-align:center}
+.badge{display:inline-block;padding:4px 12px;border:2px solid #121217;background:%s;font-size:13px;font-weight:800}
+h1{margin:14px 0 8px;font-size:22px}
+p{margin:0;color:#6c6c89;font-size:14px;line-height:1.7}
+</style></head>
+<body><div class="box"><span class="badge">%s</span><h1>%s</h1><p>%s</p></div></body>
+</html>`, html.EscapeString(title), accent, html.EscapeString(title), html.EscapeString(title), html.EscapeString(message))
+}
+
+// WechatOAuthPollHTTP 处理 GET /h5/institution/wechat/poll?state=...（免登录）：
+// 返回二维码授权流程当前状态：pending / success / error / expired。
+func (s *InstitutionAccountService) WechatOAuthPollHTTP(ctx httpk.Context) error {
+	r := ctx.Request()
+	w := ctx.Response()
+	payload := map[string]string{"status": "expired", "purpose": "", "ticket": "", "error": ""}
+	if s.wechat != nil {
+		if res, ok := s.wechat.PollFlow(r.URL.Query().Get("state")); ok {
+			payload["status"] = res.Status
+			payload["purpose"] = res.Purpose
+			payload["ticket"] = res.Ticket
+			payload["error"] = res.ErrorCode
+		}
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+	return json.NewEncoder(w).Encode(payload)
 }
 
 // institutionAuthFromContext 提取当前请求的机构身份。
@@ -98,16 +312,7 @@ func (s *InstitutionAccountService) Login(ctx context.Context, req *institutionv
 	if err != nil {
 		return nil, err
 	}
-	token, err := auth.GenerateInstitutionToken(acct.InstitutionID, acct.ID, time.Now().Add(institutionTokenTTL))
-	if err != nil {
-		return nil, err
-	}
-	return &institutionv1.InstitutionLoginResponse{
-		Token:       token,
-		ExpiresIn:   int64(institutionTokenTTL / time.Second),
-		Account:     convertInstitutionAccount(acct),
-		Institution: convertInstitution(inst),
-	}, nil
+	return buildInstitutionLoginResponse(acct, inst)
 }
 
 // Logout 机构端登出：无状态 token 由客户端丢弃，服务端记录审计。

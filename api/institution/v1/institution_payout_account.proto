@@ -44,6 +44,8 @@ message InstitutionPayoutAccount {
   string status = 16;
   google.protobuf.Timestamp created_at = 17;
   google.protobuf.Timestamp updated_at = 18;
+  // wx_auth_id 仅创建/更新时传入：机构已授权的微信收款账号 ID，后端据此解析 wx_app_id/wx_openid
+  string wx_auth_id = 19;
 }
 
 message InstitutionPayoutAccountSet {

@@ -66,6 +66,9 @@ type InstitutionPoint func(*sql.Selector)
 // InstitutionStudentClaim is the predicate function for institutionstudentclaim builders.
 type InstitutionStudentClaim func(*sql.Selector)
 
+// InstitutionWechatAuth is the predicate function for institutionwechatauth builders.
+type InstitutionWechatAuth func(*sql.Selector)
+
 // InstitutionWithdrawal is the predicate function for institutionwithdrawal builders.
 type InstitutionWithdrawal func(*sql.Selector)
 

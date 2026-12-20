@@ -30,6 +30,7 @@ pnpm typecheck
 
 - 路由历史模式为 `h5`（HTML5 History），以支持 `/lottery/{token}`、`/audio-review/{token}` 等公开路径直达。
 - 公开页面使用 `meta.public` 跳过登录校验；机构端由 `useInstitutionStore` 管理登录态，401 时自动清理 token 并跳转 `/institution/login`。
+- 机构端微信登录 / 绑定 / 微信收款账号授权复用后端微信公众号 OAuth：需配置 `WECHAT_OFFICIAL_APPID`、`WECHAT_OFFICIAL_SECRET`，并将 `public_base_url` 域名下的 `/h5/institution/wechat/callback` 加入公众号网页授权域名。
 - 页面统一使用 `src/style/public.css` 的设计语言（依据根目录 `DESIGN.md`），适配移动端 / 平板 / PC。
 - `/v1`、`/h5`、`/static` 在本地通过 Vite 代理到后端，目标地址由 `VITE_API_PROXY_TARGET` 控制（默认 `http://localhost:8000`）。
 - 接口类型与生成客户端复用 `frontend/shared/services`，通过 `@proto` 别名引入（`vite` 与 `tsconfig` 均已配置）。

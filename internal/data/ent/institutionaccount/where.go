@@ -95,6 +95,36 @@ func LastLoginAt(v time.Time) predicate.InstitutionAccount {
 	return predicate.InstitutionAccount(sql.FieldEQ(FieldLastLoginAt, v))
 }
 
+// WechatAppID applies equality check predicate on the "wechat_app_id" field. It's identical to WechatAppIDEQ.
+func WechatAppID(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatAppID, v))
+}
+
+// WechatOpenid applies equality check predicate on the "wechat_openid" field. It's identical to WechatOpenidEQ.
+func WechatOpenid(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatOpenid, v))
+}
+
+// WechatUnionID applies equality check predicate on the "wechat_union_id" field. It's identical to WechatUnionIDEQ.
+func WechatUnionID(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatUnionID, v))
+}
+
+// WechatNickname applies equality check predicate on the "wechat_nickname" field. It's identical to WechatNicknameEQ.
+func WechatNickname(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatNickname, v))
+}
+
+// WechatAvatarURL applies equality check predicate on the "wechat_avatar_url" field. It's identical to WechatAvatarURLEQ.
+func WechatAvatarURL(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatAvatarURL, v))
+}
+
+// WechatBoundAt applies equality check predicate on the "wechat_bound_at" field. It's identical to WechatBoundAtEQ.
+func WechatBoundAt(v time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatBoundAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.InstitutionAccount {
 	return predicate.InstitutionAccount(sql.FieldEQ(FieldCreatedAt, v))
@@ -533,6 +563,431 @@ func LastLoginAtIsNil() predicate.InstitutionAccount {
 // LastLoginAtNotNil applies the NotNil predicate on the "last_login_at" field.
 func LastLoginAtNotNil() predicate.InstitutionAccount {
 	return predicate.InstitutionAccount(sql.FieldNotNull(FieldLastLoginAt))
+}
+
+// WechatAppIDEQ applies the EQ predicate on the "wechat_app_id" field.
+func WechatAppIDEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatAppID, v))
+}
+
+// WechatAppIDNEQ applies the NEQ predicate on the "wechat_app_id" field.
+func WechatAppIDNEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNEQ(FieldWechatAppID, v))
+}
+
+// WechatAppIDIn applies the In predicate on the "wechat_app_id" field.
+func WechatAppIDIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIn(FieldWechatAppID, vs...))
+}
+
+// WechatAppIDNotIn applies the NotIn predicate on the "wechat_app_id" field.
+func WechatAppIDNotIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotIn(FieldWechatAppID, vs...))
+}
+
+// WechatAppIDGT applies the GT predicate on the "wechat_app_id" field.
+func WechatAppIDGT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGT(FieldWechatAppID, v))
+}
+
+// WechatAppIDGTE applies the GTE predicate on the "wechat_app_id" field.
+func WechatAppIDGTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGTE(FieldWechatAppID, v))
+}
+
+// WechatAppIDLT applies the LT predicate on the "wechat_app_id" field.
+func WechatAppIDLT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLT(FieldWechatAppID, v))
+}
+
+// WechatAppIDLTE applies the LTE predicate on the "wechat_app_id" field.
+func WechatAppIDLTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLTE(FieldWechatAppID, v))
+}
+
+// WechatAppIDContains applies the Contains predicate on the "wechat_app_id" field.
+func WechatAppIDContains(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContains(FieldWechatAppID, v))
+}
+
+// WechatAppIDHasPrefix applies the HasPrefix predicate on the "wechat_app_id" field.
+func WechatAppIDHasPrefix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasPrefix(FieldWechatAppID, v))
+}
+
+// WechatAppIDHasSuffix applies the HasSuffix predicate on the "wechat_app_id" field.
+func WechatAppIDHasSuffix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasSuffix(FieldWechatAppID, v))
+}
+
+// WechatAppIDIsNil applies the IsNil predicate on the "wechat_app_id" field.
+func WechatAppIDIsNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIsNull(FieldWechatAppID))
+}
+
+// WechatAppIDNotNil applies the NotNil predicate on the "wechat_app_id" field.
+func WechatAppIDNotNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotNull(FieldWechatAppID))
+}
+
+// WechatAppIDEqualFold applies the EqualFold predicate on the "wechat_app_id" field.
+func WechatAppIDEqualFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEqualFold(FieldWechatAppID, v))
+}
+
+// WechatAppIDContainsFold applies the ContainsFold predicate on the "wechat_app_id" field.
+func WechatAppIDContainsFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContainsFold(FieldWechatAppID, v))
+}
+
+// WechatOpenidEQ applies the EQ predicate on the "wechat_openid" field.
+func WechatOpenidEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatOpenid, v))
+}
+
+// WechatOpenidNEQ applies the NEQ predicate on the "wechat_openid" field.
+func WechatOpenidNEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNEQ(FieldWechatOpenid, v))
+}
+
+// WechatOpenidIn applies the In predicate on the "wechat_openid" field.
+func WechatOpenidIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIn(FieldWechatOpenid, vs...))
+}
+
+// WechatOpenidNotIn applies the NotIn predicate on the "wechat_openid" field.
+func WechatOpenidNotIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotIn(FieldWechatOpenid, vs...))
+}
+
+// WechatOpenidGT applies the GT predicate on the "wechat_openid" field.
+func WechatOpenidGT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGT(FieldWechatOpenid, v))
+}
+
+// WechatOpenidGTE applies the GTE predicate on the "wechat_openid" field.
+func WechatOpenidGTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGTE(FieldWechatOpenid, v))
+}
+
+// WechatOpenidLT applies the LT predicate on the "wechat_openid" field.
+func WechatOpenidLT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLT(FieldWechatOpenid, v))
+}
+
+// WechatOpenidLTE applies the LTE predicate on the "wechat_openid" field.
+func WechatOpenidLTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLTE(FieldWechatOpenid, v))
+}
+
+// WechatOpenidContains applies the Contains predicate on the "wechat_openid" field.
+func WechatOpenidContains(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContains(FieldWechatOpenid, v))
+}
+
+// WechatOpenidHasPrefix applies the HasPrefix predicate on the "wechat_openid" field.
+func WechatOpenidHasPrefix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasPrefix(FieldWechatOpenid, v))
+}
+
+// WechatOpenidHasSuffix applies the HasSuffix predicate on the "wechat_openid" field.
+func WechatOpenidHasSuffix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasSuffix(FieldWechatOpenid, v))
+}
+
+// WechatOpenidIsNil applies the IsNil predicate on the "wechat_openid" field.
+func WechatOpenidIsNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIsNull(FieldWechatOpenid))
+}
+
+// WechatOpenidNotNil applies the NotNil predicate on the "wechat_openid" field.
+func WechatOpenidNotNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotNull(FieldWechatOpenid))
+}
+
+// WechatOpenidEqualFold applies the EqualFold predicate on the "wechat_openid" field.
+func WechatOpenidEqualFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEqualFold(FieldWechatOpenid, v))
+}
+
+// WechatOpenidContainsFold applies the ContainsFold predicate on the "wechat_openid" field.
+func WechatOpenidContainsFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContainsFold(FieldWechatOpenid, v))
+}
+
+// WechatUnionIDEQ applies the EQ predicate on the "wechat_union_id" field.
+func WechatUnionIDEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDNEQ applies the NEQ predicate on the "wechat_union_id" field.
+func WechatUnionIDNEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNEQ(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDIn applies the In predicate on the "wechat_union_id" field.
+func WechatUnionIDIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIn(FieldWechatUnionID, vs...))
+}
+
+// WechatUnionIDNotIn applies the NotIn predicate on the "wechat_union_id" field.
+func WechatUnionIDNotIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotIn(FieldWechatUnionID, vs...))
+}
+
+// WechatUnionIDGT applies the GT predicate on the "wechat_union_id" field.
+func WechatUnionIDGT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGT(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDGTE applies the GTE predicate on the "wechat_union_id" field.
+func WechatUnionIDGTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGTE(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDLT applies the LT predicate on the "wechat_union_id" field.
+func WechatUnionIDLT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLT(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDLTE applies the LTE predicate on the "wechat_union_id" field.
+func WechatUnionIDLTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLTE(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDContains applies the Contains predicate on the "wechat_union_id" field.
+func WechatUnionIDContains(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContains(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDHasPrefix applies the HasPrefix predicate on the "wechat_union_id" field.
+func WechatUnionIDHasPrefix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasPrefix(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDHasSuffix applies the HasSuffix predicate on the "wechat_union_id" field.
+func WechatUnionIDHasSuffix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasSuffix(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDIsNil applies the IsNil predicate on the "wechat_union_id" field.
+func WechatUnionIDIsNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIsNull(FieldWechatUnionID))
+}
+
+// WechatUnionIDNotNil applies the NotNil predicate on the "wechat_union_id" field.
+func WechatUnionIDNotNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotNull(FieldWechatUnionID))
+}
+
+// WechatUnionIDEqualFold applies the EqualFold predicate on the "wechat_union_id" field.
+func WechatUnionIDEqualFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEqualFold(FieldWechatUnionID, v))
+}
+
+// WechatUnionIDContainsFold applies the ContainsFold predicate on the "wechat_union_id" field.
+func WechatUnionIDContainsFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContainsFold(FieldWechatUnionID, v))
+}
+
+// WechatNicknameEQ applies the EQ predicate on the "wechat_nickname" field.
+func WechatNicknameEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatNickname, v))
+}
+
+// WechatNicknameNEQ applies the NEQ predicate on the "wechat_nickname" field.
+func WechatNicknameNEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNEQ(FieldWechatNickname, v))
+}
+
+// WechatNicknameIn applies the In predicate on the "wechat_nickname" field.
+func WechatNicknameIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIn(FieldWechatNickname, vs...))
+}
+
+// WechatNicknameNotIn applies the NotIn predicate on the "wechat_nickname" field.
+func WechatNicknameNotIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotIn(FieldWechatNickname, vs...))
+}
+
+// WechatNicknameGT applies the GT predicate on the "wechat_nickname" field.
+func WechatNicknameGT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGT(FieldWechatNickname, v))
+}
+
+// WechatNicknameGTE applies the GTE predicate on the "wechat_nickname" field.
+func WechatNicknameGTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGTE(FieldWechatNickname, v))
+}
+
+// WechatNicknameLT applies the LT predicate on the "wechat_nickname" field.
+func WechatNicknameLT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLT(FieldWechatNickname, v))
+}
+
+// WechatNicknameLTE applies the LTE predicate on the "wechat_nickname" field.
+func WechatNicknameLTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLTE(FieldWechatNickname, v))
+}
+
+// WechatNicknameContains applies the Contains predicate on the "wechat_nickname" field.
+func WechatNicknameContains(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContains(FieldWechatNickname, v))
+}
+
+// WechatNicknameHasPrefix applies the HasPrefix predicate on the "wechat_nickname" field.
+func WechatNicknameHasPrefix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasPrefix(FieldWechatNickname, v))
+}
+
+// WechatNicknameHasSuffix applies the HasSuffix predicate on the "wechat_nickname" field.
+func WechatNicknameHasSuffix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasSuffix(FieldWechatNickname, v))
+}
+
+// WechatNicknameIsNil applies the IsNil predicate on the "wechat_nickname" field.
+func WechatNicknameIsNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIsNull(FieldWechatNickname))
+}
+
+// WechatNicknameNotNil applies the NotNil predicate on the "wechat_nickname" field.
+func WechatNicknameNotNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotNull(FieldWechatNickname))
+}
+
+// WechatNicknameEqualFold applies the EqualFold predicate on the "wechat_nickname" field.
+func WechatNicknameEqualFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEqualFold(FieldWechatNickname, v))
+}
+
+// WechatNicknameContainsFold applies the ContainsFold predicate on the "wechat_nickname" field.
+func WechatNicknameContainsFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContainsFold(FieldWechatNickname, v))
+}
+
+// WechatAvatarURLEQ applies the EQ predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLNEQ applies the NEQ predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLNEQ(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNEQ(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLIn applies the In predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIn(FieldWechatAvatarURL, vs...))
+}
+
+// WechatAvatarURLNotIn applies the NotIn predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLNotIn(vs ...string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotIn(FieldWechatAvatarURL, vs...))
+}
+
+// WechatAvatarURLGT applies the GT predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLGT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGT(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLGTE applies the GTE predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLGTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGTE(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLLT applies the LT predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLLT(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLT(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLLTE applies the LTE predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLLTE(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLTE(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLContains applies the Contains predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLContains(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContains(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLHasPrefix applies the HasPrefix predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLHasPrefix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasPrefix(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLHasSuffix applies the HasSuffix predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLHasSuffix(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldHasSuffix(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLIsNil applies the IsNil predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLIsNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIsNull(FieldWechatAvatarURL))
+}
+
+// WechatAvatarURLNotNil applies the NotNil predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLNotNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotNull(FieldWechatAvatarURL))
+}
+
+// WechatAvatarURLEqualFold applies the EqualFold predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLEqualFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEqualFold(FieldWechatAvatarURL, v))
+}
+
+// WechatAvatarURLContainsFold applies the ContainsFold predicate on the "wechat_avatar_url" field.
+func WechatAvatarURLContainsFold(v string) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldContainsFold(FieldWechatAvatarURL, v))
+}
+
+// WechatBoundAtEQ applies the EQ predicate on the "wechat_bound_at" field.
+func WechatBoundAtEQ(v time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldEQ(FieldWechatBoundAt, v))
+}
+
+// WechatBoundAtNEQ applies the NEQ predicate on the "wechat_bound_at" field.
+func WechatBoundAtNEQ(v time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNEQ(FieldWechatBoundAt, v))
+}
+
+// WechatBoundAtIn applies the In predicate on the "wechat_bound_at" field.
+func WechatBoundAtIn(vs ...time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIn(FieldWechatBoundAt, vs...))
+}
+
+// WechatBoundAtNotIn applies the NotIn predicate on the "wechat_bound_at" field.
+func WechatBoundAtNotIn(vs ...time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotIn(FieldWechatBoundAt, vs...))
+}
+
+// WechatBoundAtGT applies the GT predicate on the "wechat_bound_at" field.
+func WechatBoundAtGT(v time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGT(FieldWechatBoundAt, v))
+}
+
+// WechatBoundAtGTE applies the GTE predicate on the "wechat_bound_at" field.
+func WechatBoundAtGTE(v time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldGTE(FieldWechatBoundAt, v))
+}
+
+// WechatBoundAtLT applies the LT predicate on the "wechat_bound_at" field.
+func WechatBoundAtLT(v time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLT(FieldWechatBoundAt, v))
+}
+
+// WechatBoundAtLTE applies the LTE predicate on the "wechat_bound_at" field.
+func WechatBoundAtLTE(v time.Time) predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldLTE(FieldWechatBoundAt, v))
+}
+
+// WechatBoundAtIsNil applies the IsNil predicate on the "wechat_bound_at" field.
+func WechatBoundAtIsNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldIsNull(FieldWechatBoundAt))
+}
+
+// WechatBoundAtNotNil applies the NotNil predicate on the "wechat_bound_at" field.
+func WechatBoundAtNotNil() predicate.InstitutionAccount {
+	return predicate.InstitutionAccount(sql.FieldNotNull(FieldWechatBoundAt))
 }
 
 // And groups predicates with the AND operator between them.

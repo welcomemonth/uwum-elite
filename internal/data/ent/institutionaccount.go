@@ -33,8 +33,20 @@ type InstitutionAccount struct {
 	// 状态：active/disabled
 	Status string `json:"status,omitempty"`
 	// 最近登录时间
-	LastLoginAt  *time.Time `json:"last_login_at,omitempty"`
-	selectValues sql.SelectValues
+	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
+	// 已绑定的微信公众号 AppID
+	WechatAppID *string `json:"wechat_app_id,omitempty"`
+	// 已绑定的微信公众号 openid
+	WechatOpenid *string `json:"wechat_openid,omitempty"`
+	// 已绑定的微信公众号 unionid
+	WechatUnionID *string `json:"wechat_union_id,omitempty"`
+	// 已绑定微信昵称
+	WechatNickname *string `json:"wechat_nickname,omitempty"`
+	// 已绑定微信头像
+	WechatAvatarURL *string `json:"wechat_avatar_url,omitempty"`
+	// 微信绑定时间
+	WechatBoundAt *time.Time `json:"wechat_bound_at,omitempty"`
+	selectValues  sql.SelectValues
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -42,9 +54,9 @@ func (*InstitutionAccount) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case institutionaccount.FieldLoginPhone, institutionaccount.FieldPasswordHash, institutionaccount.FieldDisplayName, institutionaccount.FieldStatus:
+		case institutionaccount.FieldLoginPhone, institutionaccount.FieldPasswordHash, institutionaccount.FieldDisplayName, institutionaccount.FieldStatus, institutionaccount.FieldWechatAppID, institutionaccount.FieldWechatOpenid, institutionaccount.FieldWechatUnionID, institutionaccount.FieldWechatNickname, institutionaccount.FieldWechatAvatarURL:
 			values[i] = new(sql.NullString)
-		case institutionaccount.FieldCreatedAt, institutionaccount.FieldUpdatedAt, institutionaccount.FieldLastLoginAt:
+		case institutionaccount.FieldCreatedAt, institutionaccount.FieldUpdatedAt, institutionaccount.FieldLastLoginAt, institutionaccount.FieldWechatBoundAt:
 			values[i] = new(sql.NullTime)
 		case institutionaccount.FieldID, institutionaccount.FieldInstitutionID:
 			values[i] = new(uuid.UUID)
@@ -119,6 +131,48 @@ func (_m *InstitutionAccount) assignValues(columns []string, values []any) error
 				_m.LastLoginAt = new(time.Time)
 				*_m.LastLoginAt = value.Time
 			}
+		case institutionaccount.FieldWechatAppID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field wechat_app_id", values[i])
+			} else if value.Valid {
+				_m.WechatAppID = new(string)
+				*_m.WechatAppID = value.String
+			}
+		case institutionaccount.FieldWechatOpenid:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field wechat_openid", values[i])
+			} else if value.Valid {
+				_m.WechatOpenid = new(string)
+				*_m.WechatOpenid = value.String
+			}
+		case institutionaccount.FieldWechatUnionID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field wechat_union_id", values[i])
+			} else if value.Valid {
+				_m.WechatUnionID = new(string)
+				*_m.WechatUnionID = value.String
+			}
+		case institutionaccount.FieldWechatNickname:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field wechat_nickname", values[i])
+			} else if value.Valid {
+				_m.WechatNickname = new(string)
+				*_m.WechatNickname = value.String
+			}
+		case institutionaccount.FieldWechatAvatarURL:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field wechat_avatar_url", values[i])
+			} else if value.Valid {
+				_m.WechatAvatarURL = new(string)
+				*_m.WechatAvatarURL = value.String
+			}
+		case institutionaccount.FieldWechatBoundAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field wechat_bound_at", values[i])
+			} else if value.Valid {
+				_m.WechatBoundAt = new(time.Time)
+				*_m.WechatBoundAt = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -180,6 +234,36 @@ func (_m *InstitutionAccount) String() string {
 	builder.WriteString(", ")
 	if v := _m.LastLoginAt; v != nil {
 		builder.WriteString("last_login_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.WechatAppID; v != nil {
+		builder.WriteString("wechat_app_id=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.WechatOpenid; v != nil {
+		builder.WriteString("wechat_openid=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.WechatUnionID; v != nil {
+		builder.WriteString("wechat_union_id=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.WechatNickname; v != nil {
+		builder.WriteString("wechat_nickname=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.WechatAvatarURL; v != nil {
+		builder.WriteString("wechat_avatar_url=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.WechatBoundAt; v != nil {
+		builder.WriteString("wechat_bound_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')
