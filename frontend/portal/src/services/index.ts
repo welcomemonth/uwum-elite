@@ -35,4 +35,5 @@ export const services = {
 };
 
 export * from "./request";
+export * from "./h5";
 export type * from "@proto/admin/v1";

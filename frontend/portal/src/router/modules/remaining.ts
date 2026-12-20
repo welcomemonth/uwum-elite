@@ -1,6 +1,30 @@
 const Layout = () => import("@/layout/index.vue");
 
 export default [
+  // 抽签 H5（免登录，通过链接 token 访问，不使用管理端布局）
+  {
+    path: "/lottery/:token",
+    name: "LotteryH5",
+    component: () => import("@/views/lottery/index.vue"),
+    meta: {
+      title: "抽签",
+      showLink: false,
+      noCache: true,
+      public: true
+    }
+  },
+  // 音频核对 H5（免登录，通过链接 token 访问，不使用管理端布局）
+  {
+    path: "/audio-review/:token",
+    name: "AudioReviewH5",
+    component: () => import("@/views/audio-review/index.vue"),
+    meta: {
+      title: "音频核对",
+      showLink: false,
+      noCache: true,
+      public: true
+    }
+  },
   {
     path: "/login",
     name: "Login",

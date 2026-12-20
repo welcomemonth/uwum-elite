@@ -39,8 +39,8 @@ const pathResolve = (dir = ".", metaUrl = import.meta.url) => {
 const alias: Record<string, string> = {
   "@": pathResolve("../src"),
   "@build": pathResolve(),
-  // proto 生成的 TypeScript 客户端（与 dashboard / h5-public 共用）
-  "@proto": pathResolve("../shared/services")
+  // proto 生成的 TypeScript 客户端（与 dashboard 共用 frontend/shared/services）
+  "@proto": pathResolve("../../shared/services")
 };
 
 /** 平台的名称、版本、运行所需的`node`和`pnpm`版本、依赖、最后构建时间的类型提示 */

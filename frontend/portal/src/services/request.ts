@@ -87,6 +87,12 @@ export function apiAssetUrl(path: string): string {
   return `${API_BASE_URL}/${path.replace(/^\/+/, "")}`;
 }
 
+/** 拼接 H5 原始接口地址（如微信授权跳转，不走 protojson 客户端）。 */
+export function h5ApiPath(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 function send<T>(config: AxiosRequestConfig): Promise<T> {
   return axiosInstance.request(config).then(res => res.data as T);
 }

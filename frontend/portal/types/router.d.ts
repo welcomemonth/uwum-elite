@@ -58,6 +58,10 @@ declare global {
     activePath?: string;
     /** 当前页面是否已经加载过 */
     loaded?: boolean;
+    /** 是否免登录公开页面（如抽签 / 音频核对 H5） */
+    public?: boolean;
+    /** 是否禁用页面缓存 */
+    noCache?: boolean;
   }
 
   /**
@@ -98,6 +102,10 @@ declare global {
       showLink?: boolean;
       /** 菜单升序排序，值越高排的越后（只针对顶级路由）`可选` */
       rank?: number;
+      /** 是否免登录公开页面 `可选` */
+      public?: boolean;
+      /** 是否禁用页面缓存 `可选` */
+      noCache?: boolean;
     };
     /** 子路由配置项 */
     children?: Array<RouteChildrenConfigsTable>;
