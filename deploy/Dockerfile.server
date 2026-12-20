@@ -12,7 +12,11 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 
-COPY . .
+# 只拷编译所需的 Go 源码，不把 configs/、deploy/、.env 等带进构建上下文
+COPY api ./api
+COPY cmd ./cmd
+COPY internal ./internal
+COPY pkg ./pkg
 RUN go build -ldflags "-s -w" -o /out/server ./cmd/server
 
 FROM debian:bookworm-slim
