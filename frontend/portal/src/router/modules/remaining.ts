@@ -25,13 +25,85 @@ export default [
       public: true
     }
   },
+  // 机构端登录（免登录，使用机构独立 Bearer token）
+  {
+    path: "/institution/login",
+    name: "InstitutionLogin",
+    component: () => import("@/views/institution/login/index.vue"),
+    meta: {
+      title: "机构登录",
+      showLink: false,
+      noCache: true,
+      public: true
+    }
+  },
+  // 机构端（机构账号登录后使用，不使用管理端布局）
+  {
+    path: "/institution",
+    name: "Institution",
+    component: () => import("@/views/institution/layout/index.vue"),
+    redirect: "/institution/overview",
+    meta: {
+      title: "机构端",
+      showLink: false,
+      noCache: true
+    },
+    children: [
+      {
+        path: "overview",
+        name: "InstitutionOverview",
+        component: () => import("@/views/institution/overview/index.vue"),
+        meta: { title: "机构概览" }
+      },
+      {
+        path: "attributions",
+        name: "InstitutionAttributions",
+        component: () =>
+          import("@/views/institution/attributions/index.vue"),
+        meta: { title: "学员归属" }
+      },
+      {
+        path: "claims",
+        name: "InstitutionClaims",
+        component: () => import("@/views/institution/claims/index.vue"),
+        meta: { title: "学生认领" }
+      },
+      {
+        path: "commissions",
+        name: "InstitutionCommissions",
+        component: () => import("@/views/institution/commissions/index.vue"),
+        meta: { title: "佣金明细" }
+      },
+      {
+        path: "balance",
+        name: "InstitutionBalance",
+        component: () => import("@/views/institution/balance/index.vue"),
+        meta: { title: "余额与流水" }
+      },
+      {
+        path: "withdrawals",
+        name: "InstitutionWithdrawals",
+        component: () => import("@/views/institution/withdrawals/index.vue"),
+        meta: { title: "提现管理" }
+      },
+      {
+        path: "payout-accounts",
+        name: "InstitutionPayoutAccounts",
+        component: () =>
+          import("@/views/institution/payout-accounts/index.vue"),
+        meta: { title: "收款账户" }
+      }
+    ]
+  },
+  // 模板演示登录页已下线（mock 已关闭），统一跳转机构端登录页
   {
     path: "/login",
     name: "Login",
-    component: () => import("@/views/login/index.vue"),
+    redirect: "/institution/login",
     meta: {
-      title: "登录",
-      showLink: false
+      title: "机构登录",
+      showLink: false,
+      public: true
     }
   },
   // 全屏403（无权访问）页面

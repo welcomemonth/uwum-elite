@@ -36,6 +36,7 @@ import {
   removeToken,
   multipleTabsKey
 } from "@/utils/auth";
+import { getServiceToken } from "@/services/request";
 
 /** 自动导入全部静态路由，无需再手动引入！匹配 src/router/modules 目录（任何嵌套级别）中具有 .ts 扩展名的所有文件，除了 remaining.ts 文件
  * 如何匹配所有文件请看：https://github.com/mrmlnc/fast-glob#basic-syntax
@@ -143,9 +144,18 @@ router.beforeEach((to: ToRouteType, _from, next) => {
       else document.title = item.meta.title as string;
     });
   }
-  // 公开页面（抽签 / 音频核对）免登录直接放行
+  // 公开页面（抽签 / 音频核对 / 机构登录）免登录直接放行
   if (to.meta?.public) {
     next();
+    return;
+  }
+  // 机构端页面使用独立 Bearer token 校验
+  if (to.path.startsWith("/institution")) {
+    if (!getServiceToken()) {
+      next({ path: "/institution/login", query: { redirect: to.fullPath } });
+    } else {
+      next();
+    }
     return;
   }
   /** 如果已经登录并存在登录信息后不能跳转到路由白名单，而是继续保持在当前页面 */

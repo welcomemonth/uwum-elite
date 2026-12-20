@@ -75,6 +75,20 @@ axiosInstance.interceptors.response.use(
         : status === 0
           ? "网络连接异常，请稍后重试"
           : "请求失败，请稍后重试";
+    // 机构端登录失效：清理本地 token 并回到机构登录页
+    if (status === 401 && getServiceToken()) {
+      clearServiceToken();
+      if (typeof window !== "undefined") {
+        const { pathname, search } = window.location;
+        if (
+          pathname.startsWith("/institution") &&
+          pathname !== "/institution/login"
+        ) {
+          const redirect = encodeURIComponent(pathname + search);
+          window.location.href = `/institution/login?redirect=${redirect}`;
+        }
+      }
+    }
     return Promise.reject(new ApiError(status, reason, message));
   }
 );
