@@ -376,7 +376,7 @@ func newClaimFixture(t *testing.T) *claimFixture {
 
 	f.event1, f.event2, f.offlineEv = uuid.New(), uuid.New(), uuid.New()
 	f.events = &fakeEventRepo{events: map[uuid.UUID]*eventbiz.Event{
-		f.event1:    {ID: f.event1, Status: eventbiz.EventStatusRegistering},
+		f.event1:    {ID: f.event1, Status: eventbiz.EventStatusFinished},
 		f.event2:    {ID: f.event2, Status: eventbiz.EventStatusFinished},
 		f.offlineEv: {ID: f.offlineEv, Status: eventbiz.EventStatusOffline},
 	}}

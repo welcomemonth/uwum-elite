@@ -23,6 +23,7 @@ const OperationInstitutionClaimServiceApproveInstitutionStudentClaim = "/admin.v
 const OperationInstitutionClaimServiceCancelInstitutionStudentClaim = "/admin.v1.InstitutionClaimService/CancelInstitutionStudentClaim"
 const OperationInstitutionClaimServiceGetInstitutionClaim = "/admin.v1.InstitutionClaimService/GetInstitutionClaim"
 const OperationInstitutionClaimServiceGetInstitutionStudentClaim = "/admin.v1.InstitutionClaimService/GetInstitutionStudentClaim"
+const OperationInstitutionClaimServiceListInstitutionClaimableEvents = "/admin.v1.InstitutionClaimService/ListInstitutionClaimableEvents"
 const OperationInstitutionClaimServiceListInstitutionClaims = "/admin.v1.InstitutionClaimService/ListInstitutionClaims"
 const OperationInstitutionClaimServiceListInstitutionStudentClaims = "/admin.v1.InstitutionClaimService/ListInstitutionStudentClaims"
 const OperationInstitutionClaimServiceRejectInstitutionStudentClaim = "/admin.v1.InstitutionClaimService/RejectInstitutionStudentClaim"
@@ -33,6 +34,7 @@ type InstitutionClaimServiceHTTPServer interface {
 	CancelInstitutionStudentClaim(context.Context, *v1.CancelInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error)
 	GetInstitutionClaim(context.Context, *v1.GetInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error)
 	GetInstitutionStudentClaim(context.Context, *v1.GetInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error)
+	ListInstitutionClaimableEvents(context.Context, *v1.ListInstitutionClaimableEventsRequest) (*v1.InstitutionClaimableEventSet, error)
 	ListInstitutionClaims(context.Context, *v1.ListInstitutionClaimsRequest) (*v1.InstitutionStudentClaimSet, error)
 	ListInstitutionStudentClaims(context.Context, *v1.ListInstitutionStudentClaimsRequest) (*v1.InstitutionStudentClaimSet, error)
 	RejectInstitutionStudentClaim(context.Context, *v1.RejectInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error)
@@ -44,6 +46,7 @@ func RegisterInstitutionClaimServiceHTTPServer(s *http.Server, srv InstitutionCl
 	r.Handle("POST", "/v1/institution/claims/{id}/cancel", _InstitutionClaimService_CancelInstitutionStudentClaim0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution/claims", _InstitutionClaimService_ListInstitutionClaims0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution/claims/{id}", _InstitutionClaimService_GetInstitutionClaim0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/institution/claimable-events", _InstitutionClaimService_ListInstitutionClaimableEvents0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-claims", _InstitutionClaimService_ListInstitutionStudentClaims0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/institution-claims/{id}", _InstitutionClaimService_GetInstitutionStudentClaim0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/institution-claims/{id}/approve", _InstitutionClaimService_ApproveInstitutionStudentClaim0_HTTP_Handler(srv))
@@ -128,6 +131,25 @@ func _InstitutionClaimService_GetInstitutionClaim0_HTTP_Handler(srv InstitutionC
 			return err
 		}
 		reply := out.(*v1.InstitutionStudentClaim)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _InstitutionClaimService_ListInstitutionClaimableEvents0_HTTP_Handler(srv InstitutionClaimServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListInstitutionClaimableEventsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationInstitutionClaimServiceListInstitutionClaimableEvents)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListInstitutionClaimableEvents(ctx, req.(*v1.ListInstitutionClaimableEventsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.InstitutionClaimableEventSet)
 		return ctx.Result(200, reply)
 	}
 }
@@ -223,6 +245,7 @@ type InstitutionClaimServiceHTTPClient interface {
 	CancelInstitutionStudentClaim(ctx context.Context, req *v1.CancelInstitutionStudentClaimRequest, opts ...http.CallOption) (rsp *v1.InstitutionStudentClaim, err error)
 	GetInstitutionClaim(ctx context.Context, req *v1.GetInstitutionStudentClaimRequest, opts ...http.CallOption) (rsp *v1.InstitutionStudentClaim, err error)
 	GetInstitutionStudentClaim(ctx context.Context, req *v1.GetInstitutionStudentClaimRequest, opts ...http.CallOption) (rsp *v1.InstitutionStudentClaim, err error)
+	ListInstitutionClaimableEvents(ctx context.Context, req *v1.ListInstitutionClaimableEventsRequest, opts ...http.CallOption) (rsp *v1.InstitutionClaimableEventSet, err error)
 	ListInstitutionClaims(ctx context.Context, req *v1.ListInstitutionClaimsRequest, opts ...http.CallOption) (rsp *v1.InstitutionStudentClaimSet, err error)
 	ListInstitutionStudentClaims(ctx context.Context, req *v1.ListInstitutionStudentClaimsRequest, opts ...http.CallOption) (rsp *v1.InstitutionStudentClaimSet, err error)
 	RejectInstitutionStudentClaim(ctx context.Context, req *v1.RejectInstitutionStudentClaimRequest, opts ...http.CallOption) (rsp *v1.InstitutionStudentClaim, err error)
@@ -310,6 +333,22 @@ func (c *InstitutionClaimServiceHTTPClientImpl) GetInstitutionStudentClaim(ctx c
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationInstitutionClaimServiceGetInstitutionStudentClaim),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *InstitutionClaimServiceHTTPClientImpl) ListInstitutionClaimableEvents(ctx context.Context, in *v1.ListInstitutionClaimableEventsRequest, opts ...http.CallOption) (*v1.InstitutionClaimableEventSet, error) {
+	var out v1.InstitutionClaimableEventSet
+	pattern := "/v1/institution/claimable-events"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationInstitutionClaimServiceListInstitutionClaimableEvents),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

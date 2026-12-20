@@ -264,9 +264,27 @@ P1="$(json_field id)"
 http_call POST /v1/players '{"player":{"name":"李明","id_type":"id_card"},"id_card":"110101201402021234"}'
 assert_status 200 "创建选手李明"
 P2="$(json_field id)"
+# 认领规则：仅已结束赛事可申请；将 E1 标记为 finished（EOFF 保持 offline）
+python3 - "$DB_FILE" "$E1" <<'SQL_UPDATE'
+import sqlite3, sys
+con = sqlite3.connect(sys.argv[1], timeout=5)
+con.execute("update events set status='finished' where id=?", (sys.argv[2],))
+con.commit()
+con.close()
+SQL_UPDATE
 pass "基础数据准备完成"
 
 # 5. 机构端申请：匹配、校验与唯一约束
+bearer_call GET /v1/institution/claimable-events "$TOKEN1"
+assert_status 200 "查询可认领赛事"
+python3 - "$BODY_FILE" "$E1" "$EOFF" <<'CHECK_EVENTS'
+import json, sys
+events = json.load(open(sys.argv[1], encoding="utf-8")).get("events") or []
+ids = {e.get("id") for e in events}
+assert sys.argv[2] in ids, events
+assert sys.argv[3] not in ids, events
+assert any(e.get("id") == sys.argv[2] and e.get("name") for e in events), events
+CHECK_EVENTS
 APPLY_BODY="{\"event_id\":\"${E1}\",\"player_name\":\" 张小雨 \",\"id_card\":\"11010120140101123X\",\"id_type\":\"id_card\"}"
 bearer_call POST /v1/institution/claims "$TOKEN1" "$APPLY_BODY"
 assert_status 200 "机构申请学生成功"

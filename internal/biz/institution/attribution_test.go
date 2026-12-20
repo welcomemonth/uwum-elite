@@ -192,6 +192,15 @@ type fakeEventRepo struct {
 	events map[uuid.UUID]*eventbiz.Event
 }
 
+func (r *fakeEventRepo) ListEvents(_ context.Context, _ ...biz.ListOption) ([]*eventbiz.Event, error) {
+	out := make([]*eventbiz.Event, 0, len(r.events))
+	for _, ev := range r.events {
+		cp := *ev
+		out = append(out, &cp)
+	}
+	return out, nil
+}
+
 func (r *fakeEventRepo) FindByID(_ context.Context, id uuid.UUID) (*eventbiz.Event, error) {
 	ev, ok := r.events[id]
 	if !ok {

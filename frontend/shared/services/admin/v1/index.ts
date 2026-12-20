@@ -1517,6 +1517,12 @@ export interface InstitutionAccountService {
   DisableInstitutionAccount(request: institutionv1_DisableInstitutionAccountRequest): Promise<institutionv1_InstitutionAccount>;
   EnableInstitutionAccount(request: institutionv1_EnableInstitutionAccountRequest): Promise<institutionv1_InstitutionAccount>;
   ResetInstitutionAccountPassword(request: institutionv1_ResetInstitutionAccountPasswordRequest): Promise<wellKnownEmpty>;
+  StartWechatLogin(request: institutionv1_StartInstitutionWechatRequest): Promise<institutionv1_InstitutionWechatAuthorizeResponse>;
+  WechatLoginExchange(request: institutionv1_WechatLoginExchangeRequest): Promise<institutionv1_InstitutionLoginResponse>;
+  StartWechatBind(request: institutionv1_StartInstitutionWechatRequest): Promise<institutionv1_InstitutionWechatAuthorizeResponse>;
+  UnbindWechat(request: institutionv1_UnbindInstitutionWechatRequest): Promise<wellKnownEmpty>;
+  StartPayoutWechatAuthorize(request: institutionv1_StartInstitutionWechatRequest): Promise<institutionv1_InstitutionWechatAuthorizeResponse>;
+  ListMyWechatAuthorizations(request: institutionv1_ListMyInstitutionWechatAuthorizationsRequest): Promise<institutionv1_InstitutionWechatAuthorizationSet>;
 }
 
 export function createInstitutionAccountServiceClient(
@@ -1720,6 +1726,120 @@ export function createInstitutionAccountServiceClient(
         method: "ResetInstitutionAccountPassword",
       }) as Promise<wellKnownEmpty>;
     },
+    StartWechatLogin(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/auth/wechat/login`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "StartWechatLogin",
+      }) as Promise<institutionv1_InstitutionWechatAuthorizeResponse>;
+    },
+    WechatLoginExchange(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/auth/wechat/exchange`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "WechatLoginExchange",
+      }) as Promise<institutionv1_InstitutionLoginResponse>;
+    },
+    StartWechatBind(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/auth/wechat/bind`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.redirectPath) {
+        queryParams.push(`redirectPath=${encodeURIComponent(request.redirectPath.toString())}`)
+      }
+      if (request.qr) {
+        queryParams.push(`qr=${encodeURIComponent(request.qr.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "StartWechatBind",
+      }) as Promise<institutionv1_InstitutionWechatAuthorizeResponse>;
+    },
+    UnbindWechat(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/auth/wechat/unbind`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "UnbindWechat",
+      }) as Promise<wellKnownEmpty>;
+    },
+    StartPayoutWechatAuthorize(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/wechat/authorize`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.redirectPath) {
+        queryParams.push(`redirectPath=${encodeURIComponent(request.redirectPath.toString())}`)
+      }
+      if (request.qr) {
+        queryParams.push(`qr=${encodeURIComponent(request.qr.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "StartPayoutWechatAuthorize",
+      }) as Promise<institutionv1_InstitutionWechatAuthorizeResponse>;
+    },
+    ListMyWechatAuthorizations(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/wechat/authorizations`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionAccountService",
+        method: "ListMyWechatAuthorizations",
+      }) as Promise<institutionv1_InstitutionWechatAuthorizationSet>;
+    },
   };
 }
 // InstitutionLoginRequest 是机构端独立登录请求（手机号 + 密码）。
@@ -1753,6 +1873,12 @@ export type institutionv1_InstitutionAccount = {
   lastLoginAt: wellKnownTimestamp | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
+  // wechat_bound 是否已绑定微信公众号登录
+  wechatBound: boolean | undefined;
+  // wechat_nickname 已绑定微信昵称
+  wechatNickname: string | undefined;
+  // wechat_avatar_url 已绑定微信头像
+  wechatAvatarUrl: string | undefined;
 };
 
 // InstitutionCurrentResponse 是机构端当前登录身份。
@@ -1801,6 +1927,48 @@ export type institutionv1_ResetInstitutionAccountPasswordRequest = {
   id: string | undefined;
   // password 新明文密码，仅用于写入，不落库
   password: string | undefined;
+};
+
+// StartInstitutionWechatRequest 是发起机构微信授权请求。
+export type institutionv1_StartInstitutionWechatRequest = {
+  // redirect_path 授权完成后的前端回跳路径（须以 /institution 开头）
+  redirectPath: string | undefined;
+  // qr 为 true 时前端以二维码展示授权地址并轮询结果（非微信浏览器场景）
+  qr: boolean | undefined;
+};
+
+// InstitutionWechatAuthorizeResponse 是微信授权跳转地址与一次性流程标识。
+export type institutionv1_InstitutionWechatAuthorizeResponse = {
+  authorizeUrl: string | undefined;
+  // flow_id 用于二维码模式轮询授权结果
+  flowId: string | undefined;
+};
+
+// WechatLoginExchangeRequest 是微信登录一次性票据兑换请求。
+export type institutionv1_WechatLoginExchangeRequest = {
+  ticket: string | undefined;
+};
+
+// UnbindInstitutionWechatRequest 是解绑机构账号微信请求。
+export type institutionv1_UnbindInstitutionWechatRequest = {
+};
+
+export type institutionv1_ListMyInstitutionWechatAuthorizationsRequest = {
+};
+
+export type institutionv1_InstitutionWechatAuthorizationSet = {
+  authorizations: institutionv1_InstitutionWechatAuthorization[] | undefined;
+};
+
+// InstitutionWechatAuthorization 是机构已授权的微信收款账号（用于收款账户绑定）。
+export type institutionv1_InstitutionWechatAuthorization = {
+  id: string | undefined;
+  appId: string | undefined;
+  nickname: string | undefined;
+  avatarUrl: string | undefined;
+  // openid_masked 脱敏后的 openid
+  openidMasked: string | undefined;
+  createdAt: wellKnownTimestamp | undefined;
 };
 
 // InstitutionAttributionService 是机构归属后台管理的 BFF，只声明 HTTP 绑定。
@@ -2364,6 +2532,7 @@ export interface InstitutionClaimService {
   CancelInstitutionStudentClaim(request: institutionv1_CancelInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
   ListInstitutionClaims(request: institutionv1_ListInstitutionClaimsRequest): Promise<institutionv1_InstitutionStudentClaimSet>;
   GetInstitutionClaim(request: institutionv1_GetInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
+  ListInstitutionClaimableEvents(request: institutionv1_ListInstitutionClaimableEventsRequest): Promise<institutionv1_InstitutionClaimableEventSet>;
   ListInstitutionStudentClaims(request: institutionv1_ListInstitutionStudentClaimsRequest): Promise<institutionv1_InstitutionStudentClaimSet>;
   GetInstitutionStudentClaim(request: institutionv1_GetInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
   ApproveInstitutionStudentClaim(request: institutionv1_ApproveInstitutionStudentClaimRequest): Promise<institutionv1_InstitutionStudentClaim>;
@@ -2459,6 +2628,23 @@ export function createInstitutionClaimServiceClient(
         service: "InstitutionClaimService",
         method: "GetInstitutionClaim",
       }) as Promise<institutionv1_InstitutionStudentClaim>;
+    },
+    ListInstitutionClaimableEvents(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/institution/claimable-events`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "InstitutionClaimService",
+        method: "ListInstitutionClaimableEvents",
+      }) as Promise<institutionv1_InstitutionClaimableEventSet>;
     },
     ListInstitutionStudentClaims(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
       const path = `v1/institution-claims`; // eslint-disable-line quotes
@@ -2606,6 +2792,21 @@ export type institutionv1_InstitutionStudentClaimSet = {
 
 export type institutionv1_GetInstitutionStudentClaimRequest = {
   id: string | undefined;
+};
+
+export type institutionv1_ListInstitutionClaimableEventsRequest = {
+};
+
+export type institutionv1_InstitutionClaimableEventSet = {
+  events: institutionv1_InstitutionClaimableEvent[] | undefined;
+};
+
+// InstitutionClaimableEvent 是机构可发起认领的赛事（仅已结束赛事）。
+export type institutionv1_InstitutionClaimableEvent = {
+  id: string | undefined;
+  name: string | undefined;
+  eventDate: wellKnownTimestamp | undefined;
+  startAt: wellKnownTimestamp | undefined;
 };
 
 // ListInstitutionStudentClaimsRequest 是后台认领申请列表请求（AIP 过滤/排序/分页）。
@@ -3169,6 +3370,8 @@ export type institutionv1_InstitutionPayoutAccount = {
   status: string | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
+  // wx_auth_id 仅创建/更新时传入：机构已授权的微信收款账号 ID，后端据此解析 wx_app_id/wx_openid
+  wxAuthId: string | undefined;
 };
 
 export type institutionv1_GetInstitutionPayoutAccountRequest = {

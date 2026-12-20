@@ -2259,6 +2259,80 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/institution/auth/wechat/bind:
+        get:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_StartWechatBind
+            parameters:
+                - name: redirectPath
+                  in: query
+                  description: redirect_path 授权完成后的前端回跳路径（须以 /institution 开头）
+                  schema:
+                    type: string
+                - name: qr
+                  in: query
+                  description: qr 为 true 时前端以二维码展示授权地址并轮询结果（非微信浏览器场景）
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWechatAuthorizeResponse'
+    /v1/institution/auth/wechat/exchange:
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_WechatLoginExchange
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.WechatLoginExchangeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionLoginResponse'
+    /v1/institution/auth/wechat/login:
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_StartWechatLogin
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.StartInstitutionWechatRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWechatAuthorizeResponse'
+    /v1/institution/auth/wechat/unbind:
+        post:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_UnbindWechat
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/institution.v1.UnbindInstitutionWechatRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /v1/institution/balance:
         get:
             tags:
@@ -2319,6 +2393,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/institution.v1.InstitutionBalanceLogSet'
+    /v1/institution/claimable-events:
+        get:
+            tags:
+                - InstitutionClaimService
+            operationId: InstitutionClaimService_ListInstitutionClaimableEvents
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionClaimableEventSet'
     /v1/institution/claims:
         get:
             tags:
@@ -2631,6 +2717,41 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ranking.v1.PublicInstitutionRankingResponse'
+    /v1/institution/wechat/authorizations:
+        get:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_ListMyWechatAuthorizations
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWechatAuthorizationSet'
+    /v1/institution/wechat/authorize:
+        get:
+            tags:
+                - InstitutionAccountService
+            operationId: InstitutionAccountService_StartPayoutWechatAuthorize
+            parameters:
+                - name: redirectPath
+                  in: query
+                  description: redirect_path 授权完成后的前端回跳路径（须以 /institution 开头）
+                  schema:
+                    type: string
+                - name: qr
+                  in: query
+                  description: qr 为 true 时前端以二维码展示授权地址并轮询结果（非微信浏览器场景）
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/institution.v1.InstitutionWechatAuthorizeResponse'
     /v1/institution/withdrawals:
         get:
             tags:
@@ -5849,6 +5970,15 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+                wechatBound:
+                    type: boolean
+                    description: wechat_bound 是否已绑定微信公众号登录
+                wechatNickname:
+                    type: string
+                    description: wechat_nickname 已绑定微信昵称
+                wechatAvatarUrl:
+                    type: string
+                    description: wechat_avatar_url 已绑定微信头像
             description: InstitutionAccount 是机构登录账号（对应数据库文档 3.11 节 institution_accounts 表）。
         institution.v1.InstitutionAccountSet:
             type: object
@@ -5946,6 +6076,27 @@ components:
                         $ref: '#/components/schemas/institution.v1.InstitutionBalance'
                 nextPageToken:
                     type: string
+        institution.v1.InstitutionClaimableEvent:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                eventDate:
+                    type: string
+                    format: date-time
+                startAt:
+                    type: string
+                    format: date-time
+            description: InstitutionClaimableEvent 是机构可发起认领的赛事（仅已结束赛事）。
+        institution.v1.InstitutionClaimableEventSet:
+            type: object
+            properties:
+                events:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionClaimableEvent'
         institution.v1.InstitutionCommission:
             type: object
             properties:
@@ -6122,6 +6273,9 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+                wxAuthId:
+                    type: string
+                    description: wx_auth_id 仅创建/更新时传入：机构已授权的微信收款账号 ID，后端据此解析 wx_app_id/wx_openid
             description: |-
                 InstitutionPayoutAccount 是机构收款账户（对应数据库文档 3.11 节 institution_payout_accounts 表）。
                  收款敏感字段仅创建/更新请求明文传入；响应不返回明文，只返回 *_masked 脱敏字段。
@@ -6190,6 +6344,40 @@ components:
                         $ref: '#/components/schemas/institution.v1.InstitutionStudentClaim'
                 nextPageToken:
                     type: string
+        institution.v1.InstitutionWechatAuthorization:
+            type: object
+            properties:
+                id:
+                    type: string
+                appId:
+                    type: string
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+                openidMasked:
+                    type: string
+                    description: openid_masked 脱敏后的 openid
+                createdAt:
+                    type: string
+                    format: date-time
+            description: InstitutionWechatAuthorization 是机构已授权的微信收款账号（用于收款账户绑定）。
+        institution.v1.InstitutionWechatAuthorizationSet:
+            type: object
+            properties:
+                authorizations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/institution.v1.InstitutionWechatAuthorization'
+        institution.v1.InstitutionWechatAuthorizeResponse:
+            type: object
+            properties:
+                authorizeUrl:
+                    type: string
+                flowId:
+                    type: string
+                    description: flow_id 用于二维码模式轮询授权结果
+            description: InstitutionWechatAuthorizeResponse 是微信授权跳转地址与一次性流程标识。
         institution.v1.InstitutionWithdrawal:
             type: object
             properties:
@@ -6360,6 +6548,20 @@ components:
                     format: int32
                 settledAmount:
                     type: string
+        institution.v1.StartInstitutionWechatRequest:
+            type: object
+            properties:
+                redirectPath:
+                    type: string
+                    description: redirect_path 授权完成后的前端回跳路径（须以 /institution 开头）
+                qr:
+                    type: boolean
+                    description: qr 为 true 时前端以二维码展示授权地址并轮询结果（非微信浏览器场景）
+            description: StartInstitutionWechatRequest 是发起机构微信授权请求。
+        institution.v1.UnbindInstitutionWechatRequest:
+            type: object
+            properties: {}
+            description: UnbindInstitutionWechatRequest 是解绑机构账号微信请求。
         institution.v1.UpdateInstitutionAccountRequest:
             type: object
             properties:
@@ -6406,6 +6608,12 @@ components:
                 verified:
                     type: boolean
                     description: verified 目标核验状态
+        institution.v1.WechatLoginExchangeRequest:
+            type: object
+            properties:
+                ticket:
+                    type: string
+            description: WechatLoginExchangeRequest 是微信登录一次性票据兑换请求。
         lottery.v1.AutoDrawLotterySessionRequest:
             type: object
             properties:

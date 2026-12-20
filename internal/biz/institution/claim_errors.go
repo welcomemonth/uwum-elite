@@ -47,10 +47,10 @@ var (
 		institutionv1.ErrorReason_INSTITUTION_CLAIM_ATTRIBUTION_CONFLICT.String(),
 		"该选手在赛事中已有其他机构归属，请先撤销原归属后再审批",
 	)
-	// ErrInstitutionClaimEventNotAvailable 表示赛事状态不允许申请认领。
+	// ErrInstitutionClaimEventNotAvailable 表示赛事状态不允许申请认领（仅已结束赛事可认领）。
 	ErrInstitutionClaimEventNotAvailable = errors.BadRequest(
 		institutionv1.ErrorReason_INSTITUTION_CLAIM_EVENT_NOT_AVAILABLE.String(),
-		"赛事当前状态不允许申请认领",
+		"仅已结束的赛事可申请认领",
 	)
 )
 

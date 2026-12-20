@@ -904,6 +904,8 @@ PY
 pass "赛事返点比例、归属指定/换机构/撤销与支付计佣正常"
 
 # 14. 机构端申请学生（认领）：申请、列表、详情、取消、后台通过补建佣金、驳回
+# 认领规则：仅已结束赛事可申请
+sql_run "update events set status='finished' where id=?" "$E1"
 bearer_call POST /v1/institution/claims "$TOKEN1" "{\"event_id\":\"${E1}\",\"player_name\":\"收口选手乙\",\"id_card\":\"110101201701014102\",\"id_type\":\"id_card\"}"
 assert_status 200 "机构甲提交认领申请（乙）"
 CLAIM2="$(json_field id)"

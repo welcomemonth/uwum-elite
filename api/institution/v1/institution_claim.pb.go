@@ -614,6 +614,155 @@ func (x *RejectInstitutionStudentClaimRequest) GetRejectReason() string {
 	return ""
 }
 
+// InstitutionClaimableEvent 是机构可发起认领的赛事（仅已结束赛事）。
+type InstitutionClaimableEvent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	EventDate     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=event_date,json=eventDate,proto3" json:"event_date,omitempty"`
+	StartAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstitutionClaimableEvent) Reset() {
+	*x = InstitutionClaimableEvent{}
+	mi := &file_institution_v1_institution_claim_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstitutionClaimableEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstitutionClaimableEvent) ProtoMessage() {}
+
+func (x *InstitutionClaimableEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_claim_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstitutionClaimableEvent.ProtoReflect.Descriptor instead.
+func (*InstitutionClaimableEvent) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_claim_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *InstitutionClaimableEvent) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *InstitutionClaimableEvent) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *InstitutionClaimableEvent) GetEventDate() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EventDate
+	}
+	return nil
+}
+
+func (x *InstitutionClaimableEvent) GetStartAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartAt
+	}
+	return nil
+}
+
+type InstitutionClaimableEventSet struct {
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	Events        []*InstitutionClaimableEvent `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstitutionClaimableEventSet) Reset() {
+	*x = InstitutionClaimableEventSet{}
+	mi := &file_institution_v1_institution_claim_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstitutionClaimableEventSet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstitutionClaimableEventSet) ProtoMessage() {}
+
+func (x *InstitutionClaimableEventSet) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_claim_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstitutionClaimableEventSet.ProtoReflect.Descriptor instead.
+func (*InstitutionClaimableEventSet) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_claim_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *InstitutionClaimableEventSet) GetEvents() []*InstitutionClaimableEvent {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+type ListInstitutionClaimableEventsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListInstitutionClaimableEventsRequest) Reset() {
+	*x = ListInstitutionClaimableEventsRequest{}
+	mi := &file_institution_v1_institution_claim_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListInstitutionClaimableEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListInstitutionClaimableEventsRequest) ProtoMessage() {}
+
+func (x *ListInstitutionClaimableEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_institution_v1_institution_claim_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListInstitutionClaimableEventsRequest.ProtoReflect.Descriptor instead.
+func (*ListInstitutionClaimableEventsRequest) Descriptor() ([]byte, []int) {
+	return file_institution_v1_institution_claim_proto_rawDescGZIP(), []int{11}
+}
+
 var File_institution_v1_institution_claim_proto protoreflect.FileDescriptor
 
 const file_institution_v1_institution_claim_proto_rawDesc = "" +
@@ -665,12 +814,22 @@ const file_institution_v1_institution_claim_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"[\n" +
 	"$RejectInstitutionStudentClaimRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
-	"\rreject_reason\x18\x02 \x01(\tR\frejectReason2\x8e\b\n" +
+	"\rreject_reason\x18\x02 \x01(\tR\frejectReason\"\xb1\x01\n" +
+	"\x19InstitutionClaimableEvent\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
+	"\n" +
+	"event_date\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\teventDate\x125\n" +
+	"\bstart_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\"a\n" +
+	"\x1cInstitutionClaimableEventSet\x12A\n" +
+	"\x06events\x18\x01 \x03(\v2).institution.v1.InstitutionClaimableEventR\x06events\"'\n" +
+	"%ListInstitutionClaimableEventsRequest2\x98\t\n" +
 	"\x17InstitutionClaimService\x12~\n" +
 	"\x1cApplyInstitutionStudentClaim\x123.institution.v1.ApplyInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"\x00\x12\x80\x01\n" +
 	"\x1dCancelInstitutionStudentClaim\x124.institution.v1.CancelInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"\x00\x12s\n" +
 	"\x15ListInstitutionClaims\x12,.institution.v1.ListInstitutionClaimsRequest\x1a*.institution.v1.InstitutionStudentClaimSet\"\x00\x12s\n" +
-	"\x13GetInstitutionClaim\x121.institution.v1.GetInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"\x00\x12\x81\x01\n" +
+	"\x13GetInstitutionClaim\x121.institution.v1.GetInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"\x00\x12\x87\x01\n" +
+	"\x1eListInstitutionClaimableEvents\x125.institution.v1.ListInstitutionClaimableEventsRequest\x1a,.institution.v1.InstitutionClaimableEventSet\"\x00\x12\x81\x01\n" +
 	"\x1cListInstitutionStudentClaims\x123.institution.v1.ListInstitutionStudentClaimsRequest\x1a*.institution.v1.InstitutionStudentClaimSet\"\x00\x12z\n" +
 	"\x1aGetInstitutionStudentClaim\x121.institution.v1.GetInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"\x00\x12\x82\x01\n" +
 	"\x1eApproveInstitutionStudentClaim\x125.institution.v1.ApproveInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"\x00\x12\x80\x01\n" +
@@ -689,7 +848,7 @@ func file_institution_v1_institution_claim_proto_rawDescGZIP() []byte {
 	return file_institution_v1_institution_claim_proto_rawDescData
 }
 
-var file_institution_v1_institution_claim_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_institution_v1_institution_claim_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_institution_v1_institution_claim_proto_goTypes = []any{
 	(*InstitutionStudentClaim)(nil),               // 0: institution.v1.InstitutionStudentClaim
 	(*InstitutionStudentClaimSet)(nil),            // 1: institution.v1.InstitutionStudentClaimSet
@@ -700,34 +859,42 @@ var file_institution_v1_institution_claim_proto_goTypes = []any{
 	(*ListInstitutionStudentClaimsRequest)(nil),   // 6: institution.v1.ListInstitutionStudentClaimsRequest
 	(*ApproveInstitutionStudentClaimRequest)(nil), // 7: institution.v1.ApproveInstitutionStudentClaimRequest
 	(*RejectInstitutionStudentClaimRequest)(nil),  // 8: institution.v1.RejectInstitutionStudentClaimRequest
-	(*timestamppb.Timestamp)(nil),                 // 9: google.protobuf.Timestamp
+	(*InstitutionClaimableEvent)(nil),             // 9: institution.v1.InstitutionClaimableEvent
+	(*InstitutionClaimableEventSet)(nil),          // 10: institution.v1.InstitutionClaimableEventSet
+	(*ListInstitutionClaimableEventsRequest)(nil), // 11: institution.v1.ListInstitutionClaimableEventsRequest
+	(*timestamppb.Timestamp)(nil),                 // 12: google.protobuf.Timestamp
 }
 var file_institution_v1_institution_claim_proto_depIdxs = []int32{
-	9,  // 0: institution.v1.InstitutionStudentClaim.reviewed_at:type_name -> google.protobuf.Timestamp
-	9,  // 1: institution.v1.InstitutionStudentClaim.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 2: institution.v1.InstitutionStudentClaim.updated_at:type_name -> google.protobuf.Timestamp
+	12, // 0: institution.v1.InstitutionStudentClaim.reviewed_at:type_name -> google.protobuf.Timestamp
+	12, // 1: institution.v1.InstitutionStudentClaim.created_at:type_name -> google.protobuf.Timestamp
+	12, // 2: institution.v1.InstitutionStudentClaim.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: institution.v1.InstitutionStudentClaimSet.claims:type_name -> institution.v1.InstitutionStudentClaim
-	2,  // 4: institution.v1.InstitutionClaimService.ApplyInstitutionStudentClaim:input_type -> institution.v1.ApplyInstitutionStudentClaimRequest
-	3,  // 5: institution.v1.InstitutionClaimService.CancelInstitutionStudentClaim:input_type -> institution.v1.CancelInstitutionStudentClaimRequest
-	5,  // 6: institution.v1.InstitutionClaimService.ListInstitutionClaims:input_type -> institution.v1.ListInstitutionClaimsRequest
-	4,  // 7: institution.v1.InstitutionClaimService.GetInstitutionClaim:input_type -> institution.v1.GetInstitutionStudentClaimRequest
-	6,  // 8: institution.v1.InstitutionClaimService.ListInstitutionStudentClaims:input_type -> institution.v1.ListInstitutionStudentClaimsRequest
-	4,  // 9: institution.v1.InstitutionClaimService.GetInstitutionStudentClaim:input_type -> institution.v1.GetInstitutionStudentClaimRequest
-	7,  // 10: institution.v1.InstitutionClaimService.ApproveInstitutionStudentClaim:input_type -> institution.v1.ApproveInstitutionStudentClaimRequest
-	8,  // 11: institution.v1.InstitutionClaimService.RejectInstitutionStudentClaim:input_type -> institution.v1.RejectInstitutionStudentClaimRequest
-	0,  // 12: institution.v1.InstitutionClaimService.ApplyInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	0,  // 13: institution.v1.InstitutionClaimService.CancelInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	1,  // 14: institution.v1.InstitutionClaimService.ListInstitutionClaims:output_type -> institution.v1.InstitutionStudentClaimSet
-	0,  // 15: institution.v1.InstitutionClaimService.GetInstitutionClaim:output_type -> institution.v1.InstitutionStudentClaim
-	1,  // 16: institution.v1.InstitutionClaimService.ListInstitutionStudentClaims:output_type -> institution.v1.InstitutionStudentClaimSet
-	0,  // 17: institution.v1.InstitutionClaimService.GetInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	0,  // 18: institution.v1.InstitutionClaimService.ApproveInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	0,  // 19: institution.v1.InstitutionClaimService.RejectInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	12, // [12:20] is the sub-list for method output_type
-	4,  // [4:12] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	12, // 4: institution.v1.InstitutionClaimableEvent.event_date:type_name -> google.protobuf.Timestamp
+	12, // 5: institution.v1.InstitutionClaimableEvent.start_at:type_name -> google.protobuf.Timestamp
+	9,  // 6: institution.v1.InstitutionClaimableEventSet.events:type_name -> institution.v1.InstitutionClaimableEvent
+	2,  // 7: institution.v1.InstitutionClaimService.ApplyInstitutionStudentClaim:input_type -> institution.v1.ApplyInstitutionStudentClaimRequest
+	3,  // 8: institution.v1.InstitutionClaimService.CancelInstitutionStudentClaim:input_type -> institution.v1.CancelInstitutionStudentClaimRequest
+	5,  // 9: institution.v1.InstitutionClaimService.ListInstitutionClaims:input_type -> institution.v1.ListInstitutionClaimsRequest
+	4,  // 10: institution.v1.InstitutionClaimService.GetInstitutionClaim:input_type -> institution.v1.GetInstitutionStudentClaimRequest
+	11, // 11: institution.v1.InstitutionClaimService.ListInstitutionClaimableEvents:input_type -> institution.v1.ListInstitutionClaimableEventsRequest
+	6,  // 12: institution.v1.InstitutionClaimService.ListInstitutionStudentClaims:input_type -> institution.v1.ListInstitutionStudentClaimsRequest
+	4,  // 13: institution.v1.InstitutionClaimService.GetInstitutionStudentClaim:input_type -> institution.v1.GetInstitutionStudentClaimRequest
+	7,  // 14: institution.v1.InstitutionClaimService.ApproveInstitutionStudentClaim:input_type -> institution.v1.ApproveInstitutionStudentClaimRequest
+	8,  // 15: institution.v1.InstitutionClaimService.RejectInstitutionStudentClaim:input_type -> institution.v1.RejectInstitutionStudentClaimRequest
+	0,  // 16: institution.v1.InstitutionClaimService.ApplyInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	0,  // 17: institution.v1.InstitutionClaimService.CancelInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	1,  // 18: institution.v1.InstitutionClaimService.ListInstitutionClaims:output_type -> institution.v1.InstitutionStudentClaimSet
+	0,  // 19: institution.v1.InstitutionClaimService.GetInstitutionClaim:output_type -> institution.v1.InstitutionStudentClaim
+	10, // 20: institution.v1.InstitutionClaimService.ListInstitutionClaimableEvents:output_type -> institution.v1.InstitutionClaimableEventSet
+	1,  // 21: institution.v1.InstitutionClaimService.ListInstitutionStudentClaims:output_type -> institution.v1.InstitutionStudentClaimSet
+	0,  // 22: institution.v1.InstitutionClaimService.GetInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	0,  // 23: institution.v1.InstitutionClaimService.ApproveInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	0,  // 24: institution.v1.InstitutionClaimService.RejectInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	16, // [16:25] is the sub-list for method output_type
+	7,  // [7:16] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_institution_v1_institution_claim_proto_init() }
@@ -741,7 +908,7 @@ func file_institution_v1_institution_claim_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_institution_v1_institution_claim_proto_rawDesc), len(file_institution_v1_institution_claim_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

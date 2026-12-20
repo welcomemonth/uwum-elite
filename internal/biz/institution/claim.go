@@ -12,6 +12,7 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
 	"github.com/welcomemonth/uwum-elite/pkg/audit"
+	"go.einride.tech/aip/filtering"
 )
 
 // 认领申请状态枚举，与数据库 institution_student_claims.status 保持一致。
@@ -193,12 +194,12 @@ func (uc *InstitutionStudentClaimUsecase) Apply(ctx context.Context, in *ApplyIn
 		return nil, err
 	}
 
-	// 赛事必须存在且未下架
+	// 仅已结束（finished）的赛事可申请认领
 	ev, err := uc.events.FindByID(ctx, in.EventID)
 	if err != nil {
 		return nil, err
 	}
-	if ev.Status == eventbiz.EventStatusOffline {
+	if ev.Status != eventbiz.EventStatusFinished {
 		return nil, ErrInstitutionClaimEventNotAvailable
 	}
 
@@ -313,6 +314,25 @@ func (uc *InstitutionStudentClaimUsecase) ListForInstitution(
 		offset = 0
 	}
 	return uc.repo.ListByInstitution(ctx, institutionID, status, eventID, limit, offset)
+}
+
+// ListClaimableEvents 查询机构可发起认领的赛事（仅已结束赛事）。
+func (uc *InstitutionStudentClaimUsecase) ListClaimableEvents(ctx context.Context, limit int) ([]*eventbiz.Event, error) {
+	declarations, err := filtering.NewDeclarations(
+		filtering.DeclareStandardFunctions(),
+		filtering.DeclareIdent("status", filtering.TypeString),
+	)
+	if err != nil {
+		return nil, err
+	}
+	filter, err := filtering.ParseFilterString(`status="finished"`, declarations)
+	if err != nil {
+		return nil, err
+	}
+	if limit <= 0 || limit > 100 {
+		limit = 100
+	}
+	return uc.events.ListEvents(ctx, biz.ListFilter(filter), biz.ListLimit(limit))
 }
 
 // ListAll 后台按 ListOption 查询全部认领申请。

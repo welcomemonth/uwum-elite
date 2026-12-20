@@ -86,6 +86,20 @@ message RejectInstitutionStudentClaimRequest {
   string reject_reason = 2;
 }
 
+// InstitutionClaimableEvent 是机构可发起认领的赛事（仅已结束赛事）。
+message InstitutionClaimableEvent {
+  string id = 1;
+  string name = 2;
+  google.protobuf.Timestamp event_date = 3;
+  google.protobuf.Timestamp start_at = 4;
+}
+
+message InstitutionClaimableEventSet {
+  repeated InstitutionClaimableEvent events = 1;
+}
+
+message ListInstitutionClaimableEventsRequest {}
+
 // InstitutionClaimService 是机构申请学生与审核领域契约，不带 HTTP 注解。
 service InstitutionClaimService {
   // 机构端：提交认领申请
@@ -96,6 +110,8 @@ service InstitutionClaimService {
   rpc ListInstitutionClaims(ListInstitutionClaimsRequest) returns (InstitutionStudentClaimSet) {}
   // 机构端：查询本机构申请详情
   rpc GetInstitutionClaim(GetInstitutionStudentClaimRequest) returns (InstitutionStudentClaim) {}
+  // 机构端：查询可认领赛事（仅已结束赛事）
+  rpc ListInstitutionClaimableEvents(ListInstitutionClaimableEventsRequest) returns (InstitutionClaimableEventSet) {}
   // 后台：分页查询全部申请
   rpc ListInstitutionStudentClaims(ListInstitutionStudentClaimsRequest) returns (InstitutionStudentClaimSet) {}
   // 后台：查询申请详情

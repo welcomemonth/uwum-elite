@@ -24,6 +24,7 @@ const (
 	InstitutionClaimService_CancelInstitutionStudentClaim_FullMethodName  = "/admin.v1.InstitutionClaimService/CancelInstitutionStudentClaim"
 	InstitutionClaimService_ListInstitutionClaims_FullMethodName          = "/admin.v1.InstitutionClaimService/ListInstitutionClaims"
 	InstitutionClaimService_GetInstitutionClaim_FullMethodName            = "/admin.v1.InstitutionClaimService/GetInstitutionClaim"
+	InstitutionClaimService_ListInstitutionClaimableEvents_FullMethodName = "/admin.v1.InstitutionClaimService/ListInstitutionClaimableEvents"
 	InstitutionClaimService_ListInstitutionStudentClaims_FullMethodName   = "/admin.v1.InstitutionClaimService/ListInstitutionStudentClaims"
 	InstitutionClaimService_GetInstitutionStudentClaim_FullMethodName     = "/admin.v1.InstitutionClaimService/GetInstitutionStudentClaim"
 	InstitutionClaimService_ApproveInstitutionStudentClaim_FullMethodName = "/admin.v1.InstitutionClaimService/ApproveInstitutionStudentClaim"
@@ -42,6 +43,7 @@ type InstitutionClaimServiceClient interface {
 	CancelInstitutionStudentClaim(ctx context.Context, in *v1.CancelInstitutionStudentClaimRequest, opts ...grpc.CallOption) (*v1.InstitutionStudentClaim, error)
 	ListInstitutionClaims(ctx context.Context, in *v1.ListInstitutionClaimsRequest, opts ...grpc.CallOption) (*v1.InstitutionStudentClaimSet, error)
 	GetInstitutionClaim(ctx context.Context, in *v1.GetInstitutionStudentClaimRequest, opts ...grpc.CallOption) (*v1.InstitutionStudentClaim, error)
+	ListInstitutionClaimableEvents(ctx context.Context, in *v1.ListInstitutionClaimableEventsRequest, opts ...grpc.CallOption) (*v1.InstitutionClaimableEventSet, error)
 	ListInstitutionStudentClaims(ctx context.Context, in *v1.ListInstitutionStudentClaimsRequest, opts ...grpc.CallOption) (*v1.InstitutionStudentClaimSet, error)
 	GetInstitutionStudentClaim(ctx context.Context, in *v1.GetInstitutionStudentClaimRequest, opts ...grpc.CallOption) (*v1.InstitutionStudentClaim, error)
 	ApproveInstitutionStudentClaim(ctx context.Context, in *v1.ApproveInstitutionStudentClaimRequest, opts ...grpc.CallOption) (*v1.InstitutionStudentClaim, error)
@@ -90,6 +92,16 @@ func (c *institutionClaimServiceClient) GetInstitutionClaim(ctx context.Context,
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(v1.InstitutionStudentClaim)
 	err := c.cc.Invoke(ctx, InstitutionClaimService_GetInstitutionClaim_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionClaimServiceClient) ListInstitutionClaimableEvents(ctx context.Context, in *v1.ListInstitutionClaimableEventsRequest, opts ...grpc.CallOption) (*v1.InstitutionClaimableEventSet, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.InstitutionClaimableEventSet)
+	err := c.cc.Invoke(ctx, InstitutionClaimService_ListInstitutionClaimableEvents_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -148,6 +160,7 @@ type InstitutionClaimServiceServer interface {
 	CancelInstitutionStudentClaim(context.Context, *v1.CancelInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error)
 	ListInstitutionClaims(context.Context, *v1.ListInstitutionClaimsRequest) (*v1.InstitutionStudentClaimSet, error)
 	GetInstitutionClaim(context.Context, *v1.GetInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error)
+	ListInstitutionClaimableEvents(context.Context, *v1.ListInstitutionClaimableEventsRequest) (*v1.InstitutionClaimableEventSet, error)
 	ListInstitutionStudentClaims(context.Context, *v1.ListInstitutionStudentClaimsRequest) (*v1.InstitutionStudentClaimSet, error)
 	GetInstitutionStudentClaim(context.Context, *v1.GetInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error)
 	ApproveInstitutionStudentClaim(context.Context, *v1.ApproveInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error)
@@ -173,6 +186,9 @@ func (UnimplementedInstitutionClaimServiceServer) ListInstitutionClaims(context.
 }
 func (UnimplementedInstitutionClaimServiceServer) GetInstitutionClaim(context.Context, *v1.GetInstitutionStudentClaimRequest) (*v1.InstitutionStudentClaim, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetInstitutionClaim not implemented")
+}
+func (UnimplementedInstitutionClaimServiceServer) ListInstitutionClaimableEvents(context.Context, *v1.ListInstitutionClaimableEventsRequest) (*v1.InstitutionClaimableEventSet, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListInstitutionClaimableEvents not implemented")
 }
 func (UnimplementedInstitutionClaimServiceServer) ListInstitutionStudentClaims(context.Context, *v1.ListInstitutionStudentClaimsRequest) (*v1.InstitutionStudentClaimSet, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListInstitutionStudentClaims not implemented")
@@ -280,6 +296,24 @@ func _InstitutionClaimService_GetInstitutionClaim_Handler(srv interface{}, ctx c
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InstitutionClaimService_ListInstitutionClaimableEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ListInstitutionClaimableEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionClaimServiceServer).ListInstitutionClaimableEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionClaimService_ListInstitutionClaimableEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionClaimServiceServer).ListInstitutionClaimableEvents(ctx, req.(*v1.ListInstitutionClaimableEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _InstitutionClaimService_ListInstitutionStudentClaims_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(v1.ListInstitutionStudentClaimsRequest)
 	if err := dec(in); err != nil {
@@ -374,6 +408,10 @@ var InstitutionClaimService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetInstitutionClaim",
 			Handler:    _InstitutionClaimService_GetInstitutionClaim_Handler,
+		},
+		{
+			MethodName: "ListInstitutionClaimableEvents",
+			Handler:    _InstitutionClaimService_ListInstitutionClaimableEvents_Handler,
 		},
 		{
 			MethodName: "ListInstitutionStudentClaims",

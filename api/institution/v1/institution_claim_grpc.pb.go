@@ -23,6 +23,7 @@ const (
 	InstitutionClaimService_CancelInstitutionStudentClaim_FullMethodName  = "/institution.v1.InstitutionClaimService/CancelInstitutionStudentClaim"
 	InstitutionClaimService_ListInstitutionClaims_FullMethodName          = "/institution.v1.InstitutionClaimService/ListInstitutionClaims"
 	InstitutionClaimService_GetInstitutionClaim_FullMethodName            = "/institution.v1.InstitutionClaimService/GetInstitutionClaim"
+	InstitutionClaimService_ListInstitutionClaimableEvents_FullMethodName = "/institution.v1.InstitutionClaimService/ListInstitutionClaimableEvents"
 	InstitutionClaimService_ListInstitutionStudentClaims_FullMethodName   = "/institution.v1.InstitutionClaimService/ListInstitutionStudentClaims"
 	InstitutionClaimService_GetInstitutionStudentClaim_FullMethodName     = "/institution.v1.InstitutionClaimService/GetInstitutionStudentClaim"
 	InstitutionClaimService_ApproveInstitutionStudentClaim_FullMethodName = "/institution.v1.InstitutionClaimService/ApproveInstitutionStudentClaim"
@@ -43,6 +44,8 @@ type InstitutionClaimServiceClient interface {
 	ListInstitutionClaims(ctx context.Context, in *ListInstitutionClaimsRequest, opts ...grpc.CallOption) (*InstitutionStudentClaimSet, error)
 	// 机构端：查询本机构申请详情
 	GetInstitutionClaim(ctx context.Context, in *GetInstitutionStudentClaimRequest, opts ...grpc.CallOption) (*InstitutionStudentClaim, error)
+	// 机构端：查询可认领赛事（仅已结束赛事）
+	ListInstitutionClaimableEvents(ctx context.Context, in *ListInstitutionClaimableEventsRequest, opts ...grpc.CallOption) (*InstitutionClaimableEventSet, error)
 	// 后台：分页查询全部申请
 	ListInstitutionStudentClaims(ctx context.Context, in *ListInstitutionStudentClaimsRequest, opts ...grpc.CallOption) (*InstitutionStudentClaimSet, error)
 	// 后台：查询申请详情
@@ -95,6 +98,16 @@ func (c *institutionClaimServiceClient) GetInstitutionClaim(ctx context.Context,
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(InstitutionStudentClaim)
 	err := c.cc.Invoke(ctx, InstitutionClaimService_GetInstitutionClaim_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionClaimServiceClient) ListInstitutionClaimableEvents(ctx context.Context, in *ListInstitutionClaimableEventsRequest, opts ...grpc.CallOption) (*InstitutionClaimableEventSet, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstitutionClaimableEventSet)
+	err := c.cc.Invoke(ctx, InstitutionClaimService_ListInstitutionClaimableEvents_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -155,6 +168,8 @@ type InstitutionClaimServiceServer interface {
 	ListInstitutionClaims(context.Context, *ListInstitutionClaimsRequest) (*InstitutionStudentClaimSet, error)
 	// 机构端：查询本机构申请详情
 	GetInstitutionClaim(context.Context, *GetInstitutionStudentClaimRequest) (*InstitutionStudentClaim, error)
+	// 机构端：查询可认领赛事（仅已结束赛事）
+	ListInstitutionClaimableEvents(context.Context, *ListInstitutionClaimableEventsRequest) (*InstitutionClaimableEventSet, error)
 	// 后台：分页查询全部申请
 	ListInstitutionStudentClaims(context.Context, *ListInstitutionStudentClaimsRequest) (*InstitutionStudentClaimSet, error)
 	// 后台：查询申请详情
@@ -184,6 +199,9 @@ func (UnimplementedInstitutionClaimServiceServer) ListInstitutionClaims(context.
 }
 func (UnimplementedInstitutionClaimServiceServer) GetInstitutionClaim(context.Context, *GetInstitutionStudentClaimRequest) (*InstitutionStudentClaim, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetInstitutionClaim not implemented")
+}
+func (UnimplementedInstitutionClaimServiceServer) ListInstitutionClaimableEvents(context.Context, *ListInstitutionClaimableEventsRequest) (*InstitutionClaimableEventSet, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListInstitutionClaimableEvents not implemented")
 }
 func (UnimplementedInstitutionClaimServiceServer) ListInstitutionStudentClaims(context.Context, *ListInstitutionStudentClaimsRequest) (*InstitutionStudentClaimSet, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListInstitutionStudentClaims not implemented")
@@ -291,6 +309,24 @@ func _InstitutionClaimService_GetInstitutionClaim_Handler(srv interface{}, ctx c
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InstitutionClaimService_ListInstitutionClaimableEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListInstitutionClaimableEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionClaimServiceServer).ListInstitutionClaimableEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionClaimService_ListInstitutionClaimableEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionClaimServiceServer).ListInstitutionClaimableEvents(ctx, req.(*ListInstitutionClaimableEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _InstitutionClaimService_ListInstitutionStudentClaims_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListInstitutionStudentClaimsRequest)
 	if err := dec(in); err != nil {
@@ -385,6 +421,10 @@ var InstitutionClaimService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetInstitutionClaim",
 			Handler:    _InstitutionClaimService_GetInstitutionClaim_Handler,
+		},
+		{
+			MethodName: "ListInstitutionClaimableEvents",
+			Handler:    _InstitutionClaimService_ListInstitutionClaimableEvents_Handler,
 		},
 		{
 			MethodName: "ListInstitutionStudentClaims",

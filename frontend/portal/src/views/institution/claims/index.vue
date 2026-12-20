@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import {
   services,
+  type institutionv1_InstitutionClaimableEvent,
   type institutionv1_InstitutionStudentClaim
 } from "@/services";
 import { errorTextOf, usePagedList } from "@/composables/usePagedList";
@@ -24,6 +25,36 @@ const canOperate = computed(() => store.institution?.status === "active");
 
 const status = ref("");
 const eventId = ref("");
+const claimableEvents = ref<institutionv1_InstitutionClaimableEvent[]>([]);
+const eventsLoading = ref(false);
+const eventsError = ref("");
+
+function eventName(id?: string | null): string {
+  if (!id) return "-";
+  const found = claimableEvents.value.find(item => item.id === id);
+  return found?.name || id;
+}
+
+function eventOptionLabel(item: institutionv1_InstitutionClaimableEvent): string {
+  const dateText = formatTime(item.eventDate || item.startAt);
+  return dateText && dateText !== "-" ? `${item.name}（${dateText}）` : item.name || "";
+}
+
+async function loadClaimableEvents() {
+  if (!canOperate.value) return;
+  eventsLoading.value = true;
+  eventsError.value = "";
+  try {
+    const res =
+      await services.institutionClaim.ListInstitutionClaimableEvents({});
+    claimableEvents.value = res.events ?? [];
+  } catch (e) {
+    claimableEvents.value = [];
+    eventsError.value = errorTextOf(e, "可认领赛事加载失败，请稍后重试");
+  } finally {
+    eventsLoading.value = false;
+  }
+}
 
 const { rows, loading, loadingMore, error, nextToken, reload, loadMore } =
   usePagedList<institutionv1_InstitutionStudentClaim>(async pageToken => {
@@ -58,6 +89,9 @@ function openApply() {
   applyForm.playerName = "";
   applyForm.idCard = "";
   applyForm.idType = "id_card";
+  if (!claimableEvents.value.length) {
+    loadClaimableEvents();
+  }
   applyOpen.value = true;
 }
 
@@ -71,7 +105,7 @@ async function submitApply() {
   const playerName = applyForm.playerName.trim();
   const idCard = applyForm.idCard.trim();
   if (!eventIdValue) {
-    applyError.value = "请输入赛事 ID";
+    applyError.value = "请选择已结束的赛事";
     return;
   }
   if (!playerName) {
@@ -126,7 +160,10 @@ async function confirmCancel() {
   }
 }
 
-onMounted(reload);
+onMounted(() => {
+  loadClaimableEvents();
+  reload();
+});
 </script>
 
 <template>
@@ -163,16 +200,22 @@ onMounted(reload);
           </select>
         </div>
         <div class="uw-field">
-          <label class="uw-label" for="claim-event">赛事 ID</label>
-          <input
+          <label class="uw-label" for="claim-event">赛事</label>
+          <select
             id="claim-event"
             v-model="eventId"
-            class="uw-input"
-            type="text"
-            placeholder="可选，输入赛事 UUID"
-            autocomplete="off"
-            @keyup.enter="reload"
-          />
+            class="uw-select"
+            :disabled="eventsLoading"
+          >
+            <option value="">全部已结束赛事</option>
+            <option
+              v-for="item in claimableEvents"
+              :key="item.id"
+              :value="item.id"
+            >
+              {{ eventOptionLabel(item) }}
+            </option>
+          </select>
         </div>
         <button
           type="button"
@@ -193,6 +236,10 @@ onMounted(reload);
       </div>
     </section>
 
+    <p class="uw-notice">
+      仅<strong>比赛已结束</strong>的赛事可申请认领，请从赛事列表中选择；赛事结束后会自动出现在可选项中。
+    </p>
+    <div v-if="eventsError" class="uw-error">{{ eventsError }}</div>
     <div v-if="error" class="uw-error">{{ error }}</div>
 
     <div v-if="loading" class="uw-state uw-error-state">
@@ -219,8 +266,10 @@ onMounted(reload);
           </div>
           <div class="uw-item-grid">
             <div class="uw-kv">
-              <span class="uw-kv-label">赛事 ID</span>
-              <span class="uw-kv-value uw-break">{{ item.eventId || "-" }}</span>
+              <span class="uw-kv-label">赛事</span>
+              <span class="uw-kv-value uw-break">
+                {{ eventName(item.eventId) }}
+              </span>
             </div>
             <div class="uw-kv">
               <span class="uw-kv-label">选手 ID</span>
@@ -287,16 +336,34 @@ onMounted(reload);
         <form class="apply-form" @submit.prevent="submitApply">
           <div class="uw-field">
             <label class="uw-label" for="apply-event">
-              赛事 ID<span class="uw-req">*</span>
+              选择赛事（仅已结束赛事）<span class="uw-req">*</span>
             </label>
-            <input
+            <select
               id="apply-event"
               v-model="applyForm.eventId"
-              class="uw-input"
-              type="text"
-              placeholder="请输入赛事 UUID（可向组委会获取）"
-              autocomplete="off"
-            />
+              class="uw-select"
+              :disabled="eventsLoading || !claimableEvents.length"
+            >
+              <option value="" disabled>
+                {{
+                  eventsLoading
+                    ? "正在加载赛事…"
+                    : claimableEvents.length
+                      ? "请选择赛事"
+                      : "暂无可认领的已结束赛事"
+                }}
+              </option>
+              <option
+                v-for="item in claimableEvents"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ eventOptionLabel(item) }}
+              </option>
+            </select>
+            <p v-if="!eventsLoading && !claimableEvents.length" class="uw-hint">
+              只有比赛结束的赛事才可申请认领，请等待赛事结束后再试。
+            </p>
           </div>
           <div class="uw-form-grid">
             <div class="uw-field">

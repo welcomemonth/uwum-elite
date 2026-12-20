@@ -2,12 +2,14 @@ package service
 
 import (
 	"context"
+	"sort"
 	"strings"
 
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	institutionv1 "github.com/welcomemonth/uwum-elite/api/institution/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
@@ -15,6 +17,7 @@ import (
 	"go.einride.tech/aip/ordering"
 	"go.einride.tech/aip/pagination"
 	"google.golang.org/protobuf/types/known/timestamppb"
+	"time"
 )
 
 // convertInstitutionStudentClaim 将认领申请 DO 转换为接口 DTO。
@@ -177,6 +180,53 @@ func (s *InstitutionClaimService) GetInstitutionClaim(
 		return nil, err
 	}
 	return convertInstitutionStudentClaim(claim), nil
+}
+
+// ListInstitutionClaimableEvents 机构端查询可认领的赛事列表（仅已结束赛事）。
+func (s *InstitutionClaimService) ListInstitutionClaimableEvents(
+	ctx context.Context,
+	_ *institutionv1.ListInstitutionClaimableEventsRequest,
+) (*institutionv1.InstitutionClaimableEventSet, error) {
+	if _, _, err := requireActiveInstitution(ctx, s.accounts); err != nil {
+		return nil, err
+	}
+	events, err := s.uc.ListClaimableEvents(ctx, 100)
+	if err != nil {
+		return nil, err
+	}
+	sort.Slice(events, func(i, j int) bool {
+		ti := eventSortTime(events[i])
+		tj := eventSortTime(events[j])
+		if ti.Equal(tj) {
+			return events[i].Name < events[j].Name
+		}
+		return ti.After(tj)
+	})
+	set := &institutionv1.InstitutionClaimableEventSet{
+		Events: make([]*institutionv1.InstitutionClaimableEvent, 0, len(events)),
+	}
+	for _, e := range events {
+		set.Events = append(set.Events, &institutionv1.InstitutionClaimableEvent{
+			Id:        e.ID.String(),
+			Name:      e.Name,
+			EventDate: conv.TimestampOrNil(e.EventDate),
+			StartAt:   conv.TimestampOrNil(e.Timeline.StartAt),
+		})
+	}
+	return set, nil
+}
+
+func eventSortTime(e *eventbiz.Event) time.Time {
+	if e == nil {
+		return time.Time{}
+	}
+	if e.EventDate != nil {
+		return *e.EventDate
+	}
+	if e.Timeline.StartAt != nil {
+		return *e.Timeline.StartAt
+	}
+	return e.CreatedAt
 }
 
 // ListInstitutionStudentClaims 后台查询认领申请列表，支持 AIP 过滤、排序、分页。

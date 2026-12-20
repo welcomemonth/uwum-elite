@@ -40,6 +40,12 @@ service InstitutionClaimService {
     };
   }
 
+  rpc ListInstitutionClaimableEvents (institution.v1.ListInstitutionClaimableEventsRequest) returns (institution.v1.InstitutionClaimableEventSet) {
+    option (google.api.http) = {
+      get: "/v1/institution/claimable-events"
+    };
+  }
+
   rpc ListInstitutionStudentClaims (institution.v1.ListInstitutionStudentClaimsRequest) returns (institution.v1.InstitutionStudentClaimSet) {
     option (google.api.http) = {
       get: "/v1/institution-claims"

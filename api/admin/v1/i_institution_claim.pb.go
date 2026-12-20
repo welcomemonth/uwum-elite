@@ -26,13 +26,13 @@ var File_admin_v1_i_institution_claim_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_institution_claim_proto_rawDesc = "" +
 	"\n" +
-	"\"admin/v1/i_institution_claim.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a&institution/v1/institution_claim.proto2\xbd\n" +
-	"\n" +
+	"\"admin/v1/i_institution_claim.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a&institution/v1/institution_claim.proto2\xef\v\n" +
 	"\x17InstitutionClaimService\x12\x9f\x01\n" +
 	"\x1cApplyInstitutionStudentClaim\x123.institution.v1.ApplyInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/institution/claims\x12\xad\x01\n" +
 	"\x1dCancelInstitutionStudentClaim\x124.institution.v1.CancelInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/institution/claims/{id}/cancel\x12\x91\x01\n" +
 	"\x15ListInstitutionClaims\x12,.institution.v1.ListInstitutionClaimsRequest\x1a*.institution.v1.InstitutionStudentClaimSet\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/institution/claims\x12\x96\x01\n" +
-	"\x13GetInstitutionClaim\x121.institution.v1.GetInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/institution/claims/{id}\x12\x9f\x01\n" +
+	"\x13GetInstitutionClaim\x121.institution.v1.GetInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/institution/claims/{id}\x12\xaf\x01\n" +
+	"\x1eListInstitutionClaimableEvents\x125.institution.v1.ListInstitutionClaimableEventsRequest\x1a,.institution.v1.InstitutionClaimableEventSet\"(\x82\xd3\xe4\x93\x02\"\x12 /v1/institution/claimable-events\x12\x9f\x01\n" +
 	"\x1cListInstitutionStudentClaims\x123.institution.v1.ListInstitutionStudentClaimsRequest\x1a*.institution.v1.InstitutionStudentClaimSet\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/institution-claims\x12\x9d\x01\n" +
 	"\x1aGetInstitutionStudentClaim\x121.institution.v1.GetInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/institution-claims/{id}\x12\xb0\x01\n" +
 	"\x1eApproveInstitutionStudentClaim\x125.institution.v1.ApproveInstitutionStudentClaimRequest\x1a'.institution.v1.InstitutionStudentClaim\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/institution-claims/{id}/approve\x12\xad\x01\n" +
@@ -44,34 +44,38 @@ var file_admin_v1_i_institution_claim_proto_goTypes = []any{
 	(*v1.CancelInstitutionStudentClaimRequest)(nil),  // 1: institution.v1.CancelInstitutionStudentClaimRequest
 	(*v1.ListInstitutionClaimsRequest)(nil),          // 2: institution.v1.ListInstitutionClaimsRequest
 	(*v1.GetInstitutionStudentClaimRequest)(nil),     // 3: institution.v1.GetInstitutionStudentClaimRequest
-	(*v1.ListInstitutionStudentClaimsRequest)(nil),   // 4: institution.v1.ListInstitutionStudentClaimsRequest
-	(*v1.ApproveInstitutionStudentClaimRequest)(nil), // 5: institution.v1.ApproveInstitutionStudentClaimRequest
-	(*v1.RejectInstitutionStudentClaimRequest)(nil),  // 6: institution.v1.RejectInstitutionStudentClaimRequest
-	(*v1.InstitutionStudentClaim)(nil),               // 7: institution.v1.InstitutionStudentClaim
-	(*v1.InstitutionStudentClaimSet)(nil),            // 8: institution.v1.InstitutionStudentClaimSet
+	(*v1.ListInstitutionClaimableEventsRequest)(nil), // 4: institution.v1.ListInstitutionClaimableEventsRequest
+	(*v1.ListInstitutionStudentClaimsRequest)(nil),   // 5: institution.v1.ListInstitutionStudentClaimsRequest
+	(*v1.ApproveInstitutionStudentClaimRequest)(nil), // 6: institution.v1.ApproveInstitutionStudentClaimRequest
+	(*v1.RejectInstitutionStudentClaimRequest)(nil),  // 7: institution.v1.RejectInstitutionStudentClaimRequest
+	(*v1.InstitutionStudentClaim)(nil),               // 8: institution.v1.InstitutionStudentClaim
+	(*v1.InstitutionStudentClaimSet)(nil),            // 9: institution.v1.InstitutionStudentClaimSet
+	(*v1.InstitutionClaimableEventSet)(nil),          // 10: institution.v1.InstitutionClaimableEventSet
 }
 var file_admin_v1_i_institution_claim_proto_depIdxs = []int32{
-	0, // 0: admin.v1.InstitutionClaimService.ApplyInstitutionStudentClaim:input_type -> institution.v1.ApplyInstitutionStudentClaimRequest
-	1, // 1: admin.v1.InstitutionClaimService.CancelInstitutionStudentClaim:input_type -> institution.v1.CancelInstitutionStudentClaimRequest
-	2, // 2: admin.v1.InstitutionClaimService.ListInstitutionClaims:input_type -> institution.v1.ListInstitutionClaimsRequest
-	3, // 3: admin.v1.InstitutionClaimService.GetInstitutionClaim:input_type -> institution.v1.GetInstitutionStudentClaimRequest
-	4, // 4: admin.v1.InstitutionClaimService.ListInstitutionStudentClaims:input_type -> institution.v1.ListInstitutionStudentClaimsRequest
-	3, // 5: admin.v1.InstitutionClaimService.GetInstitutionStudentClaim:input_type -> institution.v1.GetInstitutionStudentClaimRequest
-	5, // 6: admin.v1.InstitutionClaimService.ApproveInstitutionStudentClaim:input_type -> institution.v1.ApproveInstitutionStudentClaimRequest
-	6, // 7: admin.v1.InstitutionClaimService.RejectInstitutionStudentClaim:input_type -> institution.v1.RejectInstitutionStudentClaimRequest
-	7, // 8: admin.v1.InstitutionClaimService.ApplyInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	7, // 9: admin.v1.InstitutionClaimService.CancelInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	8, // 10: admin.v1.InstitutionClaimService.ListInstitutionClaims:output_type -> institution.v1.InstitutionStudentClaimSet
-	7, // 11: admin.v1.InstitutionClaimService.GetInstitutionClaim:output_type -> institution.v1.InstitutionStudentClaim
-	8, // 12: admin.v1.InstitutionClaimService.ListInstitutionStudentClaims:output_type -> institution.v1.InstitutionStudentClaimSet
-	7, // 13: admin.v1.InstitutionClaimService.GetInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	7, // 14: admin.v1.InstitutionClaimService.ApproveInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	7, // 15: admin.v1.InstitutionClaimService.RejectInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
-	8, // [8:16] is the sub-list for method output_type
-	0, // [0:8] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: admin.v1.InstitutionClaimService.ApplyInstitutionStudentClaim:input_type -> institution.v1.ApplyInstitutionStudentClaimRequest
+	1,  // 1: admin.v1.InstitutionClaimService.CancelInstitutionStudentClaim:input_type -> institution.v1.CancelInstitutionStudentClaimRequest
+	2,  // 2: admin.v1.InstitutionClaimService.ListInstitutionClaims:input_type -> institution.v1.ListInstitutionClaimsRequest
+	3,  // 3: admin.v1.InstitutionClaimService.GetInstitutionClaim:input_type -> institution.v1.GetInstitutionStudentClaimRequest
+	4,  // 4: admin.v1.InstitutionClaimService.ListInstitutionClaimableEvents:input_type -> institution.v1.ListInstitutionClaimableEventsRequest
+	5,  // 5: admin.v1.InstitutionClaimService.ListInstitutionStudentClaims:input_type -> institution.v1.ListInstitutionStudentClaimsRequest
+	3,  // 6: admin.v1.InstitutionClaimService.GetInstitutionStudentClaim:input_type -> institution.v1.GetInstitutionStudentClaimRequest
+	6,  // 7: admin.v1.InstitutionClaimService.ApproveInstitutionStudentClaim:input_type -> institution.v1.ApproveInstitutionStudentClaimRequest
+	7,  // 8: admin.v1.InstitutionClaimService.RejectInstitutionStudentClaim:input_type -> institution.v1.RejectInstitutionStudentClaimRequest
+	8,  // 9: admin.v1.InstitutionClaimService.ApplyInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	8,  // 10: admin.v1.InstitutionClaimService.CancelInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	9,  // 11: admin.v1.InstitutionClaimService.ListInstitutionClaims:output_type -> institution.v1.InstitutionStudentClaimSet
+	8,  // 12: admin.v1.InstitutionClaimService.GetInstitutionClaim:output_type -> institution.v1.InstitutionStudentClaim
+	10, // 13: admin.v1.InstitutionClaimService.ListInstitutionClaimableEvents:output_type -> institution.v1.InstitutionClaimableEventSet
+	9,  // 14: admin.v1.InstitutionClaimService.ListInstitutionStudentClaims:output_type -> institution.v1.InstitutionStudentClaimSet
+	8,  // 15: admin.v1.InstitutionClaimService.GetInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	8,  // 16: admin.v1.InstitutionClaimService.ApproveInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	8,  // 17: admin.v1.InstitutionClaimService.RejectInstitutionStudentClaim:output_type -> institution.v1.InstitutionStudentClaim
+	9,  // [9:18] is the sub-list for method output_type
+	0,  // [0:9] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_admin_v1_i_institution_claim_proto_init() }
