@@ -1178,7 +1178,7 @@ var (
 		{Name: "refund_id", Type: field.TypeString, Nullable: true},
 		{Name: "amount", Type: field.TypeInt64},
 		{Name: "status", Type: field.TypeString},
-		{Name: "raw_callback", Type: field.TypeString, Nullable: true},
+		{Name: "raw_callback", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "notified_at", Type: field.TypeTime, Nullable: true},
 	}
 	// PaymentsTable holds the schema information for the "payments" table.

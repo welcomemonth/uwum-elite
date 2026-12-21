@@ -84,3 +84,4 @@ deploy/certs/*
 !deploy/certs/README.md
 
 mini-template/
+bug记录.md

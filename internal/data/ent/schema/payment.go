@@ -65,7 +65,9 @@ func (Payment) Fields() []ent.Field {
 		field.String("status").
 			Comment("流水状态：success/failed/closed").
 			Validate(validatePaymentStatus),
-		field.String("raw_callback").
+		// 微信支付回调原文为完整 JSON（约 900B 以上），必须使用 TEXT 存储，
+		// 默认 VARCHAR(255) 会导致回调落库失败（MySQL Error 1406）
+		field.Text("raw_callback").
 			Comment("微信回调原文（JSON）").
 			Optional().
 			Nillable(),
