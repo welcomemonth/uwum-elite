@@ -21,7 +21,7 @@ import {
 } from "../../utils/event";
 import { groupForEvent, validateIdCard, type IdentityGroup } from "../../utils/identity";
 import { createIdempotencyKey } from "../../utils/id";
-import { payRegistration, PaymentError } from "../../utils/payment";
+import { payRegistration, PaymentError, waitForOrderPaid } from "../../utils/payment";
 import { clearPendingOrder, savePendingOrder } from "../../utils/pending-order";
 import type { $RegisterSuccess } from "../register-success/register-success";
 import type { $Waitlist } from "../waitlist/waitlist";
@@ -489,8 +489,17 @@ const rootComponent = RootComponent()({
           return;
         }
 
+        // 微信支付成功后轮询后端订单状态，确认支付回调已落库再提示“支付完成”。
+        wx.showLoading({ title: "确认支付结果…", mask: true });
+        const paidConfirmed = await waitForOrderPaid(result.order_id);
+        wx.hideLoading();
         clearPendingOrder(result.order_id);
         this.setData({ submitKey: "" });
+        wx.showToast({
+          title: paidConfirmed ? "支付成功" : "支付成功，结果确认中",
+          icon: paidConfirmed ? "success" : "none",
+          duration: 1200,
+        });
         void redirectTo<$RegisterSuccess>({
           url: "/pages/register-success/register-success",
           data: {

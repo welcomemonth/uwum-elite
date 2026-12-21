@@ -1,12 +1,12 @@
 <view class="app-page success-page">
-  <nav-bar title="报名成功" show-back="{{false}}" bg="#fffdf8" />
+  <nav-bar title="支付完成" show-back="{{false}}" bg="#fffdf8" />
 
   <view class="success-hero">
     <view class="success-icon">
       <image class="success-icon__image" src="/assets/icons/check.svg" />
     </view>
-    <view class="success-title">报名成功</view>
-    <view class="success-desc">请按赛事时间安排参赛，并记得在截止前补充参赛资料。</view>
+    <view class="success-title">支付完成，报名成功</view>
+    <view class="success-desc">支付结果已确认，{{countdown > 0 ? countdown + ' 秒后自动进入上传资料页面' : '正在进入上传资料页面…'}}</view>
   </view>
 
   <view class="success-card">

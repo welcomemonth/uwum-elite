@@ -3,6 +3,10 @@ import { DefineComponent, navigateTo, RootComponent } from "annil";
 import type { $Materials } from "../materials/materials";
 import type { $RegistrationDetail } from "../registration-detail/registration-detail";
 
+// 支付完成后的自动跳转倒计时（5 秒后进入上传资料页）
+const AUTO_JUMP_SECONDS = 5;
+let autoJumpTimer: number | null = null;
+
 const rootComponent = RootComponent()({
   isPage: true,
   properties: {
@@ -14,10 +18,43 @@ const rootComponent = RootComponent()({
     amountText: { type: String, value: "" },
     deadlineText: { type: String, value: "" },
   },
+  data: {
+    countdown: AUTO_JUMP_SECONDS,
+  },
+  pageLifetimes: {
+    onLoad() {
+      this.startCountdown();
+    },
+    onUnload() {
+      this.clearCountdown();
+    },
+  },
   methods: {
+    clearCountdown() {
+      if (autoJumpTimer !== null) {
+        clearTimeout(autoJumpTimer);
+        autoJumpTimer = null;
+      }
+    },
+    startCountdown() {
+      this.clearCountdown();
+      const tick = () => {
+        const next = this.data.countdown - 1;
+        if (next <= 0) {
+          this.setData({ countdown: 0 });
+          this.clearCountdown();
+          this.onMaterials();
+          return;
+        }
+        this.setData({ countdown: next });
+        autoJumpTimer = setTimeout(tick, 1000) as unknown as number;
+      };
+      autoJumpTimer = setTimeout(tick, 1000) as unknown as number;
+    },
     onMaterials() {
+      this.clearCountdown();
       if (!this.data.registrationId) {
-        this.showToast("报名信息同步中，请稍后从「我的报名」进入");
+        this.showToast("报名信息同步中，请稍后从「我的报名」查看");
         return;
       }
       void navigateTo<$Materials>({
@@ -26,6 +63,7 @@ const rootComponent = RootComponent()({
       });
     },
     onGoMine() {
+      this.clearCountdown();
       if (this.data.registrationId) {
         void navigateTo<$RegistrationDetail>({
           url: "/pages/registration-detail/registration-detail",
@@ -36,6 +74,7 @@ const rootComponent = RootComponent()({
       void wx.switchTab({ url: "/pages/mine/mine" });
     },
     onGoEvents() {
+      this.clearCountdown();
       void wx.switchTab({ url: "/pages/events/events" });
     },
     showToast(title: string) {

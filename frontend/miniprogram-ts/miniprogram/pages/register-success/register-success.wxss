@@ -99,3 +99,7 @@
   text-decoration: underline;
   text-underline-offset: 6rpx;
 }
+
+.success-desc {
+  font-weight: 600;
+}

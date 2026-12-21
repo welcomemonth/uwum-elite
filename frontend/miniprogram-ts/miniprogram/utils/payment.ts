@@ -64,7 +64,7 @@ function requestWechatPayment(params: WxPayParams): Promise<PaymentOutcome> {
   });
 }
 
-/** 轮询订单状态，等待支付回调落库（mock 通道与回调延迟场景共用）。 */
+/** 轮询订单状态，等待支付回调落库（mock 通道使用）。 */
 async function waitForPaid(orderId: string, attempts = 8): Promise<PaymentOutcome> {
   for (let i = 0; i < attempts; i += 1) {
     const order = await getOrderStatus(orderId);
@@ -77,6 +77,30 @@ async function waitForPaid(orderId: string, attempts = 8): Promise<PaymentOutcom
     await delay(300);
   }
   throw new Error("支付结果确认中，请稍后在「我的报名」查看");
+}
+
+/**
+ * 微信支付完成后轮询后端订单状态，确认支付回调是否已落库。
+ * 超时或查询异常返回 false，由调用方提示“确认中”而不是取消订单。
+ */
+export async function waitForOrderPaid(orderId: string, attempts = 10, intervalMs = 400): Promise<boolean> {
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      const order = await getOrderStatus(orderId);
+      if (order.status === "paid" || order.status === "refunding" || order.status === "refunded") {
+        return true;
+      }
+      if (order.status === "canceled") {
+        return false;
+      }
+    } catch {
+      // 网络抖动时继续重试，最终返回未确认，不影响已支付的事实。
+    }
+    if (i < attempts - 1) {
+      await delay(intervalMs);
+    }
+  }
+  return false;
 }
 
 /**
