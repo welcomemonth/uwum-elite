@@ -1,4 +1,4 @@
-import { services } from "../services";
+import { services } from "../services/index";
 import type { ContentEntry, ContentKey, ContentValue } from "../types/models";
 
 function parseContentValue(raw: string | undefined): ContentValue {

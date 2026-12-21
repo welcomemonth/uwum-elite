@@ -1,6 +1,6 @@
-import { services } from "../services";
-import type { MyRegistration } from "../shared/services/miniapp/v1";
-import type { materialv1_MaterialSnapshot } from "../shared/services/admin/v1";
+import { services } from "../services/index";
+import type { MyRegistration } from "../shared/services/miniapp/v1/index";
+import type { materialv1_MaterialSnapshot } from "../shared/services/admin/v1/index";
 import type { PagedList } from "../types/api";
 import type {
   DanceType,

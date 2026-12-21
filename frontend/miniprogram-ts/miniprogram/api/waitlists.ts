@@ -1,4 +1,4 @@
-import { services } from "../services";
+import { services } from "../services/index";
 import type { PagedList } from "../types/api";
 import type {
   DanceType,

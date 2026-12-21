@@ -1,5 +1,5 @@
 import { DEBUG } from "../config/env";
-import { services } from "../services";
+import { services } from "../services/index";
 import type { BindPhoneResult, LoginResult } from "../types/models";
 import { toNumber } from "../utils/format";
 

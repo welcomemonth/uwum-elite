@@ -2,12 +2,12 @@ import {
   createMiniappAccountServiceClient,
   createMiniappRegistrationServiceClient,
   createMiniappServiceClient,
-} from "../shared/services/miniapp/v1";
+} from "../shared/services/miniapp/v1/index";
 import {
   createRankingServiceClient,
   createSystemServiceClient,
   createUserServiceClient,
-} from "../shared/services/admin/v1";
+} from "../shared/services/admin/v1/index";
 import { requestHandler } from "../utils/request";
 
 /**

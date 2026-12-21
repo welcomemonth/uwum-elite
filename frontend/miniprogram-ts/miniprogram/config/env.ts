@@ -8,7 +8,7 @@ interface EnvConfig {
 const ENV_CONFIG: Record<EnvVersion, EnvConfig> = {
   // 本地联调：微信开发者工具需勾选「不校验合法域名」。
   develop: {
-    apiBaseUrl: "https://tilt.tunnel.meetmonth.top",
+    apiBaseUrl: "https://elite.meetmonth.top",
     requestTimeout: 15000,
   },
   trial: {

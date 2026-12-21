@@ -1,4 +1,4 @@
-import { services } from "../services";
+import { services } from "../services/index";
 import type { AddOnOption } from "../types/models";
 import { toNumber } from "../utils/format";
 
