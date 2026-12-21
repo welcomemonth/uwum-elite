@@ -7,12 +7,14 @@ import {
   type eventv1_Event,
   type institutionv1_Institution,
   type institutionv1_EventStudentInstitution,
+  type playerv1_Player,
 } from '../../services'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { formatTime } from '../../utils/format'
 import { celEq, joinFilter } from '../../utils/filter'
+import { loadAllPlayers, playerLabel } from '../../utils/lookups'
 import {
   ATTRIBUTION_SOURCE_LABELS,
   ATTRIBUTION_STATUS_LABELS,
@@ -22,10 +24,11 @@ import {
 
 const events = ref<eventv1_Event[]>([])
 const institutions = ref<institutionv1_Institution[]>([])
+const players = ref<playerv1_Player[]>([])
 const eventId = ref<string | undefined>()
 const institutionId = ref<string | undefined>()
 const status = ref<string | undefined>()
-const playerId = ref('')
+const playerId = ref<string | undefined>()
 
 const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } = usePagedList<institutionv1_EventStudentInstitution>(
   async (pageToken) => {
@@ -36,7 +39,7 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
         celEq('event_id', eventId.value),
         celEq('institution_id', institutionId.value),
         celEq('status', status.value),
-        celEq('player_id', playerId.value.trim()),
+        celEq('player_id', playerId.value),
       ]),
       orderBy: 'created_at desc',
     })
@@ -45,12 +48,14 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
 )
 
 async function loadRefs() {
-  const [eventRes, instRes] = await Promise.all([
+  const [eventRes, instRes, playerList] = await Promise.all([
     services.event.ListEvents({ pageSize: 100, pageToken: undefined, filter: undefined, orderBy: 'created_at desc' }),
     services.institution.ListInstitutions({ pageSize: 100, pageToken: undefined, filter: undefined, orderBy: 'name' }),
+    loadAllPlayers(),
   ])
   events.value = eventRes.events ?? []
   institutions.value = instRes.institutions ?? []
+  players.value = playerList
 }
 
 onMounted(async () => {
@@ -59,6 +64,10 @@ onMounted(async () => {
 
 const eventName = (id?: string) => events.value.find((e) => e.id === id)?.name || id || '-'
 const institutionName = (id?: string) => institutions.value.find((i) => i.id === id)?.name || id || '-'
+const playerName = (id?: string) => {
+  const p = players.value.find((x) => x.id === id)
+  return p ? playerLabel(p) : id || '-'
+}
 
 const columns = [
   { title: '赛事', dataIndex: 'eventId', key: 'eventId' },
@@ -75,25 +84,25 @@ const columns = [
 const assignOpen = ref(false)
 const assignForm = reactive({
   eventId: undefined as string | undefined,
-  playerId: '',
+  playerId: undefined as string | undefined,
   institutionId: undefined as string | undefined,
 })
 
 function openAssign() {
   assignForm.eventId = undefined
-  assignForm.playerId = ''
+  assignForm.playerId = undefined
   assignForm.institutionId = undefined
   assignOpen.value = true
 }
 
 async function assign() {
-  if (!assignForm.eventId || !assignForm.playerId.trim() || !assignForm.institutionId) {
-    message.warning('请填写赛事、选手 ID 与机构')
+  if (!assignForm.eventId || !assignForm.playerId || !assignForm.institutionId) {
+    message.warning('请选择赛事、选手与机构')
     return
   }
   await services.institutionAttribution.AssignEventStudentInstitution({
     eventId: assignForm.eventId,
-    playerId: assignForm.playerId.trim(),
+    playerId: assignForm.playerId,
     institutionId: assignForm.institutionId,
   })
   message.success('已指定归属')
@@ -156,7 +165,7 @@ async function change() {
 function confirmRevoke(record: institutionv1_EventStudentInstitution) {
   Modal.confirm({
     title: '撤销机构归属',
-    content: `确定撤销选手 ${record.playerId} 的当前机构归属吗？`,
+    content: `确定撤销选手 ${playerName(record.playerId)} 的当前机构归属吗？`,
     okText: '下一步',
     cancelText: '取消',
     okButtonProps: { danger: true },
@@ -182,7 +191,15 @@ function confirmRevoke(record: institutionv1_EventStudentInstitution) {
           <a-select v-model:value="eventId" allow-clear show-search option-filter-prop="label" placeholder="赛事" style="width: 200px" :options="events.map((e) => ({ label: e.name, value: e.id }))" />
           <a-select v-model:value="institutionId" allow-clear show-search option-filter-prop="label" placeholder="机构" style="width: 200px" :options="institutions.map((i) => ({ label: i.name, value: i.id }))" />
           <a-select v-model:value="status" allow-clear placeholder="状态" style="width: 110px" :options="toOptions(ATTRIBUTION_STATUS_LABELS)" />
-          <a-input v-model:value="playerId" allow-clear placeholder="选手 ID" style="width: 280px" @press-enter="reload" />
+          <a-select
+            v-model:value="playerId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            placeholder="选手"
+            style="width: 240px"
+            :options="players.map((p) => ({ label: playerLabel(p), value: p.id }))"
+          />
           <a-button type="primary" :loading="loading" @click="reload">查询</a-button>
         </div>
 
@@ -190,7 +207,7 @@ function confirmRevoke(record: institutionv1_EventStudentInstitution) {
           <template #bodyCell="{ column, record }">
             <template v-if="column.key === 'eventId'">{{ eventName(record.eventId) }}</template>
             <template v-else-if="column.key === 'institutionId'">{{ institutionName(record.institutionId) }}</template>
-            <template v-else-if="column.key === 'playerId'"><span class="mono">{{ record.playerId }}</span></template>
+            <template v-else-if="column.key === 'playerId'">{{ playerName(record.playerId) }}</template>
             <template v-else-if="column.key === 'source'">{{ labelOf(ATTRIBUTION_SOURCE_LABELS, record.source) }}</template>
             <template v-else-if="column.key === 'status'">
               <a-tag :color="record.status === 'active' ? 'success' : 'default'">{{ labelOf(ATTRIBUTION_STATUS_LABELS, record.status) }}</a-tag>
@@ -215,7 +232,15 @@ function confirmRevoke(record: institutionv1_EventStudentInstitution) {
         <a-form-item label="赛事" required>
           <a-select v-model:value="assignForm.eventId" show-search option-filter-prop="label" :options="events.map((e) => ({ label: e.name, value: e.id }))" />
         </a-form-item>
-        <a-form-item label="选手 ID" required><a-input v-model:value="assignForm.playerId" /></a-form-item>
+        <a-form-item label="选手" required>
+          <a-select
+            v-model:value="assignForm.playerId"
+            show-search
+            option-filter-prop="label"
+            placeholder="搜索并选择选手"
+            :options="players.map((p) => ({ label: playerLabel(p), value: p.id }))"
+          />
+        </a-form-item>
         <a-form-item label="机构" required>
           <a-select v-model:value="assignForm.institutionId" show-search option-filter-prop="label" :options="institutions.map((i) => ({ label: i.name, value: i.id }))" />
         </a-form-item>
@@ -232,8 +257,8 @@ function confirmRevoke(record: institutionv1_EventStudentInstitution) {
 
     <a-modal v-model:open="changeOpen" title="更换机构" @ok="change">
       <a-form layout="vertical">
-        <a-form-item label="赛事 ID"><a-input :value="changeForm.eventId" disabled /></a-form-item>
-        <a-form-item label="选手 ID"><a-input :value="changeForm.playerId" disabled /></a-form-item>
+        <a-form-item label="赛事"><a-input :value="eventName(changeForm.eventId)" disabled /></a-form-item>
+        <a-form-item label="选手"><a-input :value="playerName(changeForm.playerId)" disabled /></a-form-item>
         <a-form-item label="新机构" required>
           <a-select v-model:value="changeForm.institutionId" show-search option-filter-prop="label" :options="institutions.map((i) => ({ label: i.name, value: i.id }))" />
         </a-form-item>

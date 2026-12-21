@@ -2,13 +2,14 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { Modal, message } from 'ant-design-vue'
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons-vue'
-import { services, type eventv1_Event, type refundv1_RefundCandidate, type refundv1_RefundTicket } from '../../services'
+import { services, type eventv1_Event, type orderv1_Order, type refundv1_RefundCandidate, type refundv1_RefundTicket } from '../../services'
 import { useAuthStore } from '../../stores/auth'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { centsToYuan, formatMoney, formatTime, yuanToCents } from '../../utils/format'
 import { celEq, joinFilter } from '../../utils/filter'
+import { loadAllOrders, orderLabel } from '../../utils/lookups'
 import {
   DANCE_TYPE_LABELS,
   REFUND_STATUS_COLORS,
@@ -21,7 +22,7 @@ import {
 const auth = useAuthStore()
 const keyword = ref('')
 const status = ref<string | undefined>()
-const orderId = ref('')
+const orderId = ref<string | undefined>()
 
 const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } = usePagedList<refundv1_RefundTicket>(
   async (pageToken) => {
@@ -30,7 +31,7 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
       pageToken,
       filter: joinFilter([
         keyword.value.trim() ? celEq('ticket_no', keyword.value.trim()) : '',
-        orderId.value.trim() ? celEq('order_id', orderId.value.trim()) : '',
+        orderId.value ? celEq('order_id', orderId.value) : '',
         celEq('status', status.value),
       ]),
       orderBy: 'created_at desc',
@@ -40,15 +41,20 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
 )
 
 const events = ref<eventv1_Event[]>([])
+const orders = ref<orderv1_Order[]>([])
 
 async function loadEvents() {
-  const res = await services.event.ListEvents({
-    pageSize: 100,
-    pageToken: undefined,
-    filter: undefined,
-    orderBy: 'created_at desc',
-  })
-  events.value = res.events ?? []
+  const [eventRes, orderList] = await Promise.all([
+    services.event.ListEvents({
+      pageSize: 100,
+      pageToken: undefined,
+      filter: undefined,
+      orderBy: 'created_at desc',
+    }),
+    loadAllOrders(),
+  ])
+  events.value = eventRes.events ?? []
+  orders.value = orderList
 }
 
 onMounted(async () => {
@@ -277,7 +283,15 @@ function fail(record: refundv1_RefundTicket) {
           <a-input v-model:value="keyword" allow-clear placeholder="工单号（精确）" style="width: 220px" @press-enter="reload">
             <template #prefix><SearchOutlined /></template>
           </a-input>
-          <a-input v-model:value="orderId" allow-clear placeholder="订单 ID" style="width: 280px" @press-enter="reload" />
+          <a-select
+            v-model:value="orderId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            placeholder="订单"
+            style="width: 260px"
+            :options="orders.map((o) => ({ label: orderLabel(o), value: o.id }))"
+          />
           <a-select v-model:value="status" allow-clear placeholder="状态" style="width: 140px" :options="toOptions(REFUND_STATUS_LABELS)" />
           <a-button type="primary" :loading="loading" @click="reload">查询</a-button>
         </div>

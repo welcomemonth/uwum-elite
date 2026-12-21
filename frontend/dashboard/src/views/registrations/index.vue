@@ -2,13 +2,14 @@
 import { onMounted, reactive, ref } from 'vue'
 import { Modal, message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
-import { services, type eventv1_Event, type eventv1_EventGroup, type registrationv1_Registration } from '../../services'
+import { services, type eventv1_Event, type eventv1_EventGroup, type playerv1_Player, type registrationv1_Registration, type userv1_User } from '../../services'
 import { useAuthStore } from '../../stores/auth'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { formatTime } from '../../utils/format'
 import { celEq, joinFilter } from '../../utils/filter'
+import { loadAllPlayers, loadAllUsers, playerLabel, userLabel } from '../../utils/lookups'
 import {
   DANCE_TYPE_LABELS,
   GROUP_LEVELS,
@@ -74,11 +75,14 @@ const eventName = (id?: string) => events.value.find((e) => e.id === id)?.name |
 
 const createOpen = ref(false)
 const groups = ref<eventv1_EventGroup[]>([])
+const players = ref<playerv1_Player[]>([])
+const users = ref<userv1_User[]>([])
+const optionsLoading = ref(false)
 const createForm = reactive({
   eventId: undefined as string | undefined,
   groupId: undefined as string | undefined,
-  playerId: '',
-  userId: '',
+  playerId: undefined as string | undefined,
+  userId: undefined as string | undefined,
   contactPhone: '',
   source: 'manual',
 })
@@ -88,21 +92,32 @@ async function onEventChange(id: string) {
   createForm.groupId = undefined
   groups.value = []
   if (id) {
-    const res = await services.eventGroup.ListEventGroups({ eventId: id })
-    groups.value = res.groups ?? []
+    groups.value = await services.eventGroup.ListEventGroups({ eventId: id }).then((res) => res.groups ?? [])
+  }
+}
+
+async function loadCreateOptions() {
+  if (players.value.length || optionsLoading.value) return
+  optionsLoading.value = true
+  try {
+    const [playerList, userList] = await Promise.all([loadAllPlayers(), loadAllUsers()])
+    players.value = playerList
+    users.value = userList
+  } finally {
+    optionsLoading.value = false
   }
 }
 
 async function createRegistration() {
   if (!createForm.eventId || !createForm.groupId || !createForm.playerId) {
-    message.warning('请填写赛事、组别与选手 ID')
+    message.warning('请选择赛事、组别与选手')
     return
   }
   await services.registration.CreateRegistration({
     eventId: createForm.eventId,
     groupId: createForm.groupId,
-    playerId: createForm.playerId.trim(),
-    userId: createForm.userId.trim() || undefined,
+    playerId: createForm.playerId,
+    userId: createForm.userId || undefined,
     contactPhone: createForm.contactPhone.trim() || undefined,
     source: createForm.source,
   })
@@ -114,12 +129,13 @@ async function createRegistration() {
 function openCreate() {
   createForm.eventId = undefined
   createForm.groupId = undefined
-  createForm.playerId = ''
-  createForm.userId = ''
+  createForm.playerId = undefined
+  createForm.userId = undefined
   createForm.contactPhone = ''
   createForm.source = 'manual'
   groups.value = []
   createOpen.value = true
+  void loadCreateOptions()
 }
 
 function confirmAction(record: registrationv1_Registration, action: 'confirm' | 'cancel' | 'withdraw') {
@@ -212,11 +228,26 @@ function confirmAction(record: registrationv1_Registration, action: 'confirm' | 
             :options="groups.map((g) => ({ label: `${g.level} · ${labelOf(DANCE_TYPE_LABELS, g.danceType)}（剩余 ${g.remaining}）`, value: g.id, disabled: !g.enabled }))"
           />
         </a-form-item>
-        <a-form-item label="选手 ID（player_id）" required>
-          <a-input v-model:value="createForm.playerId" placeholder="可先在「选手管理」中创建选手档案" />
+        <a-form-item label="选手" required>
+          <a-select
+            v-model:value="createForm.playerId"
+            show-search
+            option-filter-prop="label"
+            :loading="optionsLoading"
+            placeholder="搜索并选择选手（可先在「选手管理」中创建档案）"
+            :options="players.map((p) => ({ label: playerLabel(p), value: p.id }))"
+          />
         </a-form-item>
-        <a-form-item label="用户 ID（选填）">
-          <a-input v-model:value="createForm.userId" />
+        <a-form-item label="提交人用户（选填）">
+          <a-select
+            v-model:value="createForm.userId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            :loading="optionsLoading"
+            placeholder="搜索并选择用户"
+            :options="users.map((u) => ({ label: userLabel(u), value: u.id }))"
+          />
         </a-form-item>
         <a-form-item label="联系电话">
           <a-input v-model:value="createForm.contactPhone" />

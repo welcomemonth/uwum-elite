@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
-import { services, type messagev1_MessageLog } from '../../services'
+import { services, type messagev1_MessageLog, type playerv1_Player, type refundv1_RefundTicket, type registrationv1_Registration, type userv1_User } from '../../services'
 import { useAuthStore } from '../../stores/auth'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { formatTime } from '../../utils/format'
+import { loadAllPlayers, loadAllRefundTickets, loadAllRegistrations, loadAllUsers, registrationLabel, userLabel } from '../../utils/lookups'
 import {
   MESSAGE_STATUS_COLORS,
   MESSAGE_STATUS_LABELS,
@@ -17,9 +18,9 @@ import {
 } from '../../utils/labels'
 
 const auth = useAuthStore()
-const scene = ref('')
+const scene = ref<string | undefined>()
 const status = ref<string | undefined>()
-const targetType = ref('')
+const targetType = ref<string | undefined>()
 const targetId = ref('')
 const dispatching = ref(false)
 
@@ -28,9 +29,9 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
     const res = await services.message.ListMessages({
       pageSize: 20,
       pageToken,
-      scene: scene.value.trim(),
+      scene: scene.value?.trim() || '',
       status: status.value,
-      targetType: targetType.value.trim(),
+      targetType: targetType.value || '',
       targetId: targetId.value.trim(),
     })
     return { rows: res.messages ?? [], nextPageToken: res.nextPageToken }
@@ -51,40 +52,100 @@ const columns = [
   { title: '操作', key: 'action', width: 100 },
 ]
 
+const SCENE_OPTIONS = [
+  { label: '抽签提醒（lottery_remind）', value: 'lottery_remind' },
+  { label: '抽签结果（lottery_result）', value: 'lottery_result' },
+  { label: '退款结果（refund_result）', value: 'refund_result' },
+]
+
+const TARGET_TYPE_OPTIONS = [
+  { label: '报名单（registration）', value: 'registration' },
+  { label: '退款工单（refund_ticket）', value: 'refund_ticket' },
+  { label: '抽签条目（lottery_entry）', value: 'lottery_entry' },
+  { label: '抽签场次（lottery_session）', value: 'lottery_session' },
+  { label: '客服工单（cs_ticket）', value: 'cs_ticket' },
+]
+
 const createOpen = ref(false)
+const optionsLoading = ref(false)
+const players = ref<playerv1_Player[]>([])
+const users = ref<userv1_User[]>([])
+const registrations = ref<registrationv1_Registration[]>([])
+const refundTickets = ref<refundv1_RefundTicket[]>([])
 const form = reactive({
-  scene: '',
-  targetType: '',
+  scene: undefined as string | undefined,
+  targetType: 'registration',
   targetId: '',
-  userId: '',
+  userId: undefined as string | undefined,
   phone: '',
   template: '',
   dedupeKey: '',
   scheduledAt: undefined as string | undefined,
 })
 
+const targetSelectable = computed(() => ['registration', 'refund_ticket'].includes(form.targetType))
+const targetOptions = computed(() => {
+  if (form.targetType === 'registration') {
+    return registrations.value.map((r) => {
+      const p = players.value.find((x) => x.id === r.playerId)
+      return { label: registrationLabel(r, p ? (p.name || p.playerNo) : undefined), value: r.id }
+    })
+  }
+  if (form.targetType === 'refund_ticket') {
+    return refundTickets.value.map((t) => ({
+      label: `${t.ticketNo || t.id} · 订单 ${String(t.orderId || '').slice(0, 8)} · ${t.status || '-'}`,
+      value: t.id,
+    }))
+  }
+  return []
+})
+
+async function loadMessageOptions() {
+  if (optionsLoading.value) return
+  optionsLoading.value = true
+  try {
+    const [playerList, userList, regList, ticketList] = await Promise.all([
+      loadAllPlayers(),
+      loadAllUsers(),
+      loadAllRegistrations(),
+      loadAllRefundTickets(),
+    ])
+    players.value = playerList
+    users.value = userList
+    registrations.value = regList
+    refundTickets.value = ticketList
+  } finally {
+    optionsLoading.value = false
+  }
+}
+
 function openCreate() {
-  form.scene = ''
-  form.targetType = ''
+  form.scene = undefined
+  form.targetType = 'registration'
   form.targetId = ''
-  form.userId = ''
+  form.userId = undefined
   form.phone = ''
   form.template = ''
   form.dedupeKey = ''
   form.scheduledAt = undefined
   createOpen.value = true
+  void loadMessageOptions()
+}
+
+function onTargetTypeChange() {
+  form.targetId = ''
 }
 
 async function createMessage() {
-  if (!form.scene.trim() || !form.targetType.trim() || !form.targetId.trim()) {
-    message.warning('请填写场景、目标类型与目标 ID')
+  if (!form.scene || !form.targetType || !form.targetId.trim()) {
+    message.warning('请选择场景、目标类型并填写目标')
     return
   }
   await services.message.CreateMessage({
-    scene: form.scene.trim(),
-    targetType: form.targetType.trim(),
+    scene: form.scene,
+    targetType: form.targetType,
     targetId: form.targetId.trim(),
-    userId: form.userId.trim() || undefined,
+    userId: form.userId || undefined,
     phone: form.phone.trim(),
     template: form.template.trim(),
     dedupeKey: form.dedupeKey.trim(),
@@ -129,9 +190,9 @@ async function dispatch() {
     <div class="table-card">
       <a-card :bordered="false">
         <div class="filter-bar">
-          <a-input v-model:value="scene" allow-clear placeholder="场景（如 lottery_result）" style="width: 200px" @press-enter="reload" />
+          <a-select v-model:value="scene" allow-clear show-search placeholder="场景" style="width: 220px" :options="SCENE_OPTIONS" />
           <a-select v-model:value="status" allow-clear placeholder="状态" style="width: 120px" :options="toOptions(MESSAGE_STATUS_LABELS)" />
-          <a-input v-model:value="targetType" allow-clear placeholder="目标类型" style="width: 140px" @press-enter="reload" />
+          <a-select v-model:value="targetType" allow-clear show-search placeholder="目标类型" style="width: 180px" :options="TARGET_TYPE_OPTIONS" />
           <a-input v-model:value="targetId" allow-clear placeholder="目标 ID" style="width: 240px" @press-enter="reload" />
           <a-button type="primary" :loading="loading" @click="reload">查询</a-button>
         </div>
@@ -158,10 +219,35 @@ async function dispatch() {
 
     <a-modal v-model:open="createOpen" title="新建消息" @ok="createMessage">
       <a-form layout="vertical">
-        <a-form-item label="场景" required><a-input v-model:value="form.scene" placeholder="如 lottery_result" /></a-form-item>
-        <a-form-item label="目标类型" required><a-input v-model:value="form.targetType" placeholder="如 registration" /></a-form-item>
-        <a-form-item label="目标 ID" required><a-input v-model:value="form.targetId" placeholder="UUID" /></a-form-item>
-        <a-form-item label="用户 ID（选填）"><a-input v-model:value="form.userId" /></a-form-item>
+        <a-form-item label="场景" required>
+          <a-select v-model:value="form.scene" show-search placeholder="请选择消息场景" :options="SCENE_OPTIONS" />
+        </a-form-item>
+        <a-form-item label="目标类型" required>
+          <a-select v-model:value="form.targetType" :options="TARGET_TYPE_OPTIONS" @change="onTargetTypeChange" />
+        </a-form-item>
+        <a-form-item label="目标" required>
+          <a-select
+            v-if="targetSelectable"
+            v-model:value="form.targetId"
+            show-search
+            option-filter-prop="label"
+            :loading="optionsLoading"
+            :placeholder="form.targetType === 'registration' ? '请选择报名单' : '请选择退款工单'"
+            :options="targetOptions"
+          />
+          <a-input v-else v-model:value="form.targetId" placeholder="请输入目标 UUID" />
+        </a-form-item>
+        <a-form-item label="用户（选填）">
+          <a-select
+            v-model:value="form.userId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            :loading="optionsLoading"
+            placeholder="搜索并选择用户"
+            :options="users.map((u) => ({ label: userLabel(u), value: u.id }))"
+          />
+        </a-form-item>
         <a-form-item label="手机号"><a-input v-model:value="form.phone" /></a-form-item>
         <a-form-item label="短信模板 CODE"><a-input v-model:value="form.template" /></a-form-item>
         <a-form-item label="幂等键 dedupeKey"><a-input v-model:value="form.dedupeKey" /></a-form-item>

@@ -2,13 +2,14 @@
 import { onMounted, reactive, ref } from 'vue'
 import { Modal, message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
-import { services, type eventv1_Event, type eventv1_EventGroup, type waitlistv1_Waitlist } from '../../services'
+import { services, type eventv1_Event, type eventv1_EventGroup, type playerv1_Player, type registrationv1_Registration, type userv1_User, type waitlistv1_Waitlist } from '../../services'
 import { useAuthStore } from '../../stores/auth'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { formatTime } from '../../utils/format'
 import { celEq, joinFilter } from '../../utils/filter'
+import { loadAllPlayers, loadAllRegistrations, loadAllUsers, playerLabel, registrationLabel, userLabel } from '../../utils/lookups'
 import {
   DANCE_TYPE_LABELS,
   WAITLIST_STATUS_COLORS,
@@ -71,14 +72,18 @@ const columns = [
 // 新建候补
 const createOpen = ref(false)
 const groups = ref<eventv1_EventGroup[]>([])
+const players = ref<playerv1_Player[]>([])
+const users = ref<userv1_User[]>([])
+const optionsLoading = ref(false)
+const playerMap = ref<Record<string, string>>({})
 const createForm = reactive({
   eventId: undefined as string | undefined,
   groupId: undefined as string | undefined,
   name: '',
   institution: '',
   phone: '',
-  playerId: '',
-  userId: '',
+  playerId: undefined as string | undefined,
+  userId: undefined as string | undefined,
 })
 
 async function onEventChange(id: string) {
@@ -86,8 +91,22 @@ async function onEventChange(id: string) {
   createForm.groupId = undefined
   groups.value = []
   if (id) {
-    const res = await services.eventGroup.ListEventGroups({ eventId: id })
-    groups.value = res.groups ?? []
+    groups.value = await services.eventGroup.ListEventGroups({ eventId: id }).then((res) => res.groups ?? [])
+  }
+}
+
+async function loadCreateOptions() {
+  if (optionsLoading.value) return
+  optionsLoading.value = true
+  try {
+    const [playerList, userList] = await Promise.all([
+      players.value.length ? Promise.resolve(players.value) : loadAllPlayers(),
+      users.value.length ? Promise.resolve(users.value) : loadAllUsers(),
+    ])
+    players.value = playerList
+    users.value = userList
+  } finally {
+    optionsLoading.value = false
   }
 }
 
@@ -97,10 +116,11 @@ function openCreate() {
   createForm.name = ''
   createForm.institution = ''
   createForm.phone = ''
-  createForm.playerId = ''
-  createForm.userId = ''
+  createForm.playerId = undefined
+  createForm.userId = undefined
   groups.value = []
   createOpen.value = true
+  void loadCreateOptions()
 }
 
 async function createWaitlist() {
@@ -111,8 +131,8 @@ async function createWaitlist() {
   await services.waitlist.CreateWaitlist({
     eventId: createForm.eventId,
     groupId: createForm.groupId,
-    userId: createForm.userId.trim() || undefined,
-    playerId: createForm.playerId.trim() || undefined,
+    userId: createForm.userId || undefined,
+    playerId: createForm.playerId || undefined,
     name: createForm.name.trim(),
     institution: createForm.institution.trim() || undefined,
     phone: createForm.phone.trim(),
@@ -147,23 +167,39 @@ async function act(record: waitlistv1_Waitlist, action: 'notify' | 'giveUp' | 'r
 }
 
 const convertOpen = ref(false)
-const convertForm = reactive({ id: '', registrationId: '' })
+const convertForm = reactive({ id: '', registrationId: undefined as string | undefined, eventName: '' })
+const convertRegistrations = ref<registrationv1_Registration[]>([])
+const convertLoading = ref(false)
 
-function openConvert(record: waitlistv1_Waitlist) {
+async function openConvert(record: waitlistv1_Waitlist) {
   if (!record.id) return
   convertForm.id = record.id
-  convertForm.registrationId = ''
+  convertForm.registrationId = undefined
+  convertForm.eventName = eventName(record.eventId)
   convertOpen.value = true
+  convertLoading.value = true
+  try {
+    const filter = record.eventId ? celEq('event_id', record.eventId) : undefined
+    const [regs, playerList] = await Promise.all([
+      loadAllRegistrations(filter),
+      playerMap.value && Object.keys(playerMap.value).length ? Promise.resolve(players.value) : loadAllPlayers(),
+    ])
+    players.value = playerList
+    playerMap.value = Object.fromEntries(playerList.map((p) => [p.id || '', p.name || p.playerNo || '']))
+    convertRegistrations.value = regs
+  } finally {
+    convertLoading.value = false
+  }
 }
 
 async function convert() {
-  if (!convertForm.registrationId.trim()) {
-    message.warning('请填写报名单 ID')
+  if (!convertForm.registrationId) {
+    message.warning('请选择要关联的报名单')
     return
   }
   await services.waitlist.ConvertWaitlist({
     id: convertForm.id,
-    registrationId: convertForm.registrationId.trim(),
+    registrationId: convertForm.registrationId,
   })
   message.success('已转为正式报名')
   convertOpen.value = false
@@ -242,16 +278,48 @@ async function convert() {
         <a-form-item label="姓名" required><a-input v-model:value="createForm.name" /></a-form-item>
         <a-form-item label="联系电话" required><a-input v-model:value="createForm.phone" /></a-form-item>
         <a-form-item label="机构"><a-input v-model:value="createForm.institution" /></a-form-item>
-        <a-form-item label="选手 ID（选填）"><a-input v-model:value="createForm.playerId" /></a-form-item>
-        <a-form-item label="用户 ID（选填）"><a-input v-model:value="createForm.userId" /></a-form-item>
+        <a-form-item label="选手（选填）">
+          <a-select
+            v-model:value="createForm.playerId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            :loading="optionsLoading"
+            placeholder="搜索并选择选手，选定后自动带出姓名"
+            :options="players.map((p) => ({ label: playerLabel(p), value: p.id }))"
+            @change="(id: string) => { const p = players.find((x) => x.id === id); if (p?.name) createForm.name = p.name }"
+          />
+        </a-form-item>
+        <a-form-item label="提交人用户（选填）">
+          <a-select
+            v-model:value="createForm.userId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            :loading="optionsLoading"
+            placeholder="搜索并选择用户"
+            :options="users.map((u) => ({ label: userLabel(u), value: u.id }))"
+          />
+        </a-form-item>
       </a-form>
     </a-modal>
 
-    <a-modal v-model:open="convertOpen" title="转为正式报名" @ok="convert">
+    <a-modal v-model:open="convertOpen" title="转为正式报名" width="600" @ok="convert">
       <a-form layout="vertical">
-        <a-form-item label="关联报名单 ID（registration_id）" required>
-          <a-input v-model:value="convertForm.registrationId" />
+        <a-form-item label="赛事">
+          <a-input :value="convertForm.eventName" disabled />
         </a-form-item>
+        <a-form-item label="关联报名单" required>
+          <a-select
+            v-model:value="convertForm.registrationId"
+            show-search
+            option-filter-prop="label"
+            :loading="convertLoading"
+            placeholder="搜索并选择该赛事下的报名单"
+            :options="convertRegistrations.map((r) => ({ label: registrationLabel(r, playerMap[r.playerId || '']), value: r.id }))"
+          />
+        </a-form-item>
+        <div class="muted">如该选手尚未创建报名单，请先到「报名管理」新建人工报名后再转为正式报名。</div>
       </a-form>
     </a-modal>
   </div>

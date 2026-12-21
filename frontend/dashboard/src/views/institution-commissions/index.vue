@@ -5,11 +5,13 @@ import {
   type eventv1_Event,
   type institutionv1_Institution,
   type institutionv1_InstitutionCommission,
+  type orderv1_Order,
 } from '../../services'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { formatMoney, formatRate, formatTime } from '../../utils/format'
+import { loadAllOrders, orderLabel } from '../../utils/lookups'
 import {
   COMMISSION_STATUS_COLORS,
   COMMISSION_STATUS_LABELS,
@@ -20,10 +22,11 @@ import {
 
 const events = ref<eventv1_Event[]>([])
 const institutions = ref<institutionv1_Institution[]>([])
+const orders = ref<orderv1_Order[]>([])
 const institutionId = ref<string | undefined>()
 const eventId = ref<string | undefined>()
 const status = ref<string | undefined>()
-const orderId = ref('')
+const orderId = ref<string | undefined>()
 
 const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } = usePagedList<institutionv1_InstitutionCommission>(
   async (pageToken) => {
@@ -35,19 +38,21 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
       institutionId: institutionId.value,
       eventId: eventId.value,
       status: status.value,
-      orderId: orderId.value.trim() || undefined,
+      orderId: orderId.value,
     })
     return { rows: res.commissions ?? [], nextPageToken: res.nextPageToken }
   },
 )
 
 async function loadRefs() {
-  const [eventRes, instRes] = await Promise.all([
+  const [eventRes, instRes, orderList] = await Promise.all([
     services.event.ListEvents({ pageSize: 100, pageToken: undefined, filter: undefined, orderBy: 'created_at desc' }),
     services.institution.ListInstitutions({ pageSize: 100, pageToken: undefined, filter: undefined, orderBy: 'name' }),
+    loadAllOrders(),
   ])
   events.value = eventRes.events ?? []
   institutions.value = instRes.institutions ?? []
+  orders.value = orderList
 }
 
 onMounted(async () => {
@@ -88,7 +93,15 @@ function openDetail(record: institutionv1_InstitutionCommission) {
           <a-select v-model:value="institutionId" allow-clear show-search option-filter-prop="label" placeholder="机构" style="width: 190px" :options="institutions.map((i) => ({ label: i.name, value: i.id }))" />
           <a-select v-model:value="eventId" allow-clear show-search option-filter-prop="label" placeholder="赛事" style="width: 190px" :options="events.map((e) => ({ label: e.name, value: e.id }))" />
           <a-select v-model:value="status" allow-clear placeholder="状态" style="width: 130px" :options="toOptions(COMMISSION_STATUS_LABELS)" />
-          <a-input v-model:value="orderId" allow-clear placeholder="订单 ID" style="width: 280px" @press-enter="reload" />
+          <a-select
+            v-model:value="orderId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            placeholder="订单"
+            style="width: 260px"
+            :options="orders.map((o) => ({ label: orderLabel(o), value: o.id }))"
+          />
           <a-button type="primary" :loading="loading" @click="reload">查询</a-button>
         </div>
 

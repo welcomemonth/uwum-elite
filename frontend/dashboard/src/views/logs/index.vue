@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { services, type systemv1_AdminLog } from '../../services'
+import { services, type Admin, type systemv1_AdminLog } from '../../services'
+import { useAuthStore } from '../../stores/auth'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { formatJson, formatTime } from '../../utils/format'
+import { loadAllAdmins } from '../../utils/lookups'
 
-const adminId = ref('')
+const auth = useAuthStore()
+const admins = ref<Admin[]>([])
+const adminId = ref<string | undefined>()
 const action = ref('')
 const targetType = ref('')
 const targetId = ref('')
@@ -16,7 +20,7 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
     const res = await services.system.ListAdminLogs({
       pageSize: 20,
       pageToken,
-      adminId: adminId.value.trim() || undefined,
+      adminId: adminId.value || undefined,
       action: action.value.trim() || undefined,
       targetType: targetType.value.trim() || undefined,
       targetId: targetId.value.trim() || undefined,
@@ -25,7 +29,19 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
   },
 )
 
-onMounted(load)
+async function loadAdmins() {
+  // 仅超管有权限读取管理员列表；普通管理员保留手动输入
+  if (!auth.isSuperAdmin) return
+  try {
+    admins.value = await loadAllAdmins()
+  } catch {
+    admins.value = []
+  }
+}
+
+onMounted(async () => {
+  await Promise.all([loadAdmins(), load()])
+})
 
 const columns = [
   { title: '时间', dataIndex: 'createdAt', key: 'createdAt', width: 160 },
@@ -52,7 +68,17 @@ function openDetail(record: systemv1_AdminLog) {
     <div class="table-card">
       <a-card :bordered="false">
         <div class="filter-bar">
-          <a-input v-model:value="adminId" allow-clear placeholder="操作人 ID" style="width: 280px" @press-enter="reload" />
+          <a-select
+            v-if="auth.isSuperAdmin && admins.length"
+            v-model:value="adminId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            placeholder="操作人"
+            style="width: 200px"
+            :options="admins.map((a) => ({ label: `${a.name || a.username || '-'}（${a.username || '-'}）`, value: a.id }))"
+          />
+          <a-input v-else v-model:value="adminId" allow-clear placeholder="操作人 ID" style="width: 280px" @press-enter="reload" />
           <a-input v-model:value="action" allow-clear placeholder="动作（如 admin.event.create）" style="width: 220px" @press-enter="reload" />
           <a-input v-model:value="targetType" allow-clear placeholder="目标类型" style="width: 140px" @press-enter="reload" />
           <a-input v-model:value="targetId" allow-clear placeholder="目标 ID" style="width: 280px" @press-enter="reload" />

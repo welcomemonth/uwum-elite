@@ -2,11 +2,12 @@
 import { onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
-import { services, type systemv1_CSTicket } from '../../services'
+import { services, type orderv1_Order, type registrationv1_Registration, type systemv1_CSTicket } from '../../services'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { formatTime } from '../../utils/format'
+import { loadAllOrders, loadAllRegistrations, orderLabel, registrationLabel } from '../../utils/lookups'
 import {
   CS_TICKET_STATUS_COLORS,
   CS_TICKET_STATUS_LABELS,
@@ -46,23 +47,39 @@ const columns = [
 ]
 
 const createOpen = ref(false)
+const optionsLoading = ref(false)
+const orders = ref<orderv1_Order[]>([])
+const registrations = ref<registrationv1_Registration[]>([])
 const createForm = reactive({
   type: 'refund',
   userName: '',
   phone: '',
   content: '',
-  relatedOrderId: '',
-  relatedRegistrationId: '',
+  relatedOrderId: undefined as string | undefined,
+  relatedRegistrationId: undefined as string | undefined,
 })
+
+async function loadTicketOptions() {
+  if (optionsLoading.value) return
+  optionsLoading.value = true
+  try {
+    const [orderList, regList] = await Promise.all([loadAllOrders(), loadAllRegistrations()])
+    orders.value = orderList
+    registrations.value = regList
+  } finally {
+    optionsLoading.value = false
+  }
+}
 
 function openCreate() {
   createForm.type = 'refund'
   createForm.userName = ''
   createForm.phone = ''
   createForm.content = ''
-  createForm.relatedOrderId = ''
-  createForm.relatedRegistrationId = ''
+  createForm.relatedOrderId = undefined
+  createForm.relatedRegistrationId = undefined
   createOpen.value = true
+  void loadTicketOptions()
 }
 
 async function create() {
@@ -75,8 +92,8 @@ async function create() {
     userName: createForm.userName.trim(),
     phone: createForm.phone.trim(),
     content: createForm.content.trim(),
-    relatedOrderId: createForm.relatedOrderId.trim() || undefined,
-    relatedRegistrationId: createForm.relatedRegistrationId.trim() || undefined,
+    relatedOrderId: createForm.relatedOrderId || undefined,
+    relatedRegistrationId: createForm.relatedRegistrationId || undefined,
   })
   message.success('工单已登记')
   createOpen.value = false
@@ -168,8 +185,28 @@ async function saveUpdate() {
         <a-form-item label="用户姓名"><a-input v-model:value="createForm.userName" /></a-form-item>
         <a-form-item label="手机号" required><a-input v-model:value="createForm.phone" /></a-form-item>
         <a-form-item label="诉求内容" required><a-textarea v-model:value="createForm.content" :rows="3" /></a-form-item>
-        <a-form-item label="关联订单 ID（选填）"><a-input v-model:value="createForm.relatedOrderId" /></a-form-item>
-        <a-form-item label="关联报名 ID（选填）"><a-input v-model:value="createForm.relatedRegistrationId" /></a-form-item>
+        <a-form-item label="关联订单（选填）">
+          <a-select
+            v-model:value="createForm.relatedOrderId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            :loading="optionsLoading"
+            placeholder="搜索并选择订单"
+            :options="orders.map((o) => ({ label: orderLabel(o), value: o.id }))"
+          />
+        </a-form-item>
+        <a-form-item label="关联报名单（选填）">
+          <a-select
+            v-model:value="createForm.relatedRegistrationId"
+            allow-clear
+            show-search
+            option-filter-prop="label"
+            :loading="optionsLoading"
+            placeholder="搜索并选择报名单"
+            :options="registrations.map((r) => ({ label: registrationLabel(r), value: r.id }))"
+          />
+        </a-form-item>
       </a-form>
     </a-modal>
 

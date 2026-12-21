@@ -10,6 +10,7 @@ import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { formatDate, formatTime } from '../../utils/format'
 import { celEq, celKeyword, joinFilter } from '../../utils/filter'
+import { loadAllPlayers, playerLabel } from '../../utils/lookups'
 import {
   GENDER_LABELS,
   PLAYER_ID_TYPE_LABELS,
@@ -140,24 +141,32 @@ async function submit() {
 }
 
 const mergeOpen = ref(false)
-const mergeForm = reactive({ sourceId: '', sourceName: '', targetId: '' })
+const mergePlayers = ref<playerv1_Player[]>([])
+const mergeLoading = ref(false)
+const mergeForm = reactive({ sourceId: '', sourceName: '', targetId: undefined as string | undefined })
 
-function openMerge(record: playerv1_Player) {
+async function openMerge(record: playerv1_Player) {
   if (!record.id) return
   mergeForm.sourceId = record.id
   mergeForm.sourceName = record.name || record.playerNo || record.id
-  mergeForm.targetId = ''
+  mergeForm.targetId = undefined
   mergeOpen.value = true
+  mergeLoading.value = true
+  try {
+    mergePlayers.value = (await loadAllPlayers()).filter((p) => p.id !== record.id && !p.mergedInto)
+  } finally {
+    mergeLoading.value = false
+  }
 }
 
 async function merge() {
-  if (!mergeForm.targetId.trim()) {
-    message.warning('请输入目标选手 ID')
+  if (!mergeForm.targetId) {
+    message.warning('请选择目标选手')
     return
   }
   await services.player.MergePlayer({
     id: mergeForm.sourceId,
-    targetPlayerId: mergeForm.targetId.trim(),
+    targetPlayerId: mergeForm.targetId,
   })
   message.success('档案已合并')
   mergeOpen.value = false
@@ -257,8 +266,15 @@ function confirmMerge(record: playerv1_Player) {
         <a-form-item label="来源档案">
           <a-input :value="mergeForm.sourceName" disabled />
         </a-form-item>
-        <a-form-item label="目标选手 ID（合并到）" required>
-          <a-input v-model:value="mergeForm.targetId" />
+        <a-form-item label="目标选手（合并到）" required>
+          <a-select
+            v-model:value="mergeForm.targetId"
+            show-search
+            option-filter-prop="label"
+            :loading="mergeLoading"
+            placeholder="搜索并选择目标选手"
+            :options="mergePlayers.map((p) => ({ label: playerLabel(p), value: p.id }))"
+          />
         </a-form-item>
       </a-form>
     </a-modal>

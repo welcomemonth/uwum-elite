@@ -4,6 +4,7 @@ import { Modal, message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import {
   services,
+  type playerv1_Player,
   type rankingv1_Board,
   type rankingv1_FinalQualification,
   type seasonv1_Season,
@@ -11,6 +12,7 @@ import {
 import { useAuthStore } from '../../stores/auth'
 import PageHeader from '../../components/PageHeader.vue'
 import { formatTime } from '../../utils/format'
+import { loadAllPlayers, playerLabel } from '../../utils/lookups'
 import {
   DANCE_TYPE_LABELS,
   QUALIFICATION_SOURCE_LABELS,
@@ -87,24 +89,37 @@ const columns = [
 ]
 
 const createOpen = ref(false)
-const createForm = reactive({ boardId: undefined as string | undefined, playerId: '', reason: '' })
+const players = ref<playerv1_Player[]>([])
+const playersLoading = ref(false)
+const createForm = reactive({ boardId: undefined as string | undefined, playerId: undefined as string | undefined, reason: '' })
+
+async function loadPlayers() {
+  if (players.value.length || playersLoading.value) return
+  playersLoading.value = true
+  try {
+    players.value = await loadAllPlayers()
+  } finally {
+    playersLoading.value = false
+  }
+}
 
 function openCreate() {
   createForm.boardId = undefined
-  createForm.playerId = ''
+  createForm.playerId = undefined
   createForm.reason = ''
   createOpen.value = true
+  void loadPlayers()
 }
 
 async function create() {
-  if (!seasonId.value || !createForm.playerId.trim()) {
-    message.warning('请选择赛季并填写选手 ID')
+  if (!seasonId.value || !createForm.playerId) {
+    message.warning('请选择赛季与选手')
     return
   }
   await services.ranking.CreateQualification({
     seasonId: seasonId.value,
     boardId: createForm.boardId,
-    playerId: createForm.playerId.trim(),
+    playerId: createForm.playerId,
     reason: createForm.reason.trim(),
   })
   message.success('已增补资格')
@@ -174,7 +189,16 @@ const boardOptions = computed(() => boards.value.map((b) => ({ label: `${b.level
         <a-form-item label="榜单">
           <a-select v-model:value="createForm.boardId" allow-clear placeholder="不选则不限榜单" :options="boardOptions" />
         </a-form-item>
-        <a-form-item label="选手 ID" required><a-input v-model:value="createForm.playerId" /></a-form-item>
+        <a-form-item label="选手" required>
+          <a-select
+            v-model:value="createForm.playerId"
+            show-search
+            option-filter-prop="label"
+            :loading="playersLoading"
+            placeholder="搜索并选择选手"
+            :options="players.map((p) => ({ label: playerLabel(p), value: p.id }))"
+          />
+        </a-form-item>
         <a-form-item label="原因"><a-textarea v-model:value="createForm.reason" :rows="2" /></a-form-item>
       </a-form>
     </a-modal>
