@@ -246,7 +246,6 @@ async function exportArchive() {
           <div class="detail-item"><span class="label">抽签时间</span><span class="value">{{ formatTime(event.lotteryAt) }}</span></div>
           <div class="detail-item"><span class="label">核对音频时间</span><span class="value">{{ formatTime(event.materialCheckAt) }}</span></div>
           <div class="detail-item"><span class="label">开始比赛</span><span class="value">{{ formatTime(event.startAt) }}</span></div>
-          <div class="detail-item"><span class="label">不参与自动奖金</span><span class="value">{{ event.excludeFromPrize ? '是' : '否' }}</span></div>
         </div>
         <div v-if="event.refundPolicy || event.workDurationLimit || event.processDesc || event.honorDesc" class="section-title">规则与说明</div>
         <div class="detail-grid">

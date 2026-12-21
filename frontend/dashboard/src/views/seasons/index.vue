@@ -158,9 +158,7 @@ const rulesSeason = ref<seasonv1_Season | undefined>()
 const rulesLoading = ref(false)
 const rulesSaving = ref(false)
 const scoreRules = ref('')
-const prizeRules = ref('')
 const scoreSource = ref('')
-const prizeSource = ref('')
 
 async function openRules(record: seasonv1_Season) {
   if (!record.id) return
@@ -168,14 +166,9 @@ async function openRules(record: seasonv1_Season) {
   rulesOpen.value = true
   rulesLoading.value = true
   try {
-    const [scoreRes, prizeRes] = await Promise.all([
-      services.ranking.GetSeasonScoreRules({ id: record.id }),
-      services.ranking.GetSeasonPrizeRules({ id: record.id }),
-    ])
+    const scoreRes = await services.ranking.GetSeasonScoreRules({ id: record.id })
     scoreRules.value = scoreRes.scoreRules || ''
-    prizeRules.value = prizeRes.prizeRules || ''
     scoreSource.value = scoreRes.source || ''
-    prizeSource.value = prizeRes.source || ''
   } finally {
     rulesLoading.value = false
   }
@@ -203,22 +196,11 @@ async function saveScoreRules() {
   }
 }
 
-async function savePrizeRules() {
-  if (!rulesSeason.value?.id) return
-  if (!validateJson(prizeRules.value, '奖金规则')) return
-  rulesSaving.value = true
-  try {
-    await services.ranking.UpdateSeasonPrizeRules({ id: rulesSeason.value.id, prizeRules: prizeRules.value })
-    message.success('奖金规则已保存')
-  } finally {
-    rulesSaving.value = false
-  }
-}
 </script>
 
 <template>
   <div>
-    <PageHeader title="赛季管理" subtitle="维护赛季周期，支持启用/归档与赛季级积分、奖金规则配置。">
+    <PageHeader title="赛季管理" subtitle="维护赛季周期，支持启用/归档与赛季级积分规则配置。">
       <template #extra>
         <a-button v-if="auth.isAdmin" type="primary" @click="openCreate">
           <template #icon><PlusOutlined /></template>
@@ -272,12 +254,6 @@ async function savePrizeRules() {
           <a-textarea v-model:value="scoreRules" :rows="10" class="mono" />
         </a-form-item>
         <a-button type="primary" :loading="rulesSaving" style="margin-bottom: 20px" @click="saveScoreRules">保存积分规则</a-button>
-
-        <div class="section-title">奖金规则（来源：{{ prizeSource || '-' }}，金额单位：分）</div>
-        <a-form-item>
-          <a-textarea v-model:value="prizeRules" :rows="10" class="mono" />
-        </a-form-item>
-        <a-button type="primary" :loading="rulesSaving" @click="savePrizeRules">保存奖金规则</a-button>
       </a-spin>
     </a-drawer>
   </div>

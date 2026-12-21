@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import dayjs, { type Dayjs } from 'dayjs'
-import { services, type eventv1_Event, type seasonv1_Season } from '../../services'
+import { createEventGroup, services, type eventv1_Event, type seasonv1_Season } from '../../services'
 import PageHeader from '../../components/PageHeader.vue'
 import { centsToYuan, yuanToCents } from '../../utils/format'
-import { EVENT_LEVEL_LABELS, toOptions } from '../../utils/labels'
+import { DANCE_TYPE_LABELS, EVENT_LEVEL_LABELS, GROUP_LEVELS, labelOf, toOptions } from '../../utils/labels'
 
 const route = useRoute()
 const router = useRouter()
@@ -36,9 +36,7 @@ type FormState = {
   workDurationLimit: string
   processDesc: string
   honorDesc: string
-  excludeFromPrize: boolean
   scoreRules: string
-  prizeRules: string
 }
 
 const form = reactive<FormState>({
@@ -59,10 +57,81 @@ const form = reactive<FormState>({
   workDurationLimit: '',
   processDesc: '',
   honorDesc: '',
-  excludeFromPrize: false,
   scoreRules: '',
-  prizeRules: '',
 })
+
+// 新建赛事默认提供全部 级别 × 舞种 组合，名额必填，可删除不需要的组合后再补回
+const DEFAULT_BIRTH_YEARS: Record<string, [number, number]> = {
+  U11: [2016, 2018],
+  U13: [2014, 2015],
+  U15: [2012, 2013],
+}
+type GroupQuotaRow = {
+  level: string
+  danceType: string
+  quota?: number
+  birthYearFrom: number
+  birthYearTo: number
+}
+
+function defaultGroupRows(): GroupQuotaRow[] {
+  const rows: GroupQuotaRow[] = []
+  for (const level of GROUP_LEVELS) {
+    for (const danceType of ['classical', 'folk']) {
+      const years = DEFAULT_BIRTH_YEARS[level] ?? [2014, 2015]
+      rows.push({
+        level,
+        danceType,
+        quota: undefined,
+        birthYearFrom: years[0],
+        birthYearTo: years[1],
+      })
+    }
+  }
+  return rows
+}
+
+const groupRows = ref<GroupQuotaRow[]>(defaultGroupRows())
+const addGroupKey = ref<string | undefined>()
+
+const addableGroupOptions = computed(() => {
+  const existing = new Set(groupRows.value.map((g) => `${g.level}:${g.danceType}`))
+  const options: Array<{ label: string; value: string }> = []
+  for (const level of GROUP_LEVELS) {
+    for (const danceType of ['classical', 'folk']) {
+      const key = `${level}:${danceType}`
+      if (!existing.has(key)) {
+        options.push({
+          label: `${level} · ${labelOf(DANCE_TYPE_LABELS, danceType)}`,
+          value: key,
+        })
+      }
+    }
+  }
+  return options
+})
+
+function addGroupRow(key?: string) {
+  if (!key) return
+  const [level, danceType] = key.split(':')
+  const years = DEFAULT_BIRTH_YEARS[level] ?? [2014, 2015]
+  groupRows.value.push({
+    level,
+    danceType,
+    quota: undefined,
+    birthYearFrom: years[0],
+    birthYearTo: years[1],
+  })
+  addGroupKey.value = undefined
+}
+
+function removeGroupRow(index: number) {
+  if (groupRows.value.length <= 1) {
+    message.warning('至少保留一个组别组合')
+    return
+  }
+  groupRows.value.splice(index, 1)
+}
 
 function fillForm(e: eventv1_Event) {
   original.value = e
@@ -83,9 +152,7 @@ function fillForm(e: eventv1_Event) {
   form.workDurationLimit = e.workDurationLimit || ''
   form.processDesc = e.processDesc || ''
   form.honorDesc = e.honorDesc || ''
-  form.excludeFromPrize = Boolean(e.excludeFromPrize)
   form.scoreRules = e.scoreRules || ''
-  form.prizeRules = e.prizeRules || ''
 }
 
 function iso(value?: Dayjs) {
@@ -110,13 +177,14 @@ function buildEvent(): eventv1_Event {
     materialCheckAt: iso(form.materialCheckAt),
     startAt: iso(form.startAt),
     status: base?.status,
-    scoreRules: form.scoreRules,
-    prizeRules: form.prizeRules,
     refundPolicy: form.refundPolicy,
     workDurationLimit: form.workDurationLimit,
     processDesc: form.processDesc,
     honorDesc: form.honorDesc,
-    excludeFromPrize: form.excludeFromPrize,
+    // 隐藏字段沿用原值，避免编辑时无意清空历史配置；新建时保持默认
+    excludeFromPrize: base?.excludeFromPrize,
+    scoreRules: form.scoreRules,
+    prizeRules: base?.prizeRules,
     materialsCleanedAt: base?.materialsCleanedAt,
     createdAt: base?.createdAt,
     updatedAt: base?.updatedAt,
@@ -136,11 +204,24 @@ async function load() {
     if (editId) {
       const event = await services.event.GetEvent({ id: editId })
       fillForm(event)
-    } else if (copyFrom) {
-      const event = await services.event.GetEvent({ id: copyFrom })
-      fillForm(event)
-      original.value = undefined
-      form.name = `${event.name || ''}（副本）`
+    } else {
+      groupRows.value = defaultGroupRows()
+      if (copyFrom) {
+        const event = await services.event.GetEvent({ id: copyFrom })
+        fillForm(event)
+        original.value = undefined
+        form.name = `${event.name || ''}（副本）`
+        const groupRes = await services.eventGroup.ListEventGroups({ eventId: copyFrom })
+        if (groupRes.groups?.length) {
+          groupRows.value = groupRes.groups.map((g) => ({
+            level: g.level || 'U11',
+            danceType: g.danceType || 'classical',
+            quota: g.quota || undefined,
+            birthYearFrom: g.birthYearFrom || DEFAULT_BIRTH_YEARS[g.level || 'U11']?.[0] || 2016,
+            birthYearTo: g.birthYearTo || DEFAULT_BIRTH_YEARS[g.level || 'U11']?.[1] || 2018,
+          }))
+        }
+      }
     }
   } finally {
     loading.value = false
@@ -153,6 +234,18 @@ async function submit() {
     message.warning('请选择赛季')
     return
   }
+  if (!editId) {
+    if (!groupRows.value.length) {
+      message.warning('请至少保留一个组别组合')
+      return
+    }
+    for (const row of groupRows.value) {
+      if (!Number.isInteger(row.quota) || (row.quota ?? 0) <= 0) {
+        message.warning(`${row.level} · ${labelOf(DANCE_TYPE_LABELS, row.danceType)} 的报名名额必须为正整数`)
+        return
+      }
+    }
+  }
   saving.value = true
   try {
     if (editId) {
@@ -161,7 +254,36 @@ async function submit() {
       router.push(`/events/${editId}`)
     } else {
       const created = await services.event.CreateEvent({ event: e })
-      message.success('创建成功')
+      if (created.id) {
+        let failed = 0
+        for (const row of groupRows.value) {
+          try {
+            await createEventGroup(created.id, {
+              id: undefined,
+              eventId: created.id,
+              level: row.level,
+              danceType: row.danceType,
+              birthYearFrom: row.birthYearFrom,
+              birthYearTo: row.birthYearTo,
+              quota: row.quota ?? 0,
+              taken: undefined,
+              remaining: undefined,
+              enabled: true,
+              createdAt: undefined,
+              updatedAt: undefined,
+            })
+          } catch {
+            failed += 1
+          }
+        }
+        if (failed > 0) {
+          message.warning(`赛事已创建，但有 ${failed} 个组别保存失败，请在赛事详情中补充`)
+        } else {
+          message.success('创建成功')
+        }
+      } else {
+        message.success('创建成功')
+      }
       router.push(created.id ? `/events/${created.id}` : '/events')
     }
   } finally {
@@ -230,6 +352,52 @@ onMounted(load)
           </a-col>
         </a-row>
 
+        <template v-if="!isEdit">
+          <div class="section-title">组别与报名名额</div>
+          <div class="muted" style="margin-bottom: 12px">
+            默认包含全部级别与舞种组合；请填写各组合报名名额，不需要的组合可删除（至少保留一个）。
+          </div>
+          <a-table
+            :data-source="groupRows"
+            :pagination="false"
+            :row-key="(record: GroupQuotaRow) => record.level + '-' + record.danceType"
+            size="small"
+            style="margin-bottom: 12px"
+          >
+            <template #bodyCell="{ column, record, index }">
+              <template v-if="column.key === 'level'">{{ record.level }}</template>
+              <template v-else-if="column.key === 'danceType'">{{ labelOf(DANCE_TYPE_LABELS, record.danceType) }}</template>
+              <template v-else-if="column.key === 'birth'">{{ record.birthYearFrom }}–{{ record.birthYearTo }}</template>
+              <template v-else-if="column.key === 'quota'">
+                <a-input-number
+                  v-model:value="record.quota"
+                  :min="1"
+                  :precision="0"
+                  style="width: 140px"
+                  placeholder="报名名额"
+                />
+              </template>
+              <template v-else-if="column.key === 'action'">
+                <a-button type="link" size="small" danger @click="removeGroupRow(index)">删除</a-button>
+              </template>
+            </template>
+            <a-table-column title="级别" key="level" data-index="level" width="100" />
+            <a-table-column title="舞种" key="danceType" data-index="danceType" width="140" />
+            <a-table-column title="出生年份" key="birth" width="140" />
+            <a-table-column title="报名名额" key="quota" width="180" />
+            <a-table-column title="操作" key="action" width="100" />
+          </a-table>
+          <a-space v-if="addableGroupOptions.length" style="margin-bottom: 16px">
+            <a-select
+              v-model:value="addGroupKey"
+              placeholder="添加已删除的组别组合"
+              style="width: 220px"
+              :options="addableGroupOptions"
+            />
+            <a-button @click="addGroupRow(addGroupKey)">添加组别</a-button>
+          </a-space>
+        </template>
+
         <div class="section-title">赛事时间线</div>
         <a-row :gutter="16">
           <a-col :xs="24" :md="8" :xl="4">
@@ -281,20 +449,12 @@ onMounted(load)
               <a-textarea v-model:value="form.honorDesc" :rows="2" />
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :md="8">
-            <a-form-item label="不参与自动奖金核算">
-              <a-switch v-model:checked="form.excludeFromPrize" />
-            </a-form-item>
-          </a-col>
         </a-row>
 
         <a-collapse ghost>
-          <a-collapse-panel key="rules" header="高级：积分 / 奖金规则 JSON（选填）">
+          <a-collapse-panel key="rules" header="高级：积分规则 JSON（选填）">
             <a-form-item label="积分规则 scoreRules">
               <a-textarea v-model:value="form.scoreRules" :rows="3" class="mono" />
-            </a-form-item>
-            <a-form-item label="奖金规则 prizeRules">
-              <a-textarea v-model:value="form.prizeRules" :rows="3" class="mono" />
             </a-form-item>
           </a-collapse-panel>
         </a-collapse>
