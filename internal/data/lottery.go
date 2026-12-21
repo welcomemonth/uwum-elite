@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"math/big"
-	"sort"
 	"strings"
 	"time"
 
@@ -469,6 +468,50 @@ func freeSlots(size int, used map[int]struct{}) []int {
 	return free
 }
 
+// cryptoRandIntn 返回 [0,n) 区间的密码学安全随机整数；n<=0 时返回 0。
+func cryptoRandIntn(n int) (int, error) {
+	if n <= 0 {
+		return 0, nil
+	}
+	v, err := rand.Int(rand.Reader, big.NewInt(int64(n)))
+	if err != nil {
+		return 0, err
+	}
+	return int(v.Int64()), nil
+}
+
+// shuffleLotEntries 使用 Fisher-Yates 原地打乱条目顺序，避免分配结果与导入顺序相关。
+func shuffleLotEntries(entries []*ent.LotteryEntry) error {
+	for i := len(entries) - 1; i > 0; i-- {
+		j, err := cryptoRandIntn(i + 1)
+		if err != nil {
+			return err
+		}
+		entries[i], entries[j] = entries[j], entries[i]
+	}
+	return nil
+}
+
+// lotSlotCandidate 表示一个仍有空位的候选分组及其空闲槽位。
+type lotSlotCandidate struct {
+	group *ent.LotteryGroup
+	free  []int
+}
+
+// pickRandomCandidate 在候选分组中随机选一个，并在其空闲槽位中随机选一个槽位。
+func pickRandomCandidate(candidates []lotSlotCandidate) (*ent.LotteryGroup, int, error) {
+	gi, err := cryptoRandIntn(len(candidates))
+	if err != nil {
+		return nil, 0, err
+	}
+	c := candidates[gi]
+	si, err := cryptoRandIntn(len(c.free))
+	if err != nil {
+		return nil, 0, err
+	}
+	return c.group, c.free[si], nil
+}
+
 // DrawEntry 在事务内为条目分配分组与槽位。
 func (r *lotteryRepo) DrawEntry(ctx context.Context, sessionID, entryID uuid.UUID, letter *string, drawnByUserID, drawnByIdentityID *uuid.UUID, now time.Time) (*lotbiz.LotteryEntry, error) {
 	tx, err := r.data.db.Tx(ctx)
@@ -530,6 +573,9 @@ func (r *lotteryRepo) DrawEntry(ctx context.Context, sessionID, entryID uuid.UUI
 		return nil, lotbiz.ErrLotteryNoSlot
 	}
 
+	// 收集所有仍有空位的候选分组，再在分组与槽位两个维度上随机抽取，
+	// 避免未指定组别时永远从 A 组开始顺序填充。
+	available := make([]lotSlotCandidate, 0, len(candidates))
 	for _, g := range candidates {
 		used, err := occupiedSlotNos(ctx, tx, sessionID, entry.Genre, entry.AgeGroup, g.Letter)
 		if err != nil {
@@ -540,42 +586,44 @@ func (r *lotteryRepo) DrawEntry(ctx context.Context, sessionID, entryID uuid.UUI
 		if len(free) == 0 {
 			continue
 		}
-		n, err := rand.Int(rand.Reader, big.NewInt(int64(len(free))))
-		if err != nil {
-			rollback()
-			return nil, err
-		}
-		slot := free[n.Int64()]
-		update := tx.LotteryEntry.UpdateOneID(entry.ID).
-			SetGroupLetter(g.Letter).
-			SetSlotNo(slot).
-			SetDrawnAt(now).
-			SetAutoDrawn(false)
-		if drawnByUserID != nil {
-			update.SetDrawnByUserID(*drawnByUserID)
-		} else {
-			update.ClearDrawnByUserID()
-		}
-		if drawnByIdentityID != nil {
-			update.SetDrawnByIdentityID(*drawnByIdentityID)
-		} else {
-			update.ClearDrawnByIdentityID()
-		}
-		updated, err := update.Save(ctx)
-		if err != nil {
-			rollback()
-			if ent.IsConstraintError(err) {
-				return nil, lotbiz.ErrLotteryNoSlot
-			}
-			return nil, err
-		}
-		if err := tx.Commit(); err != nil {
-			return nil, err
-		}
-		return toBizLotteryEntry(updated), nil
+		available = append(available, lotSlotCandidate{group: g, free: free})
 	}
-	rollback()
-	return nil, lotbiz.ErrLotteryNoSlot
+	if len(available) == 0 {
+		rollback()
+		return nil, lotbiz.ErrLotteryNoSlot
+	}
+	group, slot, err := pickRandomCandidate(available)
+	if err != nil {
+		rollback()
+		return nil, err
+	}
+	update := tx.LotteryEntry.UpdateOneID(entry.ID).
+		SetGroupLetter(group.Letter).
+		SetSlotNo(slot).
+		SetDrawnAt(now).
+		SetAutoDrawn(false)
+	if drawnByUserID != nil {
+		update.SetDrawnByUserID(*drawnByUserID)
+	} else {
+		update.ClearDrawnByUserID()
+	}
+	if drawnByIdentityID != nil {
+		update.SetDrawnByIdentityID(*drawnByIdentityID)
+	} else {
+		update.ClearDrawnByIdentityID()
+	}
+	updated, err := update.Save(ctx)
+	if err != nil {
+		rollback()
+		if ent.IsConstraintError(err) {
+			return nil, lotbiz.ErrLotteryNoSlot
+		}
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return toBizLotteryEntry(updated), nil
 }
 
 // ListDueAutoDrawSessions 查询已到截止时间且仍有未抽条目的抽签会话（含关联链接状态）。
@@ -659,13 +707,19 @@ func (r *lotteryRepo) AutoDraw(ctx context.Context, sessionID uuid.UUID, now tim
 		return nil, err
 	}
 
+	// 打乱条目顺序，避免按 Excel 导入顺序依次落入 A1、A2、B1……
+	if err := shuffleLotEntries(entries); err != nil {
+		rollback()
+		return nil, err
+	}
 	result := make([]*ent.LotteryEntry, 0, len(entries))
 	for _, entry := range entries {
 		if entry.SlotNo != nil {
 			result = append(result, entry)
 			continue
 		}
-		assigned := false
+		// 收集该条目所有可用的同舞种、同年龄组分组，在其间随机选组、随机选槽位。
+		available := make([]lotSlotCandidate, 0, len(groups))
 		for _, g := range groups {
 			if g.Genre != entry.Genre || g.AgeGroup != entry.AgeGroup {
 				continue
@@ -679,30 +733,33 @@ func (r *lotteryRepo) AutoDraw(ctx context.Context, sessionID uuid.UUID, now tim
 			if len(free) == 0 {
 				continue
 			}
-			sort.Ints(free)
-			updated, err := tx.LotteryEntry.UpdateOneID(entry.ID).
-				SetGroupLetter(g.Letter).
-				SetSlotNo(free[0]).
-				SetDrawnAt(now).
-				SetAutoDrawn(true).
-				ClearDrawnByUserID().
-				ClearDrawnByIdentityID().
-				Save(ctx)
-			if err != nil {
-				rollback()
-				if ent.IsConstraintError(err) {
-					return nil, lotbiz.ErrLotteryNoSlot
-				}
-				return nil, err
-			}
-			result = append(result, updated)
-			assigned = true
-			break
+			available = append(available, lotSlotCandidate{group: g, free: free})
 		}
-		if !assigned {
+		if len(available) == 0 {
 			rollback()
 			return nil, lotbiz.ErrLotteryNoSlot
 		}
+		group, slot, err := pickRandomCandidate(available)
+		if err != nil {
+			rollback()
+			return nil, err
+		}
+		updated, err := tx.LotteryEntry.UpdateOneID(entry.ID).
+			SetGroupLetter(group.Letter).
+			SetSlotNo(slot).
+			SetDrawnAt(now).
+			SetAutoDrawn(true).
+			ClearDrawnByUserID().
+			ClearDrawnByIdentityID().
+			Save(ctx)
+		if err != nil {
+			rollback()
+			if ent.IsConstraintError(err) {
+				return nil, lotbiz.ErrLotteryNoSlot
+			}
+			return nil, err
+		}
+		result = append(result, updated)
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err

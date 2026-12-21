@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"fmt"
 	"sort"
 	"testing"
 	"time"
@@ -11,6 +12,7 @@ import (
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	lotbiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent"
 )
 
 func lotSessionBase(name, token string, groups []*lotbiz.LotteryGroup, entries []*lotbiz.LotteryEntry) *lotbiz.LotterySession {
@@ -425,5 +427,196 @@ func TestLotteryRepo_FindSessionByToken(t *testing.T) {
 	got, err = repo.FindSessionByToken(ctx, "lotterytoken00000201")
 	if err != nil || got.LinkStatus != linkbiz.StatusDisabled {
 		t.Fatalf("停用后应返回 LinkStatus=disabled: %+v err=%v", got, err)
+	}
+}
+
+// TestLotteryHelpersRandomized 验证洗牌与候选抽选确实具备随机性。
+func TestLotteryHelpersRandomized(t *testing.T) {
+	// 洗牌：多次打乱 8 个元素，不应每次都等于原顺序
+	identity := 0
+	for round := 0; round < 50; round++ {
+		entries := make([]*ent.LotteryEntry, 8)
+		for i := range entries {
+			entries[i] = &ent.LotteryEntry{ID: uuid.New()}
+		}
+		ordered := make([]*ent.LotteryEntry, len(entries))
+		copy(ordered, entries)
+		if err := shuffleLotEntries(entries); err != nil {
+			t.Fatalf("洗牌失败: %v", err)
+		}
+		same := true
+		for i := range entries {
+			if entries[i].ID != ordered[i].ID {
+				same = false
+				break
+			}
+		}
+		if same {
+			identity++
+		}
+	}
+	if identity == 50 {
+		t.Fatalf("洗牌 50 次结果均未变化，随机性缺失")
+	}
+
+	// 候选抽选：两个候选组均应被选中，且槽位均来自对应分组
+	picked := map[string]int{}
+	for round := 0; round < 500; round++ {
+		candidates := []lotSlotCandidate{
+			{group: &ent.LotteryGroup{Letter: "A"}, free: []int{1, 2}},
+			{group: &ent.LotteryGroup{Letter: "B"}, free: []int{3, 4}},
+		}
+		g, slot, err := pickRandomCandidate(candidates)
+		if err != nil {
+			t.Fatalf("候选抽选失败: %v", err)
+		}
+		if g.Letter == "A" && (slot != 1 && slot != 2) {
+			t.Fatalf("A 组槽位越界: %d", slot)
+		}
+		if g.Letter == "B" && (slot != 3 && slot != 4) {
+			t.Fatalf("B 组槽位越界: %d", slot)
+		}
+		picked[g.Letter]++
+	}
+	if picked["A"] == 0 || picked["B"] == 0 {
+		t.Fatalf("500 次抽选未覆盖全部候选分组: %v", picked)
+	}
+}
+
+// TestLotteryRepo_AutoDrawIsRandomized 验证自动分配不再按导入顺序依次落入 A1、A2、B1……
+func TestLotteryRepo_AutoDrawIsRandomized(t *testing.T) {
+	d := newTestData(t)
+	repo := NewLotterySessionRepo(d)
+	ctx := context.Background()
+	now := time.Now().UTC()
+
+	names := []string{"P0", "P1", "P2", "P3", "P4", "P5"}
+	entriesTemplate := make([]*lotbiz.LotteryEntry, 0, len(names))
+	for i, no := range []string{"no90301", "no90302", "no90303", "no90304", "no90305", "no90306"} {
+		pid := newTestPlayer(t, d, no)
+		entriesTemplate = append(entriesTemplate, lotEntry(pid, eventbiz.DanceTypeClassical, eventbiz.LevelU11, names[i]))
+	}
+	// 旧逻辑下按导入顺序的确定性结果
+	seqGroups := []string{"A", "A", "A", "B", "B", "B"}
+	seqSlots := []int{1, 2, 3, 1, 2, 3}
+
+	sequentialRuns := 0
+	const rounds = 8
+	for round := 0; round < rounds; round++ {
+		entries := make([]*lotbiz.LotteryEntry, len(entriesTemplate))
+		for i, e := range entriesTemplate {
+			copied := *e
+			entries[i] = &copied
+		}
+		s, err := repo.CreateSession(ctx, lotSessionBase("随机自动分配",
+			fmt.Sprintf("autodrawtoken%06d", round),
+			[]*lotbiz.LotteryGroup{
+				lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 3),
+				lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "B", 3),
+			},
+			entries))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := repo.AutoDraw(ctx, s.ID, now); err != nil {
+			t.Fatalf("自动分配失败: %v", err)
+		}
+		got, err := repo.FindSessionByID(ctx, s.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		byName := map[string]*lotbiz.LotteryEntry{}
+		type slotKey struct {
+			letter string
+			slot   int
+		}
+		slotKeys := map[slotKey]bool{}
+		for _, e := range got.Entries {
+			if e.SlotNo == nil || e.GroupLetter == nil || !e.AutoDrawn {
+				t.Fatalf("自动分配结果异常: %+v", e)
+			}
+			byName[e.NameSnapshot] = e
+			key := slotKey{letter: *e.GroupLetter, slot: *e.SlotNo}
+			if (key.letter != "A" && key.letter != "B") || key.slot < 1 || key.slot > 3 {
+				t.Fatalf("槽位越界: %+v", key)
+			}
+			slotKeys[key] = true
+		}
+		if len(slotKeys) != len(names) {
+			t.Fatalf("槽位出现重复或缺失: %v", slotKeys)
+		}
+		sequential := true
+		for i, name := range names {
+			e := byName[name]
+			if *e.GroupLetter != seqGroups[i] || *e.SlotNo != seqSlots[i] {
+				sequential = false
+				break
+			}
+		}
+		if sequential {
+			sequentialRuns++
+		}
+	}
+	if sequentialRuns == rounds {
+		t.Fatalf("自动分配 %d 次均与导入顺序完全一致，随机性缺失", rounds)
+	}
+}
+
+// TestLotteryRepo_DrawEntryRandomGroup 验证未指定组别时组别随机而非固定从 A 组填起。
+func TestLotteryRepo_DrawEntryRandomGroup(t *testing.T) {
+	d := newTestData(t)
+	repo := NewLotterySessionRepo(d)
+	ctx := context.Background()
+	now := time.Now().UTC()
+
+	const entryCount = 16
+	entries := make([]*lotbiz.LotteryEntry, 0, entryCount)
+	for i := 0; i < entryCount; i++ {
+		pid := newTestPlayer(t, d, fmt.Sprintf("no904%02d", i))
+		entries = append(entries, lotEntry(pid, eventbiz.DanceTypeClassical, eventbiz.LevelU11, fmt.Sprintf("Q%02d", i)))
+	}
+	s, err := repo.CreateSession(ctx, lotSessionBase("随机分组抽签", "randgrouptoken0001",
+		[]*lotbiz.LotteryGroup{
+			lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "A", 8),
+			lotGroup(eventbiz.DanceTypeClassical, eventbiz.LevelU11, "B", 8),
+		},
+		entries))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 按导入顺序逐个不指定组别抽签：旧逻辑会前 8 人全 A、后 8 人全 B
+	groupCount := map[string]int{}
+	slotKeys := map[[2]any]bool{}
+	ordered := true
+	for i, e := range s.Entries {
+		got, err := repo.DrawEntry(ctx, s.ID, e.ID, nil, nil, nil, now)
+		if err != nil {
+			t.Fatalf("抽签失败: %v", err)
+		}
+		if got.GroupLetter == nil || got.SlotNo == nil {
+			t.Fatalf("抽签结果缺分组或槽位: %+v", got)
+		}
+		letter := *got.GroupLetter
+		if *got.SlotNo < 1 || *got.SlotNo > 8 {
+			t.Fatalf("槽位越界: %s-%d", letter, *got.SlotNo)
+		}
+		want := "A"
+		if i >= 8 {
+			want = "B"
+		}
+		if letter != want {
+			ordered = false
+		}
+		groupCount[letter]++
+		slotKeys[[2]any{letter, *got.SlotNo}] = true
+	}
+	if len(slotKeys) != entryCount {
+		t.Fatalf("槽位应互不重复，实际 %d 个", len(slotKeys))
+	}
+	if groupCount["A"] > 8 || groupCount["B"] > 8 {
+		t.Fatalf("分组人数超出容量: %v", groupCount)
+	}
+	if ordered {
+		t.Fatalf("未指定组别抽签结果仍按 A 满再 B 的顺序填充，随机性缺失")
 	}
 }
