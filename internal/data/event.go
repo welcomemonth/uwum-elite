@@ -73,12 +73,17 @@ func (r *eventRepo) ListEvents(ctx context.Context, opts ...biz.ListOption) ([]*
 	for _, opt := range opts {
 		opt(&o)
 	}
-	pos, err := r.data.db.Event.Query().
+	query := r.data.db.Event.Query().
 		Where(ents.ApplyFilter(o.Filter)).
-		Order(ents.ApplyOrderBy(o.OrderBy)).
-		Offset(o.Offset).
-		Limit(o.Limit).
-		All(ctx)
+		Order(ents.ApplyOrderBy(o.OrderBy))
+	// Limit < 0 表示不分页（如公开赛事列表需要读取全部赛事），不追加 LIMIT；
+	// MySQL 不支持 LIMIT -1，直接传入会触发语法错误。
+	if o.Limit >= 0 {
+		query = query.Offset(o.Offset).Limit(o.Limit)
+	} else if o.Offset > 0 {
+		query = query.Offset(o.Offset)
+	}
+	pos, err := query.All(ctx)
 	if err != nil {
 		return nil, err
 	}
