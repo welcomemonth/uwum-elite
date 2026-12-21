@@ -103,6 +103,36 @@ export type CompleteRefundRequest = {
   refundId: string | undefined;
 };
 
+// RefundCandidate 是可申请退款的已支付选手（按赛事筛选）。
+export type RefundCandidate = {
+  registrationId: string | undefined;
+  eventId: string | undefined;
+  groupId: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  playerId: string | undefined;
+  playerName: string | undefined;
+  playerNo: string | undefined;
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  // paid_amount 是订单实付金额（分），退款金额不得超过该值
+  paidAmount: number | undefined;
+  contactPhone: string | undefined;
+};
+
+export type ListRefundCandidatesRequest = {
+  eventId: string | undefined;
+  // keyword 匹配选手姓名、选手编号、订单号或联系电话
+  keyword: string | undefined;
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+};
+
+export type RefundCandidateSet = {
+  candidates: RefundCandidate[] | undefined;
+  nextPageToken: string | undefined;
+};
+
 // RefundTicketService 是退款领域契约，不带 HTTP 注解。
 export interface RefundTicketService {
 }

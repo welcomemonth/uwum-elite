@@ -23,6 +23,7 @@ const OperationRefundTicketServiceCompleteRefund = "/admin.v1.RefundTicketServic
 const OperationRefundTicketServiceCreateRefundTicket = "/admin.v1.RefundTicketService/CreateRefundTicket"
 const OperationRefundTicketServiceFailRefund = "/admin.v1.RefundTicketService/FailRefund"
 const OperationRefundTicketServiceGetRefundTicket = "/admin.v1.RefundTicketService/GetRefundTicket"
+const OperationRefundTicketServiceListRefundCandidates = "/admin.v1.RefundTicketService/ListRefundCandidates"
 const OperationRefundTicketServiceListRefundTickets = "/admin.v1.RefundTicketService/ListRefundTickets"
 const OperationRefundTicketServiceRejectRefund = "/admin.v1.RefundTicketService/RejectRefund"
 
@@ -32,12 +33,14 @@ type RefundTicketServiceHTTPServer interface {
 	CreateRefundTicket(context.Context, *v1.CreateRefundTicketRequest) (*v1.RefundTicket, error)
 	FailRefund(context.Context, *v1.FailRefundRequest) (*v1.RefundTicket, error)
 	GetRefundTicket(context.Context, *v1.GetRefundTicketRequest) (*v1.RefundTicket, error)
+	ListRefundCandidates(context.Context, *v1.ListRefundCandidatesRequest) (*v1.RefundCandidateSet, error)
 	ListRefundTickets(context.Context, *v1.ListRefundTicketsRequest) (*v1.RefundTicketSet, error)
 	RejectRefund(context.Context, *v1.RejectRefundRequest) (*v1.RefundTicket, error)
 }
 
 func RegisterRefundTicketServiceHTTPServer(s *http.Server, srv RefundTicketServiceHTTPServer) {
 	r := s.Route("/")
+	r.Handle("GET", "/v1/refund-candidates", _RefundTicketService_ListRefundCandidates0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/refund-tickets", _RefundTicketService_ListRefundTickets0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/refund-tickets/{id}", _RefundTicketService_GetRefundTicket0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/refund-tickets", _RefundTicketService_CreateRefundTicket0_HTTP_Handler(srv))
@@ -45,6 +48,25 @@ func RegisterRefundTicketServiceHTTPServer(s *http.Server, srv RefundTicketServi
 	r.Handle("POST", "/v1/refund-tickets/{id}/reject", _RefundTicketService_RejectRefund0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/refund-tickets/{id}/fail", _RefundTicketService_FailRefund0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/refund-tickets/{id}/complete", _RefundTicketService_CompleteRefund0_HTTP_Handler(srv))
+}
+
+func _RefundTicketService_ListRefundCandidates0_HTTP_Handler(srv RefundTicketServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListRefundCandidatesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationRefundTicketServiceListRefundCandidates)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListRefundCandidates(ctx, req.(*v1.ListRefundCandidatesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.RefundCandidateSet)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _RefundTicketService_ListRefundTickets0_HTTP_Handler(srv RefundTicketServiceHTTPServer) func(ctx http.Context) error {
@@ -201,6 +223,7 @@ type RefundTicketServiceHTTPClient interface {
 	CreateRefundTicket(ctx context.Context, req *v1.CreateRefundTicketRequest, opts ...http.CallOption) (rsp *v1.RefundTicket, err error)
 	FailRefund(ctx context.Context, req *v1.FailRefundRequest, opts ...http.CallOption) (rsp *v1.RefundTicket, err error)
 	GetRefundTicket(ctx context.Context, req *v1.GetRefundTicketRequest, opts ...http.CallOption) (rsp *v1.RefundTicket, err error)
+	ListRefundCandidates(ctx context.Context, req *v1.ListRefundCandidatesRequest, opts ...http.CallOption) (rsp *v1.RefundCandidateSet, err error)
 	ListRefundTickets(ctx context.Context, req *v1.ListRefundTicketsRequest, opts ...http.CallOption) (rsp *v1.RefundTicketSet, err error)
 	RejectRefund(ctx context.Context, req *v1.RejectRefundRequest, opts ...http.CallOption) (rsp *v1.RefundTicket, err error)
 }
@@ -288,6 +311,22 @@ func (c *RefundTicketServiceHTTPClientImpl) GetRefundTicket(ctx context.Context,
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationRefundTicketServiceGetRefundTicket),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *RefundTicketServiceHTTPClientImpl) ListRefundCandidates(ctx context.Context, in *v1.ListRefundCandidatesRequest, opts ...http.CallOption) (*v1.RefundCandidateSet, error) {
+	var out v1.RefundCandidateSet
+	pattern := "/v1/refund-candidates"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationRefundTicketServiceListRefundCandidates),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

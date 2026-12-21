@@ -79,8 +79,39 @@ message CompleteRefundRequest {
   string refund_id = 2;
 }
 
+// RefundCandidate 是可申请退款的已支付选手（按赛事筛选）。
+message RefundCandidate {
+  string registration_id = 1;
+  string event_id = 2;
+  string group_id = 3;
+  string level = 4;
+  string dance_type = 5;
+  string player_id = 6;
+  string player_name = 7;
+  string player_no = 8;
+  string order_id = 9;
+  string order_no = 10;
+  // paid_amount 是订单实付金额（分），退款金额不得超过该值
+  int64 paid_amount = 11;
+  string contact_phone = 12;
+}
+
+message ListRefundCandidatesRequest {
+  string event_id = 1;
+  // keyword 匹配选手姓名、选手编号、订单号或联系电话
+  string keyword = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message RefundCandidateSet {
+  repeated RefundCandidate candidates = 1;
+  string next_page_token = 2;
+}
+
 // RefundTicketService 是退款领域契约，不带 HTTP 注解。
 service RefundTicketService {
+  rpc ListRefundCandidates(ListRefundCandidatesRequest) returns (RefundCandidateSet) {}
   rpc ListRefundTickets(ListRefundTicketsRequest) returns (RefundTicketSet) {}
   rpc GetRefundTicket(GetRefundTicketRequest) returns (RefundTicket) {}
   rpc CreateRefundTicket(CreateRefundTicketRequest) returns (RefundTicket) {}

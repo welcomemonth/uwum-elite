@@ -52,6 +52,27 @@ func convertRefundTicket(t *refundbiz.RefundTicket) *refundv1.RefundTicket {
 	return out
 }
 
+// convertRefundCandidate 将退款候选领域模型 DO 转换为接口返回的 DTO。
+func convertRefundCandidate(c *refundbiz.RefundCandidate) *refundv1.RefundCandidate {
+	out := &refundv1.RefundCandidate{
+		RegistrationId: c.RegistrationID.String(),
+		EventId:        c.EventID.String(),
+		GroupId:        c.GroupID.String(),
+		Level:          c.Level,
+		DanceType:      c.DanceType,
+		PlayerId:       c.PlayerID.String(),
+		PlayerName:     c.PlayerName,
+		PlayerNo:       c.PlayerNo,
+		OrderId:        c.OrderID.String(),
+		OrderNo:        c.OrderNo,
+		PaidAmount:     c.PaidAmount,
+	}
+	if c.ContactPhone != nil {
+		out.ContactPhone = *c.ContactPhone
+	}
+	return out
+}
+
 // parseRefundTicketID 将接口工单 ID 解析为 UUID，非法时返回领域错误。
 func parseRefundTicketID(id string) (uuid.UUID, error) {
 	return conv.ParseUUIDOrErr(id, refundbiz.ErrInvalidRefundTicketID)
@@ -75,6 +96,45 @@ type RefundTicketService struct {
 // NewRefundTicketService 构造退款工单后台服务。
 func NewRefundTicketService(uc *refundbiz.RefundTicketUsecase) *RefundTicketService {
 	return &RefundTicketService{uc: uc}
+}
+
+// ListRefundCandidates 查询指定赛事下可申请退款的已支付选手，支持关键字过滤与分页。
+func (s *RefundTicketService) ListRefundCandidates(ctx context.Context, req *refundv1.ListRefundCandidatesRequest) (*refundv1.RefundCandidateSet, error) {
+	if err := requireStaffRead(ctx); err != nil {
+		return nil, err
+	}
+	eventID, err := uuid.Parse(strings.TrimSpace(req.GetEventId()))
+	if err != nil {
+		return nil, kerrors.BadRequest(refundv1.ErrorReason_INVALID_REFUND_TICKET_PARAMETER.String(), "event_id 必须是合法 UUID")
+	}
+	pageToken, err := pagination.ParsePageToken(req)
+	if err != nil {
+		return nil, err
+	}
+	pageSize := int(req.GetPageSize())
+	if pageSize <= 0 {
+		pageSize = 100
+	}
+	all, err := s.uc.ListRefundCandidates(ctx, eventID, req.GetKeyword())
+	if err != nil {
+		return nil, err
+	}
+	start := int(pageToken.Offset)
+	if start > len(all) {
+		start = len(all)
+	}
+	end := start + pageSize
+	if end > len(all) {
+		end = len(all)
+	}
+	set := &refundv1.RefundCandidateSet{Candidates: make([]*refundv1.RefundCandidate, 0, end-start)}
+	for _, c := range all[start:end] {
+		set.Candidates = append(set.Candidates, convertRefundCandidate(c))
+	}
+	if end < len(all) {
+		set.NextPageToken = pageToken.Next(req).String()
+	}
+	return set, nil
 }
 
 // ListRefundTickets 实现工单列表查询，支持 AIP 过滤、排序、分页。

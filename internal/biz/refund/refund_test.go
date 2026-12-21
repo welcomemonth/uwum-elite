@@ -78,6 +78,10 @@ func newFakeRefundRepo(orders *fakeOrderRepo) *fakeRefundRepo {
 	return &fakeRefundRepo{items: make(map[uuid.UUID]*RefundTicket), orders: orders}
 }
 
+func (r *fakeRefundRepo) ListRefundCandidates(context.Context, uuid.UUID) ([]*RefundCandidate, error) {
+	return nil, nil
+}
+
 func (r *fakeRefundRepo) FindByID(_ context.Context, id uuid.UUID) (*RefundTicket, error) {
 	t, ok := r.items[id]
 	if !ok {

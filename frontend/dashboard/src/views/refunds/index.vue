@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { Modal, message } from 'ant-design-vue'
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons-vue'
-import { services, type refundv1_RefundTicket } from '../../services'
+import { services, type eventv1_Event, type refundv1_RefundCandidate, type refundv1_RefundTicket } from '../../services'
 import { useAuthStore } from '../../stores/auth'
 import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
@@ -10,6 +10,7 @@ import SimplePager from '../../components/SimplePager.vue'
 import { centsToYuan, formatMoney, formatTime, yuanToCents } from '../../utils/format'
 import { celEq, joinFilter } from '../../utils/filter'
 import {
+  DANCE_TYPE_LABELS,
   REFUND_STATUS_COLORS,
   REFUND_STATUS_LABELS,
   colorOf,
@@ -38,7 +39,21 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
   },
 )
 
-onMounted(load)
+const events = ref<eventv1_Event[]>([])
+
+async function loadEvents() {
+  const res = await services.event.ListEvents({
+    pageSize: 100,
+    pageToken: undefined,
+    filter: undefined,
+    orderBy: 'created_at desc',
+  })
+  events.value = res.events ?? []
+}
+
+onMounted(async () => {
+  await Promise.all([loadEvents(), load()])
+})
 
 const columns = [
   { title: '工单号', dataIndex: 'ticketNo', key: 'ticketNo' },
@@ -51,28 +66,101 @@ const columns = [
   { title: '操作', key: 'action', width: 230 },
 ]
 
-// 新建工单
+// 新建工单：按赛事选择已支付选手，退款金额不得超过实付金额
 const createOpen = ref(false)
-const createForm = reactive({ orderId: '', reason: '', applicant: '', amountYuan: 0 })
+const createForm = reactive({
+  eventId: undefined as string | undefined,
+  candidateId: '',
+  reason: '',
+  applicant: '',
+  amountYuan: 0,
+})
+const candidates = ref<refundv1_RefundCandidate[]>([])
+const candidatesLoading = ref(false)
+
+const selectedCandidate = computed(() =>
+  candidates.value.find((c) => c.registrationId === createForm.candidateId),
+)
+
+const candidateOptions = computed(() =>
+  candidates.value.map((c) => {
+    const parts = [
+      c.playerName || '未命名选手',
+      c.playerNo ? `(${c.playerNo})` : '',
+      `${c.level || '-'} · ${labelOf(DANCE_TYPE_LABELS, c.danceType)}`,
+      `订单 ${c.orderNo || '-'}`,
+      `实付 ${formatMoney(c.paidAmount)}`,
+    ]
+    return { label: parts.filter(Boolean).join(' · '), value: c.registrationId as string }
+  }),
+)
+
+const maxRefundYuan = computed(() => centsToYuan(selectedCandidate.value?.paidAmount))
+
+async function loadCandidates(eventId?: string) {
+  candidates.value = []
+  createForm.candidateId = ''
+  createForm.amountYuan = 0
+  if (!eventId) return
+  candidatesLoading.value = true
+  try {
+    const all: refundv1_RefundCandidate[] = []
+    let pageToken: string | undefined
+    for (let i = 0; i < 20; i += 1) {
+      const res = await services.refund.ListRefundCandidates({
+        eventId,
+        keyword: undefined,
+        pageSize: 100,
+        pageToken,
+      })
+      all.push(...(res.candidates ?? []))
+      pageToken = res.nextPageToken
+      if (!pageToken) break
+    }
+    candidates.value = all
+  } finally {
+    candidatesLoading.value = false
+  }
+}
+
+function onCandidateChange() {
+  createForm.amountYuan = maxRefundYuan.value
+}
 
 function openCreate() {
-  createForm.orderId = ''
+  createForm.eventId = undefined
+  createForm.candidateId = ''
   createForm.reason = ''
-  createForm.applicant = ''
+  createForm.applicant = auth.currentUser?.name || auth.currentUser?.username || ''
   createForm.amountYuan = 0
+  candidates.value = []
   createOpen.value = true
 }
 
 async function createTicket() {
-  if (!createForm.orderId.trim() || !createForm.reason.trim()) {
-    message.warning('请填写订单 ID 与退款诉求')
+  const candidate = selectedCandidate.value
+  if (!createForm.eventId || !candidate?.orderId) {
+    message.warning('请选择赛事和已支付的选手')
+    return
+  }
+  if (!createForm.reason.trim()) {
+    message.warning('请填写退款诉求')
+    return
+  }
+  const amount = yuanToCents(createForm.amountYuan)
+  if (amount <= 0) {
+    message.warning('请填写退款金额')
+    return
+  }
+  if (amount > Number(candidate.paidAmount ?? 0)) {
+    message.warning(`退款金额不能超过实付金额 ${formatMoney(candidate.paidAmount)}`)
     return
   }
   await services.refund.CreateRefundTicket({
-    orderId: createForm.orderId.trim(),
+    orderId: candidate.orderId,
     reason: createForm.reason.trim(),
     applicant: createForm.applicant.trim() || undefined,
-    amount: yuanToCents(createForm.amountYuan),
+    amount,
   })
   message.success('退款工单已创建')
   createOpen.value = false
@@ -221,20 +309,55 @@ function fail(record: refundv1_RefundTicket) {
       </a-card>
     </div>
 
-    <a-modal v-model:open="createOpen" title="登记退款工单" @ok="createTicket">
+    <a-modal v-model:open="createOpen" title="登记退款工单" width="620" @ok="createTicket">
       <a-form layout="vertical">
-        <a-form-item label="订单 ID" required>
-          <a-input v-model:value="createForm.orderId" />
+        <a-form-item label="赛事" required>
+          <a-select
+            v-model:value="createForm.eventId"
+            show-search
+            option-filter-prop="label"
+            placeholder="请选择赛事"
+            :options="events.map((e) => ({ label: e.name, value: e.id }))"
+            @change="(v: string) => loadCandidates(v)"
+          />
+        </a-form-item>
+        <a-form-item label="已支付选手" required>
+          <a-select
+            v-model:value="createForm.candidateId"
+            show-search
+            option-filter-prop="label"
+            :disabled="!createForm.eventId"
+            :loading="candidatesLoading"
+            :options="candidateOptions"
+            :placeholder="createForm.eventId ? (candidatesLoading ? '加载中...' : candidateOptions.length ? '请选择已支付的选手' : '该赛事暂无可退款选手') : '请先选择赛事'"
+            @change="onCandidateChange"
+          />
+        </a-form-item>
+        <template v-if="selectedCandidate">
+          <div class="detail-grid" style="margin-bottom: 16px">
+            <div class="detail-item"><span class="label">选手</span><span class="value">{{ selectedCandidate.playerName }}（{{ selectedCandidate.playerNo }}）</span></div>
+            <div class="detail-item"><span class="label">组别 / 舞种</span><span class="value">{{ selectedCandidate.level }} · {{ labelOf(DANCE_TYPE_LABELS, selectedCandidate.danceType) }}</span></div>
+            <div class="detail-item"><span class="label">订单号</span><span class="value mono">{{ selectedCandidate.orderNo }}</span></div>
+            <div class="detail-item"><span class="label">实付金额</span><span class="value">{{ formatMoney(selectedCandidate.paidAmount) }}</span></div>
+          </div>
+        </template>
+        <a-form-item :label="`退款金额（元，不得超过实付金额${selectedCandidate ? ' ' + formatMoney(selectedCandidate.paidAmount) : ''}）`" required>
+          <a-input-number
+            v-model:value="createForm.amountYuan"
+            :min="0.01"
+            :max="selectedCandidate ? maxRefundYuan : undefined"
+            :precision="2"
+            :disabled="!selectedCandidate"
+            style="width: 100%"
+          />
         </a-form-item>
         <a-form-item label="退款诉求" required>
-          <a-textarea v-model:value="createForm.reason" :rows="3" />
+          <a-textarea v-model:value="createForm.reason" :rows="3" placeholder="如：孩子伤病需退赛" />
         </a-form-item>
         <a-form-item label="申请人">
-          <a-input v-model:value="createForm.applicant" />
+          <a-input v-model:value="createForm.applicant" placeholder="默认当前管理员" />
         </a-form-item>
-        <a-form-item label="退款金额（元，0 表示按订单实付金额）">
-          <a-input-number v-model:value="createForm.amountYuan" :min="0" :precision="2" style="width: 100%" />
-        </a-form-item>
+        <div class="muted">退款成功后系统会自动将该选手的报名单退赛并释放组别名额；退款失败或驳回不会退赛。</div>
       </a-form>
     </a-modal>
 

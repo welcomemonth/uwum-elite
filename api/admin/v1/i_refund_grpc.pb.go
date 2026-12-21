@@ -20,13 +20,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	RefundTicketService_ListRefundTickets_FullMethodName  = "/admin.v1.RefundTicketService/ListRefundTickets"
-	RefundTicketService_GetRefundTicket_FullMethodName    = "/admin.v1.RefundTicketService/GetRefundTicket"
-	RefundTicketService_CreateRefundTicket_FullMethodName = "/admin.v1.RefundTicketService/CreateRefundTicket"
-	RefundTicketService_ApproveRefund_FullMethodName      = "/admin.v1.RefundTicketService/ApproveRefund"
-	RefundTicketService_RejectRefund_FullMethodName       = "/admin.v1.RefundTicketService/RejectRefund"
-	RefundTicketService_FailRefund_FullMethodName         = "/admin.v1.RefundTicketService/FailRefund"
-	RefundTicketService_CompleteRefund_FullMethodName     = "/admin.v1.RefundTicketService/CompleteRefund"
+	RefundTicketService_ListRefundCandidates_FullMethodName = "/admin.v1.RefundTicketService/ListRefundCandidates"
+	RefundTicketService_ListRefundTickets_FullMethodName    = "/admin.v1.RefundTicketService/ListRefundTickets"
+	RefundTicketService_GetRefundTicket_FullMethodName      = "/admin.v1.RefundTicketService/GetRefundTicket"
+	RefundTicketService_CreateRefundTicket_FullMethodName   = "/admin.v1.RefundTicketService/CreateRefundTicket"
+	RefundTicketService_ApproveRefund_FullMethodName        = "/admin.v1.RefundTicketService/ApproveRefund"
+	RefundTicketService_RejectRefund_FullMethodName         = "/admin.v1.RefundTicketService/RejectRefund"
+	RefundTicketService_FailRefund_FullMethodName           = "/admin.v1.RefundTicketService/FailRefund"
+	RefundTicketService_CompleteRefund_FullMethodName       = "/admin.v1.RefundTicketService/CompleteRefund"
 )
 
 // RefundTicketServiceClient is the client API for RefundTicketService service.
@@ -35,6 +36,7 @@ const (
 //
 // RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
 type RefundTicketServiceClient interface {
+	ListRefundCandidates(ctx context.Context, in *v1.ListRefundCandidatesRequest, opts ...grpc.CallOption) (*v1.RefundCandidateSet, error)
 	ListRefundTickets(ctx context.Context, in *v1.ListRefundTicketsRequest, opts ...grpc.CallOption) (*v1.RefundTicketSet, error)
 	GetRefundTicket(ctx context.Context, in *v1.GetRefundTicketRequest, opts ...grpc.CallOption) (*v1.RefundTicket, error)
 	CreateRefundTicket(ctx context.Context, in *v1.CreateRefundTicketRequest, opts ...grpc.CallOption) (*v1.RefundTicket, error)
@@ -50,6 +52,16 @@ type refundTicketServiceClient struct {
 
 func NewRefundTicketServiceClient(cc grpc.ClientConnInterface) RefundTicketServiceClient {
 	return &refundTicketServiceClient{cc}
+}
+
+func (c *refundTicketServiceClient) ListRefundCandidates(ctx context.Context, in *v1.ListRefundCandidatesRequest, opts ...grpc.CallOption) (*v1.RefundCandidateSet, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.RefundCandidateSet)
+	err := c.cc.Invoke(ctx, RefundTicketService_ListRefundCandidates_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *refundTicketServiceClient) ListRefundTickets(ctx context.Context, in *v1.ListRefundTicketsRequest, opts ...grpc.CallOption) (*v1.RefundTicketSet, error) {
@@ -128,6 +140,7 @@ func (c *refundTicketServiceClient) CompleteRefund(ctx context.Context, in *v1.C
 //
 // RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
 type RefundTicketServiceServer interface {
+	ListRefundCandidates(context.Context, *v1.ListRefundCandidatesRequest) (*v1.RefundCandidateSet, error)
 	ListRefundTickets(context.Context, *v1.ListRefundTicketsRequest) (*v1.RefundTicketSet, error)
 	GetRefundTicket(context.Context, *v1.GetRefundTicketRequest) (*v1.RefundTicket, error)
 	CreateRefundTicket(context.Context, *v1.CreateRefundTicketRequest) (*v1.RefundTicket, error)
@@ -145,6 +158,9 @@ type RefundTicketServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedRefundTicketServiceServer struct{}
 
+func (UnimplementedRefundTicketServiceServer) ListRefundCandidates(context.Context, *v1.ListRefundCandidatesRequest) (*v1.RefundCandidateSet, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRefundCandidates not implemented")
+}
 func (UnimplementedRefundTicketServiceServer) ListRefundTickets(context.Context, *v1.ListRefundTicketsRequest) (*v1.RefundTicketSet, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListRefundTickets not implemented")
 }
@@ -185,6 +201,24 @@ func RegisterRefundTicketServiceServer(s grpc.ServiceRegistrar, srv RefundTicket
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&RefundTicketService_ServiceDesc, srv)
+}
+
+func _RefundTicketService_ListRefundCandidates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ListRefundCandidatesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RefundTicketServiceServer).ListRefundCandidates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RefundTicketService_ListRefundCandidates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RefundTicketServiceServer).ListRefundCandidates(ctx, req.(*v1.ListRefundCandidatesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _RefundTicketService_ListRefundTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -320,6 +354,10 @@ var RefundTicketService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "admin.v1.RefundTicketService",
 	HandlerType: (*RefundTicketServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ListRefundCandidates",
+			Handler:    _RefundTicketService_ListRefundCandidates_Handler,
+		},
 		{
 			MethodName: "ListRefundTickets",
 			Handler:    _RefundTicketService_ListRefundTickets_Handler,

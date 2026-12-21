@@ -628,6 +628,261 @@ func (x *CompleteRefundRequest) GetRefundId() string {
 	return ""
 }
 
+// RefundCandidate 是可申请退款的已支付选手（按赛事筛选）。
+type RefundCandidate struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	RegistrationId string                 `protobuf:"bytes,1,opt,name=registration_id,json=registrationId,proto3" json:"registration_id,omitempty"`
+	EventId        string                 `protobuf:"bytes,2,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	GroupId        string                 `protobuf:"bytes,3,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	Level          string                 `protobuf:"bytes,4,opt,name=level,proto3" json:"level,omitempty"`
+	DanceType      string                 `protobuf:"bytes,5,opt,name=dance_type,json=danceType,proto3" json:"dance_type,omitempty"`
+	PlayerId       string                 `protobuf:"bytes,6,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	PlayerName     string                 `protobuf:"bytes,7,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
+	PlayerNo       string                 `protobuf:"bytes,8,opt,name=player_no,json=playerNo,proto3" json:"player_no,omitempty"`
+	OrderId        string                 `protobuf:"bytes,9,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	OrderNo        string                 `protobuf:"bytes,10,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	// paid_amount 是订单实付金额（分），退款金额不得超过该值
+	PaidAmount    int64  `protobuf:"varint,11,opt,name=paid_amount,json=paidAmount,proto3" json:"paid_amount,omitempty"`
+	ContactPhone  string `protobuf:"bytes,12,opt,name=contact_phone,json=contactPhone,proto3" json:"contact_phone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefundCandidate) Reset() {
+	*x = RefundCandidate{}
+	mi := &file_refund_v1_refund_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefundCandidate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefundCandidate) ProtoMessage() {}
+
+func (x *RefundCandidate) ProtoReflect() protoreflect.Message {
+	mi := &file_refund_v1_refund_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefundCandidate.ProtoReflect.Descriptor instead.
+func (*RefundCandidate) Descriptor() ([]byte, []int) {
+	return file_refund_v1_refund_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *RefundCandidate) GetRegistrationId() string {
+	if x != nil {
+		return x.RegistrationId
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetGroupId() string {
+	if x != nil {
+		return x.GroupId
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetLevel() string {
+	if x != nil {
+		return x.Level
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetDanceType() string {
+	if x != nil {
+		return x.DanceType
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetPlayerId() string {
+	if x != nil {
+		return x.PlayerId
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetPlayerName() string {
+	if x != nil {
+		return x.PlayerName
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetPlayerNo() string {
+	if x != nil {
+		return x.PlayerNo
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetOrderNo() string {
+	if x != nil {
+		return x.OrderNo
+	}
+	return ""
+}
+
+func (x *RefundCandidate) GetPaidAmount() int64 {
+	if x != nil {
+		return x.PaidAmount
+	}
+	return 0
+}
+
+func (x *RefundCandidate) GetContactPhone() string {
+	if x != nil {
+		return x.ContactPhone
+	}
+	return ""
+}
+
+type ListRefundCandidatesRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	EventId string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	// keyword 匹配选手姓名、选手编号、订单号或联系电话
+	Keyword       string `protobuf:"bytes,2,opt,name=keyword,proto3" json:"keyword,omitempty"`
+	PageSize      int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRefundCandidatesRequest) Reset() {
+	*x = ListRefundCandidatesRequest{}
+	mi := &file_refund_v1_refund_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRefundCandidatesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRefundCandidatesRequest) ProtoMessage() {}
+
+func (x *ListRefundCandidatesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_refund_v1_refund_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRefundCandidatesRequest.ProtoReflect.Descriptor instead.
+func (*ListRefundCandidatesRequest) Descriptor() ([]byte, []int) {
+	return file_refund_v1_refund_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ListRefundCandidatesRequest) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *ListRefundCandidatesRequest) GetKeyword() string {
+	if x != nil {
+		return x.Keyword
+	}
+	return ""
+}
+
+func (x *ListRefundCandidatesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListRefundCandidatesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type RefundCandidateSet struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Candidates    []*RefundCandidate     `protobuf:"bytes,1,rep,name=candidates,proto3" json:"candidates,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefundCandidateSet) Reset() {
+	*x = RefundCandidateSet{}
+	mi := &file_refund_v1_refund_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefundCandidateSet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefundCandidateSet) ProtoMessage() {}
+
+func (x *RefundCandidateSet) ProtoReflect() protoreflect.Message {
+	mi := &file_refund_v1_refund_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefundCandidateSet.ProtoReflect.Descriptor instead.
+func (*RefundCandidateSet) Descriptor() ([]byte, []int) {
+	return file_refund_v1_refund_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *RefundCandidateSet) GetCandidates() []*RefundCandidate {
+	if x != nil {
+		return x.Candidates
+	}
+	return nil
+}
+
+func (x *RefundCandidateSet) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 var File_refund_v1_refund_proto protoreflect.FileDescriptor
 
 const file_refund_v1_refund_proto_rawDesc = "" +
@@ -682,8 +937,37 @@ const file_refund_v1_refund_proto_rawDesc = "" +
 	"failReason\"D\n" +
 	"\x15CompleteRefundRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
-	"\trefund_id\x18\x02 \x01(\tR\brefundId2\xc3\x04\n" +
-	"\x13RefundTicketService\x12V\n" +
+	"\trefund_id\x18\x02 \x01(\tR\brefundId\"\xfc\x02\n" +
+	"\x0fRefundCandidate\x12'\n" +
+	"\x0fregistration_id\x18\x01 \x01(\tR\x0eregistrationId\x12\x19\n" +
+	"\bevent_id\x18\x02 \x01(\tR\aeventId\x12\x19\n" +
+	"\bgroup_id\x18\x03 \x01(\tR\agroupId\x12\x14\n" +
+	"\x05level\x18\x04 \x01(\tR\x05level\x12\x1d\n" +
+	"\n" +
+	"dance_type\x18\x05 \x01(\tR\tdanceType\x12\x1b\n" +
+	"\tplayer_id\x18\x06 \x01(\tR\bplayerId\x12\x1f\n" +
+	"\vplayer_name\x18\a \x01(\tR\n" +
+	"playerName\x12\x1b\n" +
+	"\tplayer_no\x18\b \x01(\tR\bplayerNo\x12\x19\n" +
+	"\border_id\x18\t \x01(\tR\aorderId\x12\x19\n" +
+	"\border_no\x18\n" +
+	" \x01(\tR\aorderNo\x12\x1f\n" +
+	"\vpaid_amount\x18\v \x01(\x03R\n" +
+	"paidAmount\x12#\n" +
+	"\rcontact_phone\x18\f \x01(\tR\fcontactPhone\"\x8e\x01\n" +
+	"\x1bListRefundCandidatesRequest\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x18\n" +
+	"\akeyword\x18\x02 \x01(\tR\akeyword\x12\x1b\n" +
+	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\"x\n" +
+	"\x12RefundCandidateSet\x12:\n" +
+	"\n" +
+	"candidates\x18\x01 \x03(\v2\x1a.refund.v1.RefundCandidateR\n" +
+	"candidates\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xa4\x05\n" +
+	"\x13RefundTicketService\x12_\n" +
+	"\x14ListRefundCandidates\x12&.refund.v1.ListRefundCandidatesRequest\x1a\x1d.refund.v1.RefundCandidateSet\"\x00\x12V\n" +
 	"\x11ListRefundTickets\x12#.refund.v1.ListRefundTicketsRequest\x1a\x1a.refund.v1.RefundTicketSet\"\x00\x12O\n" +
 	"\x0fGetRefundTicket\x12!.refund.v1.GetRefundTicketRequest\x1a\x17.refund.v1.RefundTicket\"\x00\x12U\n" +
 	"\x12CreateRefundTicket\x12$.refund.v1.CreateRefundTicketRequest\x1a\x17.refund.v1.RefundTicket\"\x00\x12K\n" +
@@ -706,43 +990,49 @@ func file_refund_v1_refund_proto_rawDescGZIP() []byte {
 	return file_refund_v1_refund_proto_rawDescData
 }
 
-var file_refund_v1_refund_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_refund_v1_refund_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_refund_v1_refund_proto_goTypes = []any{
-	(*RefundTicket)(nil),              // 0: refund.v1.RefundTicket
-	(*RefundTicketSet)(nil),           // 1: refund.v1.RefundTicketSet
-	(*ListRefundTicketsRequest)(nil),  // 2: refund.v1.ListRefundTicketsRequest
-	(*GetRefundTicketRequest)(nil),    // 3: refund.v1.GetRefundTicketRequest
-	(*CreateRefundTicketRequest)(nil), // 4: refund.v1.CreateRefundTicketRequest
-	(*ApproveRefundRequest)(nil),      // 5: refund.v1.ApproveRefundRequest
-	(*RejectRefundRequest)(nil),       // 6: refund.v1.RejectRefundRequest
-	(*FailRefundRequest)(nil),         // 7: refund.v1.FailRefundRequest
-	(*CompleteRefundRequest)(nil),     // 8: refund.v1.CompleteRefundRequest
-	(*timestamppb.Timestamp)(nil),     // 9: google.protobuf.Timestamp
+	(*RefundTicket)(nil),                // 0: refund.v1.RefundTicket
+	(*RefundTicketSet)(nil),             // 1: refund.v1.RefundTicketSet
+	(*ListRefundTicketsRequest)(nil),    // 2: refund.v1.ListRefundTicketsRequest
+	(*GetRefundTicketRequest)(nil),      // 3: refund.v1.GetRefundTicketRequest
+	(*CreateRefundTicketRequest)(nil),   // 4: refund.v1.CreateRefundTicketRequest
+	(*ApproveRefundRequest)(nil),        // 5: refund.v1.ApproveRefundRequest
+	(*RejectRefundRequest)(nil),         // 6: refund.v1.RejectRefundRequest
+	(*FailRefundRequest)(nil),           // 7: refund.v1.FailRefundRequest
+	(*CompleteRefundRequest)(nil),       // 8: refund.v1.CompleteRefundRequest
+	(*RefundCandidate)(nil),             // 9: refund.v1.RefundCandidate
+	(*ListRefundCandidatesRequest)(nil), // 10: refund.v1.ListRefundCandidatesRequest
+	(*RefundCandidateSet)(nil),          // 11: refund.v1.RefundCandidateSet
+	(*timestamppb.Timestamp)(nil),       // 12: google.protobuf.Timestamp
 }
 var file_refund_v1_refund_proto_depIdxs = []int32{
-	9,  // 0: refund.v1.RefundTicket.handled_at:type_name -> google.protobuf.Timestamp
-	9,  // 1: refund.v1.RefundTicket.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 2: refund.v1.RefundTicket.updated_at:type_name -> google.protobuf.Timestamp
+	12, // 0: refund.v1.RefundTicket.handled_at:type_name -> google.protobuf.Timestamp
+	12, // 1: refund.v1.RefundTicket.created_at:type_name -> google.protobuf.Timestamp
+	12, // 2: refund.v1.RefundTicket.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: refund.v1.RefundTicketSet.refund_tickets:type_name -> refund.v1.RefundTicket
-	2,  // 4: refund.v1.RefundTicketService.ListRefundTickets:input_type -> refund.v1.ListRefundTicketsRequest
-	3,  // 5: refund.v1.RefundTicketService.GetRefundTicket:input_type -> refund.v1.GetRefundTicketRequest
-	4,  // 6: refund.v1.RefundTicketService.CreateRefundTicket:input_type -> refund.v1.CreateRefundTicketRequest
-	5,  // 7: refund.v1.RefundTicketService.ApproveRefund:input_type -> refund.v1.ApproveRefundRequest
-	6,  // 8: refund.v1.RefundTicketService.RejectRefund:input_type -> refund.v1.RejectRefundRequest
-	7,  // 9: refund.v1.RefundTicketService.FailRefund:input_type -> refund.v1.FailRefundRequest
-	8,  // 10: refund.v1.RefundTicketService.CompleteRefund:input_type -> refund.v1.CompleteRefundRequest
-	1,  // 11: refund.v1.RefundTicketService.ListRefundTickets:output_type -> refund.v1.RefundTicketSet
-	0,  // 12: refund.v1.RefundTicketService.GetRefundTicket:output_type -> refund.v1.RefundTicket
-	0,  // 13: refund.v1.RefundTicketService.CreateRefundTicket:output_type -> refund.v1.RefundTicket
-	0,  // 14: refund.v1.RefundTicketService.ApproveRefund:output_type -> refund.v1.RefundTicket
-	0,  // 15: refund.v1.RefundTicketService.RejectRefund:output_type -> refund.v1.RefundTicket
-	0,  // 16: refund.v1.RefundTicketService.FailRefund:output_type -> refund.v1.RefundTicket
-	0,  // 17: refund.v1.RefundTicketService.CompleteRefund:output_type -> refund.v1.RefundTicket
-	11, // [11:18] is the sub-list for method output_type
-	4,  // [4:11] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	9,  // 4: refund.v1.RefundCandidateSet.candidates:type_name -> refund.v1.RefundCandidate
+	10, // 5: refund.v1.RefundTicketService.ListRefundCandidates:input_type -> refund.v1.ListRefundCandidatesRequest
+	2,  // 6: refund.v1.RefundTicketService.ListRefundTickets:input_type -> refund.v1.ListRefundTicketsRequest
+	3,  // 7: refund.v1.RefundTicketService.GetRefundTicket:input_type -> refund.v1.GetRefundTicketRequest
+	4,  // 8: refund.v1.RefundTicketService.CreateRefundTicket:input_type -> refund.v1.CreateRefundTicketRequest
+	5,  // 9: refund.v1.RefundTicketService.ApproveRefund:input_type -> refund.v1.ApproveRefundRequest
+	6,  // 10: refund.v1.RefundTicketService.RejectRefund:input_type -> refund.v1.RejectRefundRequest
+	7,  // 11: refund.v1.RefundTicketService.FailRefund:input_type -> refund.v1.FailRefundRequest
+	8,  // 12: refund.v1.RefundTicketService.CompleteRefund:input_type -> refund.v1.CompleteRefundRequest
+	11, // 13: refund.v1.RefundTicketService.ListRefundCandidates:output_type -> refund.v1.RefundCandidateSet
+	1,  // 14: refund.v1.RefundTicketService.ListRefundTickets:output_type -> refund.v1.RefundTicketSet
+	0,  // 15: refund.v1.RefundTicketService.GetRefundTicket:output_type -> refund.v1.RefundTicket
+	0,  // 16: refund.v1.RefundTicketService.CreateRefundTicket:output_type -> refund.v1.RefundTicket
+	0,  // 17: refund.v1.RefundTicketService.ApproveRefund:output_type -> refund.v1.RefundTicket
+	0,  // 18: refund.v1.RefundTicketService.RejectRefund:output_type -> refund.v1.RefundTicket
+	0,  // 19: refund.v1.RefundTicketService.FailRefund:output_type -> refund.v1.RefundTicket
+	0,  // 20: refund.v1.RefundTicketService.CompleteRefund:output_type -> refund.v1.RefundTicket
+	13, // [13:21] is the sub-list for method output_type
+	5,  // [5:13] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_refund_v1_refund_proto_init() }
@@ -756,7 +1046,7 @@ func file_refund_v1_refund_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_refund_v1_refund_proto_rawDesc), len(file_refund_v1_refund_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

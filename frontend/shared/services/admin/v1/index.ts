@@ -6625,6 +6625,7 @@ export type rankingv1_DancerQualification = {
 
 // RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
 export interface RefundTicketService {
+  ListRefundCandidates(request: refundv1_ListRefundCandidatesRequest): Promise<refundv1_RefundCandidateSet>;
   ListRefundTickets(request: refundv1_ListRefundTicketsRequest): Promise<refundv1_RefundTicketSet>;
   GetRefundTicket(request: refundv1_GetRefundTicketRequest): Promise<refundv1_RefundTicket>;
   CreateRefundTicket(request: refundv1_CreateRefundTicketRequest): Promise<refundv1_RefundTicket>;
@@ -6638,6 +6639,35 @@ export function createRefundTicketServiceClient(
   handler: RequestHandler
 ): RefundTicketService {
   return {
+    ListRefundCandidates(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/refund-candidates`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.eventId) {
+        queryParams.push(`eventId=${encodeURIComponent(request.eventId.toString())}`)
+      }
+      if (request.keyword) {
+        queryParams.push(`keyword=${encodeURIComponent(request.keyword.toString())}`)
+      }
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "RefundTicketService",
+        method: "ListRefundCandidates",
+      }) as Promise<refundv1_RefundCandidateSet>;
+    },
     ListRefundTickets(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
       const path = `v1/refund-tickets`; // eslint-disable-line quotes
       const body = null;
@@ -6786,6 +6816,36 @@ export function createRefundTicketServiceClient(
     },
   };
 }
+export type refundv1_ListRefundCandidatesRequest = {
+  eventId: string | undefined;
+  // keyword 匹配选手姓名、选手编号、订单号或联系电话
+  keyword: string | undefined;
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+};
+
+export type refundv1_RefundCandidateSet = {
+  candidates: refundv1_RefundCandidate[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// RefundCandidate 是可申请退款的已支付选手（按赛事筛选）。
+export type refundv1_RefundCandidate = {
+  registrationId: string | undefined;
+  eventId: string | undefined;
+  groupId: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  playerId: string | undefined;
+  playerName: string | undefined;
+  playerNo: string | undefined;
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  // paid_amount 是订单实付金额（分），退款金额不得超过该值
+  paidAmount: number | undefined;
+  contactPhone: string | undefined;
+};
+
 export type refundv1_ListRefundTicketsRequest = {
   pageSize: number | undefined;
   pageToken: string | undefined;

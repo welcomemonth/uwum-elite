@@ -72,8 +72,25 @@ type RefundTicket struct {
 	UpdatedAt        time.Time
 }
 
+// RefundCandidate 是可申请退款的已支付选手（报名单 + 订单）。
+type RefundCandidate struct {
+	RegistrationID uuid.UUID
+	EventID        uuid.UUID
+	GroupID        uuid.UUID
+	Level          string
+	DanceType      string
+	PlayerID       uuid.UUID
+	PlayerName     string
+	PlayerNo       string
+	OrderID        uuid.UUID
+	OrderNo        string
+	PaidAmount     int64
+	ContactPhone   *string
+}
+
 // RefundTicketRepo 是退款工单的持久化接口，由 data 层实现。
 type RefundTicketRepo interface {
+	ListRefundCandidates(context.Context, uuid.UUID) ([]*RefundCandidate, error)
 	FindByID(context.Context, uuid.UUID) (*RefundTicket, error)
 	FindByTicketNo(context.Context, string) (*RefundTicket, error)
 	FindOpenByOrder(context.Context, uuid.UUID) (*RefundTicket, error)
@@ -171,6 +188,31 @@ func truncateRunes(s string, max int) string {
 	}
 	r := []rune(s)
 	return string(r[:max])
+}
+
+// ListRefundCandidates 查询指定赛事下可申请退款的已支付选手（过滤已存在未完退款工单的订单）。
+func (uc *RefundTicketUsecase) ListRefundCandidates(ctx context.Context, eventID uuid.UUID, keyword string) ([]*RefundCandidate, error) {
+	if eventID == uuid.Nil {
+		return nil, invalidRefundParam("event_id 不能为空")
+	}
+	list, err := uc.repo.ListRefundCandidates(ctx, eventID)
+	if err != nil {
+		return nil, err
+	}
+	keyword = strings.ToLower(strings.TrimSpace(keyword))
+	if keyword == "" {
+		return list, nil
+	}
+	out := make([]*RefundCandidate, 0, len(list))
+	for _, c := range list {
+		if strings.Contains(strings.ToLower(c.PlayerName), keyword) ||
+			strings.Contains(strings.ToLower(c.PlayerNo), keyword) ||
+			strings.Contains(strings.ToLower(c.OrderNo), keyword) ||
+			(c.ContactPhone != nil && strings.Contains(*c.ContactPhone, keyword)) {
+			out = append(out, c)
+		}
+	}
+	return out, nil
 }
 
 // ListRefundTickets 按给定的过滤、排序、分页条件查询工单列表。

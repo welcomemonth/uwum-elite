@@ -4324,6 +4324,37 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ranking.v1.PublicRankingResponse'
+    /v1/refund-candidates:
+        get:
+            tags:
+                - RefundTicketService
+            operationId: RefundTicketService_ListRefundCandidates
+            parameters:
+                - name: eventId
+                  in: query
+                  schema:
+                    type: string
+                - name: keyword
+                  in: query
+                  description: keyword 匹配选手姓名、选手编号、订单号或联系电话
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/refund.v1.RefundCandidateSet'
     /v1/refund-tickets:
         get:
             tags:
@@ -9105,6 +9136,44 @@ components:
                 id:
                     type: string
                 failReason:
+                    type: string
+        refund.v1.RefundCandidate:
+            type: object
+            properties:
+                registrationId:
+                    type: string
+                eventId:
+                    type: string
+                groupId:
+                    type: string
+                level:
+                    type: string
+                danceType:
+                    type: string
+                playerId:
+                    type: string
+                playerName:
+                    type: string
+                playerNo:
+                    type: string
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                paidAmount:
+                    type: string
+                    description: paid_amount 是订单实付金额（分），退款金额不得超过该值
+                contactPhone:
+                    type: string
+            description: RefundCandidate 是可申请退款的已支付选手（按赛事筛选）。
+        refund.v1.RefundCandidateSet:
+            type: object
+            properties:
+                candidates:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/refund.v1.RefundCandidate'
+                nextPageToken:
                     type: string
         refund.v1.RefundTicket:
             type: object

@@ -557,3 +557,34 @@ func TestRefundTicketRepo_ListRefundWatchdogCandidates(t *testing.T) {
 		t.Fatalf("limit 应生效: len=%d err=%v", len(limited), err)
 	}
 }
+
+func TestRefundTicketRepo_ListRefundCandidates(t *testing.T) {
+	d := newTestData(t)
+	ctx := context.Background()
+	eventID := newTestEvent(t, d, string(eventbiz.EventStatusRegistering))
+	groupID := newTestRegistrationGroup(t, d, eventID, eventbiz.LevelU11, eventbiz.DanceTypeClassical, 5)
+	orderID, regID := setupPaidRegistrationOrder(t, d, eventID, groupID, "no70301", "202701010930000007301", "42000070301")
+
+	repo := NewRefundTicketRepo(d)
+	list, err := repo.ListRefundCandidates(ctx, eventID)
+	if err != nil {
+		t.Fatalf("查询退款候选失败: %v", err)
+	}
+	if len(list) != 1 {
+		t.Fatalf("应返回 1 个候选，实际=%d", len(list))
+	}
+	c := list[0]
+	if c.OrderID != orderID || c.RegistrationID != regID || c.PaidAmount != 98000 ||
+		c.PlayerNo != "no70301" || c.OrderNo != "202701010930000007301" {
+		t.Fatalf("候选字段异常: %+v", c)
+	}
+
+	// 存在未完结工单后不再出现在候选中
+	if _, err := repo.CreateRefundTicket(ctx, baseRefundTicket(orderID, "TK20270101093000000301", 98000)); err != nil {
+		t.Fatal(err)
+	}
+	list, err = repo.ListRefundCandidates(ctx, eventID)
+	if err != nil || len(list) != 0 {
+		t.Fatalf("已有工单的订单不应再出现在候选中: len=%d err=%v", len(list), err)
+	}
+}

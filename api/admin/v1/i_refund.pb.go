@@ -26,8 +26,9 @@ var File_admin_v1_i_refund_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_refund_proto_rawDesc = "" +
 	"\n" +
-	"\x17admin/v1/i_refund.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x16refund/v1/refund.proto2\xbe\x06\n" +
-	"\x13RefundTicketService\x12p\n" +
+	"\x17admin/v1/i_refund.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x16refund/v1/refund.proto2\xbc\a\n" +
+	"\x13RefundTicketService\x12|\n" +
+	"\x14ListRefundCandidates\x12&.refund.v1.ListRefundCandidatesRequest\x1a\x1d.refund.v1.RefundCandidateSet\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/refund-candidates\x12p\n" +
 	"\x11ListRefundTickets\x12#.refund.v1.ListRefundTicketsRequest\x1a\x1a.refund.v1.RefundTicketSet\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/refund-tickets\x12n\n" +
 	"\x0fGetRefundTicket\x12!.refund.v1.GetRefundTicketRequest\x1a\x17.refund.v1.RefundTicket\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/refund-tickets/{id}\x12r\n" +
 	"\x12CreateRefundTicket\x12$.refund.v1.CreateRefundTicketRequest\x1a\x17.refund.v1.RefundTicket\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/refund-tickets\x12u\n" +
@@ -39,36 +40,40 @@ const file_admin_v1_i_refund_proto_rawDesc = "" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var file_admin_v1_i_refund_proto_goTypes = []any{
-	(*v1.ListRefundTicketsRequest)(nil),  // 0: refund.v1.ListRefundTicketsRequest
-	(*v1.GetRefundTicketRequest)(nil),    // 1: refund.v1.GetRefundTicketRequest
-	(*v1.CreateRefundTicketRequest)(nil), // 2: refund.v1.CreateRefundTicketRequest
-	(*v1.ApproveRefundRequest)(nil),      // 3: refund.v1.ApproveRefundRequest
-	(*v1.RejectRefundRequest)(nil),       // 4: refund.v1.RejectRefundRequest
-	(*v1.FailRefundRequest)(nil),         // 5: refund.v1.FailRefundRequest
-	(*v1.CompleteRefundRequest)(nil),     // 6: refund.v1.CompleteRefundRequest
-	(*v1.RefundTicketSet)(nil),           // 7: refund.v1.RefundTicketSet
-	(*v1.RefundTicket)(nil),              // 8: refund.v1.RefundTicket
+	(*v1.ListRefundCandidatesRequest)(nil), // 0: refund.v1.ListRefundCandidatesRequest
+	(*v1.ListRefundTicketsRequest)(nil),    // 1: refund.v1.ListRefundTicketsRequest
+	(*v1.GetRefundTicketRequest)(nil),      // 2: refund.v1.GetRefundTicketRequest
+	(*v1.CreateRefundTicketRequest)(nil),   // 3: refund.v1.CreateRefundTicketRequest
+	(*v1.ApproveRefundRequest)(nil),        // 4: refund.v1.ApproveRefundRequest
+	(*v1.RejectRefundRequest)(nil),         // 5: refund.v1.RejectRefundRequest
+	(*v1.FailRefundRequest)(nil),           // 6: refund.v1.FailRefundRequest
+	(*v1.CompleteRefundRequest)(nil),       // 7: refund.v1.CompleteRefundRequest
+	(*v1.RefundCandidateSet)(nil),          // 8: refund.v1.RefundCandidateSet
+	(*v1.RefundTicketSet)(nil),             // 9: refund.v1.RefundTicketSet
+	(*v1.RefundTicket)(nil),                // 10: refund.v1.RefundTicket
 }
 var file_admin_v1_i_refund_proto_depIdxs = []int32{
-	0, // 0: admin.v1.RefundTicketService.ListRefundTickets:input_type -> refund.v1.ListRefundTicketsRequest
-	1, // 1: admin.v1.RefundTicketService.GetRefundTicket:input_type -> refund.v1.GetRefundTicketRequest
-	2, // 2: admin.v1.RefundTicketService.CreateRefundTicket:input_type -> refund.v1.CreateRefundTicketRequest
-	3, // 3: admin.v1.RefundTicketService.ApproveRefund:input_type -> refund.v1.ApproveRefundRequest
-	4, // 4: admin.v1.RefundTicketService.RejectRefund:input_type -> refund.v1.RejectRefundRequest
-	5, // 5: admin.v1.RefundTicketService.FailRefund:input_type -> refund.v1.FailRefundRequest
-	6, // 6: admin.v1.RefundTicketService.CompleteRefund:input_type -> refund.v1.CompleteRefundRequest
-	7, // 7: admin.v1.RefundTicketService.ListRefundTickets:output_type -> refund.v1.RefundTicketSet
-	8, // 8: admin.v1.RefundTicketService.GetRefundTicket:output_type -> refund.v1.RefundTicket
-	8, // 9: admin.v1.RefundTicketService.CreateRefundTicket:output_type -> refund.v1.RefundTicket
-	8, // 10: admin.v1.RefundTicketService.ApproveRefund:output_type -> refund.v1.RefundTicket
-	8, // 11: admin.v1.RefundTicketService.RejectRefund:output_type -> refund.v1.RefundTicket
-	8, // 12: admin.v1.RefundTicketService.FailRefund:output_type -> refund.v1.RefundTicket
-	8, // 13: admin.v1.RefundTicketService.CompleteRefund:output_type -> refund.v1.RefundTicket
-	7, // [7:14] is the sub-list for method output_type
-	0, // [0:7] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: admin.v1.RefundTicketService.ListRefundCandidates:input_type -> refund.v1.ListRefundCandidatesRequest
+	1,  // 1: admin.v1.RefundTicketService.ListRefundTickets:input_type -> refund.v1.ListRefundTicketsRequest
+	2,  // 2: admin.v1.RefundTicketService.GetRefundTicket:input_type -> refund.v1.GetRefundTicketRequest
+	3,  // 3: admin.v1.RefundTicketService.CreateRefundTicket:input_type -> refund.v1.CreateRefundTicketRequest
+	4,  // 4: admin.v1.RefundTicketService.ApproveRefund:input_type -> refund.v1.ApproveRefundRequest
+	5,  // 5: admin.v1.RefundTicketService.RejectRefund:input_type -> refund.v1.RejectRefundRequest
+	6,  // 6: admin.v1.RefundTicketService.FailRefund:input_type -> refund.v1.FailRefundRequest
+	7,  // 7: admin.v1.RefundTicketService.CompleteRefund:input_type -> refund.v1.CompleteRefundRequest
+	8,  // 8: admin.v1.RefundTicketService.ListRefundCandidates:output_type -> refund.v1.RefundCandidateSet
+	9,  // 9: admin.v1.RefundTicketService.ListRefundTickets:output_type -> refund.v1.RefundTicketSet
+	10, // 10: admin.v1.RefundTicketService.GetRefundTicket:output_type -> refund.v1.RefundTicket
+	10, // 11: admin.v1.RefundTicketService.CreateRefundTicket:output_type -> refund.v1.RefundTicket
+	10, // 12: admin.v1.RefundTicketService.ApproveRefund:output_type -> refund.v1.RefundTicket
+	10, // 13: admin.v1.RefundTicketService.RejectRefund:output_type -> refund.v1.RefundTicket
+	10, // 14: admin.v1.RefundTicketService.FailRefund:output_type -> refund.v1.RefundTicket
+	10, // 15: admin.v1.RefundTicketService.CompleteRefund:output_type -> refund.v1.RefundTicket
+	8,  // [8:16] is the sub-list for method output_type
+	0,  // [0:8] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_admin_v1_i_refund_proto_init() }

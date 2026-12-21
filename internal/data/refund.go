@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -21,6 +22,7 @@ import (
 	entorder "github.com/welcomemonth/uwum-elite/internal/data/ent/order"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/orderitem"
 	entpayment "github.com/welcomemonth/uwum-elite/internal/data/ent/payment"
+	entplayer "github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/refundticket"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/registration"
 	entuser "github.com/welcomemonth/uwum-elite/internal/data/ent/user"
@@ -203,6 +205,142 @@ func (r *refundTicketRepo) enqueueRefundResultTx(
 		return err
 	}
 	return nil
+}
+
+// ListRefundCandidates 查询赛事下可申请退款的已支付报名：报名单 active、订单 paid、
+// 且订单不存在未完结退款工单；返回按选手姓名、订单号排序的候选列表。
+func (r *refundTicketRepo) ListRefundCandidates(ctx context.Context, eventID uuid.UUID) ([]*refundbiz.RefundCandidate, error) {
+	regs, err := r.data.db.Registration.Query().
+		Where(
+			registration.EventIDEQ(eventID),
+			registration.StatusEQ("active"),
+		).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(regs) == 0 {
+		return []*refundbiz.RefundCandidate{}, nil
+	}
+	regIDs := make([]uuid.UUID, 0, len(regs))
+	for _, reg := range regs {
+		regIDs = append(regIDs, reg.ID)
+	}
+	items, err := r.data.db.OrderItem.Query().
+		Where(
+			orderitem.ItemTypeEQ(orderbiz.ItemTypeRegistrationFee),
+			orderitem.RefIDIn(regIDs...),
+		).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	regOrder := make(map[uuid.UUID]uuid.UUID, len(items))
+	orderIDs := make([]uuid.UUID, 0, len(items))
+	seenOrder := make(map[uuid.UUID]bool, len(items))
+	for _, it := range items {
+		if it.RefID == nil {
+			continue
+		}
+		if _, exists := regOrder[*it.RefID]; exists {
+			continue
+		}
+		regOrder[*it.RefID] = it.OrderID
+		if !seenOrder[it.OrderID] {
+			seenOrder[it.OrderID] = true
+			orderIDs = append(orderIDs, it.OrderID)
+		}
+	}
+	if len(orderIDs) == 0 {
+		return []*refundbiz.RefundCandidate{}, nil
+	}
+	orders, err := r.data.db.Order.Query().
+		Where(
+			entorder.IDIn(orderIDs...),
+			entorder.StatusEQ(string(orderbiz.StatusPaid)),
+		).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	orderMap := make(map[uuid.UUID]*ent.Order, len(orders))
+	for _, o := range orders {
+		orderMap[o.ID] = o
+	}
+	// 过滤已有未完结退款工单的订单，避免重复申请
+	openTickets, err := r.data.db.RefundTicket.Query().
+		Where(
+			refundticket.OrderIDIn(orderIDs...),
+			refundticket.StatusIn(
+				string(refundbiz.StatusPending),
+				string(refundbiz.StatusProcessing),
+				string(refundbiz.StatusApproved),
+				string(refundbiz.StatusRefundFailed),
+			),
+		).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	openOrders := make(map[uuid.UUID]bool, len(openTickets))
+	for _, t := range openTickets {
+		openOrders[t.OrderID] = true
+	}
+	playerIDs := make([]uuid.UUID, 0, len(regs))
+	seenPlayer := make(map[uuid.UUID]bool, len(regs))
+	for _, reg := range regs {
+		if !seenPlayer[reg.PlayerID] {
+			seenPlayer[reg.PlayerID] = true
+			playerIDs = append(playerIDs, reg.PlayerID)
+		}
+	}
+	players, err := r.data.db.Player.Query().Where(entplayer.IDIn(playerIDs...)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	playerMap := make(map[uuid.UUID]*ent.Player, len(players))
+	for _, p := range players {
+		playerMap[p.ID] = p
+	}
+	out := make([]*refundbiz.RefundCandidate, 0, len(regs))
+	for _, reg := range regs {
+		orderID, ok := regOrder[reg.ID]
+		if !ok || openOrders[orderID] {
+			continue
+		}
+		order, ok := orderMap[orderID]
+		if !ok {
+			continue
+		}
+		player := playerMap[reg.PlayerID]
+		c := &refundbiz.RefundCandidate{
+			RegistrationID: reg.ID,
+			EventID:        reg.EventID,
+			GroupID:        reg.GroupID,
+			Level:          reg.Level,
+			DanceType:      reg.DanceType,
+			PlayerID:       reg.PlayerID,
+			OrderID:        order.ID,
+			OrderNo:        order.OrderNo,
+			PaidAmount:     order.Amount,
+			ContactPhone:   reg.ContactPhone,
+		}
+		if player != nil {
+			c.PlayerName = player.Name
+			c.PlayerNo = player.PlayerNo
+		}
+		out = append(out, c)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].PlayerName != out[j].PlayerName {
+			return out[i].PlayerName < out[j].PlayerName
+		}
+		if out[i].PlayerNo != out[j].PlayerNo {
+			return out[i].PlayerNo < out[j].PlayerNo
+		}
+		return out[i].OrderNo < out[j].OrderNo
+	})
+	return out, nil
 }
 
 // FindByID 按主键查询退款工单。
