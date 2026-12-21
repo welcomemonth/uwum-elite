@@ -323,6 +323,10 @@ docker run --rm -v uwum-elite_upload_data:/data -v "$PWD":/backup alpine \
 
 - **Redis 当前未被代码使用**：`data.redis` 只是预留配置，是否有 redis 容器不影响功能。
 - **MySQL 适配（需 MySQL >= 8.0.13）**：ent 的 `IndexWhere` 部分唯一索引在 MySQL 上改用「函数唯一索引」实现（命中条件为 1、否则为 NULL，MySQL 唯一索引允许多个 NULL），并自动处理 CHECK 约束重名与索引前缀长度；首次 `auto_migrate: true` 启动时自动创建/替换旧普通唯一索引。`auto_migrate: false` 时不会自动创建，需自行保证这些约束已存在。compose 使用的阿里云 `mysql:8.4`（原镜像 8.4.13）满足要求。
+- **小程序登录/绑定手机号报 503（`USER_WECHAT_API_ERROR`）排查**：
+  1. 确认服务器 `.env` 使用新变量名 `WECHAT_APPID` / `WECHAT_SECRET`（旧模板中的 `WECHAT_MP_SECRET` 不能再代替小程序 Secret），改完执行 `docker compose -f deploy/docker-compose.yml up -d --force-recreate server`。
+  2. 查看 server 日志中 `wechat.phone_request_failed` / `wechat.phone_access_token_failed` 的 `errcode` / `errmsg`（常见：40164 微信 IP 白名单、40013/40125 AppID/Secret 不匹配、40029 授权 code 失效）。
+  3. 后端会缓存 access_token（过期前 5 分钟刷新），微信侧 access_token 失效（40001/40014/42001）时会自动强制刷新重试一次。
 - **生产环境关闭 mock**：上线前在 `deploy/config.yaml` 设置 `app.env: prod`、`wechat_pay.mock: false`，并在 `.env` 配齐真实微信支付凭据组（`WECHAT_MCHID`、`WECHAT_MCH_SERIAL_NO`、`WECHAT_PAY_API_V3_KEY`、`WECHAT_PAY_PUBLIC_KEY_ID`、`WECHAT_PAY_PUBLIC_KEY_FILE`、`WECHAT_PAY_PRIVATE_KEY_FILE`）、公众号 `WECHAT_MP_APPID/WECHAT_MP_SECRET`、小程序 `WECHAT_APPID/WECHAT_SECRET`、短信 `SMS_ACCESS_KEY_ID/SECRET/SIGN_NAME`；否则可能仍走 mock。
 - **CORS 白名单**：HTTP 层已增加 CORS 过滤器，只允许 `server.dashboard_base_url / public_base_url / website_base_url`（以及可选的 admin/institution/h5 base_url）这三个前端域名带 `Origin` 访问；无 `Origin` 的小程序、微信回调、服务端调用不受影响。
 - **只跑一个 server 实例**：调度任务（订单超时、抽签自动开奖、退款看门狗、媒体清理）在进程内执行，多副本会重复跑。
