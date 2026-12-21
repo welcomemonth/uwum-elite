@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { Modal, message } from 'ant-design-vue'
 import { SearchOutlined } from '@ant-design/icons-vue'
 import { downloadFile } from '../../services/request'
@@ -118,6 +118,81 @@ async function cancel(record: orderv1_Order) {
   })
 }
 
+// 管理员直接退款：支持按比例只退一部分金额
+const refundOpen = ref(false)
+const refundRecord = ref<orderv1_Order | undefined>()
+const refundForm = reactive({
+  percent: 100,
+  reason: '管理员后台直接退款',
+  submitting: false,
+})
+
+function refundAmountCents(): number {
+  const total = Number(refundRecord.value?.amount ?? 0)
+  return Math.round((total * Number(refundForm.percent || 0)) / 100)
+}
+
+function openRefund(record: orderv1_Order) {
+  refundRecord.value = record
+  refundForm.percent = 100
+  refundForm.reason = '管理员后台直接退款'
+  refundForm.submitting = false
+  refundOpen.value = true
+}
+
+async function submitRefund() {
+  const record = refundRecord.value
+  if (!record?.id) return
+  const percent = Number(refundForm.percent || 0)
+  if (!(percent > 0 && percent <= 100)) {
+    message.warning('退款比例需大于 0 且不超过 100%')
+    return
+  }
+  const amount = refundAmountCents()
+  if (amount <= 0 || amount > Number(record.amount ?? 0)) {
+    message.warning('退款金额必须大于 0 且不超过实付金额')
+    return
+  }
+  const reason = refundForm.reason.trim() || '管理员后台直接退款'
+  Modal.confirm({
+    title: '确认退款',
+    content: `订单 ${record.orderNo} 实付 ${formatMoney(record.amount)}，本次退款 ${percent}% 即 ${formatMoney(amount)}，确认后不可撤销。`,
+    okText: '确认退款',
+    cancelText: '取消',
+    okButtonProps: { danger: true },
+    onOk: async () => {
+      refundForm.submitting = true
+      try {
+        // 复用退款工单流程：先登记工单，再由管理员同意并调用微信退款
+        const ticket = await services.refund.CreateRefundTicket({
+          orderId: record.id as string,
+          reason,
+          applicant: '管理员后台直接退款',
+          amount,
+        })
+        if (!ticket.id) throw new Error('退款工单创建失败')
+        try {
+          await services.refund.ApproveRefund({
+            id: ticket.id,
+            amount,
+            adjustReason: '',
+          })
+        } catch {
+          message.warning(`退款工单 ${ticket.ticketNo || ''} 已创建，但提交微信退款失败，请到「退款工单」重试`)
+          refundOpen.value = false
+          await load()
+          return
+        }
+        message.success('退款已提交，等待微信退款结果')
+        refundOpen.value = false
+        await load()
+      } finally {
+        refundForm.submitting = false
+      }
+    },
+  })
+}
+
 async function exportOrders() {
   exporting.value = true
   try {
@@ -190,6 +265,9 @@ const paymentColumns = [
                   <a-button type="link" size="small" @click="pay(record)">标记已支付</a-button>
                   <a-button type="link" size="small" danger @click="cancel(record)">取消</a-button>
                 </template>
+                <template v-if="auth.isAdmin && record.status === 'paid'">
+                  <a-button type="link" size="small" danger @click="openRefund(record)">退款</a-button>
+                </template>
               </a-space>
             </template>
           </template>
@@ -234,5 +312,39 @@ const paymentColumns = [
         </template>
       </a-spin>
     </a-drawer>
+
+    <a-modal
+      v-model:open="refundOpen"
+      title="订单退款"
+      :confirm-loading="refundForm.submitting"
+      ok-text="提交退款"
+      :ok-button-props="{ danger: true }"
+      @ok="submitRefund"
+    >
+      <a-form layout="vertical">
+        <a-form-item label="订单号">
+          <a-input :value="refundRecord?.orderNo || ''" disabled />
+        </a-form-item>
+        <a-form-item label="实付金额">
+          <a-input :value="formatMoney(refundRecord?.amount)" disabled />
+        </a-form-item>
+        <a-form-item label="退款比例（%）" required>
+          <a-input-number
+            v-model:value="refundForm.percent"
+            :min="0.01"
+            :max="100"
+            :precision="2"
+            style="width: 100%"
+          />
+        </a-form-item>
+        <a-form-item label="退款金额">
+          <a-input :value="formatMoney(refundAmountCents())" disabled />
+        </a-form-item>
+        <a-form-item label="退款原因 / 备注" required>
+          <a-textarea v-model:value="refundForm.reason" :rows="2" placeholder="请输入退款原因" />
+        </a-form-item>
+        <div class="muted">确认后将创建退款工单并立即提交微信退款；退款完成后订单状态变为已退款，关联报名自动退赛并释放名额。</div>
+      </a-form>
+    </a-modal>
   </div>
 </template>
