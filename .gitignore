@@ -82,3 +82,5 @@ uploads/
 # 微信支付证书目录（只保留说明文件，真实证书不入库）
 deploy/certs/*
 !deploy/certs/README.md
+
+mini-template/

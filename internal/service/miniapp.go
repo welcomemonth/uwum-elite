@@ -9,7 +9,10 @@ import (
 	"time"
 
 	"github.com/go-kratos/kratos/v3/transport"
+	addonv1 "github.com/welcomemonth/uwum-elite/api/addon/v1"
 	miniappv1 "github.com/welcomemonth/uwum-elite/api/miniapp/v1"
+	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	addonbiz "github.com/welcomemonth/uwum-elite/internal/biz/addon"
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	miniappbiz "github.com/welcomemonth/uwum-elite/internal/biz/miniapp"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
@@ -121,12 +124,40 @@ func convertConfigOptions(options []miniappbiz.Option) []*miniappv1.ConfigOption
 type MiniappService struct {
 	miniappv1.UnimplementedMiniappServiceServer
 
-	uc *miniappbiz.Usecase
+	uc     *miniappbiz.Usecase
+	addons *addonbiz.AddOnServiceUsecase
 }
 
 // NewMiniappService 构造小程序公开只读服务。
-func NewMiniappService(uc *miniappbiz.Usecase) *MiniappService {
-	return &MiniappService{uc: uc}
+func NewMiniappService(uc *miniappbiz.Usecase, addons *addonbiz.AddOnServiceUsecase) *MiniappService {
+	return &MiniappService{uc: uc, addons: addons}
+}
+
+// ListAddOns 查询小程序公开增值服务目录，仅返回启用项。
+func (s *MiniappService) ListAddOns(ctx context.Context, _ *miniappv1.ListPublicAddOnsRequest) (*miniappv1.ListPublicAddOnsResponse, error) {
+	items, err := s.addons.ListAddOnServices(ctx, biz.ListUnlimited())
+	if err != nil {
+		return nil, err
+	}
+	out := &miniappv1.ListPublicAddOnsResponse{
+		List: make([]*addonv1.AddOnService, 0, len(items)),
+	}
+	for _, item := range items {
+		if item == nil || !item.Enabled {
+			continue
+		}
+		out.List = append(out.List, &addonv1.AddOnService{
+			Id:        item.ID.String(),
+			Name:      item.Name,
+			Price:     item.Price,
+			Summary:   item.Summary,
+			Detail:    item.Detail,
+			Enabled:   item.Enabled,
+			CreatedAt: conv.TimestampOrNil(&item.CreatedAt),
+			UpdatedAt: conv.TimestampOrNil(&item.UpdatedAt),
+		})
+	}
+	return out, nil
 }
 
 // ListEvents 查询公开赛事列表（GET 免登录，可选用户 token 标记已报名）。

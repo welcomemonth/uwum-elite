@@ -1,0 +1,167 @@
+<view class="app-page ranking-page">
+  <nav-bar bare="{{true}}" bg="#5423e7" />
+
+  <view class="ranking-hero">
+    <view class="ranking-hero__top">
+      <text class="ranking-hero__season">{{seasonText || '优舞盟 · 年度榜单'}}</text>
+      <view class="ranking-hero__rules" bind:tap="onRulesTap">积分规则</view>
+    </view>
+    <view class="ranking-hero__title">{{titleText}}</view>
+    <view class="ranking-hero__desc">{{subtitleText}}</view>
+  </view>
+
+  <view
+    class="ranking-side {{institutionMode ? 'ranking-side--active' : ''}}"
+    bind:tap="onInstitutionToggle"
+  >
+    {{institutionMode ? '返回榜单' : '机构排名'}}
+  </view>
+
+  <view class="ranking-toolbar">
+    <view wx:if="{{!institutionMode}}" class="board-bar">
+      <view class="board-bar__info">
+        <view class="board-bar__kicker">
+          <text class="board-bar__dot"></text>
+          当前榜单
+        </view>
+        <view class="board-bar__title">{{currentBoardLabel}}</view>
+      </view>
+      <picker
+        mode="selector"
+        range="{{boardLabels}}"
+        value="{{boardIndex}}"
+        bindchange="onBoardChange"
+      >
+        <view class="board-bar__picker">
+          切换榜单
+          <image class="board-bar__picker-icon" src="/assets/icons/chevron.svg" />
+        </view>
+      </picker>
+    </view>
+
+    <view class="ranking-search {{institutionMode ? 'ranking-search--first' : ''}}">
+      <image class="ranking-search__icon" src="/assets/icons/search.svg" />
+      <input
+        class="ranking-search__input"
+        value="{{keyword}}"
+        placeholder="{{institutionMode ? '搜索机构名称' : '搜索选手姓名'}}"
+        placeholder-class="ranking-search__placeholder"
+        bindinput="onKeywordInput"
+      />
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="app-loading">正在加载榜单…</view>
+  <view wx:elif="{{loadError}}" class="ranking-error">
+    <view class="app-error">{{loadError}}</view>
+    <button class="app-btn app-btn--primary" bind:tap="onRetry">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{institutionMode}}" class="ranking-institution">
+      <view class="ranking-section__head">
+        <view>
+          <view class="app-section-kicker">INSTITUTION BOARD</view>
+          <view class="ranking-section__title">机构年度榜</view>
+        </view>
+      </view>
+      <view class="rank-table">
+        <view class="rank-table__head rank-table__head--inst">
+          <text class="rank-table__rank">排名</text>
+          <text class="rank-table__name">机构</text>
+          <text class="rank-table__points">年度积分</text>
+        </view>
+        <view wx:for="{{filteredInstitutions}}" wx:key="name" class="rank-table__row rank-table__row--inst">
+          <view class="rank-badge {{item.rank <= 3 ? 'rank-badge--top' : ''}}">{{item.rank}}</view>
+          <view class="rank-table__name">
+            <view class="rank-table__name-text">{{item.name}}</view>
+            <view wx:if="{{item.honorText}}" class="rank-table__sub">{{item.honorText}}</view>
+            <view class="rank-table__sub">上榜选手 {{item.player_count}} 人</view>
+          </view>
+          <text class="rank-table__points">{{item.total_points}}</text>
+        </view>
+      </view>
+      <empty-state wx:if="{{isEmpty}}" text="未找到相关机构" />
+      <view class="institution-honor">
+        <view class="institution-honor__title">年度机构荣誉</view>
+        <view class="institution-honor__text">第 1–3 名：年度菁英机构奖</view>
+        <view class="institution-honor__text">第 4–10 名：年度十佳机构奖</view>
+      </view>
+    </view>
+
+    <block wx:else>
+      <view class="ranking-section">
+        <view class="ranking-section__head">
+          <view class="ranking-section__title">直通榜</view>
+          <text class="ranking-section__hint">已获总决赛资格</text>
+        </view>
+        <view class="direct-table">
+          <view
+            wx:for="{{filteredDirect}}"
+            wx:key="id"
+            class="direct-row"
+            data-id="{{item.id}}"
+            bind:tap="onDancerTap"
+          >
+            <view class="avatar avatar--direct">
+              {{item.initial}}
+              <view class="avatar__trophy">
+                <image class="avatar__trophy-icon" src="/assets/icons/trophy.svg" />
+              </view>
+            </view>
+            <view class="direct-row__body">
+              <view class="direct-row__name">{{item.name}}</view>
+              <view class="direct-row__awards">{{item.awardText}}</view>
+            </view>
+            <image class="direct-row__arrow" src="/assets/icons/chevron.svg" />
+          </view>
+          <empty-state wx:if="{{filteredDirect.length === 0}}" text="本榜单暂无直通记录" />
+        </view>
+      </view>
+
+      <view class="ranking-section">
+        <view class="ranking-section__head">
+          <view class="ranking-section__title">积分榜</view>
+          <text class="ranking-section__hint">前 {{advanceQuota}} 晋级</text>
+        </view>
+        <view class="rank-table">
+          <view class="rank-table__head">
+            <text class="rank-table__rank">排名</text>
+            <text class="rank-table__name">选手</text>
+            <text class="rank-table__change">变化</text>
+            <text class="rank-table__points">总积分</text>
+          </view>
+          <block wx:for="{{filteredRanking}}" wx:key="id">
+            <view
+              class="rank-table__row {{item.rank <= advanceQuota && !keyword ? 'rank-table__row--advance' : ''}}"
+              data-id="{{item.id}}"
+              bind:tap="onDancerTap"
+            >
+              <view class="rank-badge {{item.rank <= 3 ? 'rank-badge--top' : ''}}">{{item.rankText}}</view>
+              <view class="rank-table__name">
+                <view class="avatar avatar--small">{{item.initial}}</view>
+                <text class="rank-table__name-text">{{item.name}}</text>
+              </view>
+              <text class="rank-table__change rank-table__change--{{item.changeTone}}">
+                {{item.changeText}}
+              </text>
+              <text class="rank-table__points">{{item.total_points}}</text>
+            </view>
+            <view wx:if="{{item.showAdvanceLine}}" class="advance-line">
+              <text class="advance-line__rule"></text>
+              晋级区分界
+              <text class="advance-line__rule"></text>
+            </view>
+          </block>
+          <empty-state wx:if="{{filteredRanking.length === 0}}" text="未找到相关选手" />
+        </view>
+      </view>
+
+      <view wx:if="{{updatedText}}" class="ranking-updated">
+        榜单更新于 {{updatedText}} ·
+        <text class="ranking-updated__link" bind:tap="onRulesTap">积分规则说明</text>
+      </view>
+      <view class="ranking-rules" bind:tap="onRulesTap">积分与赛事规则说明 ›</view>
+    </block>
+  </block>
+</view>

@@ -1,0 +1,587 @@
+.register-page {
+  padding-bottom: calc(190rpx + env(safe-area-inset-bottom));
+}
+
+.register-error {
+  padding: 40rpx;
+}
+
+.register-hero {
+  padding: 32rpx 40rpx 36rpx;
+  background: #5423e7;
+  color: #ffffff;
+}
+
+.register-hero__title {
+  overflow: hidden;
+  font-size: 30rpx;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.register-hero__meta {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+.steps {
+  display: flex;
+  margin-top: 28rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.4);
+}
+
+.steps__item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 12rpx 4rpx;
+  border-left: 2rpx solid rgba(255, 255, 255, 0.3);
+  font-size: 22rpx;
+}
+
+.steps__item:first-child {
+  border-left: none;
+}
+
+.steps__item--active {
+  background: #ffc233;
+  color: #121217;
+}
+
+.steps__item--done {
+  background: #ffffff;
+  color: #121217;
+}
+
+.steps__number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32rpx;
+  height: 32rpx;
+  border: 2rpx solid currentColor;
+  font-size: 18rpx;
+  font-weight: 700;
+}
+
+.steps__label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.register-body {
+  padding: 32rpx 40rpx;
+}
+
+.register-section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.register-section__title {
+  margin-top: 8rpx;
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.register-section__hint {
+  color: #6c6c89;
+  font-size: 22rpx;
+}
+
+.register-hint {
+  margin-top: 12rpx;
+  color: #6c6c89;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
+.register-history {
+  flex-shrink: 0;
+  color: #5423e7;
+  font-size: 22rpx;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 6rpx;
+}
+
+.athlete-card {
+  margin-top: 28rpx;
+  border: 2rpx solid #121217;
+  background: #ffffff;
+}
+
+.athlete-card__head {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 22rpx 24rpx;
+  border-bottom: 2rpx solid #121217;
+  background: #fff4d6;
+}
+
+.athlete-card__index {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52rpx;
+  height: 52rpx;
+  border: 2rpx solid #121217;
+  background: #ffc233;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.athlete-card__summary {
+  flex: 1;
+  min-width: 0;
+}
+
+.athlete-card__name {
+  overflow: hidden;
+  font-size: 28rpx;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.athlete-card__meta {
+  margin-top: 4rpx;
+  overflow: hidden;
+  color: #6c6c89;
+  font-size: 22rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.athlete-card__state {
+  flex-shrink: 0;
+  color: #5423e7;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.athlete-card__body {
+  padding: 28rpx 24rpx;
+}
+
+.field-grid {
+  display: flex;
+  gap: 20rpx;
+}
+
+.field-grid .app-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.athlete-card__body .app-field {
+  margin-bottom: 28rpx;
+}
+
+.athlete-card__body .app-field:last-child {
+  margin-bottom: 0;
+}
+
+.register-group {
+  margin-bottom: 28rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx dashed rgba(18, 18, 23, 0.25);
+  background: rgba(18, 18, 23, 0.03);
+}
+
+.register-group--matched {
+  border-style: solid;
+  border-color: #121217;
+  background: #fff4d6;
+}
+
+.register-group__hint {
+  color: #6c6c89;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.register-group__value {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.register-field-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-bottom: 14rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.register-field-title__hint {
+  color: #6c6c89;
+  font-size: 22rpx;
+  font-weight: 400;
+}
+
+.dance-options {
+  display: flex;
+  gap: 16rpx;
+}
+
+.dance-option {
+  flex: 1;
+  min-width: 0;
+  padding: 22rpx 20rpx;
+  border: 2rpx solid rgba(18, 18, 23, 0.2);
+  background: #ffffff;
+}
+
+.dance-option--active {
+  border-color: #121217;
+  background: #ffc233;
+}
+
+.dance-option--disabled {
+  opacity: 0.45;
+}
+
+.dance-option__label {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.dance-option__hint {
+  margin-top: 6rpx;
+  color: #6c6c89;
+  font-size: 20rpx;
+}
+
+.register-note {
+  margin-top: 20rpx;
+  color: #6c6c89;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
+.add-athlete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  margin-top: 24rpx;
+  border: 2rpx dashed #121217;
+  background: #fffdf8;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.addon-list {
+  margin-top: 28rpx;
+}
+
+.addon-card {
+  margin-bottom: 20rpx;
+  border: 2rpx solid rgba(18, 18, 23, 0.2);
+  background: #ffffff;
+}
+
+.addon-card--active {
+  border-color: #121217;
+  background: #fff4d6;
+}
+
+.addon-card__row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 24rpx;
+}
+
+.addon-check {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  border: 2rpx solid #121217;
+  background: #ffffff;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.addon-check--active {
+  background: #5423e7;
+  color: #ffffff;
+}
+
+.addon-card__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.addon-card__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.addon-card__price {
+  flex-shrink: 0;
+}
+
+.addon-card__summary {
+  margin-top: 6rpx;
+  color: #6c6c89;
+  font-size: 22rpx;
+}
+
+.addon-card__detail {
+  flex-shrink: 0;
+  color: #5423e7;
+  font-size: 22rpx;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 6rpx;
+}
+
+.addon-card__detail-text {
+  padding: 0 24rpx 24rpx 86rpx;
+  color: #6c6c89;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
+.addon-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+  padding: 22rpx 24rpx;
+  background: #121217;
+  color: #ffffff;
+  font-size: 26rpx;
+}
+
+.addon-total__amount {
+  font-weight: 700;
+}
+
+.addon-billing-note {
+  margin-top: 18rpx;
+  color: #6c6c89;
+  font-size: 20rpx;
+  line-height: 1.6;
+}
+
+.confirm-card {
+  margin-top: 28rpx;
+  border: 2rpx solid #121217;
+  background: #ffffff;
+}
+
+.confirm-card__head {
+  padding: 22rpx 24rpx;
+  border-bottom: 2rpx solid #121217;
+  background: #fff4d6;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.confirm-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 24rpx;
+}
+
+.confirm-card__name {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.confirm-card__meta {
+  margin-top: 6rpx;
+  color: #6c6c89;
+  font-size: 22rpx;
+}
+
+.confirm-card__amount {
+  flex-shrink: 0;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.confirm-summary {
+  margin-top: 24rpx;
+  border-top: 2rpx solid #121217;
+  border-bottom: 2rpx solid #121217;
+}
+
+.confirm-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid rgba(18, 18, 23, 0.1);
+  font-size: 26rpx;
+}
+
+.confirm-summary__row--total {
+  align-items: flex-end;
+  border-bottom: none;
+  padding: 28rpx 0;
+}
+
+.confirm-summary__label {
+  color: #6c6c89;
+}
+
+.confirm-summary__row--total .confirm-summary__label {
+  color: #121217;
+  font-weight: 700;
+}
+
+.confirm-summary__value {
+  font-weight: 700;
+  text-align: right;
+}
+
+.confirm-summary__total {
+  font-size: 46rpx;
+  font-weight: 700;
+}
+
+.confirm-addons {
+  margin-top: 20rpx;
+  color: #6c6c89;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-row .app-btn {
+  flex: 1;
+}
+
+.btn-row .app-btn--secondary {
+  flex: 0 0 30%;
+}
+
+.btn-arrow {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.register-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.register-modal {
+  width: 100%;
+  max-width: 620rpx;
+  padding: 40rpx;
+  border: 2rpx solid #121217;
+  background: #fffdf8;
+}
+
+.register-modal__title {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.register-modal__text {
+  margin-top: 20rpx;
+  color: #40404f;
+  font-size: 26rpx;
+  line-height: 1.7;
+}
+
+.register-modal__actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 32rpx;
+}
+
+.app-field__hint--error {
+  color: #b00020;
+}
+
+.phone-row {
+  display: flex;
+  align-items: stretch;
+  gap: 16rpx;
+}
+
+.phone-row .app-field__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.phone-auth-btn {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 20rpx;
+  height: 96rpx;
+  border: 2rpx solid #121217;
+  border-radius: 0;
+  background: #ffc233;
+  color: #121217;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 92rpx;
+  white-space: nowrap;
+}
+
+.phone-auth-btn::after {
+  border: none;
+}
+
+.phone-bound {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  height: 96rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid #121217;
+  background: #f4f0ff;
+}
+
+.phone-bound__text {
+  font-size: 28rpx;
+}
+
+.phone-bound__action {
+  color: #5423e7;
+  font-size: 24rpx;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4rpx;
+}

@@ -25,6 +25,9 @@ const (
 	MiniappAccountService_ListMyRegistrations_FullMethodName = "/miniapp.v1.MiniappAccountService/ListMyRegistrations"
 	MiniappAccountService_GetMyRegistration_FullMethodName   = "/miniapp.v1.MiniappAccountService/GetMyRegistration"
 	MiniappAccountService_GetMyOrder_FullMethodName          = "/miniapp.v1.MiniappAccountService/GetMyOrder"
+	MiniappAccountService_PrepayMyOrder_FullMethodName       = "/miniapp.v1.MiniappAccountService/PrepayMyOrder"
+	MiniappAccountService_CancelMyOrder_FullMethodName       = "/miniapp.v1.MiniappAccountService/CancelMyOrder"
+	MiniappAccountService_MockNotifyMyOrder_FullMethodName   = "/miniapp.v1.MiniappAccountService/MockNotifyMyOrder"
 )
 
 // MiniappAccountServiceClient is the client API for MiniappAccountService service.
@@ -39,6 +42,10 @@ type MiniappAccountServiceClient interface {
 	ListMyRegistrations(ctx context.Context, in *ListMyRegistrationsRequest, opts ...grpc.CallOption) (*ListMyRegistrationsResponse, error)
 	GetMyRegistration(ctx context.Context, in *GetMyRegistrationRequest, opts ...grpc.CallOption) (*GetMyRegistrationResponse, error)
 	GetMyOrder(ctx context.Context, in *GetMyOrderRequest, opts ...grpc.CallOption) (*GetMyOrderResponse, error)
+	PrepayMyOrder(ctx context.Context, in *PrepayMyOrderRequest, opts ...grpc.CallOption) (*PrepayMyOrderResponse, error)
+	CancelMyOrder(ctx context.Context, in *CancelMyOrderRequest, opts ...grpc.CallOption) (*CancelMyOrderResponse, error)
+	// MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
+	MockNotifyMyOrder(ctx context.Context, in *MockNotifyMyOrderRequest, opts ...grpc.CallOption) (*MockNotifyMyOrderResponse, error)
 }
 
 type miniappAccountServiceClient struct {
@@ -109,6 +116,36 @@ func (c *miniappAccountServiceClient) GetMyOrder(ctx context.Context, in *GetMyO
 	return out, nil
 }
 
+func (c *miniappAccountServiceClient) PrepayMyOrder(ctx context.Context, in *PrepayMyOrderRequest, opts ...grpc.CallOption) (*PrepayMyOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PrepayMyOrderResponse)
+	err := c.cc.Invoke(ctx, MiniappAccountService_PrepayMyOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *miniappAccountServiceClient) CancelMyOrder(ctx context.Context, in *CancelMyOrderRequest, opts ...grpc.CallOption) (*CancelMyOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelMyOrderResponse)
+	err := c.cc.Invoke(ctx, MiniappAccountService_CancelMyOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *miniappAccountServiceClient) MockNotifyMyOrder(ctx context.Context, in *MockNotifyMyOrderRequest, opts ...grpc.CallOption) (*MockNotifyMyOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MockNotifyMyOrderResponse)
+	err := c.cc.Invoke(ctx, MiniappAccountService_MockNotifyMyOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MiniappAccountServiceServer is the server API for MiniappAccountService service.
 // All implementations must embed UnimplementedMiniappAccountServiceServer
 // for forward compatibility.
@@ -121,6 +158,10 @@ type MiniappAccountServiceServer interface {
 	ListMyRegistrations(context.Context, *ListMyRegistrationsRequest) (*ListMyRegistrationsResponse, error)
 	GetMyRegistration(context.Context, *GetMyRegistrationRequest) (*GetMyRegistrationResponse, error)
 	GetMyOrder(context.Context, *GetMyOrderRequest) (*GetMyOrderResponse, error)
+	PrepayMyOrder(context.Context, *PrepayMyOrderRequest) (*PrepayMyOrderResponse, error)
+	CancelMyOrder(context.Context, *CancelMyOrderRequest) (*CancelMyOrderResponse, error)
+	// MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
+	MockNotifyMyOrder(context.Context, *MockNotifyMyOrderRequest) (*MockNotifyMyOrderResponse, error)
 	mustEmbedUnimplementedMiniappAccountServiceServer()
 }
 
@@ -148,6 +189,15 @@ func (UnimplementedMiniappAccountServiceServer) GetMyRegistration(context.Contex
 }
 func (UnimplementedMiniappAccountServiceServer) GetMyOrder(context.Context, *GetMyOrderRequest) (*GetMyOrderResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMyOrder not implemented")
+}
+func (UnimplementedMiniappAccountServiceServer) PrepayMyOrder(context.Context, *PrepayMyOrderRequest) (*PrepayMyOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PrepayMyOrder not implemented")
+}
+func (UnimplementedMiniappAccountServiceServer) CancelMyOrder(context.Context, *CancelMyOrderRequest) (*CancelMyOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelMyOrder not implemented")
+}
+func (UnimplementedMiniappAccountServiceServer) MockNotifyMyOrder(context.Context, *MockNotifyMyOrderRequest) (*MockNotifyMyOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MockNotifyMyOrder not implemented")
 }
 func (UnimplementedMiniappAccountServiceServer) mustEmbedUnimplementedMiniappAccountServiceServer() {}
 func (UnimplementedMiniappAccountServiceServer) testEmbeddedByValue()                               {}
@@ -278,6 +328,60 @@ func _MiniappAccountService_GetMyOrder_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MiniappAccountService_PrepayMyOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrepayMyOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MiniappAccountServiceServer).PrepayMyOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MiniappAccountService_PrepayMyOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MiniappAccountServiceServer).PrepayMyOrder(ctx, req.(*PrepayMyOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MiniappAccountService_CancelMyOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelMyOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MiniappAccountServiceServer).CancelMyOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MiniappAccountService_CancelMyOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MiniappAccountServiceServer).CancelMyOrder(ctx, req.(*CancelMyOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MiniappAccountService_MockNotifyMyOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MockNotifyMyOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MiniappAccountServiceServer).MockNotifyMyOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MiniappAccountService_MockNotifyMyOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MiniappAccountServiceServer).MockNotifyMyOrder(ctx, req.(*MockNotifyMyOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MiniappAccountService_ServiceDesc is the grpc.ServiceDesc for MiniappAccountService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -308,6 +412,18 @@ var MiniappAccountService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetMyOrder",
 			Handler:    _MiniappAccountService_GetMyOrder_Handler,
+		},
+		{
+			MethodName: "PrepayMyOrder",
+			Handler:    _MiniappAccountService_PrepayMyOrder_Handler,
+		},
+		{
+			MethodName: "CancelMyOrder",
+			Handler:    _MiniappAccountService_CancelMyOrder_Handler,
+		},
+		{
+			MethodName: "MockNotifyMyOrder",
+			Handler:    _MiniappAccountService_MockNotifyMyOrder_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

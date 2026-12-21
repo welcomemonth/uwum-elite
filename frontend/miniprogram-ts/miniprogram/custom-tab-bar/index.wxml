@@ -1,0 +1,50 @@
+<view class="tabbar">
+  <view
+    class="tabbar__item {{selected === 0 ? 'tabbar__item--active' : ''}}"
+    data-index="0"
+    bind:tap="onTap"
+  >
+    <image
+      class="tabbar__icon"
+      src="{{selected === 0 ? '/assets/icons/tab-trophy-active.svg' : '/assets/icons/tab-trophy.svg'}}"
+    />
+    <view class="tabbar__label">排行榜</view>
+  </view>
+
+  <view
+    class="tabbar__item {{selected === 1 ? 'tabbar__item--active' : ''}}"
+    data-index="1"
+    bind:tap="onTap"
+  >
+    <image
+      class="tabbar__icon"
+      src="{{selected === 1 ? '/assets/icons/tab-calendar-active.svg' : '/assets/icons/tab-calendar.svg'}}"
+    />
+    <view class="tabbar__label">报名</view>
+  </view>
+
+  <view
+    class="tabbar__item {{selected === 2 ? 'tabbar__item--active' : ''}}"
+    data-index="2"
+    bind:tap="onTap"
+  >
+    <view wx:if="{{lotteryBadge}}" class="tabbar__badge"></view>
+    <image
+      class="tabbar__icon"
+      src="{{selected === 2 ? '/assets/icons/tab-ticket-active.svg' : '/assets/icons/tab-ticket.svg'}}"
+    />
+    <view class="tabbar__label">抽签</view>
+  </view>
+
+  <view
+    class="tabbar__item {{selected === 3 ? 'tabbar__item--active' : ''}}"
+    data-index="3"
+    bind:tap="onTap"
+  >
+    <image
+      class="tabbar__icon"
+      src="{{selected === 3 ? '/assets/icons/tab-user-active.svg' : '/assets/icons/tab-user.svg'}}"
+    />
+    <view class="tabbar__label">我的</view>
+  </view>
+</view>

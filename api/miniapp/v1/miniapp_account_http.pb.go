@@ -17,19 +17,26 @@ var _ = new(context.Context)
 
 const _ = http.SupportPackageIsVersion3
 
+const OperationMiniappAccountServiceCancelMyOrder = "/miniapp.v1.MiniappAccountService/CancelMyOrder"
 const OperationMiniappAccountServiceCancelMyWaitlist = "/miniapp.v1.MiniappAccountService/CancelMyWaitlist"
 const OperationMiniappAccountServiceGetMyOrder = "/miniapp.v1.MiniappAccountService/GetMyOrder"
 const OperationMiniappAccountServiceGetMyRegistration = "/miniapp.v1.MiniappAccountService/GetMyRegistration"
 const OperationMiniappAccountServiceListMyRegistrations = "/miniapp.v1.MiniappAccountService/ListMyRegistrations"
 const OperationMiniappAccountServiceListMyWaitlists = "/miniapp.v1.MiniappAccountService/ListMyWaitlists"
+const OperationMiniappAccountServiceMockNotifyMyOrder = "/miniapp.v1.MiniappAccountService/MockNotifyMyOrder"
+const OperationMiniappAccountServicePrepayMyOrder = "/miniapp.v1.MiniappAccountService/PrepayMyOrder"
 const OperationMiniappAccountServiceSubmitMyWaitlist = "/miniapp.v1.MiniappAccountService/SubmitMyWaitlist"
 
 type MiniappAccountServiceHTTPServer interface {
+	CancelMyOrder(context.Context, *CancelMyOrderRequest) (*CancelMyOrderResponse, error)
 	CancelMyWaitlist(context.Context, *CancelMyWaitlistRequest) (*MyWaitlist, error)
 	GetMyOrder(context.Context, *GetMyOrderRequest) (*GetMyOrderResponse, error)
 	GetMyRegistration(context.Context, *GetMyRegistrationRequest) (*GetMyRegistrationResponse, error)
 	ListMyRegistrations(context.Context, *ListMyRegistrationsRequest) (*ListMyRegistrationsResponse, error)
 	ListMyWaitlists(context.Context, *ListMyWaitlistsRequest) (*ListMyWaitlistsResponse, error)
+	// MockNotifyMyOrder MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
+	MockNotifyMyOrder(context.Context, *MockNotifyMyOrderRequest) (*MockNotifyMyOrderResponse, error)
+	PrepayMyOrder(context.Context, *PrepayMyOrderRequest) (*PrepayMyOrderResponse, error)
 	SubmitMyWaitlist(context.Context, *SubmitMyWaitlistRequest) (*SubmitMyWaitlistResponse, error)
 }
 
@@ -41,6 +48,9 @@ func RegisterMiniappAccountServiceHTTPServer(s *http.Server, srv MiniappAccountS
 	r.Handle("GET", "/v1/miniapp/registrations/mine", _MiniappAccountService_ListMyRegistrations0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/miniapp/registrations/{id}", _MiniappAccountService_GetMyRegistration0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/miniapp/orders/{id}", _MiniappAccountService_GetMyOrder0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/miniapp/orders/{order_id}/prepay", _MiniappAccountService_PrepayMyOrder0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/miniapp/orders/{id}/cancel", _MiniappAccountService_CancelMyOrder0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/miniapp/orders/{order_id}/mock-notify", _MiniappAccountService_MockNotifyMyOrder0_HTTP_Handler(srv))
 }
 
 func _MiniappAccountService_SubmitMyWaitlist0_HTTP_Handler(srv MiniappAccountServiceHTTPServer) func(ctx http.Context) error {
@@ -166,12 +176,82 @@ func _MiniappAccountService_GetMyOrder0_HTTP_Handler(srv MiniappAccountServiceHT
 	}
 }
 
+func _MiniappAccountService_PrepayMyOrder0_HTTP_Handler(srv MiniappAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PrepayMyOrderRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMiniappAccountServicePrepayMyOrder)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.PrepayMyOrder(ctx, req.(*PrepayMyOrderRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PrepayMyOrderResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MiniappAccountService_CancelMyOrder0_HTTP_Handler(srv MiniappAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CancelMyOrderRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMiniappAccountServiceCancelMyOrder)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CancelMyOrder(ctx, req.(*CancelMyOrderRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CancelMyOrderResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MiniappAccountService_MockNotifyMyOrder0_HTTP_Handler(srv MiniappAccountServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in MockNotifyMyOrderRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMiniappAccountServiceMockNotifyMyOrder)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.MockNotifyMyOrder(ctx, req.(*MockNotifyMyOrderRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*MockNotifyMyOrderResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type MiniappAccountServiceHTTPClient interface {
+	CancelMyOrder(ctx context.Context, req *CancelMyOrderRequest, opts ...http.CallOption) (rsp *CancelMyOrderResponse, err error)
 	CancelMyWaitlist(ctx context.Context, req *CancelMyWaitlistRequest, opts ...http.CallOption) (rsp *MyWaitlist, err error)
 	GetMyOrder(ctx context.Context, req *GetMyOrderRequest, opts ...http.CallOption) (rsp *GetMyOrderResponse, err error)
 	GetMyRegistration(ctx context.Context, req *GetMyRegistrationRequest, opts ...http.CallOption) (rsp *GetMyRegistrationResponse, err error)
 	ListMyRegistrations(ctx context.Context, req *ListMyRegistrationsRequest, opts ...http.CallOption) (rsp *ListMyRegistrationsResponse, err error)
 	ListMyWaitlists(ctx context.Context, req *ListMyWaitlistsRequest, opts ...http.CallOption) (rsp *ListMyWaitlistsResponse, err error)
+	// MockNotifyMyOrder MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
+	MockNotifyMyOrder(ctx context.Context, req *MockNotifyMyOrderRequest, opts ...http.CallOption) (rsp *MockNotifyMyOrderResponse, err error)
+	PrepayMyOrder(ctx context.Context, req *PrepayMyOrderRequest, opts ...http.CallOption) (rsp *PrepayMyOrderResponse, err error)
 	SubmitMyWaitlist(ctx context.Context, req *SubmitMyWaitlistRequest, opts ...http.CallOption) (rsp *SubmitMyWaitlistResponse, err error)
 }
 
@@ -181,6 +261,23 @@ type MiniappAccountServiceHTTPClientImpl struct {
 
 func NewMiniappAccountServiceHTTPClient(client *http.Client) MiniappAccountServiceHTTPClient {
 	return &MiniappAccountServiceHTTPClientImpl{client}
+}
+
+func (c *MiniappAccountServiceHTTPClientImpl) CancelMyOrder(ctx context.Context, in *CancelMyOrderRequest, opts ...http.CallOption) (*CancelMyOrderResponse, error) {
+	var out CancelMyOrderResponse
+	pattern := "/v1/miniapp/orders/{id}/cancel"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationMiniappAccountServiceCancelMyOrder),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (c *MiniappAccountServiceHTTPClientImpl) CancelMyWaitlist(ctx context.Context, in *CancelMyWaitlistRequest, opts ...http.CallOption) (*MyWaitlist, error) {
@@ -258,6 +355,41 @@ func (c *MiniappAccountServiceHTTPClientImpl) ListMyWaitlists(ctx context.Contex
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// MockNotifyMyOrder MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
+func (c *MiniappAccountServiceHTTPClientImpl) MockNotifyMyOrder(ctx context.Context, in *MockNotifyMyOrderRequest, opts ...http.CallOption) (*MockNotifyMyOrderResponse, error) {
+	var out MockNotifyMyOrderResponse
+	pattern := "/v1/miniapp/orders/{order_id}/mock-notify"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationMiniappAccountServiceMockNotifyMyOrder),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *MiniappAccountServiceHTTPClientImpl) PrepayMyOrder(ctx context.Context, in *PrepayMyOrderRequest, opts ...http.CallOption) (*PrepayMyOrderResponse, error) {
+	var out PrepayMyOrderResponse
+	pattern := "/v1/miniapp/orders/{order_id}/prepay"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationMiniappAccountServicePrepayMyOrder),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

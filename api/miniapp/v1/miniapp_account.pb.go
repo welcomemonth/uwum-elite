@@ -41,6 +41,7 @@ type MyWaitlist struct {
 	ConvertedRegistrationId string                 `protobuf:"bytes,13,opt,name=converted_registration_id,json=convertedRegistrationId,proto3" json:"converted_registration_id,omitempty"`
 	CreatedAt               *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt               *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Institution             string                 `protobuf:"bytes,16,opt,name=institution,proto3" json:"institution,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -180,6 +181,13 @@ func (x *MyWaitlist) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *MyWaitlist) GetInstitution() string {
+	if x != nil {
+		return x.Institution
+	}
+	return ""
+}
+
 type SubmitMyWaitlistRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
@@ -188,6 +196,7 @@ type SubmitMyWaitlistRequest struct {
 	Phone         string                 `protobuf:"bytes,4,opt,name=phone,proto3" json:"phone,omitempty"`
 	IdCardNo      string                 `protobuf:"bytes,5,opt,name=id_card_no,json=idCardNo,proto3" json:"id_card_no,omitempty"`
 	RequestId     string                 `protobuf:"bytes,6,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Institution   string                 `protobuf:"bytes,7,opt,name=institution,proto3" json:"institution,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -260,6 +269,13 @@ func (x *SubmitMyWaitlistRequest) GetIdCardNo() string {
 func (x *SubmitMyWaitlistRequest) GetRequestId() string {
 	if x != nil {
 		return x.RequestId
+	}
+	return ""
+}
+
+func (x *SubmitMyWaitlistRequest) GetInstitution() string {
+	if x != nil {
+		return x.Institution
 	}
 	return ""
 }
@@ -1124,6 +1140,467 @@ func (x *MyOrderItem) GetAmount() int64 {
 	return 0
 }
 
+// PrepayMyOrderRequest 是小程序本人订单预下单请求。
+type PrepayMyOrderRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	// request_id 为可选幂等追踪键
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrepayMyOrderRequest) Reset() {
+	*x = PrepayMyOrderRequest{}
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepayMyOrderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepayMyOrderRequest) ProtoMessage() {}
+
+func (x *PrepayMyOrderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepayMyOrderRequest.ProtoReflect.Descriptor instead.
+func (*PrepayMyOrderRequest) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *PrepayMyOrderRequest) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *PrepayMyOrderRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// MyPayParams 是小程序调起微信支付所需参数。
+type MyPayParams struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AppId         string                 `protobuf:"bytes,1,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	TimeStamp     string                 `protobuf:"bytes,2,opt,name=time_stamp,json=timeStamp,proto3" json:"time_stamp,omitempty"`
+	NonceStr      string                 `protobuf:"bytes,3,opt,name=nonce_str,json=nonceStr,proto3" json:"nonce_str,omitempty"`
+	Package       string                 `protobuf:"bytes,4,opt,name=package,proto3" json:"package,omitempty"`
+	SignType      string                 `protobuf:"bytes,5,opt,name=sign_type,json=signType,proto3" json:"sign_type,omitempty"`
+	PaySign       string                 `protobuf:"bytes,6,opt,name=pay_sign,json=paySign,proto3" json:"pay_sign,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MyPayParams) Reset() {
+	*x = MyPayParams{}
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MyPayParams) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MyPayParams) ProtoMessage() {}
+
+func (x *MyPayParams) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MyPayParams.ProtoReflect.Descriptor instead.
+func (*MyPayParams) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *MyPayParams) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *MyPayParams) GetTimeStamp() string {
+	if x != nil {
+		return x.TimeStamp
+	}
+	return ""
+}
+
+func (x *MyPayParams) GetNonceStr() string {
+	if x != nil {
+		return x.NonceStr
+	}
+	return ""
+}
+
+func (x *MyPayParams) GetPackage() string {
+	if x != nil {
+		return x.Package
+	}
+	return ""
+}
+
+func (x *MyPayParams) GetSignType() string {
+	if x != nil {
+		return x.SignType
+	}
+	return ""
+}
+
+func (x *MyPayParams) GetPaySign() string {
+	if x != nil {
+		return x.PaySign
+	}
+	return ""
+}
+
+// PrepayMyOrderResponse 是本人订单预下单结果。
+type PrepayMyOrderResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	OrderNo       string                 `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	PrepayId      string                 `protobuf:"bytes,3,opt,name=prepay_id,json=prepayId,proto3" json:"prepay_id,omitempty"`
+	PayParams     *MyPayParams           `protobuf:"bytes,4,opt,name=pay_params,json=payParams,proto3" json:"pay_params,omitempty"`
+	Reused        bool                   `protobuf:"varint,5,opt,name=reused,proto3" json:"reused,omitempty"`
+	TimeExpire    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=time_expire,json=timeExpire,proto3" json:"time_expire,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrepayMyOrderResponse) Reset() {
+	*x = PrepayMyOrderResponse{}
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepayMyOrderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepayMyOrderResponse) ProtoMessage() {}
+
+func (x *PrepayMyOrderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepayMyOrderResponse.ProtoReflect.Descriptor instead.
+func (*PrepayMyOrderResponse) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *PrepayMyOrderResponse) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *PrepayMyOrderResponse) GetOrderNo() string {
+	if x != nil {
+		return x.OrderNo
+	}
+	return ""
+}
+
+func (x *PrepayMyOrderResponse) GetPrepayId() string {
+	if x != nil {
+		return x.PrepayId
+	}
+	return ""
+}
+
+func (x *PrepayMyOrderResponse) GetPayParams() *MyPayParams {
+	if x != nil {
+		return x.PayParams
+	}
+	return nil
+}
+
+func (x *PrepayMyOrderResponse) GetReused() bool {
+	if x != nil {
+		return x.Reused
+	}
+	return false
+}
+
+func (x *PrepayMyOrderResponse) GetTimeExpire() *timestamppb.Timestamp {
+	if x != nil {
+		return x.TimeExpire
+	}
+	return nil
+}
+
+// CancelMyOrderRequest 是小程序本人取消待支付订单请求。
+type CancelMyOrderRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// cancel_reason 取值：user_cancel / pay_failed，默认 user_cancel
+	CancelReason  string `protobuf:"bytes,2,opt,name=cancel_reason,json=cancelReason,proto3" json:"cancel_reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelMyOrderRequest) Reset() {
+	*x = CancelMyOrderRequest{}
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelMyOrderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelMyOrderRequest) ProtoMessage() {}
+
+func (x *CancelMyOrderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelMyOrderRequest.ProtoReflect.Descriptor instead.
+func (*CancelMyOrderRequest) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *CancelMyOrderRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CancelMyOrderRequest) GetCancelReason() string {
+	if x != nil {
+		return x.CancelReason
+	}
+	return ""
+}
+
+// CancelMyOrderResponse 是本人取消订单结果。
+type CancelMyOrderResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	OrderNo       string                 `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	CancelReason  string                 `protobuf:"bytes,4,opt,name=cancel_reason,json=cancelReason,proto3" json:"cancel_reason,omitempty"`
+	CanceledAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=canceled_at,json=canceledAt,proto3" json:"canceled_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelMyOrderResponse) Reset() {
+	*x = CancelMyOrderResponse{}
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelMyOrderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelMyOrderResponse) ProtoMessage() {}
+
+func (x *CancelMyOrderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelMyOrderResponse.ProtoReflect.Descriptor instead.
+func (*CancelMyOrderResponse) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *CancelMyOrderResponse) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *CancelMyOrderResponse) GetOrderNo() string {
+	if x != nil {
+		return x.OrderNo
+	}
+	return ""
+}
+
+func (x *CancelMyOrderResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *CancelMyOrderResponse) GetCancelReason() string {
+	if x != nil {
+		return x.CancelReason
+	}
+	return ""
+}
+
+func (x *CancelMyOrderResponse) GetCanceledAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CanceledAt
+	}
+	return nil
+}
+
+// MockNotifyMyOrderRequest 是小程序本地联调模拟支付成功回调请求。
+type MockNotifyMyOrderRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MockNotifyMyOrderRequest) Reset() {
+	*x = MockNotifyMyOrderRequest{}
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MockNotifyMyOrderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MockNotifyMyOrderRequest) ProtoMessage() {}
+
+func (x *MockNotifyMyOrderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MockNotifyMyOrderRequest.ProtoReflect.Descriptor instead.
+func (*MockNotifyMyOrderRequest) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *MockNotifyMyOrderRequest) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+// MockNotifyMyOrderResponse 是模拟支付回调结果。
+type MockNotifyMyOrderResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	OrderNo       string                 `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MockNotifyMyOrderResponse) Reset() {
+	*x = MockNotifyMyOrderResponse{}
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MockNotifyMyOrderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MockNotifyMyOrderResponse) ProtoMessage() {}
+
+func (x *MockNotifyMyOrderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MockNotifyMyOrderResponse.ProtoReflect.Descriptor instead.
+func (*MockNotifyMyOrderResponse) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *MockNotifyMyOrderResponse) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *MockNotifyMyOrderResponse) GetOrderNo() string {
+	if x != nil {
+		return x.OrderNo
+	}
+	return ""
+}
+
+func (x *MockNotifyMyOrderResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
 type GetMyOrderRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1133,7 +1610,7 @@ type GetMyOrderRequest struct {
 
 func (x *GetMyOrderRequest) Reset() {
 	*x = GetMyOrderRequest{}
-	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[13]
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1145,7 +1622,7 @@ func (x *GetMyOrderRequest) String() string {
 func (*GetMyOrderRequest) ProtoMessage() {}
 
 func (x *GetMyOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[13]
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1158,7 +1635,7 @@ func (x *GetMyOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyOrderRequest.ProtoReflect.Descriptor instead.
 func (*GetMyOrderRequest) Descriptor() ([]byte, []int) {
-	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{13}
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetMyOrderRequest) GetId() string {
@@ -1186,7 +1663,7 @@ type GetMyOrderResponse struct {
 
 func (x *GetMyOrderResponse) Reset() {
 	*x = GetMyOrderResponse{}
-	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[14]
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1198,7 +1675,7 @@ func (x *GetMyOrderResponse) String() string {
 func (*GetMyOrderResponse) ProtoMessage() {}
 
 func (x *GetMyOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[14]
+	mi := &file_miniapp_v1_miniapp_account_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1211,7 +1688,7 @@ func (x *GetMyOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyOrderResponse.ProtoReflect.Descriptor instead.
 func (*GetMyOrderResponse) Descriptor() ([]byte, []int) {
-	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{14}
+	return file_miniapp_v1_miniapp_account_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetMyOrderResponse) GetOrderId() string {
@@ -1289,7 +1766,7 @@ var File_miniapp_v1_miniapp_account_proto protoreflect.FileDescriptor
 const file_miniapp_v1_miniapp_account_proto_rawDesc = "" +
 	"\n" +
 	" miniapp/v1/miniapp_account.proto\x12\n" +
-	"miniapp.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfe\x03\n" +
+	"miniapp.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa0\x04\n" +
 	"\n" +
 	"MyWaitlist\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
@@ -1312,7 +1789,8 @@ const file_miniapp_v1_miniapp_account_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xb6\x01\n" +
+	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12 \n" +
+	"\vinstitution\x18\x10 \x01(\tR\vinstitution\"\xd8\x01\n" +
 	"\x17SubmitMyWaitlistRequest\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x19\n" +
 	"\bgroup_id\x18\x02 \x01(\tR\agroupId\x12\x12\n" +
@@ -1321,7 +1799,8 @@ const file_miniapp_v1_miniapp_account_proto_rawDesc = "" +
 	"\n" +
 	"id_card_no\x18\x05 \x01(\tR\bidCardNo\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x06 \x01(\tR\trequestId\"\x9b\x01\n" +
+	"request_id\x18\x06 \x01(\tR\trequestId\x12 \n" +
+	"\vinstitution\x18\a \x01(\tR\vinstitution\"\x9b\x01\n" +
 	"\x18SubmitMyWaitlistResponse\x122\n" +
 	"\bwaitlist\x18\x01 \x01(\v2\x16.miniapp.v1.MyWaitlistR\bwaitlist\x12\x1d\n" +
 	"\n" +
@@ -1398,7 +1877,44 @@ const file_miniapp_v1_miniapp_account_proto_rawDesc = "" +
 	"\n" +
 	"unit_price\x18\x03 \x01(\x03R\tunitPrice\x12\x1a\n" +
 	"\bquantity\x18\x04 \x01(\x05R\bquantity\x12\x16\n" +
-	"\x06amount\x18\x05 \x01(\x03R\x06amount\"#\n" +
+	"\x06amount\x18\x05 \x01(\x03R\x06amount\"P\n" +
+	"\x14PrepayMyOrderRequest\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\"\xb2\x01\n" +
+	"\vMyPayParams\x12\x15\n" +
+	"\x06app_id\x18\x01 \x01(\tR\x05appId\x12\x1d\n" +
+	"\n" +
+	"time_stamp\x18\x02 \x01(\tR\ttimeStamp\x12\x1b\n" +
+	"\tnonce_str\x18\x03 \x01(\tR\bnonceStr\x12\x18\n" +
+	"\apackage\x18\x04 \x01(\tR\apackage\x12\x1b\n" +
+	"\tsign_type\x18\x05 \x01(\tR\bsignType\x12\x19\n" +
+	"\bpay_sign\x18\x06 \x01(\tR\apaySign\"\xf7\x01\n" +
+	"\x15PrepayMyOrderResponse\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x19\n" +
+	"\border_no\x18\x02 \x01(\tR\aorderNo\x12\x1b\n" +
+	"\tprepay_id\x18\x03 \x01(\tR\bprepayId\x126\n" +
+	"\n" +
+	"pay_params\x18\x04 \x01(\v2\x17.miniapp.v1.MyPayParamsR\tpayParams\x12\x16\n" +
+	"\x06reused\x18\x05 \x01(\bR\x06reused\x12;\n" +
+	"\vtime_expire\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"timeExpire\"K\n" +
+	"\x14CancelMyOrderRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
+	"\rcancel_reason\x18\x02 \x01(\tR\fcancelReason\"\xc7\x01\n" +
+	"\x15CancelMyOrderResponse\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x19\n" +
+	"\border_no\x18\x02 \x01(\tR\aorderNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\x12#\n" +
+	"\rcancel_reason\x18\x04 \x01(\tR\fcancelReason\x12;\n" +
+	"\vcanceled_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"canceledAt\"5\n" +
+	"\x18MockNotifyMyOrderRequest\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\"i\n" +
+	"\x19MockNotifyMyOrderResponse\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x19\n" +
+	"\border_no\x18\x02 \x01(\tR\aorderNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"#\n" +
 	"\x11GetMyOrderRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\xa2\x03\n" +
 	"\x12GetMyOrderResponse\x12\x19\n" +
@@ -1413,7 +1929,7 @@ const file_miniapp_v1_miniapp_account_proto_rawDesc = "" +
 	"\vcanceled_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"canceledAt\x12#\n" +
 	"\rcancel_reason\x18\n" +
-	" \x01(\tR\fcancelReason2\xa1\x06\n" +
+	" \x01(\tR\fcancelReason2\xc3\t\n" +
 	"\x15MiniappAccountService\x12\x7f\n" +
 	"\x10SubmitMyWaitlist\x12#.miniapp.v1.SubmitMyWaitlistRequest\x1a$.miniapp.v1.SubmitMyWaitlistResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/miniapp/waitlists\x12~\n" +
 	"\x0fListMyWaitlists\x12\".miniapp.v1.ListMyWaitlistsRequest\x1a#.miniapp.v1.ListMyWaitlistsResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/miniapp/waitlists/mine\x12}\n" +
@@ -1421,7 +1937,10 @@ const file_miniapp_v1_miniapp_account_proto_rawDesc = "" +
 	"\x13ListMyRegistrations\x12&.miniapp.v1.ListMyRegistrationsRequest\x1a'.miniapp.v1.ListMyRegistrationsResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/v1/miniapp/registrations/mine\x12\x88\x01\n" +
 	"\x11GetMyRegistration\x12$.miniapp.v1.GetMyRegistrationRequest\x1a%.miniapp.v1.GetMyRegistrationResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/v1/miniapp/registrations/{id}\x12l\n" +
 	"\n" +
-	"GetMyOrder\x12\x1d.miniapp.v1.GetMyOrderRequest\x1a\x1e.miniapp.v1.GetMyOrderResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/miniapp/orders/{id}BO\n" +
+	"GetMyOrder\x12\x1d.miniapp.v1.GetMyOrderRequest\x1a\x1e.miniapp.v1.GetMyOrderResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/miniapp/orders/{id}\x12\x85\x01\n" +
+	"\rPrepayMyOrder\x12 .miniapp.v1.PrepayMyOrderRequest\x1a!.miniapp.v1.PrepayMyOrderResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/v1/miniapp/orders/{order_id}/prepay\x12\x7f\n" +
+	"\rCancelMyOrder\x12 .miniapp.v1.CancelMyOrderRequest\x1a!.miniapp.v1.CancelMyOrderResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/miniapp/orders/{id}/cancel\x12\x96\x01\n" +
+	"\x11MockNotifyMyOrder\x12$.miniapp.v1.MockNotifyMyOrderRequest\x1a%.miniapp.v1.MockNotifyMyOrderResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/v1/miniapp/orders/{order_id}/mock-notifyBO\n" +
 	"\x0eapi.miniapp.v1P\x01Z;github.com/welcomemonth/uwum-elite/api/miniapp/v1;miniappv1b\x06proto3"
 
 var (
@@ -1436,7 +1955,7 @@ func file_miniapp_v1_miniapp_account_proto_rawDescGZIP() []byte {
 	return file_miniapp_v1_miniapp_account_proto_rawDescData
 }
 
-var file_miniapp_v1_miniapp_account_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_miniapp_v1_miniapp_account_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_miniapp_v1_miniapp_account_proto_goTypes = []any{
 	(*MyWaitlist)(nil),                  // 0: miniapp.v1.MyWaitlist
 	(*SubmitMyWaitlistRequest)(nil),     // 1: miniapp.v1.SubmitMyWaitlistRequest
@@ -1451,41 +1970,57 @@ var file_miniapp_v1_miniapp_account_proto_goTypes = []any{
 	(*GetMyRegistrationRequest)(nil),    // 10: miniapp.v1.GetMyRegistrationRequest
 	(*GetMyRegistrationResponse)(nil),   // 11: miniapp.v1.GetMyRegistrationResponse
 	(*MyOrderItem)(nil),                 // 12: miniapp.v1.MyOrderItem
-	(*GetMyOrderRequest)(nil),           // 13: miniapp.v1.GetMyOrderRequest
-	(*GetMyOrderResponse)(nil),          // 14: miniapp.v1.GetMyOrderResponse
-	(*timestamppb.Timestamp)(nil),       // 15: google.protobuf.Timestamp
+	(*PrepayMyOrderRequest)(nil),        // 13: miniapp.v1.PrepayMyOrderRequest
+	(*MyPayParams)(nil),                 // 14: miniapp.v1.MyPayParams
+	(*PrepayMyOrderResponse)(nil),       // 15: miniapp.v1.PrepayMyOrderResponse
+	(*CancelMyOrderRequest)(nil),        // 16: miniapp.v1.CancelMyOrderRequest
+	(*CancelMyOrderResponse)(nil),       // 17: miniapp.v1.CancelMyOrderResponse
+	(*MockNotifyMyOrderRequest)(nil),    // 18: miniapp.v1.MockNotifyMyOrderRequest
+	(*MockNotifyMyOrderResponse)(nil),   // 19: miniapp.v1.MockNotifyMyOrderResponse
+	(*GetMyOrderRequest)(nil),           // 20: miniapp.v1.GetMyOrderRequest
+	(*GetMyOrderResponse)(nil),          // 21: miniapp.v1.GetMyOrderResponse
+	(*timestamppb.Timestamp)(nil),       // 22: google.protobuf.Timestamp
 }
 var file_miniapp_v1_miniapp_account_proto_depIdxs = []int32{
-	15, // 0: miniapp.v1.MyWaitlist.created_at:type_name -> google.protobuf.Timestamp
-	15, // 1: miniapp.v1.MyWaitlist.updated_at:type_name -> google.protobuf.Timestamp
+	22, // 0: miniapp.v1.MyWaitlist.created_at:type_name -> google.protobuf.Timestamp
+	22, // 1: miniapp.v1.MyWaitlist.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: miniapp.v1.SubmitMyWaitlistResponse.waitlist:type_name -> miniapp.v1.MyWaitlist
 	0,  // 3: miniapp.v1.ListMyWaitlistsResponse.list:type_name -> miniapp.v1.MyWaitlist
-	15, // 4: miniapp.v1.MyRegistration.submitted_at:type_name -> google.protobuf.Timestamp
-	15, // 5: miniapp.v1.MyRegistration.material_deadline:type_name -> google.protobuf.Timestamp
+	22, // 4: miniapp.v1.MyRegistration.submitted_at:type_name -> google.protobuf.Timestamp
+	22, // 5: miniapp.v1.MyRegistration.material_deadline:type_name -> google.protobuf.Timestamp
 	6,  // 6: miniapp.v1.ListMyRegistrationsResponse.list:type_name -> miniapp.v1.MyRegistration
 	6,  // 7: miniapp.v1.GetMyRegistrationResponse.registration:type_name -> miniapp.v1.MyRegistration
 	7,  // 8: miniapp.v1.GetMyRegistrationResponse.materials:type_name -> miniapp.v1.MyRegistrationMaterials
-	12, // 9: miniapp.v1.GetMyOrderResponse.items:type_name -> miniapp.v1.MyOrderItem
-	15, // 10: miniapp.v1.GetMyOrderResponse.expire_at:type_name -> google.protobuf.Timestamp
-	15, // 11: miniapp.v1.GetMyOrderResponse.paid_at:type_name -> google.protobuf.Timestamp
-	15, // 12: miniapp.v1.GetMyOrderResponse.canceled_at:type_name -> google.protobuf.Timestamp
-	1,  // 13: miniapp.v1.MiniappAccountService.SubmitMyWaitlist:input_type -> miniapp.v1.SubmitMyWaitlistRequest
-	3,  // 14: miniapp.v1.MiniappAccountService.ListMyWaitlists:input_type -> miniapp.v1.ListMyWaitlistsRequest
-	5,  // 15: miniapp.v1.MiniappAccountService.CancelMyWaitlist:input_type -> miniapp.v1.CancelMyWaitlistRequest
-	8,  // 16: miniapp.v1.MiniappAccountService.ListMyRegistrations:input_type -> miniapp.v1.ListMyRegistrationsRequest
-	10, // 17: miniapp.v1.MiniappAccountService.GetMyRegistration:input_type -> miniapp.v1.GetMyRegistrationRequest
-	13, // 18: miniapp.v1.MiniappAccountService.GetMyOrder:input_type -> miniapp.v1.GetMyOrderRequest
-	2,  // 19: miniapp.v1.MiniappAccountService.SubmitMyWaitlist:output_type -> miniapp.v1.SubmitMyWaitlistResponse
-	4,  // 20: miniapp.v1.MiniappAccountService.ListMyWaitlists:output_type -> miniapp.v1.ListMyWaitlistsResponse
-	0,  // 21: miniapp.v1.MiniappAccountService.CancelMyWaitlist:output_type -> miniapp.v1.MyWaitlist
-	9,  // 22: miniapp.v1.MiniappAccountService.ListMyRegistrations:output_type -> miniapp.v1.ListMyRegistrationsResponse
-	11, // 23: miniapp.v1.MiniappAccountService.GetMyRegistration:output_type -> miniapp.v1.GetMyRegistrationResponse
-	14, // 24: miniapp.v1.MiniappAccountService.GetMyOrder:output_type -> miniapp.v1.GetMyOrderResponse
-	19, // [19:25] is the sub-list for method output_type
-	13, // [13:19] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	14, // 9: miniapp.v1.PrepayMyOrderResponse.pay_params:type_name -> miniapp.v1.MyPayParams
+	22, // 10: miniapp.v1.PrepayMyOrderResponse.time_expire:type_name -> google.protobuf.Timestamp
+	22, // 11: miniapp.v1.CancelMyOrderResponse.canceled_at:type_name -> google.protobuf.Timestamp
+	12, // 12: miniapp.v1.GetMyOrderResponse.items:type_name -> miniapp.v1.MyOrderItem
+	22, // 13: miniapp.v1.GetMyOrderResponse.expire_at:type_name -> google.protobuf.Timestamp
+	22, // 14: miniapp.v1.GetMyOrderResponse.paid_at:type_name -> google.protobuf.Timestamp
+	22, // 15: miniapp.v1.GetMyOrderResponse.canceled_at:type_name -> google.protobuf.Timestamp
+	1,  // 16: miniapp.v1.MiniappAccountService.SubmitMyWaitlist:input_type -> miniapp.v1.SubmitMyWaitlistRequest
+	3,  // 17: miniapp.v1.MiniappAccountService.ListMyWaitlists:input_type -> miniapp.v1.ListMyWaitlistsRequest
+	5,  // 18: miniapp.v1.MiniappAccountService.CancelMyWaitlist:input_type -> miniapp.v1.CancelMyWaitlistRequest
+	8,  // 19: miniapp.v1.MiniappAccountService.ListMyRegistrations:input_type -> miniapp.v1.ListMyRegistrationsRequest
+	10, // 20: miniapp.v1.MiniappAccountService.GetMyRegistration:input_type -> miniapp.v1.GetMyRegistrationRequest
+	20, // 21: miniapp.v1.MiniappAccountService.GetMyOrder:input_type -> miniapp.v1.GetMyOrderRequest
+	13, // 22: miniapp.v1.MiniappAccountService.PrepayMyOrder:input_type -> miniapp.v1.PrepayMyOrderRequest
+	16, // 23: miniapp.v1.MiniappAccountService.CancelMyOrder:input_type -> miniapp.v1.CancelMyOrderRequest
+	18, // 24: miniapp.v1.MiniappAccountService.MockNotifyMyOrder:input_type -> miniapp.v1.MockNotifyMyOrderRequest
+	2,  // 25: miniapp.v1.MiniappAccountService.SubmitMyWaitlist:output_type -> miniapp.v1.SubmitMyWaitlistResponse
+	4,  // 26: miniapp.v1.MiniappAccountService.ListMyWaitlists:output_type -> miniapp.v1.ListMyWaitlistsResponse
+	0,  // 27: miniapp.v1.MiniappAccountService.CancelMyWaitlist:output_type -> miniapp.v1.MyWaitlist
+	9,  // 28: miniapp.v1.MiniappAccountService.ListMyRegistrations:output_type -> miniapp.v1.ListMyRegistrationsResponse
+	11, // 29: miniapp.v1.MiniappAccountService.GetMyRegistration:output_type -> miniapp.v1.GetMyRegistrationResponse
+	21, // 30: miniapp.v1.MiniappAccountService.GetMyOrder:output_type -> miniapp.v1.GetMyOrderResponse
+	15, // 31: miniapp.v1.MiniappAccountService.PrepayMyOrder:output_type -> miniapp.v1.PrepayMyOrderResponse
+	17, // 32: miniapp.v1.MiniappAccountService.CancelMyOrder:output_type -> miniapp.v1.CancelMyOrderResponse
+	19, // 33: miniapp.v1.MiniappAccountService.MockNotifyMyOrder:output_type -> miniapp.v1.MockNotifyMyOrderResponse
+	25, // [25:34] is the sub-list for method output_type
+	16, // [16:25] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_miniapp_v1_miniapp_account_proto_init() }
@@ -1499,7 +2034,7 @@ func file_miniapp_v1_miniapp_account_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_miniapp_v1_miniapp_account_proto_rawDesc), len(file_miniapp_v1_miniapp_account_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

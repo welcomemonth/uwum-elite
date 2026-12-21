@@ -5,6 +5,8 @@ package miniapp.v1;
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
+import "addon/v1/addon.proto";
+
 option go_package = "github.com/welcomemonth/uwum-elite/api/miniapp/v1;miniappv1";
 option java_multiple_files = true;
 option java_package = "api.miniapp.v1";
@@ -136,6 +138,14 @@ message PublicConfig {
 
 message GetPublicConfigRequest {}
 
+// ListPublicAddOnsRequest 是小程序公开增值服务目录查询请求。
+message ListPublicAddOnsRequest {}
+
+// ListPublicAddOnsResponse 是小程序公开增值服务目录，仅返回启用项。
+message ListPublicAddOnsResponse {
+  repeated addon.v1.AddOnService list = 1;
+}
+
 // MiniappService 是小程序公开只读接口的 BFF；小程序用户接口沿用 /v1/miniapp 前缀。
 service MiniappService {
   rpc ListEvents (ListPublicEventsRequest) returns (PublicEventSet) {
@@ -153,6 +163,13 @@ service MiniappService {
   rpc GetConfig (GetPublicConfigRequest) returns (PublicConfig) {
     option (google.api.http) = {
       get: "/v1/config"
+    };
+  }
+
+  // ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
+  rpc ListAddOns (ListPublicAddOnsRequest) returns (ListPublicAddOnsResponse) {
+    option (google.api.http) = {
+      get: "/v1/miniapp/add-ons"
     };
   }
 }

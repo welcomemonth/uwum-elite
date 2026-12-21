@@ -260,3 +260,15 @@ func (uc *OrderQueryUsecase) GetMine(ctx context.Context, userID, orderID uuid.U
 	}
 	return res, nil
 }
+
+// CancelMine 取消本人待支付订单：先校验归属，再在同一事务内取消关联待支付报名单并释放名额。
+func (uc *OrderQueryUsecase) CancelMine(ctx context.Context, userID, orderID uuid.UUID, reason *string) (*orderbiz.Order, error) {
+	if _, err := uc.GetMine(ctx, userID, orderID); err != nil {
+		return nil, err
+	}
+	canceled, _, err := uc.orders.CancelOrderWithRegistrations(ctx, orderID, reason, time.Now().UTC())
+	if err != nil {
+		return nil, err
+	}
+	return canceled, nil
+}

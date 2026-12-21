@@ -1,0 +1,121 @@
+<view class="app-page draw-page">
+  <nav-bar title="{{result ? '抽签结果' : '参赛顺序抽签'}}" bg="#fffdf8" />
+
+  <block wx:if="{{result}}">
+    <view class="draw-result-hero">
+      <view class="app-tag app-tag--yellow">抽签成功</view>
+      <view class="draw-result-hero__kicker">YOUR STAGE ORDER</view>
+      <view class="draw-result-hero__title">舞台顺序，<text>已为你确定。</text></view>
+    </view>
+    <view class="draw-result-body">
+      <view class="draw-result-card">
+        <view class="draw-result-card__head">{{sessionTitle}}</view>
+        <view class="draw-result-card__body">
+          <view class="draw-result-card__label">参赛顺序号</view>
+          <view class="draw-result-card__number">{{result.code}}</view>
+          <view class="draw-result-card__line"></view>
+          <view class="draw-result-card__name">{{playerName}}</view>
+          <view class="draw-result-card__meta">{{maskedIdCard}}</view>
+          <view class="draw-result-card__slot">{{result.slotText}}</view>
+        </view>
+      </view>
+      <view class="draw-result-note">请按组委会后续通知的时间提前到达检录区。顺序号一经抽取不可修改，请截图保存。</view>
+      <button class="app-btn app-btn--primary" bind:tap="onReset">完成并返回</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="draw-hero">
+      <view class="draw-hero__top">
+        <view class="app-tag app-tag--yellow">赛事抽签</view>
+        <text class="draw-hero__kicker">STAGE DRAW</text>
+      </view>
+      <view class="draw-hero__title">公平抽签，<text>决定登台顺序。</text></view>
+      <view class="draw-hero__event">{{sessionTitle}}</view>
+    </view>
+
+    <view class="draw-countdown">
+      <view class="draw-countdown__head">
+        <view>
+          <view class="draw-countdown__label">抽签开始倒计时</view>
+          <view class="draw-countdown__hint">开放前请准备好参赛信息</view>
+        </view>
+        <image class="draw-countdown__icon" src="/assets/icons/clock.svg" />
+      </view>
+      <view class="draw-countdown__grid">
+        <view class="draw-countdown__cell">
+          <view class="draw-countdown__value">{{countdown.day}}</view>
+          <view class="draw-countdown__unit">天</view>
+        </view>
+        <view class="draw-countdown__cell">
+          <view class="draw-countdown__value">{{countdown.hour}}</view>
+          <view class="draw-countdown__unit">时</view>
+        </view>
+        <view class="draw-countdown__cell">
+          <view class="draw-countdown__value">{{countdown.minute}}</view>
+          <view class="draw-countdown__unit">分</view>
+        </view>
+        <view class="draw-countdown__cell">
+          <view class="draw-countdown__value">{{countdown.second}}</view>
+          <view class="draw-countdown__unit">秒</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="draw-form">
+      <view class="draw-form__head">
+        <view>
+          <view class="app-section-kicker">VERIFY ENTRY</view>
+          <view class="draw-form__title">验证参赛身份</view>
+        </view>
+        <view class="app-tag app-tag--purple">安全验证</view>
+      </view>
+      <view class="draw-form__desc">信息须与报名时一致，每位选手每个舞种仅可抽取一次。</view>
+
+      <view class="app-field draw-field">
+        <view class="app-field__label">参赛选手姓名<text class="app-field__required">*</text></view>
+        <input
+          class="app-field__input"
+          value="{{playerName}}"
+          placeholder="请输入报名时填写的姓名"
+          bindinput="onNameInput"
+        />
+      </view>
+      <view class="app-field draw-field">
+        <view class="app-field__label">大陆身份证号<text class="app-field__required">*</text></view>
+        <input
+          class="app-field__input"
+          value="{{idCard}}"
+          maxlength="18"
+          placeholder="请输入 18 位身份证号"
+          bindinput="onIdCardInput"
+        />
+        <view class="app-field__hint">仅用于匹配报名记录，页面不会展示完整号码。</view>
+      </view>
+
+      <button class="app-btn app-btn--primary draw-submit" bind:tap="onSubmit">
+        验证身份并抽签
+        <image class="draw-submit__arrow" src="/assets/icons/arrow.svg" />
+      </button>
+      <view class="draw-form__note">演示模式：当前可提前体验抽签流程，接口上线后自动切换。</view>
+    </view>
+
+    <view class="draw-steps">
+      <view class="app-section-kicker">HOW IT WORKS</view>
+      <view class="draw-steps__grid">
+        <view class="draw-steps__item">
+          <view class="draw-steps__number">01</view>
+          <view class="draw-steps__label">核验报名</view>
+        </view>
+        <view class="draw-steps__item">
+          <view class="draw-steps__number">02</view>
+          <view class="draw-steps__label">随机抽取</view>
+        </view>
+        <view class="draw-steps__item">
+          <view class="draw-steps__number">03</view>
+          <view class="draw-steps__label">保存顺序</view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

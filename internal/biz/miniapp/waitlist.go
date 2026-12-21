@@ -40,13 +40,14 @@ type WaitlistRepo interface {
 
 // SubmitWaitlistInput 是小程序提交候补用例输入。
 type SubmitWaitlistInput struct {
-	UserID    uuid.UUID
-	EventID   uuid.UUID
-	GroupID   uuid.UUID
-	Name      string
-	Phone     string
-	IDCardNo  string
-	RequestID string
+	UserID      uuid.UUID
+	EventID     uuid.UUID
+	GroupID     uuid.UUID
+	Name        string
+	Institution *string
+	Phone       string
+	IDCardNo    string
+	RequestID   string
 }
 
 // SubmitWaitlistResult 是小程序提交候补结果。
@@ -223,18 +224,25 @@ func (uc *WaitlistUsecase) Submit(ctx context.Context, in *SubmitWaitlistInput) 
 		v := requestID
 		reqPtr = &v
 	}
+	var institution *string
+	if in.Institution != nil {
+		if v := strings.TrimSpace(*in.Institution); v != "" {
+			institution = &v
+		}
+	}
 	userID := in.UserID
 	created, err := uc.repo.CreateWaitlist(ctx, &WaitlistCreateInput{
 		Waitlist: &waitbiz.Waitlist{
-			EventID:   in.EventID,
-			GroupID:   in.GroupID,
-			UserID:    &userID,
-			PlayerID:  playerID,
-			DanceType: group.DanceType,
-			Name:      name,
-			Phone:     phone,
-			Status:    waitbiz.StatusWaiting,
-			RequestID: reqPtr,
+			EventID:     in.EventID,
+			GroupID:     in.GroupID,
+			UserID:      &userID,
+			PlayerID:    playerID,
+			DanceType:   group.DanceType,
+			Name:        name,
+			Institution: institution,
+			Phone:       phone,
+			Status:      waitbiz.StatusWaiting,
+			RequestID:   reqPtr,
 		},
 	})
 	if err != nil {

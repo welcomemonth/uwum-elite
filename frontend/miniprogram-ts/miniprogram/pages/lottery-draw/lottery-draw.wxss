@@ -1,0 +1,275 @@
+.draw-page {
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
+}
+
+.draw-hero {
+  padding: 40rpx 40rpx 48rpx;
+  border-bottom: 2rpx solid #121217;
+  background: #5423e7;
+  color: #ffffff;
+}
+
+.draw-hero__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.draw-hero__kicker {
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.draw-hero__title {
+  margin-top: 36rpx;
+  font-size: 60rpx;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.draw-hero__title text {
+  display: block;
+}
+
+.draw-hero__event {
+  margin-top: 36rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid rgba(255, 255, 255, 0.3);
+  font-size: 26rpx;
+}
+
+.draw-countdown {
+  padding: 32rpx 40rpx;
+  border-bottom: 2rpx solid #121217;
+  background: #ffc233;
+}
+
+.draw-countdown__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.draw-countdown__label {
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+}
+
+.draw-countdown__hint {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+}
+
+.draw-countdown__icon {
+  width: 52rpx;
+  height: 52rpx;
+}
+
+.draw-countdown__grid {
+  display: flex;
+  margin-top: 24rpx;
+  border: 2rpx solid #121217;
+  background: #ffffff;
+}
+
+.draw-countdown__cell {
+  flex: 1;
+  padding: 22rpx 4rpx;
+  border-left: 2rpx solid #121217;
+  text-align: center;
+}
+
+.draw-countdown__cell:first-child {
+  border-left: none;
+}
+
+.draw-countdown__value {
+  font-size: 42rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.draw-countdown__unit {
+  margin-top: 4rpx;
+  color: #6c6c89;
+  font-size: 18rpx;
+  font-weight: 700;
+}
+
+.draw-form {
+  padding: 40rpx;
+  border-bottom: 2rpx solid #121217;
+}
+
+.draw-form__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.draw-form__title {
+  margin-top: 8rpx;
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.draw-form__desc {
+  margin-top: 16rpx;
+  color: #6c6c89;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.draw-field {
+  margin-top: 32rpx;
+}
+
+.draw-submit {
+  margin-top: 40rpx;
+}
+
+.draw-submit__arrow {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.draw-form__note {
+  margin-top: 20rpx;
+  color: #6c6c89;
+  font-size: 20rpx;
+  text-align: center;
+}
+
+.draw-steps {
+  padding: 36rpx 40rpx;
+}
+
+.draw-steps__grid {
+  display: flex;
+  margin-top: 20rpx;
+  border: 2rpx solid #121217;
+  background: #ffffff;
+}
+
+.draw-steps__item {
+  flex: 1;
+  padding: 22rpx;
+  border-left: 2rpx solid #121217;
+}
+
+.draw-steps__item:first-child {
+  border-left: none;
+}
+
+.draw-steps__number {
+  color: #5423e7;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.draw-steps__label {
+  margin-top: 32rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.draw-result-hero {
+  padding: 56rpx 40rpx 48rpx;
+  border-bottom: 2rpx solid #121217;
+  background: #5423e7;
+  color: #ffffff;
+}
+
+.draw-result-hero__kicker {
+  margin-top: 56rpx;
+  color: #ffc233;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.draw-result-hero__title {
+  margin-top: 16rpx;
+  font-size: 60rpx;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.draw-result-hero__title text {
+  display: block;
+}
+
+.draw-result-body {
+  padding: 36rpx 40rpx;
+}
+
+.draw-result-card {
+  border: 2rpx solid #121217;
+  background: #ffffff;
+}
+
+.draw-result-card__head {
+  padding: 22rpx 28rpx;
+  border-bottom: 2rpx solid #121217;
+  background: #ffc233;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.draw-result-card__body {
+  padding: 56rpx 28rpx;
+  text-align: center;
+}
+
+.draw-result-card__label {
+  color: #6c6c89;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.draw-result-card__number {
+  margin-top: 20rpx;
+  font-size: 132rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.draw-result-card__line {
+  width: 72rpx;
+  height: 4rpx;
+  margin: 32rpx auto 0;
+  background: #5423e7;
+}
+
+.draw-result-card__name {
+  margin-top: 32rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.draw-result-card__meta {
+  margin-top: 8rpx;
+  color: #6c6c89;
+  font-size: 24rpx;
+}
+
+.draw-result-card__slot {
+  margin-top: 12rpx;
+  color: #5423e7;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.draw-result-note {
+  margin: 24rpx 0 32rpx;
+  padding: 24rpx;
+  border: 2rpx solid #121217;
+  background: #fff4d6;
+  font-size: 24rpx;
+  line-height: 1.7;
+}

@@ -8,6 +8,8 @@ import (
 	"github.com/google/uuid"
 	miniappv1 "github.com/welcomemonth/uwum-elite/api/miniapp/v1"
 	miniappbiz "github.com/welcomemonth/uwum-elite/internal/biz/miniapp"
+	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
+	paymentbiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	waitbiz "github.com/welcomemonth/uwum-elite/internal/biz/waitlist"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"github.com/welcomemonth/uwum-elite/pkg/mask"
@@ -46,6 +48,7 @@ func convertMyWaitlist(w *waitbiz.Waitlist, eventName, level string) *miniappv1.
 		ConvertedRegistrationId: derefUUIDString(w.ConvertedRegistrationID),
 		CreatedAt:               conv.TimestampOrNil(&w.CreatedAt),
 		UpdatedAt:               conv.TimestampOrNil(&w.UpdatedAt),
+		Institution:             conv.DerefString(w.Institution),
 	}
 }
 
@@ -109,6 +112,7 @@ type MiniappAccountService struct {
 	waitlists *miniappbiz.WaitlistUsecase
 	regs      *miniappbiz.MyRegistrationUsecase
 	orders    *miniappbiz.OrderQueryUsecase
+	payments  *paymentbiz.PaymentUsecase
 }
 
 // NewMiniappAccountService 构造小程序账户域服务。
@@ -116,8 +120,9 @@ func NewMiniappAccountService(
 	waitlists *miniappbiz.WaitlistUsecase,
 	regs *miniappbiz.MyRegistrationUsecase,
 	orders *miniappbiz.OrderQueryUsecase,
+	payments *paymentbiz.PaymentUsecase,
 ) *MiniappAccountService {
-	return &MiniappAccountService{waitlists: waitlists, regs: regs, orders: orders}
+	return &MiniappAccountService{waitlists: waitlists, regs: regs, orders: orders, payments: payments}
 }
 
 // SubmitMyWaitlist 提交候补。
@@ -134,9 +139,13 @@ func (s *MiniappAccountService) SubmitMyWaitlist(ctx context.Context, req *minia
 	if err != nil {
 		return nil, err
 	}
+	var institution *string
+	if v := strings.TrimSpace(req.Institution); v != "" {
+		institution = &v
+	}
 	res, err := s.waitlists.Submit(ctx, &miniappbiz.SubmitWaitlistInput{
 		UserID: *userID, EventID: eventID, GroupID: groupID,
-		Name: req.Name, Phone: req.Phone, IDCardNo: req.IdCardNo, RequestID: req.RequestId,
+		Name: req.Name, Institution: institution, Phone: req.Phone, IDCardNo: req.IdCardNo, RequestID: req.RequestId,
 	})
 	if err != nil {
 		return nil, err
@@ -280,6 +289,108 @@ func (s *MiniappAccountService) GetMyOrder(ctx context.Context, req *miniappv1.G
 		})
 	}
 	return out, nil
+}
+
+// PrepayMyOrder 对本人待支付订单发起微信预下单；仅本人订单可操作。
+func (s *MiniappAccountService) PrepayMyOrder(ctx context.Context, req *miniappv1.PrepayMyOrderRequest) (*miniappv1.PrepayMyOrderResponse, error) {
+	userID, err := requireMiniappUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	orderID, err := parseMiniappUUID(req.OrderId, "order_id")
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.orders.GetMine(ctx, *userID, orderID); err != nil {
+		return nil, err
+	}
+	res, err := s.payments.PrepayOrder(ctx, orderID, req.RequestId)
+	if err != nil {
+		return nil, err
+	}
+	out := &miniappv1.PrepayMyOrderResponse{
+		OrderId:    res.OrderID.String(),
+		OrderNo:    res.OrderNo,
+		PrepayId:   res.PrepayID,
+		Reused:     res.Reused,
+		TimeExpire: conv.TimestampOrNil(res.TimeExpire),
+	}
+	if res.PayParams != nil {
+		out.PayParams = &miniappv1.MyPayParams{
+			AppId:     res.PayParams.AppID,
+			TimeStamp: res.PayParams.TimeStamp,
+			NonceStr:  res.PayParams.NonceStr,
+			Package:   res.PayParams.Package,
+			SignType:  res.PayParams.SignType,
+			PaySign:   res.PayParams.PaySign,
+		}
+	}
+	return out, nil
+}
+
+// CancelMyOrder 取消本人待支付订单并释放关联名额；仅允许 user_cancel / pay_failed。
+func (s *MiniappAccountService) CancelMyOrder(ctx context.Context, req *miniappv1.CancelMyOrderRequest) (*miniappv1.CancelMyOrderResponse, error) {
+	userID, err := requireMiniappUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	orderID, err := parseMiniappUUID(req.Id, "id")
+	if err != nil {
+		return nil, err
+	}
+	reason := strings.TrimSpace(req.CancelReason)
+	if reason == "" {
+		reason = orderbiz.CancelReasonUserCancel
+	}
+	if reason != orderbiz.CancelReasonUserCancel && reason != orderbiz.CancelReasonPayFailed {
+		return nil, invalidMiniappServiceParam("cancel_reason 必须是 user_cancel 或 pay_failed")
+	}
+	canceled, err := s.orders.CancelMine(ctx, *userID, orderID, &reason)
+	if err != nil {
+		return nil, err
+	}
+	return &miniappv1.CancelMyOrderResponse{
+		OrderId:      canceled.ID.String(),
+		OrderNo:      canceled.OrderNo,
+		Status:       string(canceled.Status),
+		CancelReason: conv.DerefString(canceled.CancelReason),
+		CanceledAt:   conv.TimestampOrNil(canceled.CanceledAt),
+	}, nil
+}
+
+// MockNotifyMyOrder 是本地联调用的模拟支付成功回调；仅在后端允许 mock 回调时可用。
+func (s *MiniappAccountService) MockNotifyMyOrder(ctx context.Context, req *miniappv1.MockNotifyMyOrderRequest) (*miniappv1.MockNotifyMyOrderResponse, error) {
+	userID, err := requireMiniappUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	orderID, err := parseMiniappUUID(req.OrderId, "order_id")
+	if err != nil {
+		return nil, err
+	}
+	res, err := s.orders.GetMine(ctx, *userID, orderID)
+	if err != nil {
+		return nil, err
+	}
+	order := res.Order
+	txID := "MOCK" + strings.ReplaceAll(uuid.NewString(), "-", "")
+	rawCallback := `{"mock":true,"source":"miniapp"}`
+	if _, err := s.payments.NotifyPayment(ctx, &paymentbiz.Payment{
+		OrderID:       order.ID,
+		Type:          paymentbiz.TypePay,
+		PrepayID:      order.PrepayID,
+		TransactionID: &txID,
+		Amount:        order.Amount,
+		Status:        paymentbiz.StatusSuccess,
+		RawCallback:   &rawCallback,
+	}); err != nil {
+		return nil, err
+	}
+	return &miniappv1.MockNotifyMyOrderResponse{
+		OrderId: order.ID.String(),
+		OrderNo: order.OrderNo,
+		Status:  string(orderbiz.StatusPaid),
+	}, nil
 }
 
 func normalizePage(page, pageSize int32) (int, int) {

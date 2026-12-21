@@ -1,0 +1,287 @@
+<view class="app-page register-page">
+  <nav-bar title="赛事报名" bg="#fffdf8" />
+
+  <view wx:if="{{loading}}" class="app-loading">正在加载赛事信息…</view>
+
+  <view wx:elif="{{loadError}}" class="register-error">
+    <view class="app-error">{{loadError}}</view>
+    <button class="app-btn app-btn--primary" bind:tap="onRetry">重新加载</button>
+  </view>
+
+  <block wx:elif="{{event}}">
+    <view class="register-hero">
+      <view class="register-hero__title">{{eventTitle}}</view>
+      <view class="register-hero__meta">{{levelText}} · {{dateText}}</view>
+      <view class="steps">
+        <view class="steps__item {{step === 1 ? 'steps__item--active' : ''}} {{step > 1 ? 'steps__item--done' : ''}}">
+          <text class="steps__number">{{step > 1 ? '✓' : '1'}}</text>
+          <text class="steps__label">选手信息</text>
+        </view>
+        <view class="steps__item {{step === 2 ? 'steps__item--active' : ''}} {{step > 2 ? 'steps__item--done' : ''}}">
+          <text class="steps__number">{{step > 2 ? '✓' : '2'}}</text>
+          <text class="steps__label">增值项目</text>
+        </view>
+        <view class="steps__item {{step === 3 ? 'steps__item--active' : ''}}">
+          <text class="steps__number">3</text>
+          <text class="steps__label">支付</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{step === 1}}" class="register-body">
+      <view class="register-section">
+        <view class="register-section__head">
+          <view>
+            <view class="app-section-kicker">STEP 01</view>
+            <view class="register-section__title">填写展演选手</view>
+          </view>
+          <view wx:if="{{hasHistory}}" class="register-history" bind:tap="onHistoryTap">
+            从历史报名选择
+          </view>
+        </view>
+        <view class="register-hint">每位选手独立选择舞种；身份证号将自动匹配参赛组别。</view>
+
+        <view class="athlete-card">
+          <view class="athlete-card__head">
+            <view class="athlete-card__index">1</view>
+            <view class="athlete-card__summary">
+              <view class="athlete-card__name">{{playerName || '展演选手 1'}}</view>
+              <view class="athlete-card__meta">{{groupShortText}} · {{danceTypeLabel}} · {{institution || '个人'}}</view>
+            </view>
+            <view class="athlete-card__state">填写中</view>
+          </view>
+
+          <view class="athlete-card__body">
+            <view class="field-grid">
+              <view class="app-field">
+                <view class="app-field__label">选手姓名<text class="app-field__required">*</text></view>
+                <input
+                  class="app-field__input"
+                  value="{{playerName}}"
+                  maxlength="30"
+                  placeholder="真实姓名"
+                  bindinput="onPlayerInput"
+                />
+              </view>
+              <view class="app-field">
+                <view class="app-field__label">机构名称</view>
+                <input
+                  class="app-field__input"
+                  value="{{institution}}"
+                  maxlength="50"
+                  placeholder="个人"
+                  bindinput="onInstitutionInput"
+                />
+              </view>
+            </view>
+
+            <view class="app-field">
+              <view class="app-field__label">大陆身份证号<text class="app-field__required">*</text></view>
+              <input
+                class="app-field__input"
+                value="{{idCardNo}}"
+                maxlength="18"
+                placeholder="请输入 18 位身份证号"
+                bindinput="onIdCardInput"
+              />
+              <view class="app-field__hint">
+                身份证号仅用于年龄与重复报名校验，服务端加密存储；组别由系统自动判定。
+              </view>
+              <view wx:if="{{idCardError}}" class="app-field__hint app-field__hint--error">
+                {{idCardError}}
+              </view>
+            </view>
+
+            <view class="app-field">
+              <view class="app-field__label">联系电话<text class="app-field__required">*</text></view>
+              <view wx:if="{{useBoundPhone}}" class="phone-bound">
+                <text class="phone-bound__text">微信手机号 {{boundPhoneMasked}}</text>
+                <text class="phone-bound__action" bind:tap="onEditPhone">手动填写</text>
+              </view>
+              <block wx:else>
+                <view class="phone-row">
+                  <input
+                    class="app-field__input"
+                    type="number"
+                    maxlength="11"
+                    value="{{contactPhone}}"
+                    placeholder="请输入 11 位手机号"
+                    bindinput="onPhoneInput"
+                  />
+                  <button
+                    class="phone-auth-btn"
+                    open-type="getPhoneNumber"
+                    bindgetphonenumber="onGetPhoneNumber"
+                  >
+                    获取微信手机号
+                  </button>
+                </view>
+                <view class="app-field__hint">
+                  用于赛事通知与紧急联系；也可授权微信手机号自动填写。
+                </view>
+              </block>
+            </view>
+
+            <view class="register-group {{groupInfo ? 'register-group--matched' : ''}}">
+              <view class="register-group__hint">自动判定组别</view>
+              <view class="register-group__value">{{groupText}}</view>
+            </view>
+
+            <view class="register-field-title">
+              <text>舞种选择</text>
+              <text class="register-field-title__hint">{{groupInfo ? '已匹配 ' + groupInfo.level : '填写身份证后判定组别'}}</text>
+            </view>
+            <view class="dance-options">
+              <view
+                wx:for="{{danceOptions}}"
+                wx:key="value"
+                class="dance-option {{item.value === danceType ? 'dance-option--active' : ''}} {{item.disabled ? 'dance-option--disabled' : ''}}"
+                data-value="{{item.value}}"
+                bind:tap="onDanceTap"
+              >
+                <view class="dance-option__label">{{item.label}}</view>
+                <view class="dance-option__hint">{{item.hint}}</view>
+              </view>
+            </view>
+            <view class="register-note">
+              同一赛事一人只能报名一个组别，可报名多个舞种；名额以提交时服务端校验为准。
+            </view>
+          </view>
+        </view>
+
+        <view class="add-athlete" bind:tap="onAddAthleteTap">＋ 新增展演选手</view>
+      </view>
+    </view>
+
+    <view wx:if="{{step === 2}}" class="register-body">
+      <view class="register-section">
+        <view class="register-section__head">
+          <view>
+            <view class="app-section-kicker">STEP 02</view>
+            <view class="register-section__title">选择增值项目</view>
+          </view>
+          <text class="register-section__hint">默认不选择</text>
+        </view>
+        <view class="register-hint">所有项目均为自愿加购，价格按每位展演选手计算。</view>
+
+        <view class="addon-list">
+          <view
+            wx:for="{{addOnViews}}"
+            wx:key="id"
+            class="addon-card {{item.selected ? 'addon-card--active' : ''}}"
+          >
+            <view class="addon-card__row">
+              <view
+                class="addon-check {{item.selected ? 'addon-check--active' : ''}}"
+                data-id="{{item.id}}"
+                bind:tap="onAddOnToggle"
+              >
+                {{item.selected ? '✓' : ''}}
+              </view>
+              <view class="addon-card__main" data-id="{{item.id}}" bind:tap="onAddOnToggle">
+                <view class="addon-card__title">
+                  <text>{{item.name}}</text>
+                  <text class="addon-card__price">{{item.priceText}}/位</text>
+                </view>
+                <view class="addon-card__summary">{{item.summary}}</view>
+              </view>
+              <view class="addon-card__detail" data-id="{{item.id}}" bind:tap="onAddOnDetailTap">
+                {{item.showDetail ? '收起' : '说明'}}
+              </view>
+            </view>
+            <view wx:if="{{item.showDetail}}" class="addon-card__detail-text">{{item.detail}}</view>
+          </view>
+        </view>
+
+        <view class="addon-total">
+          <text>已选 {{selectedAddOns.length}} 项增值服务</text>
+          <text class="addon-total__amount">+ {{addOnTotalText}}</text>
+        </view>
+        <view class="addon-billing-note">
+          增值服务为全站统一目录，所选项目将计入本次订单金额。
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{step === 3}}" class="register-body">
+      <view class="register-section">
+        <view class="app-section-kicker">STEP 03</view>
+        <view class="register-section__title">确认并支付</view>
+        <view class="register-hint">确认订单信息后将直接提交支付。</view>
+
+        <view class="confirm-card">
+          <view class="confirm-card__head">{{eventTitle}}</view>
+          <view class="confirm-card__row">
+            <view>
+              <view class="confirm-card__name">1. {{playerName}}</view>
+              <view class="confirm-card__meta">{{groupShortText}} · {{danceTypeLabel}}</view>
+              <view class="confirm-card__meta">联系电话：{{phoneText}}</view>
+            </view>
+            <text class="confirm-card__amount">{{feeText}}</text>
+          </view>
+        </view>
+
+        <view class="confirm-summary">
+          <view class="confirm-summary__row">
+            <text class="confirm-summary__label">报名费（1 位）</text>
+            <text class="confirm-summary__value">{{feeText}}</text>
+          </view>
+          <view class="confirm-summary__row">
+            <text class="confirm-summary__label">增值项目（{{selectedAddOns.length}} 项）</text>
+            <text class="confirm-summary__value">{{addOnTotalText}}</text>
+          </view>
+          <view class="confirm-summary__row confirm-summary__row--total">
+            <text class="confirm-summary__label">应付合计</text>
+            <text class="confirm-summary__total">{{confirmTotalText}}</text>
+          </view>
+        </view>
+        <view wx:if="{{selectedAddOns.length > 0}}" class="confirm-addons">
+          已选：{{selectedAddOnNames}}
+        </view>
+      </view>
+    </view>
+
+    <view class="app-fixed-bottom">
+      <view wx:if="{{step === 1}}">
+        <button class="app-btn app-btn--primary" disabled="{{submitting}}" bind:tap="onNextToAddOns">
+          下一步 · 增值项目
+          <image class="btn-arrow" src="/assets/icons/arrow.svg" />
+        </button>
+      </view>
+      <view wx:elif="{{step === 2}}" class="btn-row">
+        <button class="app-btn app-btn--secondary" bind:tap="onPrevStep">上一步</button>
+        <button class="app-btn app-btn--primary" bind:tap="onNextToConfirm">
+          下一步 · 确认支付
+          <image class="btn-arrow" src="/assets/icons/arrow.svg" />
+        </button>
+      </view>
+      <view wx:else class="btn-row">
+        <button class="app-btn app-btn--secondary" disabled="{{submitting}}" bind:tap="onPrevStep">
+          上一步
+        </button>
+        <button
+          class="app-btn app-btn--primary"
+          disabled="{{submitting}}"
+          bind:tap="onSubmit"
+        >
+          {{submitting ? '正在提交支付…' : submitText}}
+        </button>
+      </view>
+    </view>
+
+    <view wx:if="{{noIdModal}}" class="register-mask">
+      <view class="register-modal">
+        <view class="register-modal__title">无法在线报名</view>
+        <view class="register-modal__text">
+          您暂无中国大陆身份证号，无法在线报名。请联系客服登记，由工作人员人工处理。
+        </view>
+        <view class="register-modal__actions">
+          <button class="app-btn" bind:tap="onNoIdClose">返回</button>
+          <button class="app-btn app-btn--primary" open-type="contact" bind:tap="onNoIdClose">
+            联系客服
+          </button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

@@ -7,6 +7,7 @@
 package miniappv1
 
 import (
+	v1 "github.com/welcomemonth/uwum-elite/api/addon/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -1079,12 +1080,94 @@ func (*GetPublicConfigRequest) Descriptor() ([]byte, []int) {
 	return file_miniapp_v1_miniapp_proto_rawDescGZIP(), []int{11}
 }
 
+// ListPublicAddOnsRequest 是小程序公开增值服务目录查询请求。
+type ListPublicAddOnsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPublicAddOnsRequest) Reset() {
+	*x = ListPublicAddOnsRequest{}
+	mi := &file_miniapp_v1_miniapp_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPublicAddOnsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPublicAddOnsRequest) ProtoMessage() {}
+
+func (x *ListPublicAddOnsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPublicAddOnsRequest.ProtoReflect.Descriptor instead.
+func (*ListPublicAddOnsRequest) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_proto_rawDescGZIP(), []int{12}
+}
+
+// ListPublicAddOnsResponse 是小程序公开增值服务目录，仅返回启用项。
+type ListPublicAddOnsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	List          []*v1.AddOnService     `protobuf:"bytes,1,rep,name=list,proto3" json:"list,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPublicAddOnsResponse) Reset() {
+	*x = ListPublicAddOnsResponse{}
+	mi := &file_miniapp_v1_miniapp_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPublicAddOnsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPublicAddOnsResponse) ProtoMessage() {}
+
+func (x *ListPublicAddOnsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_miniapp_v1_miniapp_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPublicAddOnsResponse.ProtoReflect.Descriptor instead.
+func (*ListPublicAddOnsResponse) Descriptor() ([]byte, []int) {
+	return file_miniapp_v1_miniapp_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListPublicAddOnsResponse) GetList() []*v1.AddOnService {
+	if x != nil {
+		return x.List
+	}
+	return nil
+}
+
 var File_miniapp_v1_miniapp_proto protoreflect.FileDescriptor
 
 const file_miniapp_v1_miniapp_proto_rawDesc = "" +
 	"\n" +
 	"\x18miniapp/v1/miniapp.proto\x12\n" +
-	"miniapp.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9d\x01\n" +
+	"miniapp.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14addon/v1/addon.proto\"\x9d\x01\n" +
 	"\x12PublicGroupSummary\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\tR\x05level\x12\x1d\n" +
 	"\n" +
@@ -1193,13 +1276,18 @@ const file_miniapp_v1_miniapp_proto_rawDesc = "" +
 	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12<\n" +
 	"\bcontents\x18\n" +
 	" \x03(\v2 .miniapp.v1.PublicContentSummaryR\bcontents\"\x18\n" +
-	"\x16GetPublicConfigRequest2\xc9\x02\n" +
+	"\x16GetPublicConfigRequest\"\x19\n" +
+	"\x17ListPublicAddOnsRequest\"F\n" +
+	"\x18ListPublicAddOnsResponse\x12*\n" +
+	"\x04list\x18\x01 \x03(\v2\x16.addon.v1.AddOnServiceR\x04list2\xbf\x03\n" +
 	"\x0eMiniappService\x12i\n" +
 	"\n" +
 	"ListEvents\x12#.miniapp.v1.ListPublicEventsRequest\x1a\x1a.miniapp.v1.PublicEventSet\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/miniapp/events\x12m\n" +
 	"\bGetEvent\x12!.miniapp.v1.GetPublicEventRequest\x1a\x1d.miniapp.v1.PublicEventDetail\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/miniapp/events/{id}\x12]\n" +
 	"\tGetConfig\x12\".miniapp.v1.GetPublicConfigRequest\x1a\x18.miniapp.v1.PublicConfig\"\x12\x82\xd3\xe4\x93\x02\f\x12\n" +
-	"/v1/configBO\n" +
+	"/v1/config\x12t\n" +
+	"\n" +
+	"ListAddOns\x12#.miniapp.v1.ListPublicAddOnsRequest\x1a$.miniapp.v1.ListPublicAddOnsResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/miniapp/add-onsBO\n" +
 	"\x0eapi.miniapp.v1P\x01Z;github.com/welcomemonth/uwum-elite/api/miniapp/v1;miniappv1b\x06proto3"
 
 var (
@@ -1214,52 +1302,58 @@ func file_miniapp_v1_miniapp_proto_rawDescGZIP() []byte {
 	return file_miniapp_v1_miniapp_proto_rawDescData
 }
 
-var file_miniapp_v1_miniapp_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_miniapp_v1_miniapp_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_miniapp_v1_miniapp_proto_goTypes = []any{
-	(*PublicGroupSummary)(nil),      // 0: miniapp.v1.PublicGroupSummary
-	(*PublicEventSummary)(nil),      // 1: miniapp.v1.PublicEventSummary
-	(*PublicEventSet)(nil),          // 2: miniapp.v1.PublicEventSet
-	(*ListPublicEventsRequest)(nil), // 3: miniapp.v1.ListPublicEventsRequest
-	(*PublicEventTimeline)(nil),     // 4: miniapp.v1.PublicEventTimeline
-	(*PublicEventGroup)(nil),        // 5: miniapp.v1.PublicEventGroup
-	(*PublicEventDetail)(nil),       // 6: miniapp.v1.PublicEventDetail
-	(*GetPublicEventRequest)(nil),   // 7: miniapp.v1.GetPublicEventRequest
-	(*ConfigOption)(nil),            // 8: miniapp.v1.ConfigOption
-	(*PublicContentSummary)(nil),    // 9: miniapp.v1.PublicContentSummary
-	(*PublicConfig)(nil),            // 10: miniapp.v1.PublicConfig
-	(*GetPublicConfigRequest)(nil),  // 11: miniapp.v1.GetPublicConfigRequest
-	(*timestamppb.Timestamp)(nil),   // 12: google.protobuf.Timestamp
+	(*PublicGroupSummary)(nil),       // 0: miniapp.v1.PublicGroupSummary
+	(*PublicEventSummary)(nil),       // 1: miniapp.v1.PublicEventSummary
+	(*PublicEventSet)(nil),           // 2: miniapp.v1.PublicEventSet
+	(*ListPublicEventsRequest)(nil),  // 3: miniapp.v1.ListPublicEventsRequest
+	(*PublicEventTimeline)(nil),      // 4: miniapp.v1.PublicEventTimeline
+	(*PublicEventGroup)(nil),         // 5: miniapp.v1.PublicEventGroup
+	(*PublicEventDetail)(nil),        // 6: miniapp.v1.PublicEventDetail
+	(*GetPublicEventRequest)(nil),    // 7: miniapp.v1.GetPublicEventRequest
+	(*ConfigOption)(nil),             // 8: miniapp.v1.ConfigOption
+	(*PublicContentSummary)(nil),     // 9: miniapp.v1.PublicContentSummary
+	(*PublicConfig)(nil),             // 10: miniapp.v1.PublicConfig
+	(*GetPublicConfigRequest)(nil),   // 11: miniapp.v1.GetPublicConfigRequest
+	(*ListPublicAddOnsRequest)(nil),  // 12: miniapp.v1.ListPublicAddOnsRequest
+	(*ListPublicAddOnsResponse)(nil), // 13: miniapp.v1.ListPublicAddOnsResponse
+	(*timestamppb.Timestamp)(nil),    // 14: google.protobuf.Timestamp
+	(*v1.AddOnService)(nil),          // 15: addon.v1.AddOnService
 }
 var file_miniapp_v1_miniapp_proto_depIdxs = []int32{
-	12, // 0: miniapp.v1.PublicEventSummary.event_date:type_name -> google.protobuf.Timestamp
-	12, // 1: miniapp.v1.PublicEventSummary.reg_end_at:type_name -> google.protobuf.Timestamp
+	14, // 0: miniapp.v1.PublicEventSummary.event_date:type_name -> google.protobuf.Timestamp
+	14, // 1: miniapp.v1.PublicEventSummary.reg_end_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: miniapp.v1.PublicEventSummary.group_summary:type_name -> miniapp.v1.PublicGroupSummary
 	1,  // 3: miniapp.v1.PublicEventSet.list:type_name -> miniapp.v1.PublicEventSummary
-	12, // 4: miniapp.v1.PublicEventTimeline.reg_start_at:type_name -> google.protobuf.Timestamp
-	12, // 5: miniapp.v1.PublicEventTimeline.reg_end_at:type_name -> google.protobuf.Timestamp
-	12, // 6: miniapp.v1.PublicEventTimeline.lottery_at:type_name -> google.protobuf.Timestamp
-	12, // 7: miniapp.v1.PublicEventTimeline.material_check_at:type_name -> google.protobuf.Timestamp
-	12, // 8: miniapp.v1.PublicEventTimeline.start_at:type_name -> google.protobuf.Timestamp
-	12, // 9: miniapp.v1.PublicEventDetail.event_date:type_name -> google.protobuf.Timestamp
+	14, // 4: miniapp.v1.PublicEventTimeline.reg_start_at:type_name -> google.protobuf.Timestamp
+	14, // 5: miniapp.v1.PublicEventTimeline.reg_end_at:type_name -> google.protobuf.Timestamp
+	14, // 6: miniapp.v1.PublicEventTimeline.lottery_at:type_name -> google.protobuf.Timestamp
+	14, // 7: miniapp.v1.PublicEventTimeline.material_check_at:type_name -> google.protobuf.Timestamp
+	14, // 8: miniapp.v1.PublicEventTimeline.start_at:type_name -> google.protobuf.Timestamp
+	14, // 9: miniapp.v1.PublicEventDetail.event_date:type_name -> google.protobuf.Timestamp
 	4,  // 10: miniapp.v1.PublicEventDetail.timeline:type_name -> miniapp.v1.PublicEventTimeline
 	5,  // 11: miniapp.v1.PublicEventDetail.groups:type_name -> miniapp.v1.PublicEventGroup
-	12, // 12: miniapp.v1.PublicContentSummary.updated_at:type_name -> google.protobuf.Timestamp
+	14, // 12: miniapp.v1.PublicContentSummary.updated_at:type_name -> google.protobuf.Timestamp
 	8,  // 13: miniapp.v1.PublicConfig.levels:type_name -> miniapp.v1.ConfigOption
 	8,  // 14: miniapp.v1.PublicConfig.dance_styles:type_name -> miniapp.v1.ConfigOption
 	8,  // 15: miniapp.v1.PublicConfig.event_levels:type_name -> miniapp.v1.ConfigOption
-	12, // 16: miniapp.v1.PublicConfig.updated_at:type_name -> google.protobuf.Timestamp
+	14, // 16: miniapp.v1.PublicConfig.updated_at:type_name -> google.protobuf.Timestamp
 	9,  // 17: miniapp.v1.PublicConfig.contents:type_name -> miniapp.v1.PublicContentSummary
-	3,  // 18: miniapp.v1.MiniappService.ListEvents:input_type -> miniapp.v1.ListPublicEventsRequest
-	7,  // 19: miniapp.v1.MiniappService.GetEvent:input_type -> miniapp.v1.GetPublicEventRequest
-	11, // 20: miniapp.v1.MiniappService.GetConfig:input_type -> miniapp.v1.GetPublicConfigRequest
-	2,  // 21: miniapp.v1.MiniappService.ListEvents:output_type -> miniapp.v1.PublicEventSet
-	6,  // 22: miniapp.v1.MiniappService.GetEvent:output_type -> miniapp.v1.PublicEventDetail
-	10, // 23: miniapp.v1.MiniappService.GetConfig:output_type -> miniapp.v1.PublicConfig
-	21, // [21:24] is the sub-list for method output_type
-	18, // [18:21] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	15, // 18: miniapp.v1.ListPublicAddOnsResponse.list:type_name -> addon.v1.AddOnService
+	3,  // 19: miniapp.v1.MiniappService.ListEvents:input_type -> miniapp.v1.ListPublicEventsRequest
+	7,  // 20: miniapp.v1.MiniappService.GetEvent:input_type -> miniapp.v1.GetPublicEventRequest
+	11, // 21: miniapp.v1.MiniappService.GetConfig:input_type -> miniapp.v1.GetPublicConfigRequest
+	12, // 22: miniapp.v1.MiniappService.ListAddOns:input_type -> miniapp.v1.ListPublicAddOnsRequest
+	2,  // 23: miniapp.v1.MiniappService.ListEvents:output_type -> miniapp.v1.PublicEventSet
+	6,  // 24: miniapp.v1.MiniappService.GetEvent:output_type -> miniapp.v1.PublicEventDetail
+	10, // 25: miniapp.v1.MiniappService.GetConfig:output_type -> miniapp.v1.PublicConfig
+	13, // 26: miniapp.v1.MiniappService.ListAddOns:output_type -> miniapp.v1.ListPublicAddOnsResponse
+	23, // [23:27] is the sub-list for method output_type
+	19, // [19:23] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_miniapp_v1_miniapp_proto_init() }
@@ -1273,7 +1367,7 @@ func file_miniapp_v1_miniapp_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_miniapp_v1_miniapp_proto_rawDesc), len(file_miniapp_v1_miniapp_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

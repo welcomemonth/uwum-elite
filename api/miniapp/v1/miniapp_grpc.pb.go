@@ -22,6 +22,7 @@ const (
 	MiniappService_ListEvents_FullMethodName = "/miniapp.v1.MiniappService/ListEvents"
 	MiniappService_GetEvent_FullMethodName   = "/miniapp.v1.MiniappService/GetEvent"
 	MiniappService_GetConfig_FullMethodName  = "/miniapp.v1.MiniappService/GetConfig"
+	MiniappService_ListAddOns_FullMethodName = "/miniapp.v1.MiniappService/ListAddOns"
 )
 
 // MiniappServiceClient is the client API for MiniappService service.
@@ -33,6 +34,8 @@ type MiniappServiceClient interface {
 	ListEvents(ctx context.Context, in *ListPublicEventsRequest, opts ...grpc.CallOption) (*PublicEventSet, error)
 	GetEvent(ctx context.Context, in *GetPublicEventRequest, opts ...grpc.CallOption) (*PublicEventDetail, error)
 	GetConfig(ctx context.Context, in *GetPublicConfigRequest, opts ...grpc.CallOption) (*PublicConfig, error)
+	// ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
+	ListAddOns(ctx context.Context, in *ListPublicAddOnsRequest, opts ...grpc.CallOption) (*ListPublicAddOnsResponse, error)
 }
 
 type miniappServiceClient struct {
@@ -73,6 +76,16 @@ func (c *miniappServiceClient) GetConfig(ctx context.Context, in *GetPublicConfi
 	return out, nil
 }
 
+func (c *miniappServiceClient) ListAddOns(ctx context.Context, in *ListPublicAddOnsRequest, opts ...grpc.CallOption) (*ListPublicAddOnsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListPublicAddOnsResponse)
+	err := c.cc.Invoke(ctx, MiniappService_ListAddOns_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MiniappServiceServer is the server API for MiniappService service.
 // All implementations must embed UnimplementedMiniappServiceServer
 // for forward compatibility.
@@ -82,6 +95,8 @@ type MiniappServiceServer interface {
 	ListEvents(context.Context, *ListPublicEventsRequest) (*PublicEventSet, error)
 	GetEvent(context.Context, *GetPublicEventRequest) (*PublicEventDetail, error)
 	GetConfig(context.Context, *GetPublicConfigRequest) (*PublicConfig, error)
+	// ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
+	ListAddOns(context.Context, *ListPublicAddOnsRequest) (*ListPublicAddOnsResponse, error)
 	mustEmbedUnimplementedMiniappServiceServer()
 }
 
@@ -100,6 +115,9 @@ func (UnimplementedMiniappServiceServer) GetEvent(context.Context, *GetPublicEve
 }
 func (UnimplementedMiniappServiceServer) GetConfig(context.Context, *GetPublicConfigRequest) (*PublicConfig, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetConfig not implemented")
+}
+func (UnimplementedMiniappServiceServer) ListAddOns(context.Context, *ListPublicAddOnsRequest) (*ListPublicAddOnsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAddOns not implemented")
 }
 func (UnimplementedMiniappServiceServer) mustEmbedUnimplementedMiniappServiceServer() {}
 func (UnimplementedMiniappServiceServer) testEmbeddedByValue()                        {}
@@ -176,6 +194,24 @@ func _MiniappService_GetConfig_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MiniappService_ListAddOns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPublicAddOnsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MiniappServiceServer).ListAddOns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MiniappService_ListAddOns_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MiniappServiceServer).ListAddOns(ctx, req.(*ListPublicAddOnsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MiniappService_ServiceDesc is the grpc.ServiceDesc for MiniappService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -194,6 +230,10 @@ var MiniappService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetConfig",
 			Handler:    _MiniappService_GetConfig_Handler,
+		},
+		{
+			MethodName: "ListAddOns",
+			Handler:    _MiniappService_ListAddOns_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

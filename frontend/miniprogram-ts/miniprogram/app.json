@@ -1,0 +1,58 @@
+{
+  "pages": [
+    "pages/ranking/ranking",
+    "pages/events/events",
+    "pages/lottery/lottery",
+    "pages/mine/mine",
+    "pages/dancer/dancer",
+    "pages/event-detail/event-detail",
+    "pages/register/register",
+    "pages/register-success/register-success",
+    "pages/lottery-draw/lottery-draw",
+    "pages/waitlist/waitlist",
+    "pages/waitlist-success/waitlist-success",
+    "pages/registrations/registrations",
+    "pages/registration-detail/registration-detail",
+    "pages/materials/materials",
+    "pages/waitlists/waitlists",
+    "pages/follow/follow",
+    "pages/rules/rules",
+    "pages/home/home",
+    "pages/list-demo/list-demo"
+  ],
+  "window": {
+    "navigationBarTitleText": "优舞盟",
+    "navigationBarBackgroundColor": "#fffdf8",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f1e8",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#6c6c89",
+    "selectedColor": "#5423e7",
+    "backgroundColor": "#fffdf8",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/ranking/ranking",
+        "text": "排行榜"
+      },
+      {
+        "pagePath": "pages/events/events",
+        "text": "报名"
+      },
+      {
+        "pagePath": "pages/lottery/lottery",
+        "text": "抽签"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

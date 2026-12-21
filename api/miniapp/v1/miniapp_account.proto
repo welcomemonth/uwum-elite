@@ -26,6 +26,7 @@ message MyWaitlist {
   string converted_registration_id = 13;
   google.protobuf.Timestamp created_at = 14;
   google.protobuf.Timestamp updated_at = 15;
+  string institution = 16;
 }
 
 message SubmitMyWaitlistRequest {
@@ -35,6 +36,7 @@ message SubmitMyWaitlistRequest {
   string phone = 4;
   string id_card_no = 5;
   string request_id = 6;
+  string institution = 7;
 }
 
 message SubmitMyWaitlistResponse {
@@ -128,6 +130,61 @@ message MyOrderItem {
   int64 amount = 5;
 }
 
+// PrepayMyOrderRequest 是小程序本人订单预下单请求。
+message PrepayMyOrderRequest {
+  string order_id = 1;
+  // request_id 为可选幂等追踪键
+  string request_id = 2;
+}
+
+// MyPayParams 是小程序调起微信支付所需参数。
+message MyPayParams {
+  string app_id = 1;
+  string time_stamp = 2;
+  string nonce_str = 3;
+  string package = 4;
+  string sign_type = 5;
+  string pay_sign = 6;
+}
+
+// PrepayMyOrderResponse 是本人订单预下单结果。
+message PrepayMyOrderResponse {
+  string order_id = 1;
+  string order_no = 2;
+  string prepay_id = 3;
+  MyPayParams pay_params = 4;
+  bool reused = 5;
+  google.protobuf.Timestamp time_expire = 6;
+}
+
+// CancelMyOrderRequest 是小程序本人取消待支付订单请求。
+message CancelMyOrderRequest {
+  string id = 1;
+  // cancel_reason 取值：user_cancel / pay_failed，默认 user_cancel
+  string cancel_reason = 2;
+}
+
+// CancelMyOrderResponse 是本人取消订单结果。
+message CancelMyOrderResponse {
+  string order_id = 1;
+  string order_no = 2;
+  string status = 3;
+  string cancel_reason = 4;
+  google.protobuf.Timestamp canceled_at = 5;
+}
+
+// MockNotifyMyOrderRequest 是小程序本地联调模拟支付成功回调请求。
+message MockNotifyMyOrderRequest {
+  string order_id = 1;
+}
+
+// MockNotifyMyOrderResponse 是模拟支付回调结果。
+message MockNotifyMyOrderResponse {
+  string order_id = 1;
+  string order_no = 2;
+  string status = 3;
+}
+
 message GetMyOrderRequest {
   string id = 1;
 }
@@ -177,6 +234,25 @@ service MiniappAccountService {
   rpc GetMyOrder (GetMyOrderRequest) returns (GetMyOrderResponse) {
     option (google.api.http) = {
       get: "/v1/miniapp/orders/{id}"
+    };
+  }
+  rpc PrepayMyOrder (PrepayMyOrderRequest) returns (PrepayMyOrderResponse) {
+    option (google.api.http) = {
+      post: "/v1/miniapp/orders/{order_id}/prepay"
+      body: "*"
+    };
+  }
+  rpc CancelMyOrder (CancelMyOrderRequest) returns (CancelMyOrderResponse) {
+    option (google.api.http) = {
+      post: "/v1/miniapp/orders/{id}/cancel"
+      body: "*"
+    };
+  }
+  // MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
+  rpc MockNotifyMyOrder (MockNotifyMyOrderRequest) returns (MockNotifyMyOrderResponse) {
+    option (google.api.http) = {
+      post: "/v1/miniapp/orders/{order_id}/mock-notify"
+      body: "*"
     };
   }
 }

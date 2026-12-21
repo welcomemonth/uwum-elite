@@ -45,6 +45,7 @@ func TestRouteClassification(t *testing.T) {
 		{http.MethodPost, "/v1/site-config", false},
 		{http.MethodGet, "/v1/miniapp/events", true},
 		{http.MethodGet, "/v1/miniapp/events/01920000-0000-7000-8000-000000000001", true},
+		{http.MethodGet, "/v1/miniapp/add-ons", true},
 		{http.MethodPost, "/v1/miniapp/events", false},
 		{http.MethodGet, "/v1/miniapp/events/a/b", false},
 		{http.MethodGet, "/static/events/1/cover.jpg", true},

@@ -1,0 +1,158 @@
+<view class="app-page detail-page">
+  <nav-bar title="赛事详情" bg="#fffdf8" />
+
+  <view wx:if="{{loading}}" class="app-loading">正在加载赛事详情…</view>
+
+  <view wx:elif="{{loadError}}" class="detail-error">
+    <view class="app-error">{{loadError}}</view>
+    <button class="app-btn app-btn--primary" bind:tap="onRetry">重新加载</button>
+  </view>
+
+  <block wx:elif="{{event}}">
+    <view class="detail-hero">
+      <view class="detail-hero__top">
+        <view class="app-tag app-tag--yellow">{{levelText}}</view>
+        <text class="detail-hero__status">{{statusText}}</text>
+      </view>
+      <view class="detail-hero__title">{{event.name}}</view>
+      <view class="detail-hero__meta">
+        <image class="detail-hero__icon" src="/assets/icons/pin-light.svg" />
+        <text>{{cityVenueText}}</text>
+      </view>
+      <view class="detail-hero__meta">
+        <image class="detail-hero__icon" src="/assets/icons/calendar-light.svg" />
+        <text>{{eventDateText}}</text>
+      </view>
+    </view>
+
+    <view class="status-band">
+      <text class="status-band__text">{{statusHint}}</text>
+      <text class="status-band__fee">{{feeText}}<text wx:if="{{event.fee > 0}}">/人</text></text>
+    </view>
+
+    <view class="detail-section">
+      <view class="detail-section__head">
+        <view>
+          <view class="app-section-kicker">REGISTRATION</view>
+          <view class="detail-section__title">赛事报名进度</view>
+        </view>
+        <view class="progress-total">
+          <text class="progress-total__value">{{registration.registered}}</text>
+          <text class="progress-total__unit"> / {{registration.capacity}} 人</text>
+        </view>
+      </view>
+      <view class="progress-track">
+        <view class="progress-track__bar" style="width: {{registration.percent}}%;"></view>
+      </view>
+      <view class="progress-meta">
+        <text>{{groupNames}}</text>
+        <text>{{birthRanges}} 年出生</text>
+      </view>
+
+      <!-- <view class="group-section" wx:for="{{groupSections}}" wx:key="level">
+        <view class="group-section__head">
+          <view class="group-section__level">{{item.level}}</view>
+          <view class="group-section__range">{{item.birthRange}}</view>
+        </view>
+        <view class="group-row" wx:for="{{item.items}}" wx:for-item="group" wx:key="groupId">
+          <view class="group-row__top">
+            <view>
+              <view class="group-row__name">{{group.danceTypeText}}</view>
+              <view class="group-row__meta">
+                已报 {{group.registered}} / {{group.quota}} 人
+                <text wx:if="{{!group.enabled}}"> · 已关闭</text>
+              </view>
+            </view>
+            <view class="group-row__side">
+              <view class="app-tag {{group.tagClass}}">
+                {{group.enabled ? group.tagText : '已关闭'}}
+              </view>
+              <button
+                wx:if="{{group.canWaitlist}}"
+                class="group-row__waitlist"
+                data-group-id="{{group.groupId}}"
+                data-level="{{group.level}}"
+                data-dance-type="{{group.danceType}}"
+                bind:tap="onWaitlistTap"
+              >
+                候补
+              </button>
+            </view>
+          </view>
+          <view class="group-row__track">
+            <view class="group-row__bar" style="width: {{group.percent}}%;"></view>
+          </view>
+        </view>
+      </view> -->
+    </view>
+
+    <view class="detail-section">
+      <view class="detail-section__head">
+        <view>
+          <view class="app-section-kicker">TIMELINE</view>
+          <view class="detail-section__title">关键时间</view>
+        </view>
+        <text class="detail-section__hint">资料截止 {{materialDeadlineText}}</text>
+      </view>
+      <view class="timeline">
+        <view wx:for="{{timelineItems}}" wx:key="label" class="timeline__item">
+          <view class="timeline__label">{{item.label}}</view>
+          <view class="timeline__date {{item.done ? 'timeline__date--done' : ''}}">
+            {{item.dateText}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="detail-section">
+      <view class="detail-section__head">
+        <view>
+          <view class="app-section-kicker">RULES</view>
+          <view class="detail-section__title">参赛规则</view>
+        </view>
+        <text class="detail-section__hint">{{workDurationText}}</text>
+      </view>
+      <view class="rules">
+        <view class="rules__row" wx:for="{{rules}}" wx:key="label">
+          <text class="rules__label">{{item.label}}</text>
+          <text class="rules__value">{{item.value}}</text>
+        </view>
+      </view>
+      <view wx:if="{{event.refund_policy}}" class="rules__policy">{{event.refund_policy}}</view>
+    </view>
+
+    <view class="detail-section honors" wx:if="{{event.honor_desc}}">
+      <view class="honors__head" bind:tap="onHonorsTap">
+        <view>
+          <view class="app-section-kicker">HONORS</view>
+          <view class="detail-section__title">荣誉与奖金</view>
+        </view>
+        <image
+          class="honors__chevron {{honorsOpen ? 'honors__chevron--open' : ''}}"
+          src="/assets/icons/chevron.svg"
+        />
+      </view>
+      <view wx:if="{{honorsOpen}}" class="honors__content">{{event.honor_desc}}</view>
+    </view>
+
+    <view class="detail-bottom">
+      <view class="detail-bottom__grid">
+        <button
+          class="app-btn app-btn--secondary"
+          disabled="{{!canDraw}}"
+          bind:tap="onDrawTap"
+        >
+          <image class="detail-bottom__icon" src="/assets/icons/ticket.svg" />
+          {{canDraw ? '去抽签' : '抽签未开放'}}
+        </button>
+        <button
+          class="app-btn app-btn--primary"
+          disabled="{{!canRegister}}"
+          bind:tap="onRegisterTap"
+        >
+          {{ctaText}}
+        </button>
+      </view>
+    </view>
+  </block>
+</view>

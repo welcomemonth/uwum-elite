@@ -1,0 +1,123 @@
+<view class="app-page lottery-page">
+  <nav-bar bare="{{true}}" bg="#fffdf8" />
+
+  <view class="lottery-hero">
+    <view class="lottery-hero__top">
+      <view>
+        <view class="app-section-kicker">STAGE DRAW</view>
+        <view class="lottery-hero__title">赛事抽签</view>
+      </view>
+      <view class="lottery-hero__rule" bind:tap="onRulesTap">抽签规则 ›</view>
+    </view>
+    <view class="lottery-hero__desc">查看你的抽签场次与出场顺序。截止后未抽选手由系统自动分配。</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="app-loading">正在加载抽签信息…</view>
+
+  <view wx:elif="{{loadError}}" class="lottery-error">
+    <view class="app-error">{{loadError}}</view>
+    <button class="app-btn app-btn--primary" bind:tap="onRetry">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="lottery-section">
+      <view class="lottery-section__head">
+        <view class="lottery-section__title">我的抽签</view>
+        <text class="lottery-section__hint">{{pendingCount}} 条待抽 · 按时间排序</text>
+      </view>
+
+      <view wx:for="{{sessions}}" wx:key="session_id" class="session-card">
+        <view class="session-card__head {{item.status === 'ongoing' ? 'session-card__head--active' : ''}}">
+          <view class="app-tag {{item.statusTone}}">{{item.statusText}}</view>
+          <text class="session-card__window">{{item.windowText}}</text>
+        </view>
+        <view class="session-card__body">
+          <view class="session-card__title">{{item.title}}</view>
+
+          <view wx:for="{{item.entries}}" wx:for-item="entry" wx:key="entry_id" class="entry-row">
+            <view class="entry-row__main">
+              <view class="entry-row__name">{{entry.name}}</view>
+              <view class="entry-row__meta">{{entry.genreText}} · {{entry.ageGroup}}</view>
+              <view class="entry-row__sub">
+                {{entry.drawn ? '出场顺序 ' + entry.slotText : entry.actionHint}}
+              </view>
+            </view>
+            <button
+              wx:if="{{entry.drawn}}"
+              class="entry-row__btn entry-row__btn--ghost"
+              data-session="{{item.session_id}}"
+              data-entry="{{entry.entry_id}}"
+              bind:tap="onViewResult"
+            >
+              查看结果
+            </button>
+            <button
+              wx:elif="{{entry.canDraw}}"
+              class="entry-row__btn"
+              data-session="{{item.session_id}}"
+              data-entry="{{entry.entry_id}}"
+              bind:tap="onDrawTap"
+            >
+              立即抽签
+            </button>
+            <button wx:else class="entry-row__btn entry-row__btn--disabled" disabled>
+              {{entry.buttonText}}
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <empty-state
+        wx:if="{{sessions.length === 0}}"
+        text="暂未找到与你相关的抽签场次"
+      />
+      <view wx:if="{{sessions.length === 0}}" class="lottery-empty-note">
+        抽签名单由工作人员在报名截止后导入，导入后会自动出现在这里。如果报名时用的不是当前微信，请使用「姓名 + 证件号抽签」。
+      </view>
+    </view>
+
+    <view class="lottery-section">
+      <view class="lottery-section__title">其他入口</view>
+      <view class="quick-list">
+        <view class="quick-row" bind:tap="onManualDrawTap">
+          <view class="quick-row__body">
+            <view class="quick-row__title">输入姓名和证件号抽签</view>
+            <view class="quick-row__desc">报名微信与当前微信不一致、代抽、外部名单</view>
+          </view>
+          <image class="quick-row__arrow" src="/assets/icons/chevron.svg" />
+        </view>
+        <view class="quick-row" bind:tap="onQueryTap">
+          <view class="quick-row__body">
+            <view class="quick-row__title">查询抽签结果</view>
+            <view class="quick-row__desc">凭证件号查询全部场次记录</view>
+          </view>
+          <image class="quick-row__arrow" src="/assets/icons/chevron.svg" />
+        </view>
+        <button class="quick-row quick-row--button" open-type="contact">
+          <view class="quick-row__body">
+            <view class="quick-row__title">联系客服</view>
+            <view class="quick-row__desc">找不到记录、信息不一致、需要人工处理</view>
+          </view>
+          <image class="quick-row__arrow" src="/assets/icons/chevron.svg" />
+        </button>
+      </view>
+    </view>
+
+    <view class="lottery-footer">
+      抽签结果影响出场顺序；截止后未抽选手由系统自动分配，结果以系统记录为准。
+    </view>
+  </block>
+
+  <view wx:if="{{result}}" class="lottery-mask" bind:tap="onCloseResult">
+    <view class="result-card" catch:tap="noop">
+      <view class="result-card__tag">抽签成功</view>
+      <view class="result-card__title">{{result.title}}</view>
+      <view class="result-card__label">参赛顺序号</view>
+      <view class="result-card__slot">{{result.slotText}}</view>
+      <view class="result-card__name">{{result.name}}</view>
+      <view class="result-card__meta">{{result.genreText}} · {{result.ageGroup}}</view>
+      <view class="result-card__note">顺序号一经抽取不可修改，请截图保存。</view>
+      <button class="app-btn app-btn--primary" bind:tap="onCloseResult">完成</button>
+    </view>
+  </view>
+</view>

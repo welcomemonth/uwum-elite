@@ -3296,6 +3296,19 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/message.v1.MessageLog'
+    /v1/miniapp/add-ons:
+        get:
+            tags:
+                - MiniappService
+            description: ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
+            operationId: MiniappService_ListAddOns
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.ListPublicAddOnsResponse'
     /v1/miniapp/events:
         get:
             tags:
@@ -3360,6 +3373,79 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/miniapp.v1.GetMyOrderResponse'
+    /v1/miniapp/orders/{id}/cancel:
+        post:
+            tags:
+                - MiniappAccountService
+            operationId: MiniappAccountService_CancelMyOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/miniapp.v1.CancelMyOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.CancelMyOrderResponse'
+    /v1/miniapp/orders/{orderId}/mock-notify:
+        post:
+            tags:
+                - MiniappAccountService
+            description: MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
+            operationId: MiniappAccountService_MockNotifyMyOrder
+            parameters:
+                - name: orderId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/miniapp.v1.MockNotifyMyOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.MockNotifyMyOrderResponse'
+    /v1/miniapp/orders/{orderId}/prepay:
+        post:
+            tags:
+                - MiniappAccountService
+            operationId: MiniappAccountService_PrepayMyOrder
+            parameters:
+                - name: orderId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/miniapp.v1.PrepayMyOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/miniapp.v1.PrepayMyOrderResponse'
     /v1/miniapp/registrations:
         post:
             tags:
@@ -7260,6 +7346,30 @@ components:
             properties:
                 id:
                     type: string
+        miniapp.v1.CancelMyOrderRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                cancelReason:
+                    type: string
+                    description: cancel_reason 取值：user_cancel / pay_failed，默认 user_cancel
+            description: CancelMyOrderRequest 是小程序本人取消待支付订单请求。
+        miniapp.v1.CancelMyOrderResponse:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                status:
+                    type: string
+                cancelReason:
+                    type: string
+                canceledAt:
+                    type: string
+                    format: date-time
+            description: CancelMyOrderResponse 是本人取消订单结果。
         miniapp.v1.CancelMyWaitlistRequest:
             type: object
             properties:
@@ -7348,6 +7458,14 @@ components:
                 pageSize:
                     type: integer
                     format: int32
+        miniapp.v1.ListPublicAddOnsResponse:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/addon.v1.AddOnService'
+            description: ListPublicAddOnsResponse 是小程序公开增值服务目录，仅返回启用项。
         miniapp.v1.MiniappOrderInfo:
             type: object
             properties:
@@ -7425,6 +7543,22 @@ components:
                     type: string
                     description: status 取值：pending_payment / active / canceled / withdrawn
             description: MiniappRegistrationInfo 是报名单摘要信息。
+        miniapp.v1.MockNotifyMyOrderRequest:
+            type: object
+            properties:
+                orderId:
+                    type: string
+            description: MockNotifyMyOrderRequest 是小程序本地联调模拟支付成功回调请求。
+        miniapp.v1.MockNotifyMyOrderResponse:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                status:
+                    type: string
+            description: MockNotifyMyOrderResponse 是模拟支付回调结果。
         miniapp.v1.MyOrderItem:
             type: object
             properties:
@@ -7439,6 +7573,22 @@ components:
                     format: int32
                 amount:
                     type: string
+        miniapp.v1.MyPayParams:
+            type: object
+            properties:
+                appId:
+                    type: string
+                timeStamp:
+                    type: string
+                nonceStr:
+                    type: string
+                package:
+                    type: string
+                signType:
+                    type: string
+                paySign:
+                    type: string
+            description: MyPayParams 是小程序调起微信支付所需参数。
         miniapp.v1.MyRegistration:
             type: object
             properties:
@@ -7543,7 +7693,35 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+                institution:
+                    type: string
             description: MyWaitlist 是小程序候补条目。
+        miniapp.v1.PrepayMyOrderRequest:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                requestId:
+                    type: string
+                    description: request_id 为可选幂等追踪键
+            description: PrepayMyOrderRequest 是小程序本人订单预下单请求。
+        miniapp.v1.PrepayMyOrderResponse:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                prepayId:
+                    type: string
+                payParams:
+                    $ref: '#/components/schemas/miniapp.v1.MyPayParams'
+                reused:
+                    type: boolean
+                timeExpire:
+                    type: string
+                    format: date-time
+            description: PrepayMyOrderResponse 是本人订单预下单结果。
         miniapp.v1.PublicConfig:
             type: object
             properties:
@@ -7809,6 +7987,8 @@ components:
                 idCardNo:
                     type: string
                 requestId:
+                    type: string
+                institution:
                     type: string
         miniapp.v1.SubmitMyWaitlistResponse:
             type: object

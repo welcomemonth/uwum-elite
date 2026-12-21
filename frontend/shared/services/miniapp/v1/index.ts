@@ -154,11 +154,35 @@ export type PublicConfig = {
 export type GetPublicConfigRequest = {
 };
 
+// ListPublicAddOnsRequest 是小程序公开增值服务目录查询请求。
+export type ListPublicAddOnsRequest = {
+};
+
+// ListPublicAddOnsResponse 是小程序公开增值服务目录，仅返回启用项。
+export type ListPublicAddOnsResponse = {
+  list: addonv1_AddOnService[] | undefined;
+};
+
+// AddOnService 是增值服务目录项。
+export type addonv1_AddOnService = {
+  id: string | undefined;
+  name: string | undefined;
+  // price 是单价（分），按每位选手计
+  price: number | undefined;
+  summary: string | undefined;
+  detail: string | undefined;
+  enabled: boolean | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
 // MiniappService 是小程序公开只读接口的 BFF；小程序用户接口沿用 /v1/miniapp 前缀。
 export interface MiniappService {
   ListEvents(request: ListPublicEventsRequest): Promise<PublicEventSet>;
   GetEvent(request: GetPublicEventRequest): Promise<PublicEventDetail>;
   GetConfig(request: GetPublicConfigRequest): Promise<PublicConfig>;
+  // ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
+  ListAddOns(request: ListPublicAddOnsRequest): Promise<ListPublicAddOnsResponse>;
 }
 
 type RequestType = {
@@ -236,6 +260,23 @@ export function createMiniappServiceClient(
         method: "GetConfig",
       }) as Promise<PublicConfig>;
     },
+    ListAddOns(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/miniapp/add-ons`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "MiniappService",
+        method: "ListAddOns",
+      }) as Promise<ListPublicAddOnsResponse>;
+    },
   };
 }
 // MyWaitlist 是小程序候补条目。
@@ -255,6 +296,7 @@ export type MyWaitlist = {
   convertedRegistrationId: string | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
+  institution: string | undefined;
 };
 
 export type SubmitMyWaitlistRequest = {
@@ -264,6 +306,7 @@ export type SubmitMyWaitlistRequest = {
   phone: string | undefined;
   idCardNo: string | undefined;
   requestId: string | undefined;
+  institution: string | undefined;
 };
 
 export type SubmitMyWaitlistResponse = {
@@ -357,6 +400,61 @@ export type MyOrderItem = {
   amount: number | undefined;
 };
 
+// PrepayMyOrderRequest 是小程序本人订单预下单请求。
+export type PrepayMyOrderRequest = {
+  orderId: string | undefined;
+  // request_id 为可选幂等追踪键
+  requestId: string | undefined;
+};
+
+// MyPayParams 是小程序调起微信支付所需参数。
+export type MyPayParams = {
+  appId: string | undefined;
+  timeStamp: string | undefined;
+  nonceStr: string | undefined;
+  package: string | undefined;
+  signType: string | undefined;
+  paySign: string | undefined;
+};
+
+// PrepayMyOrderResponse 是本人订单预下单结果。
+export type PrepayMyOrderResponse = {
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  prepayId: string | undefined;
+  payParams: MyPayParams | undefined;
+  reused: boolean | undefined;
+  timeExpire: wellKnownTimestamp | undefined;
+};
+
+// CancelMyOrderRequest 是小程序本人取消待支付订单请求。
+export type CancelMyOrderRequest = {
+  id: string | undefined;
+  // cancel_reason 取值：user_cancel / pay_failed，默认 user_cancel
+  cancelReason: string | undefined;
+};
+
+// CancelMyOrderResponse 是本人取消订单结果。
+export type CancelMyOrderResponse = {
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  status: string | undefined;
+  cancelReason: string | undefined;
+  canceledAt: wellKnownTimestamp | undefined;
+};
+
+// MockNotifyMyOrderRequest 是小程序本地联调模拟支付成功回调请求。
+export type MockNotifyMyOrderRequest = {
+  orderId: string | undefined;
+};
+
+// MockNotifyMyOrderResponse 是模拟支付回调结果。
+export type MockNotifyMyOrderResponse = {
+  orderId: string | undefined;
+  orderNo: string | undefined;
+  status: string | undefined;
+};
+
 export type GetMyOrderRequest = {
   id: string | undefined;
 };
@@ -382,6 +480,10 @@ export interface MiniappAccountService {
   ListMyRegistrations(request: ListMyRegistrationsRequest): Promise<ListMyRegistrationsResponse>;
   GetMyRegistration(request: GetMyRegistrationRequest): Promise<GetMyRegistrationResponse>;
   GetMyOrder(request: GetMyOrderRequest): Promise<GetMyOrderResponse>;
+  PrepayMyOrder(request: PrepayMyOrderRequest): Promise<PrepayMyOrderResponse>;
+  CancelMyOrder(request: CancelMyOrderRequest): Promise<CancelMyOrderResponse>;
+  // MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
+  MockNotifyMyOrder(request: MockNotifyMyOrderRequest): Promise<MockNotifyMyOrderResponse>;
 }
 
 export function createMiniappAccountServiceClient(
@@ -510,6 +612,66 @@ export function createMiniappAccountServiceClient(
         service: "MiniappAccountService",
         method: "GetMyOrder",
       }) as Promise<GetMyOrderResponse>;
+    },
+    PrepayMyOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.orderId) {
+        throw new Error("missing required field request.order_id");
+      }
+      const path = `v1/miniapp/orders/${request.orderId}/prepay`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "MiniappAccountService",
+        method: "PrepayMyOrder",
+      }) as Promise<PrepayMyOrderResponse>;
+    },
+    CancelMyOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/miniapp/orders/${request.id}/cancel`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "MiniappAccountService",
+        method: "CancelMyOrder",
+      }) as Promise<CancelMyOrderResponse>;
+    },
+    MockNotifyMyOrder(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.orderId) {
+        throw new Error("missing required field request.order_id");
+      }
+      const path = `v1/miniapp/orders/${request.orderId}/mock-notify`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "MiniappAccountService",
+        method: "MockNotifyMyOrder",
+      }) as Promise<MockNotifyMyOrderResponse>;
     },
   };
 }

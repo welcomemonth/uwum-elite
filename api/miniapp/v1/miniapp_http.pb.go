@@ -19,11 +19,14 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationMiniappServiceGetConfig = "/miniapp.v1.MiniappService/GetConfig"
 const OperationMiniappServiceGetEvent = "/miniapp.v1.MiniappService/GetEvent"
+const OperationMiniappServiceListAddOns = "/miniapp.v1.MiniappService/ListAddOns"
 const OperationMiniappServiceListEvents = "/miniapp.v1.MiniappService/ListEvents"
 
 type MiniappServiceHTTPServer interface {
 	GetConfig(context.Context, *GetPublicConfigRequest) (*PublicConfig, error)
 	GetEvent(context.Context, *GetPublicEventRequest) (*PublicEventDetail, error)
+	// ListAddOns ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
+	ListAddOns(context.Context, *ListPublicAddOnsRequest) (*ListPublicAddOnsResponse, error)
 	ListEvents(context.Context, *ListPublicEventsRequest) (*PublicEventSet, error)
 }
 
@@ -32,6 +35,7 @@ func RegisterMiniappServiceHTTPServer(s *http.Server, srv MiniappServiceHTTPServ
 	r.Handle("GET", "/v1/miniapp/events", _MiniappService_ListEvents0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/miniapp/events/{id}", _MiniappService_GetEvent0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/config", _MiniappService_GetConfig0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/miniapp/add-ons", _MiniappService_ListAddOns0_HTTP_Handler(srv))
 }
 
 func _MiniappService_ListEvents0_HTTP_Handler(srv MiniappServiceHTTPServer) func(ctx http.Context) error {
@@ -94,9 +98,30 @@ func _MiniappService_GetConfig0_HTTP_Handler(srv MiniappServiceHTTPServer) func(
 	}
 }
 
+func _MiniappService_ListAddOns0_HTTP_Handler(srv MiniappServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListPublicAddOnsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMiniappServiceListAddOns)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListAddOns(ctx, req.(*ListPublicAddOnsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListPublicAddOnsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type MiniappServiceHTTPClient interface {
 	GetConfig(ctx context.Context, req *GetPublicConfigRequest, opts ...http.CallOption) (rsp *PublicConfig, err error)
 	GetEvent(ctx context.Context, req *GetPublicEventRequest, opts ...http.CallOption) (rsp *PublicEventDetail, err error)
+	// ListAddOns ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
+	ListAddOns(ctx context.Context, req *ListPublicAddOnsRequest, opts ...http.CallOption) (rsp *ListPublicAddOnsResponse, err error)
 	ListEvents(ctx context.Context, req *ListPublicEventsRequest, opts ...http.CallOption) (rsp *PublicEventSet, err error)
 }
 
@@ -131,6 +156,23 @@ func (c *MiniappServiceHTTPClientImpl) GetEvent(ctx context.Context, in *GetPubl
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationMiniappServiceGetEvent),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListAddOns ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
+func (c *MiniappServiceHTTPClientImpl) ListAddOns(ctx context.Context, in *ListPublicAddOnsRequest, opts ...http.CallOption) (*ListPublicAddOnsResponse, error) {
+	var out ListPublicAddOnsResponse
+	pattern := "/v1/miniapp/add-ons"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationMiniappServiceListAddOns),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
