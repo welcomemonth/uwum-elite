@@ -45,14 +45,14 @@ const { rows, loading, pageIndex, hasPrev, hasNext, reload, load, next, prev } =
 onMounted(load)
 
 const columns = [
-  { title: '标题', dataIndex: 'title', key: 'title' },
+  { title: '标题', dataIndex: 'title', key: 'title', width: 220 },
   { title: '类型', dataIndex: 'kind', key: 'kind', width: 100 },
-  { title: '授权策略', dataIndex: 'authPolicy', key: 'authPolicy', width: 130 },
-  { title: '状态', dataIndex: 'status', key: 'status', width: 80 },
-  { title: '访问链接', key: 'url' },
-  { title: '有效期', key: 'validity', width: 230 },
-  { title: '更新时间', dataIndex: 'updatedAt', key: 'updatedAt', width: 150 },
-  { title: '操作', key: 'action', width: 230 },
+  { title: '授权策略', dataIndex: 'authPolicy', key: 'authPolicy', width: 140 },
+  { title: '状态', dataIndex: 'status', key: 'status', width: 90 },
+  { title: '访问链接', key: 'url', width: 260 },
+  { title: '有效期', key: 'validity', width: 240 },
+  { title: '更新时间', dataIndex: 'updatedAt', key: 'updatedAt', width: 160 },
+  { title: '操作', key: 'action', width: 260 },
 ]
 
 async function copyLink(record: publiclinkv1_PublicLink) {
@@ -213,32 +213,56 @@ function regenerate(record: publiclinkv1_PublicLink) {
           <a-button type="primary" :loading="loading" @click="reload">查询</a-button>
         </div>
 
-        <a-table :columns="columns" :data-source="rows" :loading="loading" :pagination="false" row-key="id">
+        <a-table
+          :columns="columns"
+          :data-source="rows"
+          :loading="loading"
+          :pagination="false"
+          :scroll="{ x: 1470 }"
+          row-key="id"
+          class="link-table"
+        >
           <template #bodyCell="{ column, record }">
-            <template v-if="column.key === 'title'">{{ record.title || '-' }}</template>
+            <template v-if="column.key === 'title'">
+              <!-- 标题过长时省略，悬停通过 title 展示完整内容 -->
+              <div class="cell-ellipsis" :title="record.title || '-'">{{ record.title || '-' }}</div>
+            </template>
             <template v-else-if="column.key === 'kind'">
               <a-tag :color="colorOf(PUBLIC_LINK_KIND_COLORS, record.kind)">{{ labelOf(PUBLIC_LINK_KIND_LABELS, record.kind) }}</a-tag>
             </template>
-            <template v-else-if="column.key === 'authPolicy'">{{ labelOf(PUBLIC_LINK_AUTH_LABELS, record.authPolicy) }}</template>
+            <template v-else-if="column.key === 'authPolicy'">
+              <span class="cell-nowrap">{{ labelOf(PUBLIC_LINK_AUTH_LABELS, record.authPolicy) }}</span>
+            </template>
             <template v-else-if="column.key === 'status'">
               <a-tag :color="record.status === 'active' ? 'success' : 'default'">{{ labelOf(PUBLIC_LINK_STATUS_LABELS, record.status) }}</a-tag>
             </template>
             <template v-else-if="column.key === 'url'">
-              <div class="mono ellipsis" :title="h5Url(record.kind, record.token)">{{ h5Url(record.kind, record.token) }}</div>
+              <div class="mono cell-ellipsis" :title="h5Url(record.kind, record.token)">{{ h5Url(record.kind, record.token) }}</div>
             </template>
             <template v-else-if="column.key === 'validity'">
-              <span class="muted">{{ formatTime(record.startAt) }} ~ {{ formatTime(record.endAt) }}</span>
+              <span
+                class="muted cell-nowrap"
+                :title="`${formatTime(record.startAt)} ~ ${formatTime(record.endAt)}`"
+              >{{ formatTime(record.startAt) }} ~ {{ formatTime(record.endAt) }}</span>
             </template>
-            <template v-else-if="column.key === 'updatedAt'">{{ formatTime(record.updatedAt) }}</template>
+            <template v-else-if="column.key === 'updatedAt'">
+              <span class="cell-nowrap">{{ formatTime(record.updatedAt) }}</span>
+            </template>
             <template v-else-if="column.key === 'action'">
               <a-space :size="4" wrap>
-                <a-button type="link" size="small" @click="copyLink(record)">复制链接</a-button>
+                <a-button type="link" size="small" style="padding: 0 4px" @click="copyLink(record)">复制链接</a-button>
                 <template v-if="auth.isAdmin">
-                  <a-button type="link" size="small" @click="openEdit(record)">编辑</a-button>
-                  <a-button type="link" size="small" :danger="record.status === 'active'" @click="confirmToggle(record)">
+                  <a-button type="link" size="small" style="padding: 0 4px" @click="openEdit(record)">编辑</a-button>
+                  <a-button
+                    type="link"
+                    size="small"
+                    style="padding: 0 4px"
+                    :danger="record.status === 'active'"
+                    @click="confirmToggle(record)"
+                  >
                     {{ record.status === 'active' ? '停用' : '启用' }}
                   </a-button>
-                  <a-button type="link" size="small" danger @click="regenerate(record)">重置 token</a-button>
+                  <a-button type="link" size="small" style="padding: 0 4px" danger @click="regenerate(record)">重置 token</a-button>
                 </template>
               </a-space>
             </template>
@@ -284,3 +308,20 @@ function regenerate(record: publiclinkv1_PublicLink) {
     </a-modal>
   </div>
 </template>
+
+<style scoped>
+/* 单行省略，避免长文本把列宽撑变形 */
+.cell-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cell-nowrap {
+  display: inline-block;
+  white-space: nowrap;
+}
+.link-table :deep(.ant-table-cell) {
+  vertical-align: middle;
+}
+</style>

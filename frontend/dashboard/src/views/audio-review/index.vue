@@ -60,12 +60,12 @@ onMounted(async () => {
 const eventName = (id?: string) => events.value.find((e) => e.id === id)?.name || id || '-'
 
 const columns = [
-  { title: '标题', dataIndex: 'title', key: 'title' },
-  { title: '来源', dataIndex: 'source', key: 'source', width: 100 },
-  { title: '关联赛事', dataIndex: 'eventId', key: 'eventId' },
-  { title: '条目数', dataIndex: 'itemCount', key: 'itemCount', width: 80 },
+  { title: '标题', dataIndex: 'title', key: 'title', width: 240 },
+  { title: '来源', dataIndex: 'source', key: 'source', width: 110 },
+  { title: '关联赛事', dataIndex: 'eventId', key: 'eventId', width: 220 },
+  { title: '条目数', dataIndex: 'itemCount', key: 'itemCount', width: 90 },
   { title: '核对链接', key: 'link', width: 230 },
-  { title: '操作', key: 'action', width: 260 },
+  { title: '操作', key: 'action', width: 270 },
 ]
 
 function sessionLinkUrl(session?: audioreviewv1_AudioReviewSession) {
@@ -225,13 +225,13 @@ const isUploadSession = computed(() => detail.value?.session?.source === 'upload
 
 const itemColumns = [
   { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 70 },
-  { title: '原始文件名', dataIndex: 'originalFilename', key: 'originalFilename' },
-  { title: '组别', dataIndex: 'groupName', key: 'groupName', width: 80 },
-  { title: '编号', dataIndex: 'entryNo', key: 'entryNo', width: 80 },
-  { title: '选手', dataIndex: 'playerName', key: 'playerName', width: 100 },
-  { title: '节目', dataIndex: 'programName', key: 'programName' },
-  { title: '音频', key: 'audio', width: 110 },
-  { title: '上传时间', dataIndex: 'createdAt', key: 'createdAt', width: 150 },
+  { title: '原始文件名', dataIndex: 'originalFilename', key: 'originalFilename', width: 220 },
+  { title: '组别', dataIndex: 'groupName', key: 'groupName', width: 100 },
+  { title: '编号', dataIndex: 'entryNo', key: 'entryNo', width: 90 },
+  { title: '选手', dataIndex: 'playerName', key: 'playerName', width: 110 },
+  { title: '节目', dataIndex: 'programName', key: 'programName', width: 200 },
+  { title: '音频', key: 'audio', width: 120 },
+  { title: '上传时间', dataIndex: 'createdAt', key: 'createdAt', width: 160 },
   { title: '操作', key: 'action', width: 140 },
 ]
 
@@ -342,14 +342,33 @@ function batchRemove() {
           <a-button type="primary" :loading="loading" @click="reload">查询</a-button>
         </div>
 
-        <a-table :columns="columns" :data-source="rows" :loading="loading" :pagination="false" row-key="id">
+        <a-table
+          :columns="columns"
+          :data-source="rows"
+          :loading="loading"
+          :pagination="false"
+          :scroll="{ x: 1160 }"
+          row-key="id"
+          class="audio-table"
+        >
           <template #bodyCell="{ column, record }">
-            <template v-if="column.key === 'source'">
+            <template v-if="column.key === 'title'">
+              <!-- 标题过长时省略，悬停通过 title 展示完整内容 -->
+              <div class="cell-ellipsis" :title="record.title || '-'">{{ record.title || '-' }}</div>
+            </template>
+            <template v-else-if="column.key === 'source'">
               <a-tag :color="colorOf(AUDIO_REVIEW_SOURCE_COLORS, record.source)">{{ labelOf(AUDIO_REVIEW_SOURCE_LABELS, record.source) }}</a-tag>
             </template>
-            <template v-else-if="column.key === 'eventId'">{{ record.eventId ? eventName(record.eventId) : '-' }}</template>
+            <template v-else-if="column.key === 'eventId'">
+              <div class="cell-ellipsis" :title="record.eventId ? eventName(record.eventId) : '-'">
+                {{ record.eventId ? eventName(record.eventId) : '-' }}
+              </div>
+            </template>
+            <template v-else-if="column.key === 'itemCount'">
+              <span class="cell-nowrap">{{ record.itemCount ?? 0 }}</span>
+            </template>
             <template v-else-if="column.key === 'link'">
-              <div class="mono ellipsis" :title="sessionLinkUrl(record)">{{ record.link?.token || '-' }}</div>
+              <div class="mono cell-ellipsis" :title="sessionLinkUrl(record)">{{ record.link?.token || '-' }}</div>
               <a-space :size="8" style="margin-top: 2px">
                 <a-button type="link" size="small" style="padding: 0" @click="copyLink(record)">复制链接</a-button>
                 <a-tag v-if="record.link?.status && record.link.status !== 'active'" color="default">已停用</a-tag>
@@ -357,9 +376,9 @@ function batchRemove() {
             </template>
             <template v-else-if="column.key === 'action'">
               <a-space :size="4" wrap>
-                <a-button type="link" size="small" @click="openDetail(record)">管理 / 查看</a-button>
-                <a-button type="link" size="small" @click="regenerateToken(record)">重置链接</a-button>
-                <a-button type="link" size="small" danger @click="removeSession(record)">删除</a-button>
+                <a-button type="link" size="small" style="padding: 0 4px" @click="openDetail(record)">管理 / 查看</a-button>
+                <a-button type="link" size="small" style="padding: 0 4px" @click="regenerateToken(record)">重置链接</a-button>
+                <a-button type="link" size="small" style="padding: 0 4px" danger @click="removeSession(record)">删除</a-button>
               </a-space>
             </template>
           </template>
@@ -443,18 +462,32 @@ function batchRemove() {
               :pagination="false"
               row-key="id"
               size="small"
-              :scroll="{ y: 440 }"
+              :scroll="{ x: 1210, y: 440 }"
             >
               <template #bodyCell="{ column, record }">
-                <template v-if="column.key === 'audio'">
+                <template v-if="column.key === 'originalFilename'">
+                  <div class="cell-ellipsis" :title="record.originalFilename || '-'">{{ record.originalFilename || '-' }}</div>
+                </template>
+                <template v-else-if="column.key === 'groupName'">
+                  <div class="cell-ellipsis" :title="record.groupName || '-'">{{ record.groupName || '-' }}</div>
+                </template>
+                <template v-else-if="column.key === 'playerName'">
+                  <div class="cell-ellipsis" :title="record.playerName || '-'">{{ record.playerName || '-' }}</div>
+                </template>
+                <template v-else-if="column.key === 'programName'">
+                  <div class="cell-ellipsis" :title="record.programName || '-'">{{ record.programName || '-' }}</div>
+                </template>
+                <template v-else-if="column.key === 'audio'">
                   <a v-if="record.audioUrl" :href="record.audioUrl" target="_blank" rel="noreferrer">试听 / 下载</a>
                   <span v-else>-</span>
                 </template>
-                <template v-else-if="column.key === 'createdAt'">{{ formatTime(record.createdAt) }}</template>
+                <template v-else-if="column.key === 'createdAt'">
+                  <span class="cell-nowrap">{{ formatTime(record.createdAt) }}</span>
+                </template>
                 <template v-else-if="column.key === 'action'">
                   <a-space :size="4">
-                    <a-button type="link" size="small" @click="openEdit(record)">编辑</a-button>
-                    <a-button type="link" size="small" danger @click="removeItem(record)">删除</a-button>
+                    <a-button type="link" size="small" style="padding: 0 4px" @click="openEdit(record)">编辑</a-button>
+                    <a-button type="link" size="small" style="padding: 0 4px" danger @click="removeItem(record)">删除</a-button>
                   </a-space>
                 </template>
               </template>
@@ -487,6 +520,20 @@ function batchRemove() {
 </template>
 
 <style scoped>
+/* 单行省略，避免长文本把列宽撑变形 */
+.cell-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cell-nowrap {
+  display: inline-block;
+  white-space: nowrap;
+}
+.audio-table :deep(.ant-table-cell) {
+  vertical-align: middle;
+}
 .upload-btn {
   display: inline-flex;
   align-items: center;

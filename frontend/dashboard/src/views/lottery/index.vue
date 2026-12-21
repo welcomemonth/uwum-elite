@@ -110,13 +110,13 @@ function totalCount(session: lotteryv1_LotterySession) {
 }
 
 const columns = [
-  { title: '赛事 / 抽签名称', key: 'name' },
+  { title: '赛事 / 抽签名称', key: 'name', width: 260 },
   { title: '来源', dataIndex: 'source', key: 'source', width: 100 },
-  { title: '抽签进度', key: 'progress', width: 130 },
+  { title: '抽签进度', key: 'progress', width: 140 },
   { title: '抽签时间窗口', key: 'window', width: 240 },
-  { title: '抽签链接', key: 'link', width: 210 },
-  { title: '更新时间', dataIndex: 'updatedAt', key: 'updatedAt', width: 150 },
-  { title: '操作', key: 'action', width: 330 },
+  { title: '抽签链接', key: 'link', width: 200 },
+  { title: '更新时间', dataIndex: 'updatedAt', key: 'updatedAt', width: 160 },
+  { title: '操作', key: 'action', width: 300 },
 ]
 
 async function copyLink(record: lotteryv1_LotterySession) {
@@ -568,43 +568,66 @@ function removeSession(session: lotteryv1_LotterySession) {
           <a-button type="primary" :loading="loading" @click="reload">查询</a-button>
         </div>
 
-        <a-table :columns="columns" :data-source="rows" :loading="loading" :pagination="false" row-key="id">
+        <a-table
+          :columns="columns"
+          :data-source="rows"
+          :loading="loading"
+          :pagination="false"
+          :scroll="{ x: 1400 }"
+          row-key="id"
+          class="lottery-table"
+        >
           <template #bodyCell="{ column, record }">
             <template v-if="column.key === 'name'">
-              <div>{{ record.eventName || '-' }}</div>
-              <div v-if="record.eventId" class="muted mono">{{ eventName(record.eventId) }} / {{ record.eventId }}</div>
-              <div v-else class="muted">独立抽签</div>
+              <!-- 名称过长时省略，悬停通过 title 展示完整内容 -->
+              <div class="cell-ellipsis name-primary" :title="record.eventName || '-'">{{ record.eventName || '-' }}</div>
+              <div
+                v-if="record.eventId"
+                class="muted mono cell-ellipsis"
+                :title="`${eventName(record.eventId)} / ${record.eventId}`"
+              >
+                {{ eventName(record.eventId) }} / {{ record.eventId }}
+              </div>
+              <div v-else class="muted cell-ellipsis">独立抽签</div>
             </template>
             <template v-else-if="column.key === 'source'">
               <a-tag :color="record.source === 'event' ? 'blue' : 'purple'">{{ labelOf(LOTTERY_SOURCE_LABELS, record.source) }}</a-tag>
             </template>
             <template v-else-if="column.key === 'progress'">
-              <span>{{ drawnCount(record) }}/{{ totalCount(record) }}</span>
-              <a-tag v-if="totalCount(record) - drawnCount(record) > 0" color="warning" style="margin-left: 6px">
-                未抽 {{ totalCount(record) - drawnCount(record) }}
-              </a-tag>
+              <div class="cell-nowrap">
+                <span>{{ drawnCount(record) }}/{{ totalCount(record) }}</span>
+                <a-tag v-if="totalCount(record) - drawnCount(record) > 0" color="warning" style="margin-left: 6px">
+                  未抽 {{ totalCount(record) - drawnCount(record) }}
+                </a-tag>
+              </div>
             </template>
             <template v-else-if="column.key === 'window'">
-              <span class="muted">{{ formatTime(record.startAt) }} ~ {{ formatTime(record.endAt) }}</span>
+              <span
+                class="muted cell-nowrap"
+                :title="`${formatTime(record.startAt)} ~ ${formatTime(record.endAt)}`"
+              >{{ formatTime(record.startAt) }} ~ {{ formatTime(record.endAt) }}</span>
             </template>
             <template v-else-if="column.key === 'link'">
-              <div class="mono ellipsis" :title="h5Url('lottery', record.linkToken)">{{ record.linkToken || '-' }}</div>
+              <div class="mono cell-ellipsis" :title="h5Url('lottery', record.linkToken)">{{ record.linkToken || '-' }}</div>
               <a-button type="link" size="small" style="padding: 0" @click="copyLink(record)">复制链接</a-button>
             </template>
-            <template v-else-if="column.key === 'updatedAt'">{{ formatTime(record.updatedAt) }}</template>
+            <template v-else-if="column.key === 'updatedAt'">
+              <span class="cell-nowrap">{{ formatTime(record.updatedAt) }}</span>
+            </template>
             <template v-else-if="column.key === 'action'">
               <a-space :size="4" wrap>
-                <a-button type="link" size="small" @click="openDetail(record)">抽签记录</a-button>
+                <a-button type="link" size="small" style="padding: 0 4px" @click="openDetail(record)">抽签记录</a-button>
                 <template v-if="auth.isAdmin">
-                  <a-button type="link" size="small" @click="openSettings(record)">设置</a-button>
+                  <a-button type="link" size="small" style="padding: 0 4px" @click="openSettings(record)">设置</a-button>
                   <a-button
                     v-if="totalCount(record) - drawnCount(record) > 0"
                     type="link"
                     size="small"
+                    style="padding: 0 4px"
                     @click="autoDraw(record)"
                   >自动分配</a-button>
-                  <a-button type="link" size="small" @click="exportSession(record)">导出</a-button>
-                  <a-button type="link" size="small" danger @click="removeSession(record)">删除</a-button>
+                  <a-button type="link" size="small" style="padding: 0 4px" @click="exportSession(record)">导出</a-button>
+                  <a-button type="link" size="small" style="padding: 0 4px" danger @click="removeSession(record)">删除</a-button>
                 </template>
               </a-space>
             </template>
@@ -881,3 +904,24 @@ function removeSession(session: lotteryv1_LotterySession) {
     </a-modal>
   </div>
 </template>
+
+<style scoped>
+/* 单行省略，避免长文本把列宽撑变形 */
+.cell-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cell-nowrap {
+  display: inline-block;
+  white-space: nowrap;
+}
+.name-primary {
+  font-weight: 500;
+  line-height: 1.5;
+}
+.lottery-table :deep(.ant-table-cell) {
+  vertical-align: middle;
+}
+</style>
