@@ -2,12 +2,20 @@ package service
 
 import (
 	"context"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"strings"
 
+	"github.com/go-kratos/kratos/v3/errors"
+	httpk "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/google/uuid"
 	adminv1 "github.com/welcomemonth/uwum-elite/api/admin/v1"
 	publiclinkv1 "github.com/welcomemonth/uwum-elite/api/publiclink/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
+	wechatofficialbiz "github.com/welcomemonth/uwum-elite/internal/biz/wechatofficial"
 	"github.com/welcomemonth/uwum-elite/pkg/auth"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
 	"go.einride.tech/aip/filtering"
@@ -56,12 +64,13 @@ func parsePublicLinkID(id string) (uuid.UUID, error) {
 type PublicLinkService struct {
 	adminv1.UnimplementedPublicLinkServiceServer
 
-	uc *linkbiz.PublicLinkUsecase
+	uc       *linkbiz.PublicLinkUsecase
+	official wechatofficialbiz.Provider
 }
 
 // NewPublicLinkService 构造公共链接后台服务。
-func NewPublicLinkService(uc *linkbiz.PublicLinkUsecase) *PublicLinkService {
-	return &PublicLinkService{uc: uc}
+func NewPublicLinkService(uc *linkbiz.PublicLinkUsecase, official wechatofficialbiz.Provider) *PublicLinkService {
+	return &PublicLinkService{uc: uc, official: official}
 }
 
 // ListPublicLinks 实现公共链接列表查询，支持 AIP 过滤、排序、分页。
@@ -218,6 +227,103 @@ func (s *PublicLinkService) EnablePublicLink(ctx context.Context, req *publiclin
 		return nil, err
 	}
 	return convertPublicLink(updated), nil
+}
+
+// shareImageMultipartOverhead 是 multipart 请求体在文件大小上限之外预留的开销。
+const shareImageMultipartOverhead = 1 * 1024 * 1024
+
+// UploadShareImageHTTP 处理公共链接分享图上传（multipart/form-data 字段 file）。
+// 路由由 server 层按 POST /v1/public-links/share-image 注册。
+func (s *PublicLinkService) UploadShareImageHTTP(ctx httpk.Context) error {
+	if err := requireAdminWrite(ctx); err != nil {
+		return err
+	}
+	data, contentType, err := readShareImageFile(ctx, "file", linkbiz.MaxShareImageSize)
+	if err != nil {
+		return errors.BadRequest(
+			publiclinkv1.ErrorReason_INVALID_PUBLIC_LINK_PARAMETER.String(),
+			err.Error(),
+		)
+	}
+	url, err := s.uc.UploadShareImage(contentType, data)
+	if err != nil {
+		return err
+	}
+	return ctx.Result(http.StatusOK, map[string]string{"url": url})
+}
+
+// readShareImageFile 读取 multipart 文件字段并返回字节与声明的 Content-Type。
+func readShareImageFile(ctx httpk.Context, field string, maxSize int64) ([]byte, string, error) {
+	r := ctx.Request()
+	r.Body = http.MaxBytesReader(ctx.Response(), r.Body, maxSize+shareImageMultipartOverhead)
+	if err := r.ParseMultipartForm(32 << 20); err != nil {
+		return nil, "", fmt.Errorf("上传请求格式不合法或文件超过 2MB")
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
+	}
+	file, header, err := r.FormFile(field)
+	if err != nil {
+		return nil, "", fmt.Errorf("缺少文件字段 %s", field)
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, maxSize+1))
+	if err != nil {
+		return nil, "", fmt.Errorf("读取上传文件失败")
+	}
+	if len(data) == 0 || int64(len(data)) > maxSize {
+		return nil, "", fmt.Errorf("分享图大小必须在 1 字节到 2MB 之间")
+	}
+	return data, header.Header.Get("Content-Type"), nil
+}
+
+// ResolveH5ShareConfig 返回 H5 页面分享卡片配置（默认分享图/标题/描述）及微信 JS-SDK 签名。
+func (s *PublicLinkService) ResolveH5ShareConfig(ctx context.Context, req *publiclinkv1.ResolveH5ShareConfigRequest) (*publiclinkv1.H5ShareConfig, error) {
+	link, err := s.uc.ResolvePublicLink(ctx, req.GetToken())
+	if err != nil {
+		return nil, err
+	}
+	title := strings.TrimSpace(conv.DerefString(link.Title))
+	desc := strings.TrimSpace(conv.DerefString(link.ShareDesc))
+	image := strings.TrimSpace(conv.DerefString(link.ShareImage))
+	switch link.Kind {
+	case linkbiz.KindLottery:
+		if title == "" {
+			title = "优舞盟赛事抽签"
+		}
+		if desc == "" {
+			desc = "点击进入优舞盟赛事抽签"
+		}
+	case linkbiz.KindAudioReview:
+		if title == "" {
+			title = "优舞盟音频核对"
+		}
+		if desc == "" {
+			desc = "点击查看优舞盟音频核对列表"
+		}
+	}
+	if image == "" {
+		image = linkbiz.DefaultShareImageURL
+	}
+	out := &publiclinkv1.H5ShareConfig{Title: title, Desc: desc, Image: image}
+	pageURL := strings.TrimSpace(req.GetPageUrl())
+	if s.official != nil && pageURL != "" {
+		cfg, err := s.official.SignJSAPI(ctx, pageURL)
+		if err != nil {
+			slog.WarnContext(ctx, "wechat.share_jsapi_sign_failed",
+				slog.String("event", "wechat.share_jsapi_sign_failed"),
+				slog.String("link_kind", link.Kind),
+				slog.String("error", err.Error()),
+			)
+		} else if cfg != nil {
+			out.AppId = cfg.AppID
+			out.Timestamp = cfg.Timestamp
+			out.NonceStr = cfg.NonceStr
+			out.Signature = cfg.Signature
+			out.JsapiReady = true
+		}
+	}
+	return out, nil
 }
 
 // RegeneratePublicLinkToken 实现重新生成 token。

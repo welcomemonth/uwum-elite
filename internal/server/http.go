@@ -109,6 +109,8 @@ func NewHTTPServer(c *conf.Server, rateLimit *conf.RateLimit, app *conf.App, log
 	uploadRouter.Handle("POST", "/v1/audio-review/sessions/{session_id}/items", audioReview.UploadAudioReviewItemHTTP)
 	// 内容图片上传（仅 official_account 支持）
 	uploadRouter.Handle("POST", "/v1/contents/{key}/image", system.UploadContentImageHTTP)
+	// 公共链接分享图上传
+	uploadRouter.Handle("POST", "/v1/public-links/share-image", publicLink.UploadShareImageHTTP)
 	// 抽签 H5 公众号网页授权跳转与回调（免登录，需要 Set-Cookie/302）
 	h5AuthRouter := srv.Route("/")
 	h5AuthRouter.Handle("GET", "/h5/lottery/{token}/auth/start", lottery.H5AuthStartHTTP)

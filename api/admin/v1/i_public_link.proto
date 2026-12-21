@@ -64,4 +64,11 @@ service PublicLinkService {
       body: "*"
     };
   }
+
+  // ResolveH5ShareConfig 供 H5 页面读取分享卡片配置与微信 JS-SDK 签名（免登录）。
+  rpc ResolveH5ShareConfig (publiclink.v1.ResolveH5ShareConfigRequest) returns (publiclink.v1.H5ShareConfig) {
+    option (google.api.http) = {
+      get: "/h5/public-links/{token}/share-config"
+    };
+  }
 }

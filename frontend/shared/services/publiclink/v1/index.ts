@@ -101,6 +101,26 @@ export type RegeneratePublicLinkTokenRequest = {
   id: string | undefined;
 };
 
+// ResolveH5ShareConfigRequest 是 H5 页面获取分享信息与 JS-SDK 签名的请求。
+export type ResolveH5ShareConfigRequest = {
+  token: string | undefined;
+  // page_url 是当前 H5 页面完整地址（不含 # 片段）
+  pageUrl: string | undefined;
+};
+
+// H5ShareConfig 是微信分享卡片配置（标题/描述/缩略图与 JS-SDK 签名）。
+export type H5ShareConfig = {
+  title: string | undefined;
+  desc: string | undefined;
+  image: string | undefined;
+  appId: string | undefined;
+  timestamp: number | undefined;
+  nonceStr: string | undefined;
+  signature: string | undefined;
+  // jsapi_ready 表示后端已成功生成微信 JS-SDK 签名，可调用 wx.config。
+  jsapiReady: boolean | undefined;
+};
+
 // PublicLinkService 是公共链接领域契约，不带 HTTP 注解。
 export interface PublicLinkService {
 }

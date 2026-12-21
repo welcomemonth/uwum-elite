@@ -1,8 +1,14 @@
 package publiclink
 
 import (
+	"bytes"
 	"context"
+	"image"
+	"image/png"
+	"os"
+	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -271,3 +277,37 @@ func TestGetListNotFound(t *testing.T) {
 }
 
 var _ PublicLinkRepo = (*fakeLinkRepo)(nil)
+
+func TestUploadShareImage_ValidateAndSave(t *testing.T) {
+	uploadDir := t.TempDir()
+	t.Setenv("UWUM_UPLOAD_DIR", uploadDir)
+	uc := NewPublicLinkUsecase(newFakeLinkRepo(), nil)
+
+	// 生成 1x1 PNG
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	url, err := uc.UploadShareImage("image/png", buf.Bytes())
+	if err != nil {
+		t.Fatalf("上传 PNG 失败: %v", err)
+	}
+	if !strings.HasPrefix(url, "/static/publiclink/share/") || !strings.HasSuffix(url, ".png") {
+		t.Fatalf("分享图地址异常: %q", url)
+	}
+	rel := strings.TrimPrefix(url, "/static/")
+	if data, err := os.ReadFile(filepath.Join(uploadDir, filepath.FromSlash(rel))); err != nil || !bytes.Equal(data, buf.Bytes()) {
+		t.Fatalf("分享图落盘内容异常: err=%v", err)
+	}
+
+	// 类型不支持、伪装图片、超大文件均应拒绝
+	if _, err := uc.UploadShareImage("image/gif", buf.Bytes()); err == nil {
+		t.Fatal("不支持的类型应报错")
+	}
+	if _, err := uc.UploadShareImage("image/png", []byte("not-png")); err == nil {
+		t.Fatal("非法图片内容应报错")
+	}
+	if _, err := uc.UploadShareImage("image/png", make([]byte, MaxShareImageSize+1)); err == nil {
+		t.Fatal("超大图片应报错")
+	}
+}

@@ -121,6 +121,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/lottery.v1.H5LotteryEntrySet'
+    /h5/public-links/{token}/share-config:
+        get:
+            tags:
+                - PublicLinkService
+            description: ResolveH5ShareConfig 供 H5 页面读取分享卡片配置与微信 JS-SDK 签名（免登录）。
+            operationId: PublicLinkService_ResolveH5ShareConfig
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: pageUrl
+                  in: query
+                  description: 'page_url 是当前 H5 页面完整地址（不含 # 片段）'
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/publiclink.v1.H5ShareConfig'
     /v1/add-ons:
         get:
             tags:
@@ -8369,6 +8393,27 @@ components:
             properties:
                 id:
                     type: string
+        publiclink.v1.H5ShareConfig:
+            type: object
+            properties:
+                title:
+                    type: string
+                desc:
+                    type: string
+                image:
+                    type: string
+                appId:
+                    type: string
+                timestamp:
+                    type: string
+                nonceStr:
+                    type: string
+                signature:
+                    type: string
+                jsapiReady:
+                    type: boolean
+                    description: jsapi_ready 表示后端已成功生成微信 JS-SDK 签名，可调用 wx.config。
+            description: H5ShareConfig 是微信分享卡片配置（标题/描述/缩略图与 JS-SDK 签名）。
         publiclink.v1.PublicLink:
             type: object
             properties:

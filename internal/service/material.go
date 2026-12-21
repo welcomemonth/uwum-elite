@@ -348,8 +348,9 @@ func readMultipartFile(ctx httpk.Context, field string, maxSize int64) ([]byte, 
 }
 
 // NewMaterialStaticHandler 返回上传文件的静态访问处理器
-// （允许 materials/、avatars/、audio-review/、content/）。
-// 不提供目录列表，未命中文件返回 404。
+// （允许 materials/、avatars/、audio-review/、content/、publiclink/）。
+// 不提供目录列表，未命中文件返回 404；公共链接默认分享图由内嵌资源提供。
 func NewMaterialStaticHandler() http.Handler {
-	return filestore.StaticHandler(materialbiz.UploadDir(), "materials/", "avatars/", "audio-review/", "content/")
+	static := filestore.StaticHandler(materialbiz.UploadDir(), "materials/", "avatars/", "audio-review/", "content/", "publiclink/")
+	return withDefaultShareImage(static)
 }

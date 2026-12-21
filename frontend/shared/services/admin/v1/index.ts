@@ -5427,6 +5427,8 @@ export interface PublicLinkService {
   DisablePublicLink(request: publiclinkv1_DisablePublicLinkRequest): Promise<publiclinkv1_PublicLink>;
   EnablePublicLink(request: publiclinkv1_EnablePublicLinkRequest): Promise<publiclinkv1_PublicLink>;
   RegeneratePublicLinkToken(request: publiclinkv1_RegeneratePublicLinkTokenRequest): Promise<publiclinkv1_PublicLink>;
+  // ResolveH5ShareConfig 供 H5 页面读取分享卡片配置与微信 JS-SDK 签名（免登录）。
+  ResolveH5ShareConfig(request: publiclinkv1_ResolveH5ShareConfigRequest): Promise<publiclinkv1_H5ShareConfig>;
 }
 
 export function createPublicLinkServiceClient(
@@ -5599,6 +5601,29 @@ export function createPublicLinkServiceClient(
         method: "RegeneratePublicLinkToken",
       }) as Promise<publiclinkv1_PublicLink>;
     },
+    ResolveH5ShareConfig(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/public-links/${request.token}/share-config`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageUrl) {
+        queryParams.push(`pageUrl=${encodeURIComponent(request.pageUrl.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "PublicLinkService",
+        method: "ResolveH5ShareConfig",
+      }) as Promise<publiclinkv1_H5ShareConfig>;
+    },
   };
 }
 export type publiclinkv1_ListPublicLinksRequest = {
@@ -5678,6 +5703,26 @@ export type publiclinkv1_EnablePublicLinkRequest = {
 
 export type publiclinkv1_RegeneratePublicLinkTokenRequest = {
   id: string | undefined;
+};
+
+// ResolveH5ShareConfigRequest 是 H5 页面获取分享信息与 JS-SDK 签名的请求。
+export type publiclinkv1_ResolveH5ShareConfigRequest = {
+  token: string | undefined;
+  // page_url 是当前 H5 页面完整地址（不含 # 片段）
+  pageUrl: string | undefined;
+};
+
+// H5ShareConfig 是微信分享卡片配置（标题/描述/缩略图与 JS-SDK 签名）。
+export type publiclinkv1_H5ShareConfig = {
+  title: string | undefined;
+  desc: string | undefined;
+  image: string | undefined;
+  appId: string | undefined;
+  timestamp: number | undefined;
+  nonceStr: string | undefined;
+  signature: string | undefined;
+  // jsapi_ready 表示后端已成功生成微信 JS-SDK 签名，可调用 wx.config。
+  jsapiReady: boolean | undefined;
 };
 
 // RankingService 是榜单中心管理端与公开榜单的 BFF，只声明 HTTP 绑定。

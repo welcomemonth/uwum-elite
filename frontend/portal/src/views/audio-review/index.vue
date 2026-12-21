@@ -3,6 +3,7 @@ import type { audioreviewv1_H5AudioReviewEntry } from "@/services";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { ApiError, apiAssetUrl, services } from "@/services";
+import { setupWechatShare } from "@/utils/wechatShare";
 
 defineOptions({ name: "AudioReviewH5" });
 
@@ -183,6 +184,7 @@ watch(keyword, () => {
 
 onMounted(() => {
   loadList();
+  void setupWechatShare(token.value);
 });
 
 onBeforeUnmount(() => {

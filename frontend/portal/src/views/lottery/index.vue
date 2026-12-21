@@ -9,6 +9,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { ApiError, lotteryAuthStartUrl, services } from "@/services";
 import { generateLotteryPoster } from "@/utils/lotteryPoster";
+import { setupWechatShare } from "@/utils/wechatShare";
 
 defineOptions({ name: "LotteryH5" });
 
@@ -369,6 +370,7 @@ onMounted(() => {
     currentTime.value = Date.now() + serverOffset;
   }, 1000);
   loadMeta();
+  void setupWechatShare(token.value);
 });
 
 onBeforeUnmount(() => {

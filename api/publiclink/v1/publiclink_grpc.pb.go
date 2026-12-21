@@ -27,6 +27,7 @@ const (
 	PublicLinkService_DisablePublicLink_FullMethodName         = "/publiclink.v1.PublicLinkService/DisablePublicLink"
 	PublicLinkService_EnablePublicLink_FullMethodName          = "/publiclink.v1.PublicLinkService/EnablePublicLink"
 	PublicLinkService_RegeneratePublicLinkToken_FullMethodName = "/publiclink.v1.PublicLinkService/RegeneratePublicLinkToken"
+	PublicLinkService_ResolveH5ShareConfig_FullMethodName      = "/publiclink.v1.PublicLinkService/ResolveH5ShareConfig"
 )
 
 // PublicLinkServiceClient is the client API for PublicLinkService service.
@@ -43,6 +44,7 @@ type PublicLinkServiceClient interface {
 	DisablePublicLink(ctx context.Context, in *DisablePublicLinkRequest, opts ...grpc.CallOption) (*PublicLink, error)
 	EnablePublicLink(ctx context.Context, in *EnablePublicLinkRequest, opts ...grpc.CallOption) (*PublicLink, error)
 	RegeneratePublicLinkToken(ctx context.Context, in *RegeneratePublicLinkTokenRequest, opts ...grpc.CallOption) (*PublicLink, error)
+	ResolveH5ShareConfig(ctx context.Context, in *ResolveH5ShareConfigRequest, opts ...grpc.CallOption) (*H5ShareConfig, error)
 }
 
 type publicLinkServiceClient struct {
@@ -133,6 +135,16 @@ func (c *publicLinkServiceClient) RegeneratePublicLinkToken(ctx context.Context,
 	return out, nil
 }
 
+func (c *publicLinkServiceClient) ResolveH5ShareConfig(ctx context.Context, in *ResolveH5ShareConfigRequest, opts ...grpc.CallOption) (*H5ShareConfig, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(H5ShareConfig)
+	err := c.cc.Invoke(ctx, PublicLinkService_ResolveH5ShareConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PublicLinkServiceServer is the server API for PublicLinkService service.
 // All implementations must embed UnimplementedPublicLinkServiceServer
 // for forward compatibility.
@@ -147,6 +159,7 @@ type PublicLinkServiceServer interface {
 	DisablePublicLink(context.Context, *DisablePublicLinkRequest) (*PublicLink, error)
 	EnablePublicLink(context.Context, *EnablePublicLinkRequest) (*PublicLink, error)
 	RegeneratePublicLinkToken(context.Context, *RegeneratePublicLinkTokenRequest) (*PublicLink, error)
+	ResolveH5ShareConfig(context.Context, *ResolveH5ShareConfigRequest) (*H5ShareConfig, error)
 	mustEmbedUnimplementedPublicLinkServiceServer()
 }
 
@@ -180,6 +193,9 @@ func (UnimplementedPublicLinkServiceServer) EnablePublicLink(context.Context, *E
 }
 func (UnimplementedPublicLinkServiceServer) RegeneratePublicLinkToken(context.Context, *RegeneratePublicLinkTokenRequest) (*PublicLink, error) {
 	return nil, status.Error(codes.Unimplemented, "method RegeneratePublicLinkToken not implemented")
+}
+func (UnimplementedPublicLinkServiceServer) ResolveH5ShareConfig(context.Context, *ResolveH5ShareConfigRequest) (*H5ShareConfig, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResolveH5ShareConfig not implemented")
 }
 func (UnimplementedPublicLinkServiceServer) mustEmbedUnimplementedPublicLinkServiceServer() {}
 func (UnimplementedPublicLinkServiceServer) testEmbeddedByValue()                           {}
@@ -346,6 +362,24 @@ func _PublicLinkService_RegeneratePublicLinkToken_Handler(srv interface{}, ctx c
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PublicLinkService_ResolveH5ShareConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveH5ShareConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PublicLinkServiceServer).ResolveH5ShareConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PublicLinkService_ResolveH5ShareConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PublicLinkServiceServer).ResolveH5ShareConfig(ctx, req.(*ResolveH5ShareConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PublicLinkService_ServiceDesc is the grpc.ServiceDesc for PublicLinkService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -384,6 +418,10 @@ var PublicLinkService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RegeneratePublicLinkToken",
 			Handler:    _PublicLinkService_RegeneratePublicLinkToken_Handler,
+		},
+		{
+			MethodName: "ResolveH5ShareConfig",
+			Handler:    _PublicLinkService_ResolveH5ShareConfig_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

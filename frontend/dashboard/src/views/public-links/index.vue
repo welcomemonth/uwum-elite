@@ -9,6 +9,7 @@ import { usePagedList } from '../../composables/usePagedList'
 import PageHeader from '../../components/PageHeader.vue'
 import SimplePager from '../../components/SimplePager.vue'
 import { copyText, h5Url } from '../../utils/clipboard'
+import { uploadMultipart } from '../../services/request'
 import { formatTime } from '../../utils/format'
 import { celEq, joinFilter } from '../../utils/filter'
 import {
@@ -21,6 +22,7 @@ import {
   toOptions,
 } from '../../utils/labels'
 
+const DEFAULT_SHARE_IMAGE = '/static/publiclink/default-share.png'
 const auth = useAuthStore()
 const kind = ref<string | undefined>()
 const status = ref<string | undefined>()
@@ -46,6 +48,7 @@ onMounted(load)
 
 const columns = [
   { title: '标题', dataIndex: 'title', key: 'title', width: 220 },
+  { title: '分享图', key: 'shareImage', width: 80 },
   { title: '类型', dataIndex: 'kind', key: 'kind', width: 100 },
   { title: '授权策略', dataIndex: 'authPolicy', key: 'authPolicy', width: 140 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 90 },
@@ -65,6 +68,7 @@ async function copyLink(record: publiclinkv1_PublicLink) {
 
 const modalOpen = ref(false)
 const editing = ref<publiclinkv1_PublicLink | undefined>()
+const uploadingShareImage = ref(false)
 const form = reactive({
   kind: 'lottery',
   title: '',
@@ -103,6 +107,31 @@ function openEdit(record: publiclinkv1_PublicLink) {
 
 function iso(v?: Dayjs) {
   return v ? v.format('YYYY-MM-DDTHH:mm:ssZ') : undefined
+}
+
+function onShareImageChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (file) void uploadShareImage(file)
+}
+
+async function uploadShareImage(file: File) {
+  if (!file.type.startsWith('image/')) {
+    message.warning('请选择图片文件')
+    return
+  }
+  uploadingShareImage.value = true
+  try {
+    const body = new FormData()
+    body.append('file', file)
+    const result = await uploadMultipart<{ url?: string }>('v1/public-links/share-image', body)
+    if (!result.url) throw new Error('上传接口未返回图片地址')
+    form.shareImage = result.url
+    message.success('分享图已上传')
+  } finally {
+    uploadingShareImage.value = false
+  }
 }
 
 function validateConfig(raw: string) {
@@ -218,7 +247,7 @@ function regenerate(record: publiclinkv1_PublicLink) {
           :data-source="rows"
           :loading="loading"
           :pagination="false"
-          :scroll="{ x: 1470 }"
+          :scroll="{ x: 1550 }"
           row-key="id"
           class="link-table"
         >
@@ -226,6 +255,13 @@ function regenerate(record: publiclinkv1_PublicLink) {
             <template v-if="column.key === 'title'">
               <!-- 标题过长时省略，悬停通过 title 展示完整内容 -->
               <div class="cell-ellipsis" :title="record.title || '-'">{{ record.title || '-' }}</div>
+            </template>
+            <template v-else-if="column.key === 'shareImage'">
+              <img
+                class="share-thumb"
+                :src="record.shareImage || DEFAULT_SHARE_IMAGE"
+                :alt="record.title || '分享图'"
+              />
             </template>
             <template v-else-if="column.key === 'kind'">
               <a-tag :color="colorOf(PUBLIC_LINK_KIND_COLORS, record.kind)">{{ labelOf(PUBLIC_LINK_KIND_LABELS, record.kind) }}</a-tag>
@@ -298,8 +334,23 @@ function regenerate(record: publiclinkv1_PublicLink) {
         <a-form-item label="分享描述">
           <a-input v-model:value="form.shareDesc" />
         </a-form-item>
-        <a-form-item label="分享图片路径">
-          <a-input v-model:value="form.shareImage" />
+        <a-form-item label="分享图（不设置时使用默认图）">
+          <div class="share-image-editor">
+            <img class="share-image-preview" :src="form.shareImage || DEFAULT_SHARE_IMAGE" alt="分享图预览" />
+            <div class="share-image-actions">
+              <label class="upload-btn" :class="{ disabled: uploadingShareImage }">
+                {{ uploadingShareImage ? '上传中...' : form.shareImage ? '更换图片' : '上传图片' }}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg"
+                  :disabled="uploadingShareImage"
+                  @change="onShareImageChange"
+                />
+              </label>
+              <a-button v-if="form.shareImage" size="small" @click="form.shareImage = ''">恢复默认图</a-button>
+              <div class="muted">支持 PNG / JPG，建议 300×300 以上方形图片，不超过 2MB</div>
+            </div>
+          </div>
         </a-form-item>
         <a-form-item label="扩展配置 config（JSON，选填）">
           <a-textarea v-model:value="form.config" :rows="3" class="mono" placeholder='例如 {"schema_version":1}' />
@@ -324,4 +375,44 @@ function regenerate(record: publiclinkv1_PublicLink) {
 .link-table :deep(.ant-table-cell) {
   vertical-align: middle;
 }
+.share-thumb {
+  width: 44px;
+  height: 44px;
+  display: block;
+  object-fit: cover;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+}
+.share-image-editor {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.share-image-preview {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fafafa;
+}
+.share-image-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.upload-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+.upload-btn.disabled { opacity: 0.6; cursor: not-allowed; }
+.upload-btn input { display: none; }
 </style>

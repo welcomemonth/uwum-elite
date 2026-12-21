@@ -26,7 +26,7 @@ var File_admin_v1_i_public_link_proto protoreflect.FileDescriptor
 
 const file_admin_v1_i_public_link_proto_rawDesc = "" +
 	"\n" +
-	"\x1cadmin/v1/i_public_link.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1epubliclink/v1/publiclink.proto2\x88\b\n" +
+	"\x1cadmin/v1/i_public_link.proto\x12\badmin.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1epubliclink/v1/publiclink.proto2\x9a\t\n" +
 	"\x11PublicLinkService\x12p\n" +
 	"\x0fListPublicLinks\x12%.publiclink.v1.ListPublicLinksRequest\x1a\x1c.publiclink.v1.PublicLinkSet\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/public-links\x12n\n" +
 	"\rGetPublicLink\x12#.publiclink.v1.GetPublicLinkRequest\x1a\x19.publiclink.v1.PublicLink\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/public-links/{id}\x12\x82\x01\n" +
@@ -35,7 +35,8 @@ const file_admin_v1_i_public_link_proto_rawDesc = "" +
 	"\x10UpdatePublicLink\x12&.publiclink.v1.UpdatePublicLinkRequest\x1a\x19.publiclink.v1.PublicLink\" \x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/v1/public-links/{id}\x12\x81\x01\n" +
 	"\x11DisablePublicLink\x12'.publiclink.v1.DisablePublicLinkRequest\x1a\x19.publiclink.v1.PublicLink\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/public-links/{id}/disable\x12~\n" +
 	"\x10EnablePublicLink\x12&.publiclink.v1.EnablePublicLinkRequest\x1a\x19.publiclink.v1.PublicLink\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/public-links/{id}/enable\x12\x9a\x01\n" +
-	"\x19RegeneratePublicLinkToken\x12/.publiclink.v1.RegeneratePublicLinkTokenRequest\x1a\x19.publiclink.v1.PublicLink\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/public-links/{id}/regenerate-tokenBD\n" +
+	"\x19RegeneratePublicLinkToken\x12/.publiclink.v1.RegeneratePublicLinkTokenRequest\x1a\x19.publiclink.v1.PublicLink\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/public-links/{id}/regenerate-token\x12\x8f\x01\n" +
+	"\x14ResolveH5ShareConfig\x12*.publiclink.v1.ResolveH5ShareConfigRequest\x1a\x1c.publiclink.v1.H5ShareConfig\"-\x82\xd3\xe4\x93\x02'\x12%/h5/public-links/{token}/share-configBD\n" +
 	"\fapi.admin.v1P\x01Z2github.com/welcomemonth/uwum-elite/api/admin/v1;v1b\x06proto3"
 
 var file_admin_v1_i_public_link_proto_goTypes = []any{
@@ -47,31 +48,35 @@ var file_admin_v1_i_public_link_proto_goTypes = []any{
 	(*v1.DisablePublicLinkRequest)(nil),         // 5: publiclink.v1.DisablePublicLinkRequest
 	(*v1.EnablePublicLinkRequest)(nil),          // 6: publiclink.v1.EnablePublicLinkRequest
 	(*v1.RegeneratePublicLinkTokenRequest)(nil), // 7: publiclink.v1.RegeneratePublicLinkTokenRequest
-	(*v1.PublicLinkSet)(nil),                    // 8: publiclink.v1.PublicLinkSet
-	(*v1.PublicLink)(nil),                       // 9: publiclink.v1.PublicLink
+	(*v1.ResolveH5ShareConfigRequest)(nil),      // 8: publiclink.v1.ResolveH5ShareConfigRequest
+	(*v1.PublicLinkSet)(nil),                    // 9: publiclink.v1.PublicLinkSet
+	(*v1.PublicLink)(nil),                       // 10: publiclink.v1.PublicLink
+	(*v1.H5ShareConfig)(nil),                    // 11: publiclink.v1.H5ShareConfig
 }
 var file_admin_v1_i_public_link_proto_depIdxs = []int32{
-	0, // 0: admin.v1.PublicLinkService.ListPublicLinks:input_type -> publiclink.v1.ListPublicLinksRequest
-	1, // 1: admin.v1.PublicLinkService.GetPublicLink:input_type -> publiclink.v1.GetPublicLinkRequest
-	2, // 2: admin.v1.PublicLinkService.ResolvePublicLink:input_type -> publiclink.v1.ResolvePublicLinkRequest
-	3, // 3: admin.v1.PublicLinkService.CreatePublicLink:input_type -> publiclink.v1.CreatePublicLinkRequest
-	4, // 4: admin.v1.PublicLinkService.UpdatePublicLink:input_type -> publiclink.v1.UpdatePublicLinkRequest
-	5, // 5: admin.v1.PublicLinkService.DisablePublicLink:input_type -> publiclink.v1.DisablePublicLinkRequest
-	6, // 6: admin.v1.PublicLinkService.EnablePublicLink:input_type -> publiclink.v1.EnablePublicLinkRequest
-	7, // 7: admin.v1.PublicLinkService.RegeneratePublicLinkToken:input_type -> publiclink.v1.RegeneratePublicLinkTokenRequest
-	8, // 8: admin.v1.PublicLinkService.ListPublicLinks:output_type -> publiclink.v1.PublicLinkSet
-	9, // 9: admin.v1.PublicLinkService.GetPublicLink:output_type -> publiclink.v1.PublicLink
-	9, // 10: admin.v1.PublicLinkService.ResolvePublicLink:output_type -> publiclink.v1.PublicLink
-	9, // 11: admin.v1.PublicLinkService.CreatePublicLink:output_type -> publiclink.v1.PublicLink
-	9, // 12: admin.v1.PublicLinkService.UpdatePublicLink:output_type -> publiclink.v1.PublicLink
-	9, // 13: admin.v1.PublicLinkService.DisablePublicLink:output_type -> publiclink.v1.PublicLink
-	9, // 14: admin.v1.PublicLinkService.EnablePublicLink:output_type -> publiclink.v1.PublicLink
-	9, // 15: admin.v1.PublicLinkService.RegeneratePublicLinkToken:output_type -> publiclink.v1.PublicLink
-	8, // [8:16] is the sub-list for method output_type
-	0, // [0:8] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: admin.v1.PublicLinkService.ListPublicLinks:input_type -> publiclink.v1.ListPublicLinksRequest
+	1,  // 1: admin.v1.PublicLinkService.GetPublicLink:input_type -> publiclink.v1.GetPublicLinkRequest
+	2,  // 2: admin.v1.PublicLinkService.ResolvePublicLink:input_type -> publiclink.v1.ResolvePublicLinkRequest
+	3,  // 3: admin.v1.PublicLinkService.CreatePublicLink:input_type -> publiclink.v1.CreatePublicLinkRequest
+	4,  // 4: admin.v1.PublicLinkService.UpdatePublicLink:input_type -> publiclink.v1.UpdatePublicLinkRequest
+	5,  // 5: admin.v1.PublicLinkService.DisablePublicLink:input_type -> publiclink.v1.DisablePublicLinkRequest
+	6,  // 6: admin.v1.PublicLinkService.EnablePublicLink:input_type -> publiclink.v1.EnablePublicLinkRequest
+	7,  // 7: admin.v1.PublicLinkService.RegeneratePublicLinkToken:input_type -> publiclink.v1.RegeneratePublicLinkTokenRequest
+	8,  // 8: admin.v1.PublicLinkService.ResolveH5ShareConfig:input_type -> publiclink.v1.ResolveH5ShareConfigRequest
+	9,  // 9: admin.v1.PublicLinkService.ListPublicLinks:output_type -> publiclink.v1.PublicLinkSet
+	10, // 10: admin.v1.PublicLinkService.GetPublicLink:output_type -> publiclink.v1.PublicLink
+	10, // 11: admin.v1.PublicLinkService.ResolvePublicLink:output_type -> publiclink.v1.PublicLink
+	10, // 12: admin.v1.PublicLinkService.CreatePublicLink:output_type -> publiclink.v1.PublicLink
+	10, // 13: admin.v1.PublicLinkService.UpdatePublicLink:output_type -> publiclink.v1.PublicLink
+	10, // 14: admin.v1.PublicLinkService.DisablePublicLink:output_type -> publiclink.v1.PublicLink
+	10, // 15: admin.v1.PublicLinkService.EnablePublicLink:output_type -> publiclink.v1.PublicLink
+	10, // 16: admin.v1.PublicLinkService.RegeneratePublicLinkToken:output_type -> publiclink.v1.PublicLink
+	11, // 17: admin.v1.PublicLinkService.ResolveH5ShareConfig:output_type -> publiclink.v1.H5ShareConfig
+	9,  // [9:18] is the sub-list for method output_type
+	0,  // [0:9] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_admin_v1_i_public_link_proto_init() }

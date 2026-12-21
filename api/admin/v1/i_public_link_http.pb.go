@@ -24,6 +24,7 @@ const OperationPublicLinkServiceEnablePublicLink = "/admin.v1.PublicLinkService/
 const OperationPublicLinkServiceGetPublicLink = "/admin.v1.PublicLinkService/GetPublicLink"
 const OperationPublicLinkServiceListPublicLinks = "/admin.v1.PublicLinkService/ListPublicLinks"
 const OperationPublicLinkServiceRegeneratePublicLinkToken = "/admin.v1.PublicLinkService/RegeneratePublicLinkToken"
+const OperationPublicLinkServiceResolveH5ShareConfig = "/admin.v1.PublicLinkService/ResolveH5ShareConfig"
 const OperationPublicLinkServiceResolvePublicLink = "/admin.v1.PublicLinkService/ResolvePublicLink"
 const OperationPublicLinkServiceUpdatePublicLink = "/admin.v1.PublicLinkService/UpdatePublicLink"
 
@@ -34,6 +35,8 @@ type PublicLinkServiceHTTPServer interface {
 	GetPublicLink(context.Context, *v1.GetPublicLinkRequest) (*v1.PublicLink, error)
 	ListPublicLinks(context.Context, *v1.ListPublicLinksRequest) (*v1.PublicLinkSet, error)
 	RegeneratePublicLinkToken(context.Context, *v1.RegeneratePublicLinkTokenRequest) (*v1.PublicLink, error)
+	// ResolveH5ShareConfig ResolveH5ShareConfig 供 H5 页面读取分享卡片配置与微信 JS-SDK 签名（免登录）。
+	ResolveH5ShareConfig(context.Context, *v1.ResolveH5ShareConfigRequest) (*v1.H5ShareConfig, error)
 	ResolvePublicLink(context.Context, *v1.ResolvePublicLinkRequest) (*v1.PublicLink, error)
 	UpdatePublicLink(context.Context, *v1.UpdatePublicLinkRequest) (*v1.PublicLink, error)
 }
@@ -48,6 +51,7 @@ func RegisterPublicLinkServiceHTTPServer(s *http.Server, srv PublicLinkServiceHT
 	r.Handle("POST", "/v1/public-links/{id}/disable", _PublicLinkService_DisablePublicLink0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/public-links/{id}/enable", _PublicLinkService_EnablePublicLink0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/public-links/{id}/regenerate-token", _PublicLinkService_RegeneratePublicLinkToken0_HTTP_Handler(srv))
+	r.Handle("GET", "/h5/public-links/{token}/share-config", _PublicLinkService_ResolveH5ShareConfig0_HTTP_Handler(srv))
 }
 
 func _PublicLinkService_ListPublicLinks0_HTTP_Handler(srv PublicLinkServiceHTTPServer) func(ctx http.Context) error {
@@ -220,6 +224,28 @@ func _PublicLinkService_RegeneratePublicLinkToken0_HTTP_Handler(srv PublicLinkSe
 	}
 }
 
+func _PublicLinkService_ResolveH5ShareConfig0_HTTP_Handler(srv PublicLinkServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ResolveH5ShareConfigRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPublicLinkServiceResolveH5ShareConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ResolveH5ShareConfig(ctx, req.(*v1.ResolveH5ShareConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.H5ShareConfig)
+		return ctx.Result(200, reply)
+	}
+}
+
 type PublicLinkServiceHTTPClient interface {
 	CreatePublicLink(ctx context.Context, req *v1.CreatePublicLinkRequest, opts ...http.CallOption) (rsp *v1.PublicLink, err error)
 	DisablePublicLink(ctx context.Context, req *v1.DisablePublicLinkRequest, opts ...http.CallOption) (rsp *v1.PublicLink, err error)
@@ -227,6 +253,8 @@ type PublicLinkServiceHTTPClient interface {
 	GetPublicLink(ctx context.Context, req *v1.GetPublicLinkRequest, opts ...http.CallOption) (rsp *v1.PublicLink, err error)
 	ListPublicLinks(ctx context.Context, req *v1.ListPublicLinksRequest, opts ...http.CallOption) (rsp *v1.PublicLinkSet, err error)
 	RegeneratePublicLinkToken(ctx context.Context, req *v1.RegeneratePublicLinkTokenRequest, opts ...http.CallOption) (rsp *v1.PublicLink, err error)
+	// ResolveH5ShareConfig ResolveH5ShareConfig 供 H5 页面读取分享卡片配置与微信 JS-SDK 签名（免登录）。
+	ResolveH5ShareConfig(ctx context.Context, req *v1.ResolveH5ShareConfigRequest, opts ...http.CallOption) (rsp *v1.H5ShareConfig, err error)
 	ResolvePublicLink(ctx context.Context, req *v1.ResolvePublicLinkRequest, opts ...http.CallOption) (rsp *v1.PublicLink, err error)
 	UpdatePublicLink(ctx context.Context, req *v1.UpdatePublicLinkRequest, opts ...http.CallOption) (rsp *v1.PublicLink, err error)
 }
@@ -333,6 +361,23 @@ func (c *PublicLinkServiceHTTPClientImpl) RegeneratePublicLinkToken(ctx context.
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ResolveH5ShareConfig ResolveH5ShareConfig 供 H5 页面读取分享卡片配置与微信 JS-SDK 签名（免登录）。
+func (c *PublicLinkServiceHTTPClientImpl) ResolveH5ShareConfig(ctx context.Context, in *v1.ResolveH5ShareConfigRequest, opts ...http.CallOption) (*v1.H5ShareConfig, error) {
+	var out v1.H5ShareConfig
+	pattern := "/h5/public-links/{token}/share-config"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationPublicLinkServiceResolveH5ShareConfig),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

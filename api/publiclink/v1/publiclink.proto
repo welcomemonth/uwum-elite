@@ -87,6 +87,26 @@ message RegeneratePublicLinkTokenRequest {
   string id = 1;
 }
 
+// ResolveH5ShareConfigRequest 是 H5 页面获取分享信息与 JS-SDK 签名的请求。
+message ResolveH5ShareConfigRequest {
+  string token = 1;
+  // page_url 是当前 H5 页面完整地址（不含 # 片段）
+  string page_url = 2;
+}
+
+// H5ShareConfig 是微信分享卡片配置（标题/描述/缩略图与 JS-SDK 签名）。
+message H5ShareConfig {
+  string title = 1;
+  string desc = 2;
+  string image = 3;
+  string app_id = 4;
+  int64 timestamp = 5;
+  string nonce_str = 6;
+  string signature = 7;
+  // jsapi_ready 表示后端已成功生成微信 JS-SDK 签名，可调用 wx.config。
+  bool jsapi_ready = 8;
+}
+
 // PublicLinkService 是公共链接领域契约，不带 HTTP 注解。
 service PublicLinkService {
   rpc ListPublicLinks(ListPublicLinksRequest) returns (PublicLinkSet) {}
@@ -97,4 +117,5 @@ service PublicLinkService {
   rpc DisablePublicLink(DisablePublicLinkRequest) returns (PublicLink) {}
   rpc EnablePublicLink(EnablePublicLinkRequest) returns (PublicLink) {}
   rpc RegeneratePublicLinkToken(RegeneratePublicLinkTokenRequest) returns (PublicLink) {}
+  rpc ResolveH5ShareConfig(ResolveH5ShareConfigRequest) returns (H5ShareConfig) {}
 }

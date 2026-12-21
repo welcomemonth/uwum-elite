@@ -1,8 +1,12 @@
 package publiclink
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"image/jpeg"
+	"image/png"
+	"mime"
 	"strings"
 	"time"
 
@@ -11,6 +15,7 @@ import (
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
 	"github.com/welcomemonth/uwum-elite/pkg/audit"
 	"github.com/welcomemonth/uwum-elite/pkg/conv"
+	"github.com/welcomemonth/uwum-elite/pkg/filestore"
 	"github.com/welcomemonth/uwum-elite/pkg/token"
 )
 
@@ -34,6 +39,24 @@ const (
 
 // maxTokenAttempt 是 token 冲突时的最大重试次数。
 const maxTokenAttempt = 5
+
+// 分享图相关常量。
+const (
+	// DefaultShareImageURL 是公共链接未上传自定义分享图时使用的默认图（后端内嵌静态资源）。
+	DefaultShareImageURL = "/static/publiclink/default-share.png"
+	// MaxShareImageSize 是分享图大小上限（2MB）。
+	MaxShareImageSize = 2 * 1024 * 1024
+
+	shareImageDir       = "publiclink/share/"
+	shareImageURLPrefix = "/static/publiclink/share/"
+	shareContentPNG     = "image/png"
+	shareContentJPEG    = "image/jpeg"
+)
+
+var (
+	sharePNGMagic  = []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}
+	shareJPEGMagic = []byte{0xff, 0xd8, 0xff}
+)
 
 // PublicLink 是公共访问链接领域模型。
 type PublicLink struct {
@@ -244,6 +267,58 @@ func (uc *PublicLinkUsecase) RegenerateToken(ctx context.Context, id uuid.UUID) 
 		return nil, err
 	}
 	return nil, ErrPublicLinkTokenConflict
+}
+
+// UploadShareImage 校验并保存分享图，返回可公开访问的 /static/publiclink/share/... 地址。
+func (uc *PublicLinkUsecase) UploadShareImage(contentType string, data []byte) (string, error) {
+	ext, err := validateShareImage(contentType, data)
+	if err != nil {
+		return "", err
+	}
+	fileName := uuid.NewString() + "." + ext
+	relPath := shareImageDir + fileName
+	root := filestore.UploadDir()
+	fullPath, err := filestore.SafeJoin(root, relPath)
+	if err != nil {
+		return "", err
+	}
+	if err := filestore.WriteFile(fullPath, data); err != nil {
+		return "", err
+	}
+	return shareImageURLPrefix + fileName, nil
+}
+
+// validateShareImage 校验 Content-Type、文件魔数与尺寸，返回落盘扩展名（png / jpg）。
+func validateShareImage(contentType string, data []byte) (string, error) {
+	if len(data) == 0 || len(data) > MaxShareImageSize {
+		return "", invalidPublicLinkParam("分享图大小必须在 1 字节到 2MB 之间")
+	}
+	mediaType, _, err := mime.ParseMediaType(strings.TrimSpace(contentType))
+	if err != nil || mediaType == "" {
+		return "", invalidPublicLinkParam("分享图 Content-Type 必须是 image/png 或 image/jpeg")
+	}
+	switch mediaType {
+	case shareContentPNG:
+		if !bytes.HasPrefix(data, sharePNGMagic) {
+			return "", invalidPublicLinkParam("文件内容不是合法 PNG 图片")
+		}
+		cfg, decErr := png.DecodeConfig(bytes.NewReader(data))
+		if decErr != nil || cfg.Width <= 0 || cfg.Height <= 0 {
+			return "", invalidPublicLinkParam("文件内容不是合法 PNG 图片")
+		}
+		return "png", nil
+	case shareContentJPEG:
+		if !bytes.HasPrefix(data, shareJPEGMagic) {
+			return "", invalidPublicLinkParam("文件内容不是合法 JPEG 图片")
+		}
+		cfg, decErr := jpeg.DecodeConfig(bytes.NewReader(data))
+		if decErr != nil || cfg.Width <= 0 || cfg.Height <= 0 {
+			return "", invalidPublicLinkParam("文件内容不是合法 JPEG 图片")
+		}
+		return "jpg", nil
+	default:
+		return "", invalidPublicLinkParam("分享图仅支持 png / jpg")
+	}
 }
 
 // normalizeAndValidateLink 归一化可空文本字段并校验 config JSON 与时间窗。

@@ -711,6 +711,162 @@ func (x *RegeneratePublicLinkTokenRequest) GetId() string {
 	return ""
 }
 
+// ResolveH5ShareConfigRequest 是 H5 页面获取分享信息与 JS-SDK 签名的请求。
+type ResolveH5ShareConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Token string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	// page_url 是当前 H5 页面完整地址（不含 # 片段）
+	PageUrl       string `protobuf:"bytes,2,opt,name=page_url,json=pageUrl,proto3" json:"page_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveH5ShareConfigRequest) Reset() {
+	*x = ResolveH5ShareConfigRequest{}
+	mi := &file_publiclink_v1_publiclink_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveH5ShareConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveH5ShareConfigRequest) ProtoMessage() {}
+
+func (x *ResolveH5ShareConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_publiclink_v1_publiclink_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveH5ShareConfigRequest.ProtoReflect.Descriptor instead.
+func (*ResolveH5ShareConfigRequest) Descriptor() ([]byte, []int) {
+	return file_publiclink_v1_publiclink_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ResolveH5ShareConfigRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *ResolveH5ShareConfigRequest) GetPageUrl() string {
+	if x != nil {
+		return x.PageUrl
+	}
+	return ""
+}
+
+// H5ShareConfig 是微信分享卡片配置（标题/描述/缩略图与 JS-SDK 签名）。
+type H5ShareConfig struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Title     string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Desc      string                 `protobuf:"bytes,2,opt,name=desc,proto3" json:"desc,omitempty"`
+	Image     string                 `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
+	AppId     string                 `protobuf:"bytes,4,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	Timestamp int64                  `protobuf:"varint,5,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	NonceStr  string                 `protobuf:"bytes,6,opt,name=nonce_str,json=nonceStr,proto3" json:"nonce_str,omitempty"`
+	Signature string                 `protobuf:"bytes,7,opt,name=signature,proto3" json:"signature,omitempty"`
+	// jsapi_ready 表示后端已成功生成微信 JS-SDK 签名，可调用 wx.config。
+	JsapiReady    bool `protobuf:"varint,8,opt,name=jsapi_ready,json=jsapiReady,proto3" json:"jsapi_ready,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *H5ShareConfig) Reset() {
+	*x = H5ShareConfig{}
+	mi := &file_publiclink_v1_publiclink_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *H5ShareConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*H5ShareConfig) ProtoMessage() {}
+
+func (x *H5ShareConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_publiclink_v1_publiclink_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use H5ShareConfig.ProtoReflect.Descriptor instead.
+func (*H5ShareConfig) Descriptor() ([]byte, []int) {
+	return file_publiclink_v1_publiclink_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *H5ShareConfig) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *H5ShareConfig) GetDesc() string {
+	if x != nil {
+		return x.Desc
+	}
+	return ""
+}
+
+func (x *H5ShareConfig) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *H5ShareConfig) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *H5ShareConfig) GetTimestamp() int64 {
+	if x != nil {
+		return x.Timestamp
+	}
+	return 0
+}
+
+func (x *H5ShareConfig) GetNonceStr() string {
+	if x != nil {
+		return x.NonceStr
+	}
+	return ""
+}
+
+func (x *H5ShareConfig) GetSignature() string {
+	if x != nil {
+		return x.Signature
+	}
+	return ""
+}
+
+func (x *H5ShareConfig) GetJsapiReady() bool {
+	if x != nil {
+		return x.JsapiReady
+	}
+	return false
+}
+
 var File_publiclink_v1_publiclink_proto protoreflect.FileDescriptor
 
 const file_publiclink_v1_publiclink_proto_rawDesc = "" +
@@ -778,7 +934,20 @@ const file_publiclink_v1_publiclink_proto_rawDesc = "" +
 	"\x17EnablePublicLinkRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"2\n" +
 	" RegeneratePublicLinkTokenRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id2\xec\x05\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"N\n" +
+	"\x1bResolveH5ShareConfigRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12\x19\n" +
+	"\bpage_url\x18\x02 \x01(\tR\apageUrl\"\xe0\x01\n" +
+	"\rH5ShareConfig\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12\x12\n" +
+	"\x04desc\x18\x02 \x01(\tR\x04desc\x12\x14\n" +
+	"\x05image\x18\x03 \x01(\tR\x05image\x12\x15\n" +
+	"\x06app_id\x18\x04 \x01(\tR\x05appId\x12\x1c\n" +
+	"\ttimestamp\x18\x05 \x01(\x03R\ttimestamp\x12\x1b\n" +
+	"\tnonce_str\x18\x06 \x01(\tR\bnonceStr\x12\x1c\n" +
+	"\tsignature\x18\a \x01(\tR\tsignature\x12\x1f\n" +
+	"\vjsapi_ready\x18\b \x01(\bR\n" +
+	"jsapiReady2\xd0\x06\n" +
 	"\x11PublicLinkService\x12X\n" +
 	"\x0fListPublicLinks\x12%.publiclink.v1.ListPublicLinksRequest\x1a\x1c.publiclink.v1.PublicLinkSet\"\x00\x12Q\n" +
 	"\rGetPublicLink\x12#.publiclink.v1.GetPublicLinkRequest\x1a\x19.publiclink.v1.PublicLink\"\x00\x12Y\n" +
@@ -787,7 +956,8 @@ const file_publiclink_v1_publiclink_proto_rawDesc = "" +
 	"\x10UpdatePublicLink\x12&.publiclink.v1.UpdatePublicLinkRequest\x1a\x19.publiclink.v1.PublicLink\"\x00\x12Y\n" +
 	"\x11DisablePublicLink\x12'.publiclink.v1.DisablePublicLinkRequest\x1a\x19.publiclink.v1.PublicLink\"\x00\x12W\n" +
 	"\x10EnablePublicLink\x12&.publiclink.v1.EnablePublicLinkRequest\x1a\x19.publiclink.v1.PublicLink\"\x00\x12i\n" +
-	"\x19RegeneratePublicLinkToken\x12/.publiclink.v1.RegeneratePublicLinkTokenRequest\x1a\x19.publiclink.v1.PublicLink\"\x00BX\n" +
+	"\x19RegeneratePublicLinkToken\x12/.publiclink.v1.RegeneratePublicLinkTokenRequest\x1a\x19.publiclink.v1.PublicLink\"\x00\x12b\n" +
+	"\x14ResolveH5ShareConfig\x12*.publiclink.v1.ResolveH5ShareConfigRequest\x1a\x1c.publiclink.v1.H5ShareConfig\"\x00BX\n" +
 	"\x11api.publiclink.v1P\x01ZAgithub.com/welcomemonth/uwum-elite/api/publiclink/v1;publiclinkv1b\x06proto3"
 
 var (
@@ -802,7 +972,7 @@ func file_publiclink_v1_publiclink_proto_rawDescGZIP() []byte {
 	return file_publiclink_v1_publiclink_proto_rawDescData
 }
 
-var file_publiclink_v1_publiclink_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_publiclink_v1_publiclink_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_publiclink_v1_publiclink_proto_goTypes = []any{
 	(*PublicLink)(nil),                       // 0: publiclink.v1.PublicLink
 	(*PublicLinkSet)(nil),                    // 1: publiclink.v1.PublicLinkSet
@@ -814,18 +984,20 @@ var file_publiclink_v1_publiclink_proto_goTypes = []any{
 	(*DisablePublicLinkRequest)(nil),         // 7: publiclink.v1.DisablePublicLinkRequest
 	(*EnablePublicLinkRequest)(nil),          // 8: publiclink.v1.EnablePublicLinkRequest
 	(*RegeneratePublicLinkTokenRequest)(nil), // 9: publiclink.v1.RegeneratePublicLinkTokenRequest
-	(*timestamppb.Timestamp)(nil),            // 10: google.protobuf.Timestamp
+	(*ResolveH5ShareConfigRequest)(nil),      // 10: publiclink.v1.ResolveH5ShareConfigRequest
+	(*H5ShareConfig)(nil),                    // 11: publiclink.v1.H5ShareConfig
+	(*timestamppb.Timestamp)(nil),            // 12: google.protobuf.Timestamp
 }
 var file_publiclink_v1_publiclink_proto_depIdxs = []int32{
-	10, // 0: publiclink.v1.PublicLink.start_at:type_name -> google.protobuf.Timestamp
-	10, // 1: publiclink.v1.PublicLink.end_at:type_name -> google.protobuf.Timestamp
-	10, // 2: publiclink.v1.PublicLink.created_at:type_name -> google.protobuf.Timestamp
-	10, // 3: publiclink.v1.PublicLink.updated_at:type_name -> google.protobuf.Timestamp
+	12, // 0: publiclink.v1.PublicLink.start_at:type_name -> google.protobuf.Timestamp
+	12, // 1: publiclink.v1.PublicLink.end_at:type_name -> google.protobuf.Timestamp
+	12, // 2: publiclink.v1.PublicLink.created_at:type_name -> google.protobuf.Timestamp
+	12, // 3: publiclink.v1.PublicLink.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 4: publiclink.v1.PublicLinkSet.public_links:type_name -> publiclink.v1.PublicLink
-	10, // 5: publiclink.v1.CreatePublicLinkRequest.start_at:type_name -> google.protobuf.Timestamp
-	10, // 6: publiclink.v1.CreatePublicLinkRequest.end_at:type_name -> google.protobuf.Timestamp
-	10, // 7: publiclink.v1.UpdatePublicLinkRequest.start_at:type_name -> google.protobuf.Timestamp
-	10, // 8: publiclink.v1.UpdatePublicLinkRequest.end_at:type_name -> google.protobuf.Timestamp
+	12, // 5: publiclink.v1.CreatePublicLinkRequest.start_at:type_name -> google.protobuf.Timestamp
+	12, // 6: publiclink.v1.CreatePublicLinkRequest.end_at:type_name -> google.protobuf.Timestamp
+	12, // 7: publiclink.v1.UpdatePublicLinkRequest.start_at:type_name -> google.protobuf.Timestamp
+	12, // 8: publiclink.v1.UpdatePublicLinkRequest.end_at:type_name -> google.protobuf.Timestamp
 	2,  // 9: publiclink.v1.PublicLinkService.ListPublicLinks:input_type -> publiclink.v1.ListPublicLinksRequest
 	3,  // 10: publiclink.v1.PublicLinkService.GetPublicLink:input_type -> publiclink.v1.GetPublicLinkRequest
 	4,  // 11: publiclink.v1.PublicLinkService.ResolvePublicLink:input_type -> publiclink.v1.ResolvePublicLinkRequest
@@ -834,16 +1006,18 @@ var file_publiclink_v1_publiclink_proto_depIdxs = []int32{
 	7,  // 14: publiclink.v1.PublicLinkService.DisablePublicLink:input_type -> publiclink.v1.DisablePublicLinkRequest
 	8,  // 15: publiclink.v1.PublicLinkService.EnablePublicLink:input_type -> publiclink.v1.EnablePublicLinkRequest
 	9,  // 16: publiclink.v1.PublicLinkService.RegeneratePublicLinkToken:input_type -> publiclink.v1.RegeneratePublicLinkTokenRequest
-	1,  // 17: publiclink.v1.PublicLinkService.ListPublicLinks:output_type -> publiclink.v1.PublicLinkSet
-	0,  // 18: publiclink.v1.PublicLinkService.GetPublicLink:output_type -> publiclink.v1.PublicLink
-	0,  // 19: publiclink.v1.PublicLinkService.ResolvePublicLink:output_type -> publiclink.v1.PublicLink
-	0,  // 20: publiclink.v1.PublicLinkService.CreatePublicLink:output_type -> publiclink.v1.PublicLink
-	0,  // 21: publiclink.v1.PublicLinkService.UpdatePublicLink:output_type -> publiclink.v1.PublicLink
-	0,  // 22: publiclink.v1.PublicLinkService.DisablePublicLink:output_type -> publiclink.v1.PublicLink
-	0,  // 23: publiclink.v1.PublicLinkService.EnablePublicLink:output_type -> publiclink.v1.PublicLink
-	0,  // 24: publiclink.v1.PublicLinkService.RegeneratePublicLinkToken:output_type -> publiclink.v1.PublicLink
-	17, // [17:25] is the sub-list for method output_type
-	9,  // [9:17] is the sub-list for method input_type
+	10, // 17: publiclink.v1.PublicLinkService.ResolveH5ShareConfig:input_type -> publiclink.v1.ResolveH5ShareConfigRequest
+	1,  // 18: publiclink.v1.PublicLinkService.ListPublicLinks:output_type -> publiclink.v1.PublicLinkSet
+	0,  // 19: publiclink.v1.PublicLinkService.GetPublicLink:output_type -> publiclink.v1.PublicLink
+	0,  // 20: publiclink.v1.PublicLinkService.ResolvePublicLink:output_type -> publiclink.v1.PublicLink
+	0,  // 21: publiclink.v1.PublicLinkService.CreatePublicLink:output_type -> publiclink.v1.PublicLink
+	0,  // 22: publiclink.v1.PublicLinkService.UpdatePublicLink:output_type -> publiclink.v1.PublicLink
+	0,  // 23: publiclink.v1.PublicLinkService.DisablePublicLink:output_type -> publiclink.v1.PublicLink
+	0,  // 24: publiclink.v1.PublicLinkService.EnablePublicLink:output_type -> publiclink.v1.PublicLink
+	0,  // 25: publiclink.v1.PublicLinkService.RegeneratePublicLinkToken:output_type -> publiclink.v1.PublicLink
+	11, // 26: publiclink.v1.PublicLinkService.ResolveH5ShareConfig:output_type -> publiclink.v1.H5ShareConfig
+	18, // [18:27] is the sub-list for method output_type
+	9,  // [9:18] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name
@@ -860,7 +1034,7 @@ func file_publiclink_v1_publiclink_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_publiclink_v1_publiclink_proto_rawDesc), len(file_publiclink_v1_publiclink_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
