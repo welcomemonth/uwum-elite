@@ -35,7 +35,7 @@ func TestWechatProvider_GetPhoneNumber_CachesTokenAndRetriesInvalidToken(t *test
 			}
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"errcode":    0,
-				"phone_info": map[string]any{"pure_phone_number": "13800138000"},
+				"phone_info": map[string]any{"phoneNumber": "13800138000", "purePhoneNumber": "13800138000"},
 			})
 		default:
 			t.Fatalf("unexpected path: %s", r.URL.Path)

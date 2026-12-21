@@ -256,8 +256,9 @@ func (p *wechatProvider) requestPhoneNumber(ctx context.Context, accessToken, ph
 		ErrCode   int    `json:"errcode"`
 		ErrMsg    string `json:"errmsg"`
 		PhoneInfo struct {
-			PhoneNumber     string `json:"phone_number"`
-			PurePhoneNumber string `json:"pure_phone_number"`
+			// 微信手机号接口返回的是驼峰字段 phoneNumber / purePhoneNumber
+			PhoneNumber     string `json:"phoneNumber"`
+			PurePhoneNumber string `json:"purePhoneNumber"`
 		} `json:"phone_info"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&payload); err != nil {
