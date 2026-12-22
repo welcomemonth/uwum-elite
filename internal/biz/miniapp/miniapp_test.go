@@ -200,10 +200,24 @@ func TestDisplayStatus(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := displayStatus(tc.status, tc.timeline, now); got != tc.want {
-				t.Fatalf("displayStatus = %q，wnat %q", got, tc.want)
+			e := &eventbiz.Event{Status: tc.status, Timeline: tc.timeline}
+			if got := displayStatus(e, now); got != tc.want {
+				t.Fatalf("displayStatus = %q，want %q", got, tc.want)
 			}
 		})
+	}
+	// 比赛日期已过次日 00:00（+08:00）时，即使落库状态仍是报名中/进行中，也实时推导为已结束。
+	eventDate := time.Date(2026, 12, 18, 0, 0, 0, 0, time.FixedZone("CST", 8*60*60))
+	for _, status := range []eventbiz.EventStatus{
+		eventbiz.EventStatusRegistering, eventbiz.EventStatusRegClosed, eventbiz.EventStatusOngoing,
+	} {
+		e := &eventbiz.Event{
+			Status:    status,
+			EventDate: &eventDate,
+		}
+		if got := displayStatus(e, now); got != DisplayStatusFinished {
+			t.Fatalf("状态 %q 比赛日期已过应推导为 finished，实际 %q", status, got)
+		}
 	}
 }
 

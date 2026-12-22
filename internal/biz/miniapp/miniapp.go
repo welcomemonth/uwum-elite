@@ -162,17 +162,29 @@ func NewUsecase(
 }
 
 // displayStatus 将存储状态与时间线推导为小程序展示态；非公开状态返回空串。
-func displayStatus(status eventbiz.EventStatus, timeline eventbiz.EventTimeline, now time.Time) string {
-	switch status {
+func displayStatus(e *eventbiz.Event, now time.Time) string {
+	if e == nil {
+		return ""
+	}
+	// 比赛已结束（比赛日期与开始比赛中较晚一天的次日 00:00，+08:00）时实时推导为 finished，
+	// 不依赖定时任务的落库状态。
+	finishedAt := eventbiz.EventFinishedAt(e.EventDate, e.Timeline.StartAt)
+	switch e.Status {
 	case eventbiz.EventStatusRegistering:
-		if timeline.RegStartAt != nil && now.Before(*timeline.RegStartAt) {
+		if finishedAt != nil && !now.Before(*finishedAt) {
+			return DisplayStatusFinished
+		}
+		if e.Timeline.RegStartAt != nil && now.Before(*e.Timeline.RegStartAt) {
 			return DisplayStatusUpcoming
 		}
-		if timeline.RegEndAt != nil && now.After(*timeline.RegEndAt) {
+		if e.Timeline.RegEndAt != nil && now.After(*e.Timeline.RegEndAt) {
 			return DisplayStatusRegClosed
 		}
 		return DisplayStatusRegistering
 	case eventbiz.EventStatusRegClosed, eventbiz.EventStatusOngoing:
+		if finishedAt != nil && !now.Before(*finishedAt) {
+			return DisplayStatusFinished
+		}
 		// 进行中对外映射为「报名已截止」；存储状态优先级高于时间线。
 		return DisplayStatusRegClosed
 	case eventbiz.EventStatusFinished:
@@ -241,7 +253,7 @@ func (uc *Usecase) ListEvents(ctx context.Context, q *ListEventsQuery) (*EventLi
 		if e == nil {
 			continue
 		}
-		display := displayStatus(e.Status, e.Timeline, now)
+		display := displayStatus(e, now)
 		if display == "" {
 			continue
 		}
@@ -309,7 +321,7 @@ func (uc *Usecase) GetEvent(ctx context.Context, id uuid.UUID, userID *uuid.UUID
 	if event == nil {
 		return nil, eventbiz.ErrEventNotFound
 	}
-	display := displayStatus(event.Status, event.Timeline, uc.now())
+	display := displayStatus(event, uc.now())
 	if display == "" {
 		return nil, eventbiz.ErrEventNotFound
 	}

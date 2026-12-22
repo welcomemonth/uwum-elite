@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"time"
 
+	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	lotterybiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
 	paymentbiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
@@ -14,6 +15,8 @@ import (
 )
 
 const (
+	eventAutoTransitionJobName    = "event_auto_transition"
+	eventAutoTransitionBatchSize  = 100
 	orderExpiryJobName            = "order_expiry"
 	orderExpiryBatchSize          = 100
 	lotteryAutoDrawJobName        = "lottery_auto_draw"
@@ -42,6 +45,7 @@ func NewSchedulerServer(
 	lottery *lotterybiz.LotterySessionUsecase,
 	refund *refundbiz.RefundTicketUsecase,
 	material *materialbiz.MaterialCleanupUsecase,
+	eventAuto *eventbiz.EventAutoTransitionUsecase,
 ) (*SchedulerServer, error) {
 	tick := scheduler.DefaultTick
 	if c != nil && c.GetStatusTickSeconds() > 0 {
@@ -57,6 +61,12 @@ func NewSchedulerServer(
 		RunOnStart: true,
 		Logger:     logger,
 	})
+	if err := s.Register(eventAutoTransitionJobName, func(ctx context.Context) error {
+		_, err := eventAuto.RunEventAutoTransition(ctx, time.Now().UTC(), eventAutoTransitionBatchSize)
+		return err
+	}); err != nil {
+		return nil, err
+	}
 	if err := s.Register(orderExpiryJobName, func(ctx context.Context) error {
 		_, err := payment.SweepExpiredOrders(ctx, time.Now().UTC(), orderExpiryBatchSize)
 		return err

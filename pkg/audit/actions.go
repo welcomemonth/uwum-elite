@@ -20,16 +20,18 @@ const (
 	ActionSeasonPrizeRulesUpdate = "admin.season.prize_rules_update"
 
 	// 赛事与组别。
-	ActionEventCreate      = "admin.event.create"
-	ActionEventUpdate      = "admin.event.update"
-	ActionEventDelete      = "admin.event.delete"
-	ActionEventPublish     = "admin.event.publish"
-	ActionEventOffline     = "admin.event.offline"
-	ActionEventGroupCreate = "admin.event_group.create"
-	ActionEventGroupDelete = "admin.event_group.delete"
-	ActionEventGroupQuota  = "admin.event_group.update_quota"
-	ActionEventGroupClose  = "admin.event_group.close"
-	ActionEventGroupReopen = "admin.event_group.reopen"
+	ActionEventCreate  = "admin.event.create"
+	ActionEventUpdate  = "admin.event.update"
+	ActionEventDelete  = "admin.event.delete"
+	ActionEventPublish = "admin.event.publish"
+	ActionEventOffline = "admin.event.offline"
+	// 赛事状态按时间线自动流转（系统动作，admin_id 为空）
+	ActionEventAutoTransition = "admin.event.auto_transition"
+	ActionEventGroupCreate    = "admin.event_group.create"
+	ActionEventGroupDelete    = "admin.event_group.delete"
+	ActionEventGroupQuota     = "admin.event_group.update_quota"
+	ActionEventGroupClose     = "admin.event_group.close"
+	ActionEventGroupReopen    = "admin.event_group.reopen"
 	// 赛事媒体归档导出与赛后媒体清理
 	ActionEventMaterialsArchive = "admin.event.materials_archive"
 	ActionEventMaterialsCleaned = "admin.event.materials_cleaned"
