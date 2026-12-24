@@ -11,6 +11,7 @@ import { createInstitutionClaimServiceClient } from '../../../shared/services/ad
 import { createInstitutionCommissionServiceClient } from '../../../shared/services/admin/v1'
 import { createInstitutionPayoutAccountServiceClient } from '../../../shared/services/admin/v1'
 import { createInstitutionRateServiceClient } from '../../../shared/services/admin/v1'
+import { createInstitutionWithdrawalServiceClient } from '../../../shared/services/admin/v1'
 import { createInstitutionServiceClient } from '../../../shared/services/admin/v1'
 import { createMaterialServiceClient } from '../../../shared/services/admin/v1'
 import { createMessageServiceClient } from '../../../shared/services/admin/v1'
@@ -55,6 +56,7 @@ export const services = {
   institutionCommission: createInstitutionCommissionServiceClient(requestHandler),
   institutionPayoutAccount: createInstitutionPayoutAccountServiceClient(requestHandler),
   institutionRate: createInstitutionRateServiceClient(requestHandler),
+  institutionWithdrawal: createInstitutionWithdrawalServiceClient(requestHandler),
 }
 
 export type * from '../../../shared/services/admin/v1'

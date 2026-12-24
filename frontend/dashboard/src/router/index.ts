@@ -142,6 +142,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../views/payout-accounts/index.vue'),
         meta: { title: '收款账户核验', adminOnly: true },
       },
+      {
+        path: 'institution-withdrawals',
+        component: () => import('../views/institution-withdrawals/index.vue'),
+        meta: { title: '提现审核', adminOnly: true },
+      },
       // 榜单中心
       {
         path: 'seasons',

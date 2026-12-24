@@ -278,6 +278,24 @@ export const PAYOUT_CHANNEL_LABELS: LabelMap = {
   bank_transfer: '对公转账',
 }
 
+export const WITHDRAWAL_STATUS_LABELS: LabelMap = {
+  pending: '待审核',
+  approved: '已通过',
+  paying: '打款中',
+  paid: '已到账',
+  failed: '打款失败',
+  rejected: '已驳回',
+}
+
+export const WITHDRAWAL_STATUS_COLORS: LabelMap = {
+  pending: 'warning',
+  approved: 'processing',
+  paying: 'processing',
+  paid: 'success',
+  failed: 'error',
+  rejected: 'default',
+}
+
 export const LOTTERY_SOURCE_LABELS: LabelMap = {
   event: '赛事报名',
   excel: 'Excel 导入',
