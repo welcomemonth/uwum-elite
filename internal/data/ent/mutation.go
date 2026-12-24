@@ -34,6 +34,9 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwechatauth"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgedevice"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgescore"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgescoringlink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -91,6 +94,9 @@ const (
 	TypeInstitutionStudentClaim  = "InstitutionStudentClaim"
 	TypeInstitutionWechatAuth    = "InstitutionWechatAuth"
 	TypeInstitutionWithdrawal    = "InstitutionWithdrawal"
+	TypeJudgeDevice              = "JudgeDevice"
+	TypeJudgeScore               = "JudgeScore"
+	TypeJudgeScoringLink         = "JudgeScoringLink"
 	TypeLotteryEntry             = "LotteryEntry"
 	TypeLotteryGroup             = "LotteryGroup"
 	TypeLotterySession           = "LotterySession"
@@ -22019,6 +22025,2410 @@ func (m *InstitutionWithdrawalMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *InstitutionWithdrawalMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown InstitutionWithdrawal edge %s", name)
+}
+
+// JudgeDeviceMutation represents an operation that mutates the JudgeDevice nodes in the graph.
+type JudgeDeviceMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uuid.UUID
+	created_at         *time.Time
+	updated_at         *time.Time
+	event_id           *uuid.UUID
+	device_id          *string
+	slot_no            *int
+	addslot_no         *int
+	last_seen_at       *time.Time
+	current_level      *string
+	current_dance_type *string
+	current_round      *string
+	current_index      *int
+	addcurrent_index   *int
+	pending            *bool
+	clearedFields      map[string]struct{}
+	done               bool
+	oldValue           func(context.Context) (*JudgeDevice, error)
+	predicates         []predicate.JudgeDevice
+}
+
+var _ ent.Mutation = (*JudgeDeviceMutation)(nil)
+
+// judgedeviceOption allows management of the mutation configuration using functional options.
+type judgedeviceOption func(*JudgeDeviceMutation)
+
+// newJudgeDeviceMutation creates new mutation for the JudgeDevice entity.
+func newJudgeDeviceMutation(c config, op Op, opts ...judgedeviceOption) *JudgeDeviceMutation {
+	m := &JudgeDeviceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeJudgeDevice,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withJudgeDeviceID sets the ID field of the mutation.
+func withJudgeDeviceID(id uuid.UUID) judgedeviceOption {
+	return func(m *JudgeDeviceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *JudgeDevice
+		)
+		m.oldValue = func(ctx context.Context) (*JudgeDevice, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().JudgeDevice.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withJudgeDevice sets the old JudgeDevice of the mutation.
+func withJudgeDevice(node *JudgeDevice) judgedeviceOption {
+	return func(m *JudgeDeviceMutation) {
+		m.oldValue = func(context.Context) (*JudgeDevice, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m JudgeDeviceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m JudgeDeviceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of JudgeDevice entities.
+func (m *JudgeDeviceMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *JudgeDeviceMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *JudgeDeviceMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().JudgeDevice.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *JudgeDeviceMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *JudgeDeviceMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *JudgeDeviceMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *JudgeDeviceMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *JudgeDeviceMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *JudgeDeviceMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetEventID sets the "event_id" field.
+func (m *JudgeDeviceMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *JudgeDeviceMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldEventID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *JudgeDeviceMutation) ResetEventID() {
+	m.event_id = nil
+}
+
+// SetDeviceID sets the "device_id" field.
+func (m *JudgeDeviceMutation) SetDeviceID(s string) {
+	m.device_id = &s
+}
+
+// DeviceID returns the value of the "device_id" field in the mutation.
+func (m *JudgeDeviceMutation) DeviceID() (r string, exists bool) {
+	v := m.device_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeviceID returns the old "device_id" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldDeviceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeviceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeviceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeviceID: %w", err)
+	}
+	return oldValue.DeviceID, nil
+}
+
+// ResetDeviceID resets all changes to the "device_id" field.
+func (m *JudgeDeviceMutation) ResetDeviceID() {
+	m.device_id = nil
+}
+
+// SetSlotNo sets the "slot_no" field.
+func (m *JudgeDeviceMutation) SetSlotNo(i int) {
+	m.slot_no = &i
+	m.addslot_no = nil
+}
+
+// SlotNo returns the value of the "slot_no" field in the mutation.
+func (m *JudgeDeviceMutation) SlotNo() (r int, exists bool) {
+	v := m.slot_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSlotNo returns the old "slot_no" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldSlotNo(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSlotNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSlotNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSlotNo: %w", err)
+	}
+	return oldValue.SlotNo, nil
+}
+
+// AddSlotNo adds i to the "slot_no" field.
+func (m *JudgeDeviceMutation) AddSlotNo(i int) {
+	if m.addslot_no != nil {
+		*m.addslot_no += i
+	} else {
+		m.addslot_no = &i
+	}
+}
+
+// AddedSlotNo returns the value that was added to the "slot_no" field in this mutation.
+func (m *JudgeDeviceMutation) AddedSlotNo() (r int, exists bool) {
+	v := m.addslot_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSlotNo resets all changes to the "slot_no" field.
+func (m *JudgeDeviceMutation) ResetSlotNo() {
+	m.slot_no = nil
+	m.addslot_no = nil
+}
+
+// SetLastSeenAt sets the "last_seen_at" field.
+func (m *JudgeDeviceMutation) SetLastSeenAt(t time.Time) {
+	m.last_seen_at = &t
+}
+
+// LastSeenAt returns the value of the "last_seen_at" field in the mutation.
+func (m *JudgeDeviceMutation) LastSeenAt() (r time.Time, exists bool) {
+	v := m.last_seen_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSeenAt returns the old "last_seen_at" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldLastSeenAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSeenAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSeenAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSeenAt: %w", err)
+	}
+	return oldValue.LastSeenAt, nil
+}
+
+// ResetLastSeenAt resets all changes to the "last_seen_at" field.
+func (m *JudgeDeviceMutation) ResetLastSeenAt() {
+	m.last_seen_at = nil
+}
+
+// SetCurrentLevel sets the "current_level" field.
+func (m *JudgeDeviceMutation) SetCurrentLevel(s string) {
+	m.current_level = &s
+}
+
+// CurrentLevel returns the value of the "current_level" field in the mutation.
+func (m *JudgeDeviceMutation) CurrentLevel() (r string, exists bool) {
+	v := m.current_level
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrentLevel returns the old "current_level" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldCurrentLevel(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrentLevel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrentLevel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrentLevel: %w", err)
+	}
+	return oldValue.CurrentLevel, nil
+}
+
+// ClearCurrentLevel clears the value of the "current_level" field.
+func (m *JudgeDeviceMutation) ClearCurrentLevel() {
+	m.current_level = nil
+	m.clearedFields[judgedevice.FieldCurrentLevel] = struct{}{}
+}
+
+// CurrentLevelCleared returns if the "current_level" field was cleared in this mutation.
+func (m *JudgeDeviceMutation) CurrentLevelCleared() bool {
+	_, ok := m.clearedFields[judgedevice.FieldCurrentLevel]
+	return ok
+}
+
+// ResetCurrentLevel resets all changes to the "current_level" field.
+func (m *JudgeDeviceMutation) ResetCurrentLevel() {
+	m.current_level = nil
+	delete(m.clearedFields, judgedevice.FieldCurrentLevel)
+}
+
+// SetCurrentDanceType sets the "current_dance_type" field.
+func (m *JudgeDeviceMutation) SetCurrentDanceType(s string) {
+	m.current_dance_type = &s
+}
+
+// CurrentDanceType returns the value of the "current_dance_type" field in the mutation.
+func (m *JudgeDeviceMutation) CurrentDanceType() (r string, exists bool) {
+	v := m.current_dance_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrentDanceType returns the old "current_dance_type" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldCurrentDanceType(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrentDanceType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrentDanceType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrentDanceType: %w", err)
+	}
+	return oldValue.CurrentDanceType, nil
+}
+
+// ClearCurrentDanceType clears the value of the "current_dance_type" field.
+func (m *JudgeDeviceMutation) ClearCurrentDanceType() {
+	m.current_dance_type = nil
+	m.clearedFields[judgedevice.FieldCurrentDanceType] = struct{}{}
+}
+
+// CurrentDanceTypeCleared returns if the "current_dance_type" field was cleared in this mutation.
+func (m *JudgeDeviceMutation) CurrentDanceTypeCleared() bool {
+	_, ok := m.clearedFields[judgedevice.FieldCurrentDanceType]
+	return ok
+}
+
+// ResetCurrentDanceType resets all changes to the "current_dance_type" field.
+func (m *JudgeDeviceMutation) ResetCurrentDanceType() {
+	m.current_dance_type = nil
+	delete(m.clearedFields, judgedevice.FieldCurrentDanceType)
+}
+
+// SetCurrentRound sets the "current_round" field.
+func (m *JudgeDeviceMutation) SetCurrentRound(s string) {
+	m.current_round = &s
+}
+
+// CurrentRound returns the value of the "current_round" field in the mutation.
+func (m *JudgeDeviceMutation) CurrentRound() (r string, exists bool) {
+	v := m.current_round
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrentRound returns the old "current_round" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldCurrentRound(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrentRound is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrentRound requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrentRound: %w", err)
+	}
+	return oldValue.CurrentRound, nil
+}
+
+// ClearCurrentRound clears the value of the "current_round" field.
+func (m *JudgeDeviceMutation) ClearCurrentRound() {
+	m.current_round = nil
+	m.clearedFields[judgedevice.FieldCurrentRound] = struct{}{}
+}
+
+// CurrentRoundCleared returns if the "current_round" field was cleared in this mutation.
+func (m *JudgeDeviceMutation) CurrentRoundCleared() bool {
+	_, ok := m.clearedFields[judgedevice.FieldCurrentRound]
+	return ok
+}
+
+// ResetCurrentRound resets all changes to the "current_round" field.
+func (m *JudgeDeviceMutation) ResetCurrentRound() {
+	m.current_round = nil
+	delete(m.clearedFields, judgedevice.FieldCurrentRound)
+}
+
+// SetCurrentIndex sets the "current_index" field.
+func (m *JudgeDeviceMutation) SetCurrentIndex(i int) {
+	m.current_index = &i
+	m.addcurrent_index = nil
+}
+
+// CurrentIndex returns the value of the "current_index" field in the mutation.
+func (m *JudgeDeviceMutation) CurrentIndex() (r int, exists bool) {
+	v := m.current_index
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrentIndex returns the old "current_index" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldCurrentIndex(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrentIndex is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrentIndex requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrentIndex: %w", err)
+	}
+	return oldValue.CurrentIndex, nil
+}
+
+// AddCurrentIndex adds i to the "current_index" field.
+func (m *JudgeDeviceMutation) AddCurrentIndex(i int) {
+	if m.addcurrent_index != nil {
+		*m.addcurrent_index += i
+	} else {
+		m.addcurrent_index = &i
+	}
+}
+
+// AddedCurrentIndex returns the value that was added to the "current_index" field in this mutation.
+func (m *JudgeDeviceMutation) AddedCurrentIndex() (r int, exists bool) {
+	v := m.addcurrent_index
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCurrentIndex resets all changes to the "current_index" field.
+func (m *JudgeDeviceMutation) ResetCurrentIndex() {
+	m.current_index = nil
+	m.addcurrent_index = nil
+}
+
+// SetPending sets the "pending" field.
+func (m *JudgeDeviceMutation) SetPending(b bool) {
+	m.pending = &b
+}
+
+// Pending returns the value of the "pending" field in the mutation.
+func (m *JudgeDeviceMutation) Pending() (r bool, exists bool) {
+	v := m.pending
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPending returns the old "pending" field's value of the JudgeDevice entity.
+// If the JudgeDevice object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeDeviceMutation) OldPending(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPending is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPending requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPending: %w", err)
+	}
+	return oldValue.Pending, nil
+}
+
+// ResetPending resets all changes to the "pending" field.
+func (m *JudgeDeviceMutation) ResetPending() {
+	m.pending = nil
+}
+
+// Where appends a list predicates to the JudgeDeviceMutation builder.
+func (m *JudgeDeviceMutation) Where(ps ...predicate.JudgeDevice) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the JudgeDeviceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *JudgeDeviceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.JudgeDevice, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *JudgeDeviceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *JudgeDeviceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (JudgeDevice).
+func (m *JudgeDeviceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *JudgeDeviceMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.created_at != nil {
+		fields = append(fields, judgedevice.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, judgedevice.FieldUpdatedAt)
+	}
+	if m.event_id != nil {
+		fields = append(fields, judgedevice.FieldEventID)
+	}
+	if m.device_id != nil {
+		fields = append(fields, judgedevice.FieldDeviceID)
+	}
+	if m.slot_no != nil {
+		fields = append(fields, judgedevice.FieldSlotNo)
+	}
+	if m.last_seen_at != nil {
+		fields = append(fields, judgedevice.FieldLastSeenAt)
+	}
+	if m.current_level != nil {
+		fields = append(fields, judgedevice.FieldCurrentLevel)
+	}
+	if m.current_dance_type != nil {
+		fields = append(fields, judgedevice.FieldCurrentDanceType)
+	}
+	if m.current_round != nil {
+		fields = append(fields, judgedevice.FieldCurrentRound)
+	}
+	if m.current_index != nil {
+		fields = append(fields, judgedevice.FieldCurrentIndex)
+	}
+	if m.pending != nil {
+		fields = append(fields, judgedevice.FieldPending)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *JudgeDeviceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case judgedevice.FieldCreatedAt:
+		return m.CreatedAt()
+	case judgedevice.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case judgedevice.FieldEventID:
+		return m.EventID()
+	case judgedevice.FieldDeviceID:
+		return m.DeviceID()
+	case judgedevice.FieldSlotNo:
+		return m.SlotNo()
+	case judgedevice.FieldLastSeenAt:
+		return m.LastSeenAt()
+	case judgedevice.FieldCurrentLevel:
+		return m.CurrentLevel()
+	case judgedevice.FieldCurrentDanceType:
+		return m.CurrentDanceType()
+	case judgedevice.FieldCurrentRound:
+		return m.CurrentRound()
+	case judgedevice.FieldCurrentIndex:
+		return m.CurrentIndex()
+	case judgedevice.FieldPending:
+		return m.Pending()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *JudgeDeviceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case judgedevice.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case judgedevice.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case judgedevice.FieldEventID:
+		return m.OldEventID(ctx)
+	case judgedevice.FieldDeviceID:
+		return m.OldDeviceID(ctx)
+	case judgedevice.FieldSlotNo:
+		return m.OldSlotNo(ctx)
+	case judgedevice.FieldLastSeenAt:
+		return m.OldLastSeenAt(ctx)
+	case judgedevice.FieldCurrentLevel:
+		return m.OldCurrentLevel(ctx)
+	case judgedevice.FieldCurrentDanceType:
+		return m.OldCurrentDanceType(ctx)
+	case judgedevice.FieldCurrentRound:
+		return m.OldCurrentRound(ctx)
+	case judgedevice.FieldCurrentIndex:
+		return m.OldCurrentIndex(ctx)
+	case judgedevice.FieldPending:
+		return m.OldPending(ctx)
+	}
+	return nil, fmt.Errorf("unknown JudgeDevice field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *JudgeDeviceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case judgedevice.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case judgedevice.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case judgedevice.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case judgedevice.FieldDeviceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeviceID(v)
+		return nil
+	case judgedevice.FieldSlotNo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSlotNo(v)
+		return nil
+	case judgedevice.FieldLastSeenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSeenAt(v)
+		return nil
+	case judgedevice.FieldCurrentLevel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentLevel(v)
+		return nil
+	case judgedevice.FieldCurrentDanceType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentDanceType(v)
+		return nil
+	case judgedevice.FieldCurrentRound:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentRound(v)
+		return nil
+	case judgedevice.FieldCurrentIndex:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentIndex(v)
+		return nil
+	case judgedevice.FieldPending:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPending(v)
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeDevice field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *JudgeDeviceMutation) AddedFields() []string {
+	var fields []string
+	if m.addslot_no != nil {
+		fields = append(fields, judgedevice.FieldSlotNo)
+	}
+	if m.addcurrent_index != nil {
+		fields = append(fields, judgedevice.FieldCurrentIndex)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *JudgeDeviceMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case judgedevice.FieldSlotNo:
+		return m.AddedSlotNo()
+	case judgedevice.FieldCurrentIndex:
+		return m.AddedCurrentIndex()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *JudgeDeviceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case judgedevice.FieldSlotNo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSlotNo(v)
+		return nil
+	case judgedevice.FieldCurrentIndex:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCurrentIndex(v)
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeDevice numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *JudgeDeviceMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(judgedevice.FieldCurrentLevel) {
+		fields = append(fields, judgedevice.FieldCurrentLevel)
+	}
+	if m.FieldCleared(judgedevice.FieldCurrentDanceType) {
+		fields = append(fields, judgedevice.FieldCurrentDanceType)
+	}
+	if m.FieldCleared(judgedevice.FieldCurrentRound) {
+		fields = append(fields, judgedevice.FieldCurrentRound)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *JudgeDeviceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *JudgeDeviceMutation) ClearField(name string) error {
+	switch name {
+	case judgedevice.FieldCurrentLevel:
+		m.ClearCurrentLevel()
+		return nil
+	case judgedevice.FieldCurrentDanceType:
+		m.ClearCurrentDanceType()
+		return nil
+	case judgedevice.FieldCurrentRound:
+		m.ClearCurrentRound()
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeDevice nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *JudgeDeviceMutation) ResetField(name string) error {
+	switch name {
+	case judgedevice.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case judgedevice.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case judgedevice.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case judgedevice.FieldDeviceID:
+		m.ResetDeviceID()
+		return nil
+	case judgedevice.FieldSlotNo:
+		m.ResetSlotNo()
+		return nil
+	case judgedevice.FieldLastSeenAt:
+		m.ResetLastSeenAt()
+		return nil
+	case judgedevice.FieldCurrentLevel:
+		m.ResetCurrentLevel()
+		return nil
+	case judgedevice.FieldCurrentDanceType:
+		m.ResetCurrentDanceType()
+		return nil
+	case judgedevice.FieldCurrentRound:
+		m.ResetCurrentRound()
+		return nil
+	case judgedevice.FieldCurrentIndex:
+		m.ResetCurrentIndex()
+		return nil
+	case judgedevice.FieldPending:
+		m.ResetPending()
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeDevice field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *JudgeDeviceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *JudgeDeviceMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *JudgeDeviceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *JudgeDeviceMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *JudgeDeviceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *JudgeDeviceMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *JudgeDeviceMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown JudgeDevice unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *JudgeDeviceMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown JudgeDevice edge %s", name)
+}
+
+// JudgeScoreMutation represents an operation that mutates the JudgeScore nodes in the graph.
+type JudgeScoreMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	event_id      *uuid.UUID
+	level         *string
+	dance_type    *string
+	round         *string
+	player_id     *uuid.UUID
+	judge_no      *int
+	addjudge_no   *int
+	score         *float64
+	addscore      *float64
+	device_id     *string
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*JudgeScore, error)
+	predicates    []predicate.JudgeScore
+}
+
+var _ ent.Mutation = (*JudgeScoreMutation)(nil)
+
+// judgescoreOption allows management of the mutation configuration using functional options.
+type judgescoreOption func(*JudgeScoreMutation)
+
+// newJudgeScoreMutation creates new mutation for the JudgeScore entity.
+func newJudgeScoreMutation(c config, op Op, opts ...judgescoreOption) *JudgeScoreMutation {
+	m := &JudgeScoreMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeJudgeScore,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withJudgeScoreID sets the ID field of the mutation.
+func withJudgeScoreID(id uuid.UUID) judgescoreOption {
+	return func(m *JudgeScoreMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *JudgeScore
+		)
+		m.oldValue = func(ctx context.Context) (*JudgeScore, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().JudgeScore.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withJudgeScore sets the old JudgeScore of the mutation.
+func withJudgeScore(node *JudgeScore) judgescoreOption {
+	return func(m *JudgeScoreMutation) {
+		m.oldValue = func(context.Context) (*JudgeScore, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m JudgeScoreMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m JudgeScoreMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of JudgeScore entities.
+func (m *JudgeScoreMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *JudgeScoreMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *JudgeScoreMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().JudgeScore.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetEventID sets the "event_id" field.
+func (m *JudgeScoreMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *JudgeScoreMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldEventID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *JudgeScoreMutation) ResetEventID() {
+	m.event_id = nil
+}
+
+// SetLevel sets the "level" field.
+func (m *JudgeScoreMutation) SetLevel(s string) {
+	m.level = &s
+}
+
+// Level returns the value of the "level" field in the mutation.
+func (m *JudgeScoreMutation) Level() (r string, exists bool) {
+	v := m.level
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLevel returns the old "level" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldLevel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLevel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLevel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLevel: %w", err)
+	}
+	return oldValue.Level, nil
+}
+
+// ResetLevel resets all changes to the "level" field.
+func (m *JudgeScoreMutation) ResetLevel() {
+	m.level = nil
+}
+
+// SetDanceType sets the "dance_type" field.
+func (m *JudgeScoreMutation) SetDanceType(s string) {
+	m.dance_type = &s
+}
+
+// DanceType returns the value of the "dance_type" field in the mutation.
+func (m *JudgeScoreMutation) DanceType() (r string, exists bool) {
+	v := m.dance_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDanceType returns the old "dance_type" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldDanceType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDanceType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDanceType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDanceType: %w", err)
+	}
+	return oldValue.DanceType, nil
+}
+
+// ResetDanceType resets all changes to the "dance_type" field.
+func (m *JudgeScoreMutation) ResetDanceType() {
+	m.dance_type = nil
+}
+
+// SetRound sets the "round" field.
+func (m *JudgeScoreMutation) SetRound(s string) {
+	m.round = &s
+}
+
+// Round returns the value of the "round" field in the mutation.
+func (m *JudgeScoreMutation) Round() (r string, exists bool) {
+	v := m.round
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRound returns the old "round" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldRound(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRound is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRound requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRound: %w", err)
+	}
+	return oldValue.Round, nil
+}
+
+// ResetRound resets all changes to the "round" field.
+func (m *JudgeScoreMutation) ResetRound() {
+	m.round = nil
+}
+
+// SetPlayerID sets the "player_id" field.
+func (m *JudgeScoreMutation) SetPlayerID(u uuid.UUID) {
+	m.player_id = &u
+}
+
+// PlayerID returns the value of the "player_id" field in the mutation.
+func (m *JudgeScoreMutation) PlayerID() (r uuid.UUID, exists bool) {
+	v := m.player_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlayerID returns the old "player_id" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldPlayerID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlayerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlayerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlayerID: %w", err)
+	}
+	return oldValue.PlayerID, nil
+}
+
+// ResetPlayerID resets all changes to the "player_id" field.
+func (m *JudgeScoreMutation) ResetPlayerID() {
+	m.player_id = nil
+}
+
+// SetJudgeNo sets the "judge_no" field.
+func (m *JudgeScoreMutation) SetJudgeNo(i int) {
+	m.judge_no = &i
+	m.addjudge_no = nil
+}
+
+// JudgeNo returns the value of the "judge_no" field in the mutation.
+func (m *JudgeScoreMutation) JudgeNo() (r int, exists bool) {
+	v := m.judge_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldJudgeNo returns the old "judge_no" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldJudgeNo(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldJudgeNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldJudgeNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldJudgeNo: %w", err)
+	}
+	return oldValue.JudgeNo, nil
+}
+
+// AddJudgeNo adds i to the "judge_no" field.
+func (m *JudgeScoreMutation) AddJudgeNo(i int) {
+	if m.addjudge_no != nil {
+		*m.addjudge_no += i
+	} else {
+		m.addjudge_no = &i
+	}
+}
+
+// AddedJudgeNo returns the value that was added to the "judge_no" field in this mutation.
+func (m *JudgeScoreMutation) AddedJudgeNo() (r int, exists bool) {
+	v := m.addjudge_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetJudgeNo resets all changes to the "judge_no" field.
+func (m *JudgeScoreMutation) ResetJudgeNo() {
+	m.judge_no = nil
+	m.addjudge_no = nil
+}
+
+// SetScore sets the "score" field.
+func (m *JudgeScoreMutation) SetScore(f float64) {
+	m.score = &f
+	m.addscore = nil
+}
+
+// Score returns the value of the "score" field in the mutation.
+func (m *JudgeScoreMutation) Score() (r float64, exists bool) {
+	v := m.score
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScore returns the old "score" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldScore(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScore: %w", err)
+	}
+	return oldValue.Score, nil
+}
+
+// AddScore adds f to the "score" field.
+func (m *JudgeScoreMutation) AddScore(f float64) {
+	if m.addscore != nil {
+		*m.addscore += f
+	} else {
+		m.addscore = &f
+	}
+}
+
+// AddedScore returns the value that was added to the "score" field in this mutation.
+func (m *JudgeScoreMutation) AddedScore() (r float64, exists bool) {
+	v := m.addscore
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetScore resets all changes to the "score" field.
+func (m *JudgeScoreMutation) ResetScore() {
+	m.score = nil
+	m.addscore = nil
+}
+
+// SetDeviceID sets the "device_id" field.
+func (m *JudgeScoreMutation) SetDeviceID(s string) {
+	m.device_id = &s
+}
+
+// DeviceID returns the value of the "device_id" field in the mutation.
+func (m *JudgeScoreMutation) DeviceID() (r string, exists bool) {
+	v := m.device_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeviceID returns the old "device_id" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldDeviceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeviceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeviceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeviceID: %w", err)
+	}
+	return oldValue.DeviceID, nil
+}
+
+// ResetDeviceID resets all changes to the "device_id" field.
+func (m *JudgeScoreMutation) ResetDeviceID() {
+	m.device_id = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *JudgeScoreMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *JudgeScoreMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the JudgeScore entity.
+// If the JudgeScore object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoreMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *JudgeScoreMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the JudgeScoreMutation builder.
+func (m *JudgeScoreMutation) Where(ps ...predicate.JudgeScore) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the JudgeScoreMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *JudgeScoreMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.JudgeScore, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *JudgeScoreMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *JudgeScoreMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (JudgeScore).
+func (m *JudgeScoreMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *JudgeScoreMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.event_id != nil {
+		fields = append(fields, judgescore.FieldEventID)
+	}
+	if m.level != nil {
+		fields = append(fields, judgescore.FieldLevel)
+	}
+	if m.dance_type != nil {
+		fields = append(fields, judgescore.FieldDanceType)
+	}
+	if m.round != nil {
+		fields = append(fields, judgescore.FieldRound)
+	}
+	if m.player_id != nil {
+		fields = append(fields, judgescore.FieldPlayerID)
+	}
+	if m.judge_no != nil {
+		fields = append(fields, judgescore.FieldJudgeNo)
+	}
+	if m.score != nil {
+		fields = append(fields, judgescore.FieldScore)
+	}
+	if m.device_id != nil {
+		fields = append(fields, judgescore.FieldDeviceID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, judgescore.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *JudgeScoreMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case judgescore.FieldEventID:
+		return m.EventID()
+	case judgescore.FieldLevel:
+		return m.Level()
+	case judgescore.FieldDanceType:
+		return m.DanceType()
+	case judgescore.FieldRound:
+		return m.Round()
+	case judgescore.FieldPlayerID:
+		return m.PlayerID()
+	case judgescore.FieldJudgeNo:
+		return m.JudgeNo()
+	case judgescore.FieldScore:
+		return m.Score()
+	case judgescore.FieldDeviceID:
+		return m.DeviceID()
+	case judgescore.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *JudgeScoreMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case judgescore.FieldEventID:
+		return m.OldEventID(ctx)
+	case judgescore.FieldLevel:
+		return m.OldLevel(ctx)
+	case judgescore.FieldDanceType:
+		return m.OldDanceType(ctx)
+	case judgescore.FieldRound:
+		return m.OldRound(ctx)
+	case judgescore.FieldPlayerID:
+		return m.OldPlayerID(ctx)
+	case judgescore.FieldJudgeNo:
+		return m.OldJudgeNo(ctx)
+	case judgescore.FieldScore:
+		return m.OldScore(ctx)
+	case judgescore.FieldDeviceID:
+		return m.OldDeviceID(ctx)
+	case judgescore.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown JudgeScore field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *JudgeScoreMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case judgescore.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case judgescore.FieldLevel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLevel(v)
+		return nil
+	case judgescore.FieldDanceType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDanceType(v)
+		return nil
+	case judgescore.FieldRound:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRound(v)
+		return nil
+	case judgescore.FieldPlayerID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlayerID(v)
+		return nil
+	case judgescore.FieldJudgeNo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetJudgeNo(v)
+		return nil
+	case judgescore.FieldScore:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScore(v)
+		return nil
+	case judgescore.FieldDeviceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeviceID(v)
+		return nil
+	case judgescore.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeScore field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *JudgeScoreMutation) AddedFields() []string {
+	var fields []string
+	if m.addjudge_no != nil {
+		fields = append(fields, judgescore.FieldJudgeNo)
+	}
+	if m.addscore != nil {
+		fields = append(fields, judgescore.FieldScore)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *JudgeScoreMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case judgescore.FieldJudgeNo:
+		return m.AddedJudgeNo()
+	case judgescore.FieldScore:
+		return m.AddedScore()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *JudgeScoreMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case judgescore.FieldJudgeNo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddJudgeNo(v)
+		return nil
+	case judgescore.FieldScore:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddScore(v)
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeScore numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *JudgeScoreMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *JudgeScoreMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *JudgeScoreMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown JudgeScore nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *JudgeScoreMutation) ResetField(name string) error {
+	switch name {
+	case judgescore.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case judgescore.FieldLevel:
+		m.ResetLevel()
+		return nil
+	case judgescore.FieldDanceType:
+		m.ResetDanceType()
+		return nil
+	case judgescore.FieldRound:
+		m.ResetRound()
+		return nil
+	case judgescore.FieldPlayerID:
+		m.ResetPlayerID()
+		return nil
+	case judgescore.FieldJudgeNo:
+		m.ResetJudgeNo()
+		return nil
+	case judgescore.FieldScore:
+		m.ResetScore()
+		return nil
+	case judgescore.FieldDeviceID:
+		m.ResetDeviceID()
+		return nil
+	case judgescore.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeScore field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *JudgeScoreMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *JudgeScoreMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *JudgeScoreMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *JudgeScoreMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *JudgeScoreMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *JudgeScoreMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *JudgeScoreMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown JudgeScore unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *JudgeScoreMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown JudgeScore edge %s", name)
+}
+
+// JudgeScoringLinkMutation represents an operation that mutates the JudgeScoringLink nodes in the graph.
+type JudgeScoringLinkMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uuid.UUID
+	created_at          *time.Time
+	updated_at          *time.Time
+	event_id            *uuid.UUID
+	link_id             *uuid.UUID
+	created_by_admin_id *uuid.UUID
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*JudgeScoringLink, error)
+	predicates          []predicate.JudgeScoringLink
+}
+
+var _ ent.Mutation = (*JudgeScoringLinkMutation)(nil)
+
+// judgescoringlinkOption allows management of the mutation configuration using functional options.
+type judgescoringlinkOption func(*JudgeScoringLinkMutation)
+
+// newJudgeScoringLinkMutation creates new mutation for the JudgeScoringLink entity.
+func newJudgeScoringLinkMutation(c config, op Op, opts ...judgescoringlinkOption) *JudgeScoringLinkMutation {
+	m := &JudgeScoringLinkMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeJudgeScoringLink,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withJudgeScoringLinkID sets the ID field of the mutation.
+func withJudgeScoringLinkID(id uuid.UUID) judgescoringlinkOption {
+	return func(m *JudgeScoringLinkMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *JudgeScoringLink
+		)
+		m.oldValue = func(ctx context.Context) (*JudgeScoringLink, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().JudgeScoringLink.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withJudgeScoringLink sets the old JudgeScoringLink of the mutation.
+func withJudgeScoringLink(node *JudgeScoringLink) judgescoringlinkOption {
+	return func(m *JudgeScoringLinkMutation) {
+		m.oldValue = func(context.Context) (*JudgeScoringLink, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m JudgeScoringLinkMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m JudgeScoringLinkMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of JudgeScoringLink entities.
+func (m *JudgeScoringLinkMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *JudgeScoringLinkMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *JudgeScoringLinkMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().JudgeScoringLink.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *JudgeScoringLinkMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *JudgeScoringLinkMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the JudgeScoringLink entity.
+// If the JudgeScoringLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoringLinkMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *JudgeScoringLinkMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *JudgeScoringLinkMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *JudgeScoringLinkMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the JudgeScoringLink entity.
+// If the JudgeScoringLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoringLinkMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *JudgeScoringLinkMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetEventID sets the "event_id" field.
+func (m *JudgeScoringLinkMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *JudgeScoringLinkMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the JudgeScoringLink entity.
+// If the JudgeScoringLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoringLinkMutation) OldEventID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *JudgeScoringLinkMutation) ResetEventID() {
+	m.event_id = nil
+}
+
+// SetLinkID sets the "link_id" field.
+func (m *JudgeScoringLinkMutation) SetLinkID(u uuid.UUID) {
+	m.link_id = &u
+}
+
+// LinkID returns the value of the "link_id" field in the mutation.
+func (m *JudgeScoringLinkMutation) LinkID() (r uuid.UUID, exists bool) {
+	v := m.link_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLinkID returns the old "link_id" field's value of the JudgeScoringLink entity.
+// If the JudgeScoringLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoringLinkMutation) OldLinkID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLinkID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLinkID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkID: %w", err)
+	}
+	return oldValue.LinkID, nil
+}
+
+// ResetLinkID resets all changes to the "link_id" field.
+func (m *JudgeScoringLinkMutation) ResetLinkID() {
+	m.link_id = nil
+}
+
+// SetCreatedByAdminID sets the "created_by_admin_id" field.
+func (m *JudgeScoringLinkMutation) SetCreatedByAdminID(u uuid.UUID) {
+	m.created_by_admin_id = &u
+}
+
+// CreatedByAdminID returns the value of the "created_by_admin_id" field in the mutation.
+func (m *JudgeScoringLinkMutation) CreatedByAdminID() (r uuid.UUID, exists bool) {
+	v := m.created_by_admin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedByAdminID returns the old "created_by_admin_id" field's value of the JudgeScoringLink entity.
+// If the JudgeScoringLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *JudgeScoringLinkMutation) OldCreatedByAdminID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedByAdminID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedByAdminID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedByAdminID: %w", err)
+	}
+	return oldValue.CreatedByAdminID, nil
+}
+
+// ClearCreatedByAdminID clears the value of the "created_by_admin_id" field.
+func (m *JudgeScoringLinkMutation) ClearCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	m.clearedFields[judgescoringlink.FieldCreatedByAdminID] = struct{}{}
+}
+
+// CreatedByAdminIDCleared returns if the "created_by_admin_id" field was cleared in this mutation.
+func (m *JudgeScoringLinkMutation) CreatedByAdminIDCleared() bool {
+	_, ok := m.clearedFields[judgescoringlink.FieldCreatedByAdminID]
+	return ok
+}
+
+// ResetCreatedByAdminID resets all changes to the "created_by_admin_id" field.
+func (m *JudgeScoringLinkMutation) ResetCreatedByAdminID() {
+	m.created_by_admin_id = nil
+	delete(m.clearedFields, judgescoringlink.FieldCreatedByAdminID)
+}
+
+// Where appends a list predicates to the JudgeScoringLinkMutation builder.
+func (m *JudgeScoringLinkMutation) Where(ps ...predicate.JudgeScoringLink) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the JudgeScoringLinkMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *JudgeScoringLinkMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.JudgeScoringLink, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *JudgeScoringLinkMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *JudgeScoringLinkMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (JudgeScoringLink).
+func (m *JudgeScoringLinkMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *JudgeScoringLinkMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.created_at != nil {
+		fields = append(fields, judgescoringlink.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, judgescoringlink.FieldUpdatedAt)
+	}
+	if m.event_id != nil {
+		fields = append(fields, judgescoringlink.FieldEventID)
+	}
+	if m.link_id != nil {
+		fields = append(fields, judgescoringlink.FieldLinkID)
+	}
+	if m.created_by_admin_id != nil {
+		fields = append(fields, judgescoringlink.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *JudgeScoringLinkMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case judgescoringlink.FieldCreatedAt:
+		return m.CreatedAt()
+	case judgescoringlink.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case judgescoringlink.FieldEventID:
+		return m.EventID()
+	case judgescoringlink.FieldLinkID:
+		return m.LinkID()
+	case judgescoringlink.FieldCreatedByAdminID:
+		return m.CreatedByAdminID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *JudgeScoringLinkMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case judgescoringlink.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case judgescoringlink.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case judgescoringlink.FieldEventID:
+		return m.OldEventID(ctx)
+	case judgescoringlink.FieldLinkID:
+		return m.OldLinkID(ctx)
+	case judgescoringlink.FieldCreatedByAdminID:
+		return m.OldCreatedByAdminID(ctx)
+	}
+	return nil, fmt.Errorf("unknown JudgeScoringLink field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *JudgeScoringLinkMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case judgescoringlink.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case judgescoringlink.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case judgescoringlink.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case judgescoringlink.FieldLinkID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinkID(v)
+		return nil
+	case judgescoringlink.FieldCreatedByAdminID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedByAdminID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeScoringLink field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *JudgeScoringLinkMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *JudgeScoringLinkMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *JudgeScoringLinkMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown JudgeScoringLink numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *JudgeScoringLinkMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(judgescoringlink.FieldCreatedByAdminID) {
+		fields = append(fields, judgescoringlink.FieldCreatedByAdminID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *JudgeScoringLinkMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *JudgeScoringLinkMutation) ClearField(name string) error {
+	switch name {
+	case judgescoringlink.FieldCreatedByAdminID:
+		m.ClearCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeScoringLink nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *JudgeScoringLinkMutation) ResetField(name string) error {
+	switch name {
+	case judgescoringlink.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case judgescoringlink.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case judgescoringlink.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case judgescoringlink.FieldLinkID:
+		m.ResetLinkID()
+		return nil
+	case judgescoringlink.FieldCreatedByAdminID:
+		m.ResetCreatedByAdminID()
+		return nil
+	}
+	return fmt.Errorf("unknown JudgeScoringLink field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *JudgeScoringLinkMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *JudgeScoringLinkMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *JudgeScoringLinkMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *JudgeScoringLinkMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *JudgeScoringLinkMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *JudgeScoringLinkMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *JudgeScoringLinkMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown JudgeScoringLink unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *JudgeScoringLinkMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown JudgeScoringLink edge %s", name)
 }
 
 // LotteryEntryMutation represents an operation that mutates the LotteryEntry nodes in the graph.

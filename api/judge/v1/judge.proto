@@ -1,0 +1,192 @@
+syntax = "proto3";
+
+package judge.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/judge/v1;judgev1";
+option java_multiple_files = true;
+option java_package = "api.judge.v1";
+
+// JudgeScoringLink 是赛事唯一的评委评分链接视图。
+message JudgeScoringLink {
+  string id = 1;
+  string event_id = 2;
+  string event_name = 3;
+  // event_status 是赛事当前状态，仅作展示
+  string event_status = 4;
+  google.protobuf.Timestamp event_date = 5;
+  string link_id = 6;
+  string token = 7;
+  // status 是关联 public_links 的状态：active / disabled
+  string status = 8;
+  // h5_path 是 H5 访问相对路径：/judge/{token}
+  string h5_path = 9;
+  int32 online_devices = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message JudgeScoringLinkSet {
+  repeated JudgeScoringLink judge_scoring_links = 1;
+  string next_page_token = 2;
+}
+
+message ListJudgeScoringLinksRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  // event_id 非空时按赛事精确过滤
+  string event_id = 3;
+}
+
+message GetJudgeScoringLinkRequest {
+  string id = 1;
+}
+
+message CreateJudgeScoringLinkRequest {
+  string event_id = 1;
+}
+
+// JudgeOnlineDevice 是后台只读展示的在线设备信息。
+message JudgeOnlineDevice {
+  int32 judge_no = 1;
+  string level = 2;
+  string dance_type = 3;
+  string round = 4;
+  int32 current_index = 5;
+  bool pending = 6;
+  google.protobuf.Timestamp last_seen_at = 7;
+}
+
+// JudgeScoreEntry 是某位评委对某位选手的打分。
+message JudgeScoreEntry {
+  int32 judge_no = 1;
+  double score = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+// JudgePerformerRow 是后台评分矩阵中的一行选手。
+message JudgePerformerRow {
+  int32 order_no = 1;
+  string player_id = 2;
+  string name = 3;
+  string institution = 4;
+  string program = 5;
+  string group_letter = 6;
+  int32 slot_no = 7;
+  repeated JudgeScoreEntry scores = 8;
+  // total_score 是已提交评委分之和（缺评按 0 计）
+  double total_score = 9;
+}
+
+message GetJudgeScoreBoardRequest {
+  string id = 1;
+  string level = 2;
+  string dance_type = 3;
+  string round = 4;
+}
+
+message JudgeScoreBoardResponse {
+  JudgeScoringLink link = 1;
+  string level = 2;
+  string dance_type = 3;
+  string round = 4;
+  bool lottery_ready = 5;
+  string message = 6;
+  repeated JudgePerformerRow rows = 7;
+  repeated JudgeOnlineDevice devices = 8;
+}
+
+// ---- H5 免登录接口 ----
+
+message H5JudgeMetaRequest {
+  string token = 1;
+}
+
+message H5JudgeMetaResponse {
+  string event_name = 1;
+  google.protobuf.Timestamp event_date = 2;
+  // status 取值：not_started / open / ended / disabled
+  string status = 3;
+  google.protobuf.Timestamp server_time = 4;
+  int32 online_devices = 5;
+  int32 max_devices = 6;
+}
+
+message RegisterH5JudgeDeviceRequest {
+  string token = 1;
+  string device_id = 2;
+}
+
+message H5JudgePerformer {
+  int32 order_no = 1;
+  string player_id = 2;
+  string name = 3;
+  string institution = 4;
+  string program = 5;
+  string group_letter = 6;
+  int32 slot_no = 7;
+}
+
+message H5JudgeState {
+  string event_name = 1;
+  // status 取值：not_started / open / ended / disabled
+  string status = 2;
+  int32 judge_no = 3;
+  int32 online_devices = 4;
+  int32 max_devices = 5;
+  bool in_scope = 6;
+  string level = 7;
+  string dance_type = 8;
+  string round = 9;
+  bool lottery_ready = 10;
+  string waiting_reason = 11;
+  bool can_score = 12;
+  int32 current_index = 13;
+  int32 total = 14;
+  bool pending = 15;
+  bool completed = 16;
+  H5JudgePerformer current = 17;
+  google.protobuf.Timestamp server_time = 18;
+}
+
+message H5JudgeStateRequest {
+  string token = 1;
+  string device_id = 2;
+}
+
+message EnterH5JudgeScopeRequest {
+  string token = 1;
+  string device_id = 2;
+  string level = 3;
+  string dance_type = 4;
+  string round = 5;
+}
+
+message LeaveH5JudgeScopeRequest {
+  string token = 1;
+  string device_id = 2;
+}
+
+message SubmitH5JudgeScoreRequest {
+  string token = 1;
+  string device_id = 2;
+  string player_id = 3;
+  double score = 4;
+}
+
+// JudgeService 是评委评分领域契约，不带 HTTP 注解。
+service JudgeService {
+  rpc ListJudgeScoringLinks(ListJudgeScoringLinksRequest) returns (JudgeScoringLinkSet) {}
+  rpc GetJudgeScoringLink(GetJudgeScoringLinkRequest) returns (JudgeScoringLink) {}
+  rpc CreateJudgeScoringLink(CreateJudgeScoringLinkRequest) returns (JudgeScoringLink) {}
+  rpc GetJudgeScoreBoard(GetJudgeScoreBoardRequest) returns (JudgeScoreBoardResponse) {}
+
+  rpc GetH5JudgeMeta(H5JudgeMetaRequest) returns (H5JudgeMetaResponse) {}
+  rpc RegisterH5JudgeDevice(RegisterH5JudgeDeviceRequest) returns (H5JudgeState) {}
+  rpc GetH5JudgeState(H5JudgeStateRequest) returns (H5JudgeState) {}
+  rpc EnterH5JudgeScope(EnterH5JudgeScopeRequest) returns (H5JudgeState) {}
+  rpc LeaveH5JudgeScope(LeaveH5JudgeScopeRequest) returns (google.protobuf.Empty) {}
+  rpc SubmitH5JudgeScore(SubmitH5JudgeScoreRequest) returns (H5JudgeState) {}
+}

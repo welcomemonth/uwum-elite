@@ -37,6 +37,9 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwechatauth"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgedevice"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgescore"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgescoringlink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -113,6 +116,12 @@ type Client struct {
 	InstitutionWechatAuth *InstitutionWechatAuthClient
 	// InstitutionWithdrawal is the client for interacting with the InstitutionWithdrawal builders.
 	InstitutionWithdrawal *InstitutionWithdrawalClient
+	// JudgeDevice is the client for interacting with the JudgeDevice builders.
+	JudgeDevice *JudgeDeviceClient
+	// JudgeScore is the client for interacting with the JudgeScore builders.
+	JudgeScore *JudgeScoreClient
+	// JudgeScoringLink is the client for interacting with the JudgeScoringLink builders.
+	JudgeScoringLink *JudgeScoringLinkClient
 	// LotteryEntry is the client for interacting with the LotteryEntry builders.
 	LotteryEntry *LotteryEntryClient
 	// LotteryGroup is the client for interacting with the LotteryGroup builders.
@@ -192,6 +201,9 @@ func (c *Client) init() {
 	c.InstitutionStudentClaim = NewInstitutionStudentClaimClient(c.config)
 	c.InstitutionWechatAuth = NewInstitutionWechatAuthClient(c.config)
 	c.InstitutionWithdrawal = NewInstitutionWithdrawalClient(c.config)
+	c.JudgeDevice = NewJudgeDeviceClient(c.config)
+	c.JudgeScore = NewJudgeScoreClient(c.config)
+	c.JudgeScoringLink = NewJudgeScoringLinkClient(c.config)
 	c.LotteryEntry = NewLotteryEntryClient(c.config)
 	c.LotteryGroup = NewLotteryGroupClient(c.config)
 	c.LotterySession = NewLotterySessionClient(c.config)
@@ -329,6 +341,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		InstitutionStudentClaim:  NewInstitutionStudentClaimClient(cfg),
 		InstitutionWechatAuth:    NewInstitutionWechatAuthClient(cfg),
 		InstitutionWithdrawal:    NewInstitutionWithdrawalClient(cfg),
+		JudgeDevice:              NewJudgeDeviceClient(cfg),
+		JudgeScore:               NewJudgeScoreClient(cfg),
+		JudgeScoringLink:         NewJudgeScoringLinkClient(cfg),
 		LotteryEntry:             NewLotteryEntryClient(cfg),
 		LotteryGroup:             NewLotteryGroupClient(cfg),
 		LotterySession:           NewLotterySessionClient(cfg),
@@ -393,6 +408,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		InstitutionStudentClaim:  NewInstitutionStudentClaimClient(cfg),
 		InstitutionWechatAuth:    NewInstitutionWechatAuthClient(cfg),
 		InstitutionWithdrawal:    NewInstitutionWithdrawalClient(cfg),
+		JudgeDevice:              NewJudgeDeviceClient(cfg),
+		JudgeScore:               NewJudgeScoreClient(cfg),
+		JudgeScoringLink:         NewJudgeScoringLinkClient(cfg),
 		LotteryEntry:             NewLotteryEntryClient(cfg),
 		LotteryGroup:             NewLotteryGroupClient(cfg),
 		LotterySession:           NewLotterySessionClient(cfg),
@@ -451,11 +469,12 @@ func (c *Client) Use(hooks ...Hook) {
 		c.InstitutionBalance, c.InstitutionBalanceLog, c.InstitutionCommission,
 		c.InstitutionEventRate, c.InstitutionPayoutAccount, c.InstitutionPoint,
 		c.InstitutionStudentClaim, c.InstitutionWechatAuth, c.InstitutionWithdrawal,
-		c.LotteryEntry, c.LotteryGroup, c.LotterySession, c.MaterialContact,
-		c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player, c.PlayerPoint,
-		c.Prize, c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
-		c.RegistrationMaterial, c.Result, c.ResultScore, c.Season, c.Settings, c.User,
-		c.UserWechatIdentity, c.Waitlist,
+		c.JudgeDevice, c.JudgeScore, c.JudgeScoringLink, c.LotteryEntry,
+		c.LotteryGroup, c.LotterySession, c.MaterialContact, c.MessageLog, c.Order,
+		c.OrderItem, c.Payment, c.Player, c.PlayerPoint, c.Prize, c.PublicLink,
+		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
+		c.Result, c.ResultScore, c.Season, c.Settings, c.User, c.UserWechatIdentity,
+		c.Waitlist,
 	} {
 		n.Use(hooks...)
 	}
@@ -471,11 +490,12 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.InstitutionBalance, c.InstitutionBalanceLog, c.InstitutionCommission,
 		c.InstitutionEventRate, c.InstitutionPayoutAccount, c.InstitutionPoint,
 		c.InstitutionStudentClaim, c.InstitutionWechatAuth, c.InstitutionWithdrawal,
-		c.LotteryEntry, c.LotteryGroup, c.LotterySession, c.MaterialContact,
-		c.MessageLog, c.Order, c.OrderItem, c.Payment, c.Player, c.PlayerPoint,
-		c.Prize, c.PublicLink, c.RefundTicket, c.Registration, c.RegistrationForm,
-		c.RegistrationMaterial, c.Result, c.ResultScore, c.Season, c.Settings, c.User,
-		c.UserWechatIdentity, c.Waitlist,
+		c.JudgeDevice, c.JudgeScore, c.JudgeScoringLink, c.LotteryEntry,
+		c.LotteryGroup, c.LotterySession, c.MaterialContact, c.MessageLog, c.Order,
+		c.OrderItem, c.Payment, c.Player, c.PlayerPoint, c.Prize, c.PublicLink,
+		c.RefundTicket, c.Registration, c.RegistrationForm, c.RegistrationMaterial,
+		c.Result, c.ResultScore, c.Season, c.Settings, c.User, c.UserWechatIdentity,
+		c.Waitlist,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -528,6 +548,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.InstitutionWechatAuth.mutate(ctx, m)
 	case *InstitutionWithdrawalMutation:
 		return c.InstitutionWithdrawal.mutate(ctx, m)
+	case *JudgeDeviceMutation:
+		return c.JudgeDevice.mutate(ctx, m)
+	case *JudgeScoreMutation:
+		return c.JudgeScore.mutate(ctx, m)
+	case *JudgeScoringLinkMutation:
+		return c.JudgeScoringLink.mutate(ctx, m)
 	case *LotteryEntryMutation:
 		return c.LotteryEntry.mutate(ctx, m)
 	case *LotteryGroupMutation:
@@ -3502,6 +3528,405 @@ func (c *InstitutionWithdrawalClient) mutate(ctx context.Context, m *Institution
 		return (&InstitutionWithdrawalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown InstitutionWithdrawal mutation op: %q", m.Op())
+	}
+}
+
+// JudgeDeviceClient is a client for the JudgeDevice schema.
+type JudgeDeviceClient struct {
+	config
+}
+
+// NewJudgeDeviceClient returns a client for the JudgeDevice from the given config.
+func NewJudgeDeviceClient(c config) *JudgeDeviceClient {
+	return &JudgeDeviceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `judgedevice.Hooks(f(g(h())))`.
+func (c *JudgeDeviceClient) Use(hooks ...Hook) {
+	c.hooks.JudgeDevice = append(c.hooks.JudgeDevice, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `judgedevice.Intercept(f(g(h())))`.
+func (c *JudgeDeviceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.JudgeDevice = append(c.inters.JudgeDevice, interceptors...)
+}
+
+// Create returns a builder for creating a JudgeDevice entity.
+func (c *JudgeDeviceClient) Create() *JudgeDeviceCreate {
+	mutation := newJudgeDeviceMutation(c.config, OpCreate)
+	return &JudgeDeviceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of JudgeDevice entities.
+func (c *JudgeDeviceClient) CreateBulk(builders ...*JudgeDeviceCreate) *JudgeDeviceCreateBulk {
+	return &JudgeDeviceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *JudgeDeviceClient) MapCreateBulk(slice any, setFunc func(*JudgeDeviceCreate, int)) *JudgeDeviceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &JudgeDeviceCreateBulk{err: fmt.Errorf("calling to JudgeDeviceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*JudgeDeviceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &JudgeDeviceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for JudgeDevice.
+func (c *JudgeDeviceClient) Update() *JudgeDeviceUpdate {
+	mutation := newJudgeDeviceMutation(c.config, OpUpdate)
+	return &JudgeDeviceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *JudgeDeviceClient) UpdateOne(_m *JudgeDevice) *JudgeDeviceUpdateOne {
+	mutation := newJudgeDeviceMutation(c.config, OpUpdateOne, withJudgeDevice(_m))
+	return &JudgeDeviceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *JudgeDeviceClient) UpdateOneID(id uuid.UUID) *JudgeDeviceUpdateOne {
+	mutation := newJudgeDeviceMutation(c.config, OpUpdateOne, withJudgeDeviceID(id))
+	return &JudgeDeviceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for JudgeDevice.
+func (c *JudgeDeviceClient) Delete() *JudgeDeviceDelete {
+	mutation := newJudgeDeviceMutation(c.config, OpDelete)
+	return &JudgeDeviceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *JudgeDeviceClient) DeleteOne(_m *JudgeDevice) *JudgeDeviceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *JudgeDeviceClient) DeleteOneID(id uuid.UUID) *JudgeDeviceDeleteOne {
+	builder := c.Delete().Where(judgedevice.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &JudgeDeviceDeleteOne{builder}
+}
+
+// Query returns a query builder for JudgeDevice.
+func (c *JudgeDeviceClient) Query() *JudgeDeviceQuery {
+	return &JudgeDeviceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeJudgeDevice},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a JudgeDevice entity by its id.
+func (c *JudgeDeviceClient) Get(ctx context.Context, id uuid.UUID) (*JudgeDevice, error) {
+	return c.Query().Where(judgedevice.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *JudgeDeviceClient) GetX(ctx context.Context, id uuid.UUID) *JudgeDevice {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *JudgeDeviceClient) Hooks() []Hook {
+	return c.hooks.JudgeDevice
+}
+
+// Interceptors returns the client interceptors.
+func (c *JudgeDeviceClient) Interceptors() []Interceptor {
+	return c.inters.JudgeDevice
+}
+
+func (c *JudgeDeviceClient) mutate(ctx context.Context, m *JudgeDeviceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&JudgeDeviceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&JudgeDeviceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&JudgeDeviceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&JudgeDeviceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown JudgeDevice mutation op: %q", m.Op())
+	}
+}
+
+// JudgeScoreClient is a client for the JudgeScore schema.
+type JudgeScoreClient struct {
+	config
+}
+
+// NewJudgeScoreClient returns a client for the JudgeScore from the given config.
+func NewJudgeScoreClient(c config) *JudgeScoreClient {
+	return &JudgeScoreClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `judgescore.Hooks(f(g(h())))`.
+func (c *JudgeScoreClient) Use(hooks ...Hook) {
+	c.hooks.JudgeScore = append(c.hooks.JudgeScore, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `judgescore.Intercept(f(g(h())))`.
+func (c *JudgeScoreClient) Intercept(interceptors ...Interceptor) {
+	c.inters.JudgeScore = append(c.inters.JudgeScore, interceptors...)
+}
+
+// Create returns a builder for creating a JudgeScore entity.
+func (c *JudgeScoreClient) Create() *JudgeScoreCreate {
+	mutation := newJudgeScoreMutation(c.config, OpCreate)
+	return &JudgeScoreCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of JudgeScore entities.
+func (c *JudgeScoreClient) CreateBulk(builders ...*JudgeScoreCreate) *JudgeScoreCreateBulk {
+	return &JudgeScoreCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *JudgeScoreClient) MapCreateBulk(slice any, setFunc func(*JudgeScoreCreate, int)) *JudgeScoreCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &JudgeScoreCreateBulk{err: fmt.Errorf("calling to JudgeScoreClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*JudgeScoreCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &JudgeScoreCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for JudgeScore.
+func (c *JudgeScoreClient) Update() *JudgeScoreUpdate {
+	mutation := newJudgeScoreMutation(c.config, OpUpdate)
+	return &JudgeScoreUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *JudgeScoreClient) UpdateOne(_m *JudgeScore) *JudgeScoreUpdateOne {
+	mutation := newJudgeScoreMutation(c.config, OpUpdateOne, withJudgeScore(_m))
+	return &JudgeScoreUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *JudgeScoreClient) UpdateOneID(id uuid.UUID) *JudgeScoreUpdateOne {
+	mutation := newJudgeScoreMutation(c.config, OpUpdateOne, withJudgeScoreID(id))
+	return &JudgeScoreUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for JudgeScore.
+func (c *JudgeScoreClient) Delete() *JudgeScoreDelete {
+	mutation := newJudgeScoreMutation(c.config, OpDelete)
+	return &JudgeScoreDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *JudgeScoreClient) DeleteOne(_m *JudgeScore) *JudgeScoreDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *JudgeScoreClient) DeleteOneID(id uuid.UUID) *JudgeScoreDeleteOne {
+	builder := c.Delete().Where(judgescore.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &JudgeScoreDeleteOne{builder}
+}
+
+// Query returns a query builder for JudgeScore.
+func (c *JudgeScoreClient) Query() *JudgeScoreQuery {
+	return &JudgeScoreQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeJudgeScore},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a JudgeScore entity by its id.
+func (c *JudgeScoreClient) Get(ctx context.Context, id uuid.UUID) (*JudgeScore, error) {
+	return c.Query().Where(judgescore.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *JudgeScoreClient) GetX(ctx context.Context, id uuid.UUID) *JudgeScore {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *JudgeScoreClient) Hooks() []Hook {
+	return c.hooks.JudgeScore
+}
+
+// Interceptors returns the client interceptors.
+func (c *JudgeScoreClient) Interceptors() []Interceptor {
+	return c.inters.JudgeScore
+}
+
+func (c *JudgeScoreClient) mutate(ctx context.Context, m *JudgeScoreMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&JudgeScoreCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&JudgeScoreUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&JudgeScoreUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&JudgeScoreDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown JudgeScore mutation op: %q", m.Op())
+	}
+}
+
+// JudgeScoringLinkClient is a client for the JudgeScoringLink schema.
+type JudgeScoringLinkClient struct {
+	config
+}
+
+// NewJudgeScoringLinkClient returns a client for the JudgeScoringLink from the given config.
+func NewJudgeScoringLinkClient(c config) *JudgeScoringLinkClient {
+	return &JudgeScoringLinkClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `judgescoringlink.Hooks(f(g(h())))`.
+func (c *JudgeScoringLinkClient) Use(hooks ...Hook) {
+	c.hooks.JudgeScoringLink = append(c.hooks.JudgeScoringLink, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `judgescoringlink.Intercept(f(g(h())))`.
+func (c *JudgeScoringLinkClient) Intercept(interceptors ...Interceptor) {
+	c.inters.JudgeScoringLink = append(c.inters.JudgeScoringLink, interceptors...)
+}
+
+// Create returns a builder for creating a JudgeScoringLink entity.
+func (c *JudgeScoringLinkClient) Create() *JudgeScoringLinkCreate {
+	mutation := newJudgeScoringLinkMutation(c.config, OpCreate)
+	return &JudgeScoringLinkCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of JudgeScoringLink entities.
+func (c *JudgeScoringLinkClient) CreateBulk(builders ...*JudgeScoringLinkCreate) *JudgeScoringLinkCreateBulk {
+	return &JudgeScoringLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *JudgeScoringLinkClient) MapCreateBulk(slice any, setFunc func(*JudgeScoringLinkCreate, int)) *JudgeScoringLinkCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &JudgeScoringLinkCreateBulk{err: fmt.Errorf("calling to JudgeScoringLinkClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*JudgeScoringLinkCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &JudgeScoringLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for JudgeScoringLink.
+func (c *JudgeScoringLinkClient) Update() *JudgeScoringLinkUpdate {
+	mutation := newJudgeScoringLinkMutation(c.config, OpUpdate)
+	return &JudgeScoringLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *JudgeScoringLinkClient) UpdateOne(_m *JudgeScoringLink) *JudgeScoringLinkUpdateOne {
+	mutation := newJudgeScoringLinkMutation(c.config, OpUpdateOne, withJudgeScoringLink(_m))
+	return &JudgeScoringLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *JudgeScoringLinkClient) UpdateOneID(id uuid.UUID) *JudgeScoringLinkUpdateOne {
+	mutation := newJudgeScoringLinkMutation(c.config, OpUpdateOne, withJudgeScoringLinkID(id))
+	return &JudgeScoringLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for JudgeScoringLink.
+func (c *JudgeScoringLinkClient) Delete() *JudgeScoringLinkDelete {
+	mutation := newJudgeScoringLinkMutation(c.config, OpDelete)
+	return &JudgeScoringLinkDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *JudgeScoringLinkClient) DeleteOne(_m *JudgeScoringLink) *JudgeScoringLinkDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *JudgeScoringLinkClient) DeleteOneID(id uuid.UUID) *JudgeScoringLinkDeleteOne {
+	builder := c.Delete().Where(judgescoringlink.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &JudgeScoringLinkDeleteOne{builder}
+}
+
+// Query returns a query builder for JudgeScoringLink.
+func (c *JudgeScoringLinkClient) Query() *JudgeScoringLinkQuery {
+	return &JudgeScoringLinkQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeJudgeScoringLink},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a JudgeScoringLink entity by its id.
+func (c *JudgeScoringLinkClient) Get(ctx context.Context, id uuid.UUID) (*JudgeScoringLink, error) {
+	return c.Query().Where(judgescoringlink.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *JudgeScoringLinkClient) GetX(ctx context.Context, id uuid.UUID) *JudgeScoringLink {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *JudgeScoringLinkClient) Hooks() []Hook {
+	return c.hooks.JudgeScoringLink
+}
+
+// Interceptors returns the client interceptors.
+func (c *JudgeScoringLinkClient) Interceptors() []Interceptor {
+	return c.inters.JudgeScoringLink
+}
+
+func (c *JudgeScoringLinkClient) mutate(ctx context.Context, m *JudgeScoringLinkMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&JudgeScoringLinkCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&JudgeScoringLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&JudgeScoringLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&JudgeScoringLinkDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown JudgeScoringLink mutation op: %q", m.Op())
 	}
 }
 
@@ -6572,11 +6997,11 @@ type (
 		Institution, InstitutionAccount, InstitutionBalance, InstitutionBalanceLog,
 		InstitutionCommission, InstitutionEventRate, InstitutionPayoutAccount,
 		InstitutionPoint, InstitutionStudentClaim, InstitutionWechatAuth,
-		InstitutionWithdrawal, LotteryEntry, LotteryGroup, LotterySession,
-		MaterialContact, MessageLog, Order, OrderItem, Payment, Player, PlayerPoint,
-		Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
-		RegistrationMaterial, Result, ResultScore, Season, Settings, User,
-		UserWechatIdentity, Waitlist []ent.Hook
+		InstitutionWithdrawal, JudgeDevice, JudgeScore, JudgeScoringLink, LotteryEntry,
+		LotteryGroup, LotterySession, MaterialContact, MessageLog, Order, OrderItem,
+		Payment, Player, PlayerPoint, Prize, PublicLink, RefundTicket, Registration,
+		RegistrationForm, RegistrationMaterial, Result, ResultScore, Season, Settings,
+		User, UserWechatIdentity, Waitlist []ent.Hook
 	}
 	inters struct {
 		AddOnService, Admin, AdminLog, AudioReviewItem, AudioReviewSession, Board,
@@ -6584,11 +7009,11 @@ type (
 		Institution, InstitutionAccount, InstitutionBalance, InstitutionBalanceLog,
 		InstitutionCommission, InstitutionEventRate, InstitutionPayoutAccount,
 		InstitutionPoint, InstitutionStudentClaim, InstitutionWechatAuth,
-		InstitutionWithdrawal, LotteryEntry, LotteryGroup, LotterySession,
-		MaterialContact, MessageLog, Order, OrderItem, Payment, Player, PlayerPoint,
-		Prize, PublicLink, RefundTicket, Registration, RegistrationForm,
-		RegistrationMaterial, Result, ResultScore, Season, Settings, User,
-		UserWechatIdentity, Waitlist []ent.Interceptor
+		InstitutionWithdrawal, JudgeDevice, JudgeScore, JudgeScoringLink, LotteryEntry,
+		LotteryGroup, LotterySession, MaterialContact, MessageLog, Order, OrderItem,
+		Payment, Player, PlayerPoint, Prize, PublicLink, RefundTicket, Registration,
+		RegistrationForm, RegistrationMaterial, Result, ResultScore, Season, Settings,
+		User, UserWechatIdentity, Waitlist []ent.Interceptor
 	}
 )
 

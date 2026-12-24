@@ -13,6 +13,7 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/biz/audioreview"
 	"github.com/welcomemonth/uwum-elite/internal/biz/event"
 	"github.com/welcomemonth/uwum-elite/internal/biz/institution"
+	"github.com/welcomemonth/uwum-elite/internal/biz/judge"
 	"github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	"github.com/welcomemonth/uwum-elite/internal/biz/material"
 	"github.com/welcomemonth/uwum-elite/internal/biz/message"
@@ -124,6 +125,9 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	audioReviewRepo := data.NewAudioReviewRepo(dataData)
 	audioReviewUsecase := audioreview.NewAudioReviewUsecase(audioReviewRepo, eventRepo, recorder)
 	audioReviewService := service.NewAudioReviewService(audioReviewUsecase)
+	judgeRepo := data.NewJudgeRepo(dataData)
+	usecase := judge.NewUsecase(judgeRepo, eventRepo, recorder)
+	judgeService := service.NewJudgeService(usecase)
 	userService := service.NewUserService(userUsecase)
 	rankingRepo := data.NewRankingRepo(dataData)
 	rankingUsecase := ranking.NewRankingUsecase(rankingRepo, seasonRepo, eventRepo, playerRepo, settingRepo, recorder)
@@ -148,8 +152,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	institutionAccountUsecase := institution.NewInstitutionAccountUsecase(institutionAccountRepo, institutionRepo, recorder)
 	institutionAttributionService := service.NewInstitutionAttributionService(attributionUsecase, institutionAccountUsecase)
 	userRegistrationRepo := data.NewMiniappRegistrationRepo(dataData)
-	usecase := miniapp.NewUsecase(eventRepo, eventGroupRepo, seasonRepo, userRegistrationRepo, settingRepo)
-	miniappService := service.NewMiniappService(usecase, addOnServiceUsecase)
+	miniappUsecase := miniapp.NewUsecase(eventRepo, eventGroupRepo, seasonRepo, userRegistrationRepo, settingRepo)
+	miniappService := service.NewMiniappService(miniappUsecase, addOnServiceUsecase)
 	registrationCheckoutRepo := data.NewMiniappRegistrationCheckoutRepo(dataData)
 	miniappRegistrationUsecase := miniapp.NewRegistrationUsecase(eventRepo, eventGroupRepo, playerUsecase, addOnServiceRepo, userRepo, registrationCheckoutRepo, logger)
 	miniappRegistrationService := service.NewMiniappRegistrationService(miniappRegistrationUsecase)
@@ -176,7 +180,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	transferGateway := data.NewTransferGateway(gateway)
 	institutionWithdrawalUsecase := institution.NewInstitutionWithdrawalUsecase(institutionWithdrawalRepo, institutionAccountUsecase, institutionPayoutAccountUsecase, balanceUsecase, transferGateway, settingRepo, recorder)
 	institutionWithdrawalService := service.NewInstitutionWithdrawalService(institutionWithdrawalUsecase)
-	grpcServer := server.NewGRPCServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService, institutionService, institutionRateService, institutionAttributionService, miniappService, miniappRegistrationService, miniappAccountService, institutionAccountService, institutionClaimService, institutionCommissionService, institutionPayoutAccountService, institutionBalanceService, institutionWithdrawalService)
+	grpcServer := server.NewGRPCServer(confServer, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, judgeService, userService, rankingService, messageService, systemService, institutionService, institutionRateService, institutionAttributionService, miniappService, miniappRegistrationService, miniappAccountService, institutionAccountService, institutionClaimService, institutionCommissionService, institutionPayoutAccountService, institutionBalanceService, institutionWithdrawalService)
 	materialArchiveRepo := data.NewMaterialArchiveRepo(dataData)
 	materialArchiveUsecase := material.NewMaterialArchiveUsecase(materialArchiveRepo, eventRepo)
 	materialArchiveService := service.NewMaterialArchiveService(materialArchiveUsecase, auditUsecase)
@@ -187,7 +191,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	exportService := service.NewExportService(registrationExportUsecase, orderExportUsecase, waitlistUsecase, materialUsecase, auditUsecase)
 	scoreImportUsecase := ranking.NewScoreImportUsecase(rankingUsecase, playerUsecase)
 	scoreImportService := service.NewScoreImportService(scoreImportUsecase, rankingUsecase, auditUsecase)
-	httpServer := server.NewHTTPServer(confServer, rateLimit, app, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, userService, rankingService, messageService, systemService, institutionService, institutionRateService, institutionAttributionService, institutionAccountService, institutionPayoutAccountService, institutionClaimService, institutionCommissionService, institutionBalanceService, institutionWithdrawalService, materialArchiveService, exportService, miniappService, miniappRegistrationService, miniappAccountService, scoreImportService)
+	httpServer := server.NewHTTPServer(confServer, rateLimit, app, logger, adminService, seasonService, eventService, eventGroupService, playerService, registrationService, waitlistService, addOnServiceService, orderService, paymentService, refundTicketService, publicLinkService, lotterySessionService, materialService, audioReviewService, judgeService, userService, rankingService, messageService, systemService, institutionService, institutionRateService, institutionAttributionService, institutionAccountService, institutionPayoutAccountService, institutionClaimService, institutionCommissionService, institutionBalanceService, institutionWithdrawalService, materialArchiveService, exportService, miniappService, miniappRegistrationService, miniappAccountService, scoreImportService)
 	materialCleanupRepo := data.NewMaterialCleanupRepo(dataData)
 	materialCleanupUsecase := material.NewMaterialCleanupUsecase(materialCleanupRepo, recorder)
 	eventAutoTransitionRepo := data.NewEventAutoTransitionRepo(dataData)

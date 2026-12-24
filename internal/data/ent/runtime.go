@@ -28,6 +28,9 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwechatauth"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgedevice"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgescore"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgescoringlink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -893,6 +896,119 @@ func init() {
 	institutionwithdrawalDescID := institutionwithdrawalMixinFields0[0].Descriptor()
 	// institutionwithdrawal.DefaultID holds the default value on creation for the id field.
 	institutionwithdrawal.DefaultID = institutionwithdrawalDescID.Default.(func() uuid.UUID)
+	judgedeviceMixin := schema.JudgeDevice{}.Mixin()
+	judgedeviceMixinFields0 := judgedeviceMixin[0].Fields()
+	_ = judgedeviceMixinFields0
+	judgedeviceMixinFields1 := judgedeviceMixin[1].Fields()
+	_ = judgedeviceMixinFields1
+	judgedeviceFields := schema.JudgeDevice{}.Fields()
+	_ = judgedeviceFields
+	// judgedeviceDescCreatedAt is the schema descriptor for created_at field.
+	judgedeviceDescCreatedAt := judgedeviceMixinFields1[0].Descriptor()
+	// judgedevice.DefaultCreatedAt holds the default value on creation for the created_at field.
+	judgedevice.DefaultCreatedAt = judgedeviceDescCreatedAt.Default.(func() time.Time)
+	// judgedeviceDescUpdatedAt is the schema descriptor for updated_at field.
+	judgedeviceDescUpdatedAt := judgedeviceMixinFields1[1].Descriptor()
+	// judgedevice.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	judgedevice.DefaultUpdatedAt = judgedeviceDescUpdatedAt.Default.(func() time.Time)
+	// judgedevice.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	judgedevice.UpdateDefaultUpdatedAt = judgedeviceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// judgedeviceDescDeviceID is the schema descriptor for device_id field.
+	judgedeviceDescDeviceID := judgedeviceFields[1].Descriptor()
+	// judgedevice.DeviceIDValidator is a validator for the "device_id" field. It is called by the builders before save.
+	judgedevice.DeviceIDValidator = judgedeviceDescDeviceID.Validators[0].(func(string) error)
+	// judgedeviceDescSlotNo is the schema descriptor for slot_no field.
+	judgedeviceDescSlotNo := judgedeviceFields[2].Descriptor()
+	// judgedevice.SlotNoValidator is a validator for the "slot_no" field. It is called by the builders before save.
+	judgedevice.SlotNoValidator = judgedeviceDescSlotNo.Validators[0].(func(int) error)
+	// judgedeviceDescLastSeenAt is the schema descriptor for last_seen_at field.
+	judgedeviceDescLastSeenAt := judgedeviceFields[3].Descriptor()
+	// judgedevice.DefaultLastSeenAt holds the default value on creation for the last_seen_at field.
+	judgedevice.DefaultLastSeenAt = judgedeviceDescLastSeenAt.Default.(func() time.Time)
+	// judgedeviceDescCurrentLevel is the schema descriptor for current_level field.
+	judgedeviceDescCurrentLevel := judgedeviceFields[4].Descriptor()
+	// judgedevice.CurrentLevelValidator is a validator for the "current_level" field. It is called by the builders before save.
+	judgedevice.CurrentLevelValidator = judgedeviceDescCurrentLevel.Validators[0].(func(string) error)
+	// judgedeviceDescCurrentDanceType is the schema descriptor for current_dance_type field.
+	judgedeviceDescCurrentDanceType := judgedeviceFields[5].Descriptor()
+	// judgedevice.CurrentDanceTypeValidator is a validator for the "current_dance_type" field. It is called by the builders before save.
+	judgedevice.CurrentDanceTypeValidator = judgedeviceDescCurrentDanceType.Validators[0].(func(string) error)
+	// judgedeviceDescCurrentRound is the schema descriptor for current_round field.
+	judgedeviceDescCurrentRound := judgedeviceFields[6].Descriptor()
+	// judgedevice.CurrentRoundValidator is a validator for the "current_round" field. It is called by the builders before save.
+	judgedevice.CurrentRoundValidator = judgedeviceDescCurrentRound.Validators[0].(func(string) error)
+	// judgedeviceDescCurrentIndex is the schema descriptor for current_index field.
+	judgedeviceDescCurrentIndex := judgedeviceFields[7].Descriptor()
+	// judgedevice.DefaultCurrentIndex holds the default value on creation for the current_index field.
+	judgedevice.DefaultCurrentIndex = judgedeviceDescCurrentIndex.Default.(int)
+	// judgedevice.CurrentIndexValidator is a validator for the "current_index" field. It is called by the builders before save.
+	judgedevice.CurrentIndexValidator = judgedeviceDescCurrentIndex.Validators[0].(func(int) error)
+	// judgedeviceDescPending is the schema descriptor for pending field.
+	judgedeviceDescPending := judgedeviceFields[8].Descriptor()
+	// judgedevice.DefaultPending holds the default value on creation for the pending field.
+	judgedevice.DefaultPending = judgedeviceDescPending.Default.(bool)
+	// judgedeviceDescID is the schema descriptor for id field.
+	judgedeviceDescID := judgedeviceMixinFields0[0].Descriptor()
+	// judgedevice.DefaultID holds the default value on creation for the id field.
+	judgedevice.DefaultID = judgedeviceDescID.Default.(func() uuid.UUID)
+	judgescoreMixin := schema.JudgeScore{}.Mixin()
+	judgescoreMixinFields0 := judgescoreMixin[0].Fields()
+	_ = judgescoreMixinFields0
+	judgescoreFields := schema.JudgeScore{}.Fields()
+	_ = judgescoreFields
+	// judgescoreDescLevel is the schema descriptor for level field.
+	judgescoreDescLevel := judgescoreFields[1].Descriptor()
+	// judgescore.LevelValidator is a validator for the "level" field. It is called by the builders before save.
+	judgescore.LevelValidator = judgescoreDescLevel.Validators[0].(func(string) error)
+	// judgescoreDescDanceType is the schema descriptor for dance_type field.
+	judgescoreDescDanceType := judgescoreFields[2].Descriptor()
+	// judgescore.DanceTypeValidator is a validator for the "dance_type" field. It is called by the builders before save.
+	judgescore.DanceTypeValidator = judgescoreDescDanceType.Validators[0].(func(string) error)
+	// judgescoreDescRound is the schema descriptor for round field.
+	judgescoreDescRound := judgescoreFields[3].Descriptor()
+	// judgescore.RoundValidator is a validator for the "round" field. It is called by the builders before save.
+	judgescore.RoundValidator = judgescoreDescRound.Validators[0].(func(string) error)
+	// judgescoreDescJudgeNo is the schema descriptor for judge_no field.
+	judgescoreDescJudgeNo := judgescoreFields[5].Descriptor()
+	// judgescore.JudgeNoValidator is a validator for the "judge_no" field. It is called by the builders before save.
+	judgescore.JudgeNoValidator = judgescoreDescJudgeNo.Validators[0].(func(int) error)
+	// judgescoreDescScore is the schema descriptor for score field.
+	judgescoreDescScore := judgescoreFields[6].Descriptor()
+	// judgescore.ScoreValidator is a validator for the "score" field. It is called by the builders before save.
+	judgescore.ScoreValidator = judgescoreDescScore.Validators[0].(func(float64) error)
+	// judgescoreDescDeviceID is the schema descriptor for device_id field.
+	judgescoreDescDeviceID := judgescoreFields[7].Descriptor()
+	// judgescore.DeviceIDValidator is a validator for the "device_id" field. It is called by the builders before save.
+	judgescore.DeviceIDValidator = judgescoreDescDeviceID.Validators[0].(func(string) error)
+	// judgescoreDescCreatedAt is the schema descriptor for created_at field.
+	judgescoreDescCreatedAt := judgescoreFields[8].Descriptor()
+	// judgescore.DefaultCreatedAt holds the default value on creation for the created_at field.
+	judgescore.DefaultCreatedAt = judgescoreDescCreatedAt.Default.(func() time.Time)
+	// judgescoreDescID is the schema descriptor for id field.
+	judgescoreDescID := judgescoreMixinFields0[0].Descriptor()
+	// judgescore.DefaultID holds the default value on creation for the id field.
+	judgescore.DefaultID = judgescoreDescID.Default.(func() uuid.UUID)
+	judgescoringlinkMixin := schema.JudgeScoringLink{}.Mixin()
+	judgescoringlinkMixinFields0 := judgescoringlinkMixin[0].Fields()
+	_ = judgescoringlinkMixinFields0
+	judgescoringlinkMixinFields1 := judgescoringlinkMixin[1].Fields()
+	_ = judgescoringlinkMixinFields1
+	judgescoringlinkFields := schema.JudgeScoringLink{}.Fields()
+	_ = judgescoringlinkFields
+	// judgescoringlinkDescCreatedAt is the schema descriptor for created_at field.
+	judgescoringlinkDescCreatedAt := judgescoringlinkMixinFields1[0].Descriptor()
+	// judgescoringlink.DefaultCreatedAt holds the default value on creation for the created_at field.
+	judgescoringlink.DefaultCreatedAt = judgescoringlinkDescCreatedAt.Default.(func() time.Time)
+	// judgescoringlinkDescUpdatedAt is the schema descriptor for updated_at field.
+	judgescoringlinkDescUpdatedAt := judgescoringlinkMixinFields1[1].Descriptor()
+	// judgescoringlink.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	judgescoringlink.DefaultUpdatedAt = judgescoringlinkDescUpdatedAt.Default.(func() time.Time)
+	// judgescoringlink.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	judgescoringlink.UpdateDefaultUpdatedAt = judgescoringlinkDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// judgescoringlinkDescID is the schema descriptor for id field.
+	judgescoringlinkDescID := judgescoringlinkMixinFields0[0].Descriptor()
+	// judgescoringlink.DefaultID holds the default value on creation for the id field.
+	judgescoringlink.DefaultID = judgescoringlinkDescID.Default.(func() uuid.UUID)
 	lotteryentryMixin := schema.LotteryEntry{}.Mixin()
 	lotteryentryMixinFields0 := lotteryentryMixin[0].Fields()
 	_ = lotteryentryMixinFields0

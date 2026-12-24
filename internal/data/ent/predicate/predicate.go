@@ -72,6 +72,15 @@ type InstitutionWechatAuth func(*sql.Selector)
 // InstitutionWithdrawal is the predicate function for institutionwithdrawal builders.
 type InstitutionWithdrawal func(*sql.Selector)
 
+// JudgeDevice is the predicate function for judgedevice builders.
+type JudgeDevice func(*sql.Selector)
+
+// JudgeScore is the predicate function for judgescore builders.
+type JudgeScore func(*sql.Selector)
+
+// JudgeScoringLink is the predicate function for judgescoringlink builders.
+type JudgeScoringLink func(*sql.Selector)
+
 // LotteryEntry is the predicate function for lotteryentry builders.
 type LotteryEntry func(*sql.Selector)
 

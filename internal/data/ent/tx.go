@@ -58,6 +58,12 @@ type Tx struct {
 	InstitutionWechatAuth *InstitutionWechatAuthClient
 	// InstitutionWithdrawal is the client for interacting with the InstitutionWithdrawal builders.
 	InstitutionWithdrawal *InstitutionWithdrawalClient
+	// JudgeDevice is the client for interacting with the JudgeDevice builders.
+	JudgeDevice *JudgeDeviceClient
+	// JudgeScore is the client for interacting with the JudgeScore builders.
+	JudgeScore *JudgeScoreClient
+	// JudgeScoringLink is the client for interacting with the JudgeScoringLink builders.
+	JudgeScoringLink *JudgeScoringLinkClient
 	// LotteryEntry is the client for interacting with the LotteryEntry builders.
 	LotteryEntry *LotteryEntryClient
 	// LotteryGroup is the client for interacting with the LotteryGroup builders.
@@ -257,6 +263,9 @@ func (tx *Tx) init() {
 	tx.InstitutionStudentClaim = NewInstitutionStudentClaimClient(tx.config)
 	tx.InstitutionWechatAuth = NewInstitutionWechatAuthClient(tx.config)
 	tx.InstitutionWithdrawal = NewInstitutionWithdrawalClient(tx.config)
+	tx.JudgeDevice = NewJudgeDeviceClient(tx.config)
+	tx.JudgeScore = NewJudgeScoreClient(tx.config)
+	tx.JudgeScoringLink = NewJudgeScoringLinkClient(tx.config)
 	tx.LotteryEntry = NewLotteryEntryClient(tx.config)
 	tx.LotteryGroup = NewLotteryGroupClient(tx.config)
 	tx.LotterySession = NewLotterySessionClient(tx.config)

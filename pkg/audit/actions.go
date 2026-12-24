@@ -108,6 +108,9 @@ const (
 	ActionAudioReviewRegenerate  = "admin.audio_review.regenerate_token"
 	ActionAudioReviewDelete      = "admin.audio_review.delete"
 
+	// 评委评分。
+	ActionJudgeLinkCreate = "admin.judge.link_create"
+
 	// 用户管理。
 	ActionUserBlock       = "admin.user.block"
 	ActionUserUnblock     = "admin.user.unblock"

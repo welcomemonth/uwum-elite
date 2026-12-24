@@ -13,7 +13,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, rateLimit *conf.RateLimit, app *conf.App, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, user *service.UserService, ranking *service.RankingService, message *service.MessageService, system *service.SystemService, institution *service.InstitutionService, institutionRate *service.InstitutionRateService, institutionAttribution *service.InstitutionAttributionService, institutionAccount *service.InstitutionAccountService, institutionPayoutAccount *service.InstitutionPayoutAccountService, institutionClaim *service.InstitutionClaimService, institutionCommission *service.InstitutionCommissionService, institutionBalance *service.InstitutionBalanceService, institutionWithdrawal *service.InstitutionWithdrawalService, archive *service.MaterialArchiveService, export *service.ExportService, miniapp *service.MiniappService, miniappRegistration *service.MiniappRegistrationService, miniappAccount *service.MiniappAccountService, scoreImport *service.ScoreImportService) *http.Server {
+func NewHTTPServer(c *conf.Server, rateLimit *conf.RateLimit, app *conf.App, logger *slog.Logger, admin *service.AdminService, season *service.SeasonService, event *service.EventService, eventGroup *service.EventGroupService, player *service.PlayerService, registration *service.RegistrationService, waitlist *service.WaitlistService, addon *service.AddOnServiceService, order *service.OrderService, payment *service.PaymentService, refund *service.RefundTicketService, publicLink *service.PublicLinkService, lottery *service.LotterySessionService, material *service.MaterialService, audioReview *service.AudioReviewService, judge *service.JudgeService, user *service.UserService, ranking *service.RankingService, message *service.MessageService, system *service.SystemService, institution *service.InstitutionService, institutionRate *service.InstitutionRateService, institutionAttribution *service.InstitutionAttributionService, institutionAccount *service.InstitutionAccountService, institutionPayoutAccount *service.InstitutionPayoutAccountService, institutionClaim *service.InstitutionClaimService, institutionCommission *service.InstitutionCommissionService, institutionBalance *service.InstitutionBalanceService, institutionWithdrawal *service.InstitutionWithdrawalService, archive *service.MaterialArchiveService, export *service.ExportService, miniapp *service.MiniappService, miniappRegistration *service.MiniappRegistrationService, miniappAccount *service.MiniappAccountService, scoreImport *service.ScoreImportService) *http.Server {
 	// 慢请求阈值：未配置时默认 500ms，显式配置 0 关闭
 	slowRequestMs := int64(500)
 	if c.SlowRequestMs != nil {
@@ -81,6 +81,7 @@ func NewHTTPServer(c *conf.Server, rateLimit *conf.RateLimit, app *conf.App, log
 	v1.RegisterLotterySessionServiceHTTPServer(srv, lottery)
 	v1.RegisterMaterialServiceHTTPServer(srv, material)
 	v1.RegisterAudioReviewServiceHTTPServer(srv, audioReview)
+	v1.RegisterJudgeServiceHTTPServer(srv, judge)
 	v1.RegisterUserServiceHTTPServer(srv, user)
 	v1.RegisterRankingServiceHTTPServer(srv, ranking)
 	v1.RegisterMessageServiceHTTPServer(srv, message)
@@ -109,6 +110,8 @@ func NewHTTPServer(c *conf.Server, rateLimit *conf.RateLimit, app *conf.App, log
 	uploadRouter.Handle("POST", "/v1/audio-review/sessions/{session_id}/items", audioReview.UploadAudioReviewItemHTTP)
 	// 内容图片上传（仅 official_account 支持）
 	uploadRouter.Handle("POST", "/v1/contents/{key}/image", system.UploadContentImageHTTP)
+	// 评委评分导出（json 响应，但返回原始 xlsx 文件流）
+	exportRouter.Handle("GET", "/v1/judge-scoring-links/{id}/scores/export", judge.ExportJudgeScoresHTTP)
 	// 公共链接分享图上传
 	uploadRouter.Handle("POST", "/v1/public-links/share-image", publicLink.UploadShareImageHTTP)
 	// 抽签 H5 公众号网页授权跳转与回调（免登录，需要 Set-Cookie/302）

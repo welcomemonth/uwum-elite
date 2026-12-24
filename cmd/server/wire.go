@@ -13,10 +13,11 @@ import (
 	audioreviewbiz "github.com/welcomemonth/uwum-elite/internal/biz/audioreview"
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
+	judgebiz "github.com/welcomemonth/uwum-elite/internal/biz/judge"
 	lotterybiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
-	miniappbiz "github.com/welcomemonth/uwum-elite/internal/biz/miniapp"
 	messagebiz "github.com/welcomemonth/uwum-elite/internal/biz/message"
+	miniappbiz "github.com/welcomemonth/uwum-elite/internal/biz/miniapp"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	paymentbiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
 	playerbiz "github.com/welcomemonth/uwum-elite/internal/biz/player"
@@ -39,5 +40,5 @@ import (
 
 // wireApp init kratos application.
 func wireApp(*conf.Server, *conf.Data, *conf.Scheduler, *conf.App, *conf.WechatPay, *conf.WechatOfficial, *conf.WechatMiniapp, *conf.Sms, *conf.RateLimit, *slog.Logger) (*kratos.App, func(), error) {
-	panic(wire.Build(server.ProviderSet, data.ProviderSet, adminbiz.ProviderSet, seasonbiz.ProviderSet, eventbiz.ProviderSet, playerbiz.ProviderSet, registrationbiz.ProviderSet, waitlistbiz.ProviderSet, addonbiz.ProviderSet, orderbiz.ProviderSet, paymentbiz.ProviderSet, refundbiz.ProviderSet, publiclinkbiz.ProviderSet, lotterybiz.ProviderSet, materialbiz.ProviderSet, audioreviewbiz.ProviderSet, userbiz.ProviderSet, rankingbiz.ProviderSet, messagebiz.ProviderSet, systembiz.ProviderSet, institutionbiz.ProviderSet, miniappbiz.ProviderSet, service.ProviderSet, newApp))
+	panic(wire.Build(server.ProviderSet, data.ProviderSet, adminbiz.ProviderSet, seasonbiz.ProviderSet, eventbiz.ProviderSet, playerbiz.ProviderSet, registrationbiz.ProviderSet, waitlistbiz.ProviderSet, addonbiz.ProviderSet, orderbiz.ProviderSet, paymentbiz.ProviderSet, refundbiz.ProviderSet, publiclinkbiz.ProviderSet, lotterybiz.ProviderSet, materialbiz.ProviderSet, audioreviewbiz.ProviderSet, judgebiz.ProviderSet, userbiz.ProviderSet, rankingbiz.ProviderSet, messagebiz.ProviderSet, systembiz.ProviderSet, institutionbiz.ProviderSet, miniappbiz.ProviderSet, service.ProviderSet, newApp))
 }

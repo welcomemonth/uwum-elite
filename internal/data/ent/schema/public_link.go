@@ -89,7 +89,7 @@ func (PublicLink) Indexes() []ent.Index {
 
 func validatePublicLinkKind(v string) error {
 	switch v {
-	case "lottery", "audio_review":
+	case "lottery", "audio_review", "judge_score":
 		return nil
 	default:
 		return fmt.Errorf("invalid public link kind: %s", v)

@@ -3916,6 +3916,407 @@ export type institutionv1_RetryInstitutionWithdrawalRequest = {
   id: string | undefined;
 };
 
+// JudgeService 是评委评分管理端与 H5 的 BFF，只声明 HTTP 绑定。
+export interface JudgeService {
+  ListJudgeScoringLinks(request: judgev1_ListJudgeScoringLinksRequest): Promise<judgev1_JudgeScoringLinkSet>;
+  GetJudgeScoringLink(request: judgev1_GetJudgeScoringLinkRequest): Promise<judgev1_JudgeScoringLink>;
+  CreateJudgeScoringLink(request: judgev1_CreateJudgeScoringLinkRequest): Promise<judgev1_JudgeScoringLink>;
+  GetJudgeScoreBoard(request: judgev1_GetJudgeScoreBoardRequest): Promise<judgev1_JudgeScoreBoardResponse>;
+  // ---- 评委评分 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+  GetH5JudgeMeta(request: judgev1_H5JudgeMetaRequest): Promise<judgev1_H5JudgeMetaResponse>;
+  RegisterH5JudgeDevice(request: judgev1_RegisterH5JudgeDeviceRequest): Promise<judgev1_H5JudgeState>;
+  GetH5JudgeState(request: judgev1_H5JudgeStateRequest): Promise<judgev1_H5JudgeState>;
+  EnterH5JudgeScope(request: judgev1_EnterH5JudgeScopeRequest): Promise<judgev1_H5JudgeState>;
+  LeaveH5JudgeScope(request: judgev1_LeaveH5JudgeScopeRequest): Promise<wellKnownEmpty>;
+  SubmitH5JudgeScore(request: judgev1_SubmitH5JudgeScoreRequest): Promise<judgev1_H5JudgeState>;
+}
+
+export function createJudgeServiceClient(
+  handler: RequestHandler
+): JudgeService {
+  return {
+    ListJudgeScoringLinks(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/judge-scoring-links`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.pageSize) {
+        queryParams.push(`pageSize=${encodeURIComponent(request.pageSize.toString())}`)
+      }
+      if (request.pageToken) {
+        queryParams.push(`pageToken=${encodeURIComponent(request.pageToken.toString())}`)
+      }
+      if (request.eventId) {
+        queryParams.push(`eventId=${encodeURIComponent(request.eventId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "ListJudgeScoringLinks",
+      }) as Promise<judgev1_JudgeScoringLinkSet>;
+    },
+    GetJudgeScoringLink(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/judge-scoring-links/${request.id}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "GetJudgeScoringLink",
+      }) as Promise<judgev1_JudgeScoringLink>;
+    },
+    CreateJudgeScoringLink(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      const path = `v1/judge-scoring-links`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "CreateJudgeScoringLink",
+      }) as Promise<judgev1_JudgeScoringLink>;
+    },
+    GetJudgeScoreBoard(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.id) {
+        throw new Error("missing required field request.id");
+      }
+      const path = `v1/judge-scoring-links/${request.id}/scores`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.level) {
+        queryParams.push(`level=${encodeURIComponent(request.level.toString())}`)
+      }
+      if (request.danceType) {
+        queryParams.push(`danceType=${encodeURIComponent(request.danceType.toString())}`)
+      }
+      if (request.round) {
+        queryParams.push(`round=${encodeURIComponent(request.round.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "GetJudgeScoreBoard",
+      }) as Promise<judgev1_JudgeScoreBoardResponse>;
+    },
+    GetH5JudgeMeta(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/judge/${request.token}`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "GetH5JudgeMeta",
+      }) as Promise<judgev1_H5JudgeMetaResponse>;
+    },
+    RegisterH5JudgeDevice(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/judge/${request.token}/register`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "RegisterH5JudgeDevice",
+      }) as Promise<judgev1_H5JudgeState>;
+    },
+    GetH5JudgeState(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/judge/${request.token}/state`; // eslint-disable-line quotes
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.deviceId) {
+        queryParams.push(`deviceId=${encodeURIComponent(request.deviceId.toString())}`)
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "GET",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "GetH5JudgeState",
+      }) as Promise<judgev1_H5JudgeState>;
+    },
+    EnterH5JudgeScope(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/judge/${request.token}/enter`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "EnterH5JudgeScope",
+      }) as Promise<judgev1_H5JudgeState>;
+    },
+    LeaveH5JudgeScope(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/judge/${request.token}/leave`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "LeaveH5JudgeScope",
+      }) as Promise<wellKnownEmpty>;
+    },
+    SubmitH5JudgeScore(request) { // eslint-disable-line @typescript-eslint/no-unused-vars
+      if (!request.token) {
+        throw new Error("missing required field request.token");
+      }
+      const path = `h5/judge/${request.token}/scores`; // eslint-disable-line quotes
+      const body = JSON.stringify(request);
+      const queryParams: string[] = [];
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join("&")}`
+      }
+      return handler({
+        path: uri,
+        method: "POST",
+        body,
+      }, {
+        service: "JudgeService",
+        method: "SubmitH5JudgeScore",
+      }) as Promise<judgev1_H5JudgeState>;
+    },
+  };
+}
+export type judgev1_ListJudgeScoringLinksRequest = {
+  pageSize: number | undefined;
+  pageToken: string | undefined;
+  // event_id 非空时按赛事精确过滤
+  eventId: string | undefined;
+};
+
+export type judgev1_JudgeScoringLinkSet = {
+  judgeScoringLinks: judgev1_JudgeScoringLink[] | undefined;
+  nextPageToken: string | undefined;
+};
+
+// JudgeScoringLink 是赛事唯一的评委评分链接视图。
+export type judgev1_JudgeScoringLink = {
+  id: string | undefined;
+  eventId: string | undefined;
+  eventName: string | undefined;
+  // event_status 是赛事当前状态，仅作展示
+  eventStatus: string | undefined;
+  eventDate: wellKnownTimestamp | undefined;
+  linkId: string | undefined;
+  token: string | undefined;
+  // status 是关联 public_links 的状态：active / disabled
+  status: string | undefined;
+  // h5_path 是 H5 访问相对路径：/judge/{token}
+  h5Path: string | undefined;
+  onlineDevices: number | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+  updatedAt: wellKnownTimestamp | undefined;
+};
+
+export type judgev1_GetJudgeScoringLinkRequest = {
+  id: string | undefined;
+};
+
+export type judgev1_CreateJudgeScoringLinkRequest = {
+  eventId: string | undefined;
+};
+
+export type judgev1_GetJudgeScoreBoardRequest = {
+  id: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  round: string | undefined;
+};
+
+export type judgev1_JudgeScoreBoardResponse = {
+  link: judgev1_JudgeScoringLink | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  round: string | undefined;
+  lotteryReady: boolean | undefined;
+  message: string | undefined;
+  rows: judgev1_JudgePerformerRow[] | undefined;
+  devices: judgev1_JudgeOnlineDevice[] | undefined;
+};
+
+// JudgePerformerRow 是后台评分矩阵中的一行选手。
+export type judgev1_JudgePerformerRow = {
+  orderNo: number | undefined;
+  playerId: string | undefined;
+  name: string | undefined;
+  institution: string | undefined;
+  program: string | undefined;
+  groupLetter: string | undefined;
+  slotNo: number | undefined;
+  scores: judgev1_JudgeScoreEntry[] | undefined;
+  // total_score 是已提交评委分之和（缺评按 0 计）
+  totalScore: number | undefined;
+};
+
+// JudgeScoreEntry 是某位评委对某位选手的打分。
+export type judgev1_JudgeScoreEntry = {
+  judgeNo: number | undefined;
+  score: number | undefined;
+  createdAt: wellKnownTimestamp | undefined;
+};
+
+// JudgeOnlineDevice 是后台只读展示的在线设备信息。
+export type judgev1_JudgeOnlineDevice = {
+  judgeNo: number | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  round: string | undefined;
+  currentIndex: number | undefined;
+  pending: boolean | undefined;
+  lastSeenAt: wellKnownTimestamp | undefined;
+};
+
+export type judgev1_H5JudgeMetaRequest = {
+  token: string | undefined;
+};
+
+export type judgev1_H5JudgeMetaResponse = {
+  eventName: string | undefined;
+  eventDate: wellKnownTimestamp | undefined;
+  // status 取值：not_started / open / ended / disabled
+  status: string | undefined;
+  serverTime: wellKnownTimestamp | undefined;
+  onlineDevices: number | undefined;
+  maxDevices: number | undefined;
+};
+
+export type judgev1_RegisterH5JudgeDeviceRequest = {
+  token: string | undefined;
+  deviceId: string | undefined;
+};
+
+export type judgev1_H5JudgeState = {
+  eventName: string | undefined;
+  // status 取值：not_started / open / ended / disabled
+  status: string | undefined;
+  judgeNo: number | undefined;
+  onlineDevices: number | undefined;
+  maxDevices: number | undefined;
+  inScope: boolean | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  round: string | undefined;
+  lotteryReady: boolean | undefined;
+  waitingReason: string | undefined;
+  canScore: boolean | undefined;
+  currentIndex: number | undefined;
+  total: number | undefined;
+  pending: boolean | undefined;
+  completed: boolean | undefined;
+  current: judgev1_H5JudgePerformer | undefined;
+  serverTime: wellKnownTimestamp | undefined;
+};
+
+export type judgev1_H5JudgePerformer = {
+  orderNo: number | undefined;
+  playerId: string | undefined;
+  name: string | undefined;
+  institution: string | undefined;
+  program: string | undefined;
+  groupLetter: string | undefined;
+  slotNo: number | undefined;
+};
+
+export type judgev1_H5JudgeStateRequest = {
+  token: string | undefined;
+  deviceId: string | undefined;
+};
+
+export type judgev1_EnterH5JudgeScopeRequest = {
+  token: string | undefined;
+  deviceId: string | undefined;
+  level: string | undefined;
+  danceType: string | undefined;
+  round: string | undefined;
+};
+
+export type judgev1_LeaveH5JudgeScopeRequest = {
+  token: string | undefined;
+  deviceId: string | undefined;
+};
+
+export type judgev1_SubmitH5JudgeScoreRequest = {
+  token: string | undefined;
+  deviceId: string | undefined;
+  playerId: string | undefined;
+  score: number | undefined;
+};
+
 // LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
 export interface LotterySessionService {
   ListLotterySessions(request: lotteryv1_ListLotterySessionsRequest): Promise<lotteryv1_LotterySessionSet>;

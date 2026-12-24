@@ -23,6 +23,7 @@ import (
 const (
 	KindLottery     = "lottery"
 	KindAudioReview = "audio_review"
+	KindJudgeScore  = "judge_score"
 )
 
 // 授权策略枚举。
@@ -144,7 +145,7 @@ func (uc *PublicLinkUsecase) CreatePublicLink(ctx context.Context, l *PublicLink
 		return nil, invalidPublicLinkParam("公共链接信息不能为空")
 	}
 	switch l.Kind {
-	case KindLottery, KindAudioReview:
+	case KindLottery, KindAudioReview, KindJudgeScore:
 	default:
 		return nil, invalidPublicLinkParam("链接类型必须是 lottery、audio_review 之一")
 	}

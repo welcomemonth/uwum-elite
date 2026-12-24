@@ -42,6 +42,152 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/audioreview.v1.H5AudioReviewResponse'
+    /h5/judge/{token}:
+        get:
+            tags:
+                - 公共接口
+            summary: "H5"
+            description: '---- 评委评分 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----'
+            operationId: JudgeService_GetH5JudgeMeta
+            security: []
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.H5JudgeMetaResponse'
+    /h5/judge/{token}/enter:
+        post:
+            tags:
+                - 公共接口
+            summary: "H5"
+            operationId: JudgeService_EnterH5JudgeScope
+            security: []
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/judge.v1.EnterH5JudgeScopeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.H5JudgeState'
+    /h5/judge/{token}/leave:
+        post:
+            tags:
+                - 公共接口
+            summary: "H5"
+            operationId: JudgeService_LeaveH5JudgeScope
+            security: []
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/judge.v1.LeaveH5JudgeScopeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /h5/judge/{token}/register:
+        post:
+            tags:
+                - 公共接口
+            summary: "H5"
+            operationId: JudgeService_RegisterH5JudgeDevice
+            security: []
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/judge.v1.RegisterH5JudgeDeviceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.H5JudgeState'
+    /h5/judge/{token}/scores:
+        post:
+            tags:
+                - 公共接口
+            summary: "H5"
+            operationId: JudgeService_SubmitH5JudgeScore
+            security: []
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/judge.v1.SubmitH5JudgeScoreRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.H5JudgeState'
+    /h5/judge/{token}/state:
+        get:
+            tags:
+                - 公共接口
+            summary: "H5"
+            operationId: JudgeService_GetH5JudgeState
+            security: []
+            parameters:
+                - name: token
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: deviceId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.H5JudgeState'
     /h5/lottery/{token}:
         get:
             tags:
@@ -3405,6 +3551,110 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/institution.v1.InstitutionEventRateSet'
+    /v1/judge-scoring-links:
+        get:
+            tags:
+                - 后台管理
+            summary: "评委评分"
+            operationId: JudgeService_ListJudgeScoringLinks
+            security:
+                - adminCookie: []
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: string
+                - name: eventId
+                  in: query
+                  description: event_id 非空时按赛事精确过滤
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.JudgeScoringLinkSet'
+        post:
+            tags:
+                - 后台管理
+            summary: "评委评分"
+            operationId: JudgeService_CreateJudgeScoringLink
+            security:
+                - adminCookie: []
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/judge.v1.CreateJudgeScoringLinkRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.JudgeScoringLink'
+    /v1/judge-scoring-links/{id}:
+        get:
+            tags:
+                - 后台管理
+            summary: "评委评分"
+            operationId: JudgeService_GetJudgeScoringLink
+            security:
+                - adminCookie: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.JudgeScoringLink'
+    /v1/judge-scoring-links/{id}/scores:
+        get:
+            tags:
+                - 后台管理
+            summary: "评委评分"
+            operationId: JudgeService_GetJudgeScoreBoard
+            security:
+                - adminCookie: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: level
+                  in: query
+                  schema:
+                    type: string
+                - name: danceType
+                  in: query
+                  schema:
+                    type: string
+                - name: round
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/judge.v1.JudgeScoreBoardResponse'
     /v1/lottery-sessions:
         get:
             tags:
@@ -7498,6 +7748,264 @@ components:
                 ticket:
                     type: string
             description: WechatLoginExchangeRequest 是微信登录一次性票据兑换请求。
+        judge.v1.CreateJudgeScoringLinkRequest:
+            type: object
+            properties:
+                eventId:
+                    type: string
+        judge.v1.EnterH5JudgeScopeRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                deviceId:
+                    type: string
+                level:
+                    type: string
+                danceType:
+                    type: string
+                round:
+                    type: string
+        judge.v1.H5JudgeMetaResponse:
+            type: object
+            properties:
+                eventName:
+                    type: string
+                eventDate:
+                    type: string
+                    format: date-time
+                status:
+                    type: string
+                    description: status 取值：not_started / open / ended / disabled
+                serverTime:
+                    type: string
+                    format: date-time
+                onlineDevices:
+                    type: integer
+                    format: int32
+                maxDevices:
+                    type: integer
+                    format: int32
+        judge.v1.H5JudgePerformer:
+            type: object
+            properties:
+                orderNo:
+                    type: integer
+                    format: int32
+                playerId:
+                    type: string
+                name:
+                    type: string
+                institution:
+                    type: string
+                program:
+                    type: string
+                groupLetter:
+                    type: string
+                slotNo:
+                    type: integer
+                    format: int32
+        judge.v1.H5JudgeState:
+            type: object
+            properties:
+                eventName:
+                    type: string
+                status:
+                    type: string
+                    description: status 取值：not_started / open / ended / disabled
+                judgeNo:
+                    type: integer
+                    format: int32
+                onlineDevices:
+                    type: integer
+                    format: int32
+                maxDevices:
+                    type: integer
+                    format: int32
+                inScope:
+                    type: boolean
+                level:
+                    type: string
+                danceType:
+                    type: string
+                round:
+                    type: string
+                lotteryReady:
+                    type: boolean
+                waitingReason:
+                    type: string
+                canScore:
+                    type: boolean
+                currentIndex:
+                    type: integer
+                    format: int32
+                total:
+                    type: integer
+                    format: int32
+                pending:
+                    type: boolean
+                completed:
+                    type: boolean
+                current:
+                    $ref: '#/components/schemas/judge.v1.H5JudgePerformer'
+                serverTime:
+                    type: string
+                    format: date-time
+        judge.v1.JudgeOnlineDevice:
+            type: object
+            properties:
+                judgeNo:
+                    type: integer
+                    format: int32
+                level:
+                    type: string
+                danceType:
+                    type: string
+                round:
+                    type: string
+                currentIndex:
+                    type: integer
+                    format: int32
+                pending:
+                    type: boolean
+                lastSeenAt:
+                    type: string
+                    format: date-time
+            description: JudgeOnlineDevice 是后台只读展示的在线设备信息。
+        judge.v1.JudgePerformerRow:
+            type: object
+            properties:
+                orderNo:
+                    type: integer
+                    format: int32
+                playerId:
+                    type: string
+                name:
+                    type: string
+                institution:
+                    type: string
+                program:
+                    type: string
+                groupLetter:
+                    type: string
+                slotNo:
+                    type: integer
+                    format: int32
+                scores:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/judge.v1.JudgeScoreEntry'
+                totalScore:
+                    type: number
+                    description: total_score 是已提交评委分之和（缺评按 0 计）
+                    format: double
+            description: JudgePerformerRow 是后台评分矩阵中的一行选手。
+        judge.v1.JudgeScoreBoardResponse:
+            type: object
+            properties:
+                link:
+                    $ref: '#/components/schemas/judge.v1.JudgeScoringLink'
+                level:
+                    type: string
+                danceType:
+                    type: string
+                round:
+                    type: string
+                lotteryReady:
+                    type: boolean
+                message:
+                    type: string
+                rows:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/judge.v1.JudgePerformerRow'
+                devices:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/judge.v1.JudgeOnlineDevice'
+        judge.v1.JudgeScoreEntry:
+            type: object
+            properties:
+                judgeNo:
+                    type: integer
+                    format: int32
+                score:
+                    type: number
+                    format: double
+                createdAt:
+                    type: string
+                    format: date-time
+            description: JudgeScoreEntry 是某位评委对某位选手的打分。
+        judge.v1.JudgeScoringLink:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventId:
+                    type: string
+                eventName:
+                    type: string
+                eventStatus:
+                    type: string
+                    description: event_status 是赛事当前状态，仅作展示
+                eventDate:
+                    type: string
+                    format: date-time
+                linkId:
+                    type: string
+                token:
+                    type: string
+                status:
+                    type: string
+                    description: status 是关联 public_links 的状态：active / disabled
+                h5Path:
+                    type: string
+                    description: h5_path 是 H5 访问相对路径：/judge/{token}
+                onlineDevices:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: JudgeScoringLink 是赛事唯一的评委评分链接视图。
+        judge.v1.JudgeScoringLinkSet:
+            type: object
+            properties:
+                judgeScoringLinks:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/judge.v1.JudgeScoringLink'
+                nextPageToken:
+                    type: string
+        judge.v1.LeaveH5JudgeScopeRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                deviceId:
+                    type: string
+        judge.v1.RegisterH5JudgeDeviceRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                deviceId:
+                    type: string
+        judge.v1.SubmitH5JudgeScoreRequest:
+            type: object
+            properties:
+                token:
+                    type: string
+                deviceId:
+                    type: string
+                playerId:
+                    type: string
+                score:
+                    type: number
+                    format: double
         lottery.v1.AutoDrawLotterySessionRequest:
             type: object
             properties:

@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package judge.v1;
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/judge/v1;judgev1";
+option java_multiple_files = true;
+option java_package = "api.judge.v1";
+
+// ErrorReason 是评委评分域错误的稳定标识，通过错误响应中的 reason 字段返回。
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // 评委评分链接不存在或 token 无效
+  JUDGE_SCORING_LINK_NOT_FOUND = 1;
+  // 评委评分链接 ID 不是合法 UUID
+  INVALID_JUDGE_SCORING_LINK_ID = 2;
+  // 字段校验失败（组别/舞种/轮次/分数/设备标识等）
+  INVALID_JUDGE_PARAMETER = 3;
+  // 关联公共链接已停用
+  JUDGE_LINK_DISABLED = 4;
+  // 未到比赛日开放时间
+  JUDGE_NOT_STARTED = 5;
+  // 已超过比赛日结束时间
+  JUDGE_ENDED = 6;
+  // 同时在线设备数已达上限（3 台）
+  JUDGE_DEVICE_LIMIT_REACHED = 7;
+  // 设备未注册或已离线释放
+  JUDGE_DEVICE_NOT_FOUND = 8;
+  // 抽签尚未完成，暂不能打分
+  JUDGE_LOTTERY_NOT_READY = 9;
+  // 设备尚未选择评分组合
+  JUDGE_SCOPE_NOT_ENTERED = 10;
+  // 该评委已给当前选手提交过分
+  JUDGE_SCORE_ALREADY_SUBMITTED = 11;
+  // 当前选手已变化，请刷新后重试
+  JUDGE_STATE_CONFLICT = 12;
+  // 该赛事已生成评委评分链接
+  JUDGE_SCORING_LINK_ALREADY_EXISTS = 13;
+  // token 生成冲突（服务端重试耗尽）
+  JUDGE_LINK_TOKEN_CONFLICT = 14;
+}

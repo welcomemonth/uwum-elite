@@ -852,6 +852,112 @@ var (
 			},
 		},
 	}
+	// JudgeDevicesColumns holds the columns for the "judge_devices" table.
+	JudgeDevicesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "device_id", Type: field.TypeString},
+		{Name: "slot_no", Type: field.TypeInt},
+		{Name: "last_seen_at", Type: field.TypeTime},
+		{Name: "current_level", Type: field.TypeString, Nullable: true},
+		{Name: "current_dance_type", Type: field.TypeString, Nullable: true},
+		{Name: "current_round", Type: field.TypeString, Nullable: true},
+		{Name: "current_index", Type: field.TypeInt, Default: 0},
+		{Name: "pending", Type: field.TypeBool, Default: false},
+	}
+	// JudgeDevicesTable holds the schema information for the "judge_devices" table.
+	JudgeDevicesTable = &schema.Table{
+		Name:       "judge_devices",
+		Columns:    JudgeDevicesColumns,
+		PrimaryKey: []*schema.Column{JudgeDevicesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "judgedevice_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{JudgeDevicesColumns[2]},
+			},
+			{
+				Name:    "uq_judge_devices_event_slot",
+				Unique:  true,
+				Columns: []*schema.Column{JudgeDevicesColumns[3], JudgeDevicesColumns[5]},
+			},
+			{
+				Name:    "uq_judge_devices_event_device",
+				Unique:  true,
+				Columns: []*schema.Column{JudgeDevicesColumns[3], JudgeDevicesColumns[4]},
+			},
+			{
+				Name:    "idx_judge_devices_last_seen_at",
+				Unique:  false,
+				Columns: []*schema.Column{JudgeDevicesColumns[6]},
+			},
+		},
+	}
+	// JudgeScoresColumns holds the columns for the "judge_scores" table.
+	JudgeScoresColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "level", Type: field.TypeString},
+		{Name: "dance_type", Type: field.TypeString},
+		{Name: "round", Type: field.TypeString},
+		{Name: "player_id", Type: field.TypeUUID},
+		{Name: "judge_no", Type: field.TypeInt},
+		{Name: "score", Type: field.TypeFloat64},
+		{Name: "device_id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// JudgeScoresTable holds the schema information for the "judge_scores" table.
+	JudgeScoresTable = &schema.Table{
+		Name:       "judge_scores",
+		Columns:    JudgeScoresColumns,
+		PrimaryKey: []*schema.Column{JudgeScoresColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uq_judge_scores_event_scope_player_judge",
+				Unique:  true,
+				Columns: []*schema.Column{JudgeScoresColumns[1], JudgeScoresColumns[2], JudgeScoresColumns[3], JudgeScoresColumns[4], JudgeScoresColumns[5], JudgeScoresColumns[6]},
+			},
+			{
+				Name:    "idx_judge_scores_player_id",
+				Unique:  false,
+				Columns: []*schema.Column{JudgeScoresColumns[5]},
+			},
+		},
+	}
+	// JudgeScoringLinksColumns holds the columns for the "judge_scoring_links" table.
+	JudgeScoringLinksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "link_id", Type: field.TypeUUID},
+		{Name: "created_by_admin_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// JudgeScoringLinksTable holds the schema information for the "judge_scoring_links" table.
+	JudgeScoringLinksTable = &schema.Table{
+		Name:       "judge_scoring_links",
+		Columns:    JudgeScoringLinksColumns,
+		PrimaryKey: []*schema.Column{JudgeScoringLinksColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "judgescoringlink_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{JudgeScoringLinksColumns[2]},
+			},
+			{
+				Name:    "uq_judge_scoring_links_event_id",
+				Unique:  true,
+				Columns: []*schema.Column{JudgeScoringLinksColumns[3]},
+			},
+			{
+				Name:    "uq_judge_scoring_links_link_id",
+				Unique:  true,
+				Columns: []*schema.Column{JudgeScoringLinksColumns[4]},
+			},
+		},
+	}
 	// LotteryEntriesColumns holds the columns for the "lottery_entries" table.
 	LotteryEntriesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -1845,6 +1951,9 @@ var (
 		InstitutionStudentClaimsTable,
 		InstitutionWechatAuthsTable,
 		InstitutionWithdrawalsTable,
+		JudgeDevicesTable,
+		JudgeScoresTable,
+		JudgeScoringLinksTable,
 		LotteryEntriesTable,
 		LotteryGroupsTable,
 		LotterySessionsTable,
@@ -1987,6 +2096,23 @@ func init() {
 		"withdrawal_payout_name_required":  "payout_name IS NOT NULL AND payout_name <> ''",
 		"withdrawal_status_valid":          "status IN ('pending', 'approved', 'paying', 'paid', 'failed', 'rejected')",
 		"withdrawal_wx_fields_required":    "payout_channel <> 'wx_transfer' OR (payout_openid IS NOT NULL AND payout_openid <> '')",
+	}
+	JudgeDevicesTable.Annotation = &entsql.Annotation{
+		Table: "judge_devices",
+	}
+	JudgeDevicesTable.Annotation.Checks = map[string]string{
+		"current_index_non_negative": "current_index >= 0",
+		"slot_no_range":              "slot_no BETWEEN 1 AND 3",
+	}
+	JudgeScoresTable.Annotation = &entsql.Annotation{
+		Table: "judge_scores",
+	}
+	JudgeScoresTable.Annotation.Checks = map[string]string{
+		"judge_no_range": "judge_no BETWEEN 1 AND 3",
+		"score_range":    "score >= 1 AND score <= 100",
+	}
+	JudgeScoringLinksTable.Annotation = &entsql.Annotation{
+		Table: "judge_scoring_links",
 	}
 	LotteryEntriesTable.Annotation = &entsql.Annotation{
 		Table: "lottery_entries",

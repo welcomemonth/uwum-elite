@@ -273,6 +273,42 @@ func (f InstitutionWithdrawalFunc) Mutate(ctx context.Context, m ent.Mutation) (
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstitutionWithdrawalMutation", m)
 }
 
+// The JudgeDeviceFunc type is an adapter to allow the use of ordinary
+// function as JudgeDevice mutator.
+type JudgeDeviceFunc func(context.Context, *ent.JudgeDeviceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f JudgeDeviceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.JudgeDeviceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.JudgeDeviceMutation", m)
+}
+
+// The JudgeScoreFunc type is an adapter to allow the use of ordinary
+// function as JudgeScore mutator.
+type JudgeScoreFunc func(context.Context, *ent.JudgeScoreMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f JudgeScoreFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.JudgeScoreMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.JudgeScoreMutation", m)
+}
+
+// The JudgeScoringLinkFunc type is an adapter to allow the use of ordinary
+// function as JudgeScoringLink mutator.
+type JudgeScoringLinkFunc func(context.Context, *ent.JudgeScoringLinkMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f JudgeScoringLinkFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.JudgeScoringLinkMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.JudgeScoringLinkMutation", m)
+}
+
 // The LotteryEntryFunc type is an adapter to allow the use of ordinary
 // function as LotteryEntry mutator.
 type LotteryEntryFunc func(context.Context, *ent.LotteryEntryMutation) (ent.Value, error)

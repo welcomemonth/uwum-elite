@@ -138,7 +138,7 @@ func IsPublicRoute(method, path string) bool {
 			"/v1/payments/wechat/notify", "/v1/payments/wechat/refund-notify":
 			return true
 		}
-		return isH5LotteryPostPath(path)
+		return isH5LotteryPostPath(path) || isH5JudgePostPath(path)
 	}
 	if method != http.MethodGet {
 		return false
@@ -169,6 +169,26 @@ func isH5LotteryPostPath(path string) bool {
 	}
 	switch parts[1] {
 	case "lookup", "query", "draw":
+		return true
+	default:
+		return false
+	}
+}
+
+// isH5JudgePostPath 判断是否为评委评分 H5 免登录 POST 接口：
+// /h5/judge/{token}/register、enter、leave、scores（token 为单个非空路径段）。
+func isH5JudgePostPath(path string) bool {
+	const prefix = "/h5/judge/"
+	if !strings.HasPrefix(path, prefix) {
+		return false
+	}
+	rest := strings.TrimPrefix(path, prefix)
+	parts := strings.Split(rest, "/")
+	if len(parts) != 2 || parts[0] == "" {
+		return false
+	}
+	switch parts[1] {
+	case "register", "enter", "leave", "scores":
 		return true
 	default:
 		return false

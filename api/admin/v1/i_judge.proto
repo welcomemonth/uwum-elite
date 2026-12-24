@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "judge/v1/judge.proto";
+
+option go_package = "github.com/welcomemonth/uwum-elite/api/admin/v1;v1";
+option java_multiple_files = true;
+option java_package = "api.admin.v1";
+
+// JudgeService 是评委评分管理端与 H5 的 BFF，只声明 HTTP 绑定。
+service JudgeService {
+  rpc ListJudgeScoringLinks (judge.v1.ListJudgeScoringLinksRequest) returns (judge.v1.JudgeScoringLinkSet) {
+    option (google.api.http) = {
+      get: "/v1/judge-scoring-links"
+    };
+  }
+
+  rpc GetJudgeScoringLink (judge.v1.GetJudgeScoringLinkRequest) returns (judge.v1.JudgeScoringLink) {
+    option (google.api.http) = {
+      get: "/v1/judge-scoring-links/{id}"
+    };
+  }
+
+  rpc CreateJudgeScoringLink (judge.v1.CreateJudgeScoringLinkRequest) returns (judge.v1.JudgeScoringLink) {
+    option (google.api.http) = {
+      post: "/v1/judge-scoring-links"
+      body: "*"
+    };
+  }
+
+  rpc GetJudgeScoreBoard (judge.v1.GetJudgeScoreBoardRequest) returns (judge.v1.JudgeScoreBoardResponse) {
+    option (google.api.http) = {
+      get: "/v1/judge-scoring-links/{id}/scores"
+    };
+  }
+
+  // ---- 评委评分 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----
+  rpc GetH5JudgeMeta (judge.v1.H5JudgeMetaRequest) returns (judge.v1.H5JudgeMetaResponse) {
+    option (google.api.http) = {
+      get: "/h5/judge/{token}"
+    };
+  }
+
+  rpc RegisterH5JudgeDevice (judge.v1.RegisterH5JudgeDeviceRequest) returns (judge.v1.H5JudgeState) {
+    option (google.api.http) = {
+      post: "/h5/judge/{token}/register"
+      body: "*"
+    };
+  }
+
+  rpc GetH5JudgeState (judge.v1.H5JudgeStateRequest) returns (judge.v1.H5JudgeState) {
+    option (google.api.http) = {
+      get: "/h5/judge/{token}/state"
+    };
+  }
+
+  rpc EnterH5JudgeScope (judge.v1.EnterH5JudgeScopeRequest) returns (judge.v1.H5JudgeState) {
+    option (google.api.http) = {
+      post: "/h5/judge/{token}/enter"
+      body: "*"
+    };
+  }
+
+  rpc LeaveH5JudgeScope (judge.v1.LeaveH5JudgeScopeRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/h5/judge/{token}/leave"
+      body: "*"
+    };
+  }
+
+  rpc SubmitH5JudgeScore (judge.v1.SubmitH5JudgeScoreRequest) returns (judge.v1.H5JudgeState) {
+    option (google.api.http) = {
+      post: "/h5/judge/{token}/scores"
+      body: "*"
+    };
+  }
+}

@@ -34,6 +34,9 @@ import (
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionstudentclaim"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwechatauth"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/institutionwithdrawal"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgedevice"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgescore"
+	"github.com/welcomemonth/uwum-elite/internal/data/ent/judgescoringlink"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterygroup"
 	"github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
@@ -139,6 +142,9 @@ func checkColumn(t, c string) error {
 			institutionstudentclaim.Table:  institutionstudentclaim.ValidColumn,
 			institutionwechatauth.Table:    institutionwechatauth.ValidColumn,
 			institutionwithdrawal.Table:    institutionwithdrawal.ValidColumn,
+			judgedevice.Table:              judgedevice.ValidColumn,
+			judgescore.Table:               judgescore.ValidColumn,
+			judgescoringlink.Table:         judgescoringlink.ValidColumn,
 			lotteryentry.Table:             lotteryentry.ValidColumn,
 			lotterygroup.Table:             lotterygroup.ValidColumn,
 			lotterysession.Table:           lotterysession.ValidColumn,

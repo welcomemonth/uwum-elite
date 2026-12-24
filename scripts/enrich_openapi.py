@@ -45,6 +45,7 @@ PUBLIC_GET_SINGLE_SEGMENT_PREFIXES = (
 )
 
 H5_LOTTERY_POST_RE = re.compile(r"^/h5/lottery/[^/]+/(lookup|query|draw)$")
+H5_JUDGE_POST_RE = re.compile(r"^/h5/judge/[^/]+/(register|enter|leave|scores)$")
 
 SCHEMES = {
     "adminCookie": {
@@ -73,7 +74,7 @@ def is_public(method: str, path: str) -> bool:
     if method == "post":
         if path in PUBLIC_POST_PATHS:
             return True
-        return bool(H5_LOTTERY_POST_RE.match(path))
+        return bool(H5_LOTTERY_POST_RE.match(path) or H5_JUDGE_POST_RE.match(path))
     if method != "get":
         return False
     if path.startswith("/static/") or path.startswith("/h5/"):
@@ -167,6 +168,7 @@ ADMIN_MODULES = {
     "InstitutionWithdrawalService": "机构财务",
     "InstitutionPayoutAccountService": "机构财务",
     "PublicLinkService": "分享链接",
+    "JudgeService": "评委评分",
 }
 
 # 机构端：service 名 -> 业务模块
