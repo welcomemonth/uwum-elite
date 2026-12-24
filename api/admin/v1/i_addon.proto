@@ -13,18 +13,24 @@ option java_package = "api.admin.v1";
 
 // AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
 service AddOnServiceService {
+  // ListAddOnServices 分页查询增值服务目录，支持过滤、排序；
+  // 需要后台工作人员身份（super_admin / admin / cs）。
   rpc ListAddOnServices (addon.v1.ListAddOnServicesRequest) returns (addon.v1.AddOnServiceSet) {
     option (google.api.http) = {
       get: "/v1/add-ons"
     };
   }
 
+  // GetAddOnService 按 ID 查询增值服务详情；
+  // 需要后台工作人员身份（super_admin / admin / cs），ID 非法返回 INVALID_ADD_ON_SERVICE_ID，不存在返回 ADD_ON_SERVICE_NOT_FOUND。
   rpc GetAddOnService (addon.v1.GetAddOnServiceRequest) returns (addon.v1.AddOnService) {
     option (google.api.http) = {
       get: "/v1/add-ons/{id}"
     };
   }
 
+  // CreateAddOnService 创建增值服务目录项，enabled 缺省为 true；
+  // 需要管理员身份（admin / super_admin）。
   rpc CreateAddOnService (addon.v1.CreateAddOnServiceRequest) returns (addon.v1.AddOnService) {
     option (google.api.http) = {
       post: "/v1/add-ons"
@@ -32,6 +38,8 @@ service AddOnServiceService {
     };
   }
 
+  // UpdateAddOnService 全量更新增值服务，created_at 保持不变，enabled 未传时保持原值；
+  // 需要管理员身份（admin / super_admin）。
   rpc UpdateAddOnService (addon.v1.UpdateAddOnServiceRequest) returns (addon.v1.AddOnService) {
     option (google.api.http) = {
       put: "/v1/add-ons/{id}"
@@ -39,6 +47,8 @@ service AddOnServiceService {
     };
   }
 
+  // DeleteAddOnService 删除增值服务目录项，历史订单中的名称/单价快照不受影响；
+  // 需要管理员身份（admin / super_admin）。
   rpc DeleteAddOnService (addon.v1.DeleteAddOnServiceRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       delete: "/v1/add-ons/{id}"

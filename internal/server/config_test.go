@@ -56,7 +56,7 @@ func TestCORSAllowedOrigins(t *testing.T) {
 		PublicBaseUrl:    "https://elite.example.com",
 		WebsiteBaseUrl:   "https://www.example.com",
 	}, &conf.App{Env: "dev"})
-	if len(devOrigins) != 9 {
-		t.Fatalf("dev 环境应额外包含本地 Vite 端口，实际=%v", devOrigins)
+	if len(devOrigins) != 11 {
+		t.Fatalf("dev 环境应额外包含本地 Vite 端口与 Swagger UI 端口，实际=%v", devOrigins)
 	}
 }

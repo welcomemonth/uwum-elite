@@ -37,7 +37,7 @@ func rateLimitConfig(c *conf.RateLimit) ratelimit.Config {
 }
 
 // corsAllowedOrigins 从配置的前端访问地址派生 CORS 白名单。
-// app.env=dev 时额外允许本地 Vite 调试端口（5173 后台 / 5174 门户 / 5176 官网）。
+// app.env=dev 时额外允许本地 Vite 调试端口（5173 后台 / 5174 门户 / 5176 官网）与本地 Swagger UI（8081）。
 func corsAllowedOrigins(c *conf.Server, app *conf.App) []string {
 	raw := []string{}
 	if c != nil {
@@ -56,8 +56,8 @@ func corsAllowedOrigins(c *conf.Server, app *conf.App) []string {
 	}
 	if env == "dev" {
 		raw = append(raw,
-			"http://localhost:5173", "http://localhost:5174", "http://localhost:5176",
-			"http://127.0.0.1:5173", "http://127.0.0.1:5174", "http://127.0.0.1:5176",
+			"http://localhost:5173", "http://localhost:5174", "http://localhost:5176", "http://localhost:8081",
+			"http://127.0.0.1:5173", "http://127.0.0.1:5174", "http://127.0.0.1:5176", "http://127.0.0.1:8081",
 		)
 	}
 	seen := make(map[string]struct{}, len(raw))

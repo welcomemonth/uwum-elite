@@ -17,6 +17,8 @@ config:
 # generate api proto
 api:
 	buf generate --template buf.gen.yaml
+	# 补全 openapi.yaml 的鉴权、服务地址等生成器无法产出的文档信息
+	python3 scripts/enrich_openapi.py openapi.yaml
 
 .PHONY: build
 # build

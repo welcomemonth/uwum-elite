@@ -26,10 +26,20 @@ const OperationAddOnServiceServiceListAddOnServices = "/admin.v1.AddOnServiceSer
 const OperationAddOnServiceServiceUpdateAddOnService = "/admin.v1.AddOnServiceService/UpdateAddOnService"
 
 type AddOnServiceServiceHTTPServer interface {
+	// CreateAddOnService CreateAddOnService 创建增值服务目录项，enabled 缺省为 true；
+	// 需要管理员身份（admin / super_admin）。
 	CreateAddOnService(context.Context, *v1.CreateAddOnServiceRequest) (*v1.AddOnService, error)
+	// DeleteAddOnService DeleteAddOnService 删除增值服务目录项，历史订单中的名称/单价快照不受影响；
+	// 需要管理员身份（admin / super_admin）。
 	DeleteAddOnService(context.Context, *v1.DeleteAddOnServiceRequest) (*emptypb.Empty, error)
+	// GetAddOnService GetAddOnService 按 ID 查询增值服务详情；
+	// 需要后台工作人员身份（super_admin / admin / cs），ID 非法返回 INVALID_ADD_ON_SERVICE_ID，不存在返回 ADD_ON_SERVICE_NOT_FOUND。
 	GetAddOnService(context.Context, *v1.GetAddOnServiceRequest) (*v1.AddOnService, error)
+	// ListAddOnServices ListAddOnServices 分页查询增值服务目录，支持过滤、排序；
+	// 需要后台工作人员身份（super_admin / admin / cs）。
 	ListAddOnServices(context.Context, *v1.ListAddOnServicesRequest) (*v1.AddOnServiceSet, error)
+	// UpdateAddOnService UpdateAddOnService 全量更新增值服务，created_at 保持不变，enabled 未传时保持原值；
+	// 需要管理员身份（admin / super_admin）。
 	UpdateAddOnService(context.Context, *v1.UpdateAddOnServiceRequest) (*v1.AddOnService, error)
 }
 
@@ -147,10 +157,20 @@ func _AddOnServiceService_DeleteAddOnService0_HTTP_Handler(srv AddOnServiceServi
 }
 
 type AddOnServiceServiceHTTPClient interface {
+	// CreateAddOnService CreateAddOnService 创建增值服务目录项，enabled 缺省为 true；
+	// 需要管理员身份（admin / super_admin）。
 	CreateAddOnService(ctx context.Context, req *v1.CreateAddOnServiceRequest, opts ...http.CallOption) (rsp *v1.AddOnService, err error)
+	// DeleteAddOnService DeleteAddOnService 删除增值服务目录项，历史订单中的名称/单价快照不受影响；
+	// 需要管理员身份（admin / super_admin）。
 	DeleteAddOnService(ctx context.Context, req *v1.DeleteAddOnServiceRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// GetAddOnService GetAddOnService 按 ID 查询增值服务详情；
+	// 需要后台工作人员身份（super_admin / admin / cs），ID 非法返回 INVALID_ADD_ON_SERVICE_ID，不存在返回 ADD_ON_SERVICE_NOT_FOUND。
 	GetAddOnService(ctx context.Context, req *v1.GetAddOnServiceRequest, opts ...http.CallOption) (rsp *v1.AddOnService, err error)
+	// ListAddOnServices ListAddOnServices 分页查询增值服务目录，支持过滤、排序；
+	// 需要后台工作人员身份（super_admin / admin / cs）。
 	ListAddOnServices(ctx context.Context, req *v1.ListAddOnServicesRequest, opts ...http.CallOption) (rsp *v1.AddOnServiceSet, err error)
+	// UpdateAddOnService UpdateAddOnService 全量更新增值服务，created_at 保持不变，enabled 未传时保持原值；
+	// 需要管理员身份（admin / super_admin）。
 	UpdateAddOnService(ctx context.Context, req *v1.UpdateAddOnServiceRequest, opts ...http.CallOption) (rsp *v1.AddOnService, err error)
 }
 
@@ -162,6 +182,8 @@ func NewAddOnServiceServiceHTTPClient(client *http.Client) AddOnServiceServiceHT
 	return &AddOnServiceServiceHTTPClientImpl{client}
 }
 
+// CreateAddOnService CreateAddOnService 创建增值服务目录项，enabled 缺省为 true；
+// 需要管理员身份（admin / super_admin）。
 func (c *AddOnServiceServiceHTTPClientImpl) CreateAddOnService(ctx context.Context, in *v1.CreateAddOnServiceRequest, opts ...http.CallOption) (*v1.AddOnService, error) {
 	var out v1.AddOnService
 	pattern := "/v1/add-ons"
@@ -179,6 +201,8 @@ func (c *AddOnServiceServiceHTTPClientImpl) CreateAddOnService(ctx context.Conte
 	return &out, nil
 }
 
+// DeleteAddOnService DeleteAddOnService 删除增值服务目录项，历史订单中的名称/单价快照不受影响；
+// 需要管理员身份（admin / super_admin）。
 func (c *AddOnServiceServiceHTTPClientImpl) DeleteAddOnService(ctx context.Context, in *v1.DeleteAddOnServiceRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/v1/add-ons/{id}"
@@ -195,6 +219,8 @@ func (c *AddOnServiceServiceHTTPClientImpl) DeleteAddOnService(ctx context.Conte
 	return &out, nil
 }
 
+// GetAddOnService GetAddOnService 按 ID 查询增值服务详情；
+// 需要后台工作人员身份（super_admin / admin / cs），ID 非法返回 INVALID_ADD_ON_SERVICE_ID，不存在返回 ADD_ON_SERVICE_NOT_FOUND。
 func (c *AddOnServiceServiceHTTPClientImpl) GetAddOnService(ctx context.Context, in *v1.GetAddOnServiceRequest, opts ...http.CallOption) (*v1.AddOnService, error) {
 	var out v1.AddOnService
 	pattern := "/v1/add-ons/{id}"
@@ -211,6 +237,8 @@ func (c *AddOnServiceServiceHTTPClientImpl) GetAddOnService(ctx context.Context,
 	return &out, nil
 }
 
+// ListAddOnServices ListAddOnServices 分页查询增值服务目录，支持过滤、排序；
+// 需要后台工作人员身份（super_admin / admin / cs）。
 func (c *AddOnServiceServiceHTTPClientImpl) ListAddOnServices(ctx context.Context, in *v1.ListAddOnServicesRequest, opts ...http.CallOption) (*v1.AddOnServiceSet, error) {
 	var out v1.AddOnServiceSet
 	pattern := "/v1/add-ons"
@@ -227,6 +255,8 @@ func (c *AddOnServiceServiceHTTPClientImpl) ListAddOnServices(ctx context.Contex
 	return &out, nil
 }
 
+// UpdateAddOnService UpdateAddOnService 全量更新增值服务，created_at 保持不变，enabled 未传时保持原值；
+// 需要管理员身份（admin / super_admin）。
 func (c *AddOnServiceServiceHTTPClientImpl) UpdateAddOnService(ctx context.Context, in *v1.UpdateAddOnServiceRequest, opts ...http.CallOption) (*v1.AddOnService, error) {
 	var out v1.AddOnService
 	pattern := "/v1/add-ons/{id}"

@@ -23,15 +23,20 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// AddOnService 是增值服务目录项。
+// AddOnService 是增值服务目录项，后台维护，小程序报名时展示可选购的加项服务。
 type AddOnService struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// price 是单价（分），按每位选手计
-	Price         int64                  `protobuf:"varint,3,opt,name=price,proto3" json:"price,omitempty"`
-	Summary       string                 `protobuf:"bytes,4,opt,name=summary,proto3" json:"summary,omitempty"`
-	Detail        string                 `protobuf:"bytes,5,opt,name=detail,proto3" json:"detail,omitempty"`
+	// id 是增值服务 UUID。
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// price 是单价（分），按每位选手计；非负整数，0 表示免费。
+	Price int64 `protobuf:"varint,3,opt,name=price,proto3" json:"price,omitempty"`
+	// summary 是列表/卡片展示的简短摘要，最多 100 个字符。
+	Summary string `protobuf:"bytes,4,opt,name=summary,proto3" json:"summary,omitempty"`
+	// detail 是详情页的完整说明（纯文本），最多 1000 个字符。
+	Detail string `protobuf:"bytes,5,opt,name=detail,proto3" json:"detail,omitempty"`
+	// enabled 表示是否上架：true 时小程序公开目录可见并可选购，false 时仅后台可见。
 	Enabled       bool                   `protobuf:"varint,6,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
@@ -126,9 +131,11 @@ func (x *AddOnService) GetUpdatedAt() *timestamppb.Timestamp {
 }
 
 type AddOnServiceSet struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AddOnServices []*AddOnService        `protobuf:"bytes,1,rep,name=add_on_services,json=addOnServices,proto3" json:"add_on_services,omitempty"`
-	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// add_on_services 是当前页的增值服务列表。
+	AddOnServices []*AddOnService `protobuf:"bytes,1,rep,name=add_on_services,json=addOnServices,proto3" json:"add_on_services,omitempty"`
+	// next_page_token 是下一页的分页令牌；为空表示没有更多数据。
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -292,12 +299,16 @@ func (x *GetAddOnServiceRequest) GetId() string {
 }
 
 type CreateAddOnServiceRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Name    string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Price   int64                  `protobuf:"varint,2,opt,name=price,proto3" json:"price,omitempty"`
-	Summary string                 `protobuf:"bytes,3,opt,name=summary,proto3" json:"summary,omitempty"`
-	Detail  string                 `protobuf:"bytes,4,opt,name=detail,proto3" json:"detail,omitempty"`
-	// enabled 缺省为 true
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// price 是单价（分），按每位选手计，不能为负。
+	Price int64 `protobuf:"varint,2,opt,name=price,proto3" json:"price,omitempty"`
+	// summary 是简短摘要，最多 100 个字符。
+	Summary string `protobuf:"bytes,3,opt,name=summary,proto3" json:"summary,omitempty"`
+	// detail 是完整说明，最多 1000 个字符。
+	Detail string `protobuf:"bytes,4,opt,name=detail,proto3" json:"detail,omitempty"`
+	// enabled 是否上架，缺省为 true。
 	Enabled       *bool `protobuf:"varint,5,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -369,13 +380,18 @@ func (x *CreateAddOnServiceRequest) GetEnabled() bool {
 }
 
 type UpdateAddOnServiceRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Id      string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Price   int64                  `protobuf:"varint,3,opt,name=price,proto3" json:"price,omitempty"`
-	Summary string                 `protobuf:"bytes,4,opt,name=summary,proto3" json:"summary,omitempty"`
-	Detail  string                 `protobuf:"bytes,5,opt,name=detail,proto3" json:"detail,omitempty"`
-	// enabled 缺省保持原值
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// id 是待更新的增值服务 UUID。
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// price 是单价（分），按每位选手计，不能为负。
+	Price int64 `protobuf:"varint,3,opt,name=price,proto3" json:"price,omitempty"`
+	// summary 是简短摘要，最多 100 个字符。
+	Summary string `protobuf:"bytes,4,opt,name=summary,proto3" json:"summary,omitempty"`
+	// detail 是完整说明，最多 1000 个字符。
+	Detail string `protobuf:"bytes,5,opt,name=detail,proto3" json:"detail,omitempty"`
+	// enabled 是否上架，缺省保持原值不变。
 	Enabled       *bool `protobuf:"varint,6,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

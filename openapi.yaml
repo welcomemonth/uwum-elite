@@ -1,17 +1,29 @@
 # Generated with protoc-gen-openapi
 # https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+# enriched-by: scripts/enrich_openapi.py
 
 openapi: 3.0.3
 info:
-    title: ""
+    title: "uwum-elite API"
     version: 0.0.1
+    description: |-
+        优舞盟后端接口文档。鉴权方式：
+        - 后台管理端：登录后写入的 Cookie（access_token）
+        - 机构端：Authorization: Bearer 机构 token
+        - 小程序用户接口：Authorization: Bearer 用户 token
+        - 免登录接口不要求凭证
+servers:
+    - url: http://localhost:8000
+      description: 本地开发服务
 paths:
     /h5/audio-review/{token}:
         get:
             tags:
-                - AudioReviewService
+                - 公共接口
+            summary: "H5"
             description: GetH5AudioReview 是免登录 H5 列表接口（认证中间件放行 /h5/ 前缀）。
             operationId: AudioReviewService_GetH5AudioReview
+            security: []
             parameters:
                 - name: token
                   in: path
@@ -33,9 +45,11 @@ paths:
     /h5/lottery/{token}:
         get:
             tags:
-                - LotterySessionService
+                - 公共接口
+            summary: "H5"
             description: '---- 抽签 H5 免登录接口（认证中间件放行 /h5/ 前缀与指定 POST） ----'
             operationId: LotterySessionService_GetH5LotteryMeta
+            security: []
             parameters:
                 - name: token
                   in: path
@@ -52,8 +66,10 @@ paths:
     /h5/lottery/{token}/draw:
         post:
             tags:
-                - LotterySessionService
+                - 公共接口
+            summary: "H5"
             operationId: LotterySessionService_DrawH5Lottery
+            security: []
             parameters:
                 - name: token
                   in: path
@@ -76,8 +92,10 @@ paths:
     /h5/lottery/{token}/lookup:
         post:
             tags:
-                - LotterySessionService
+                - 公共接口
+            summary: "H5"
             operationId: LotterySessionService_LookupH5Lottery
+            security: []
             parameters:
                 - name: token
                   in: path
@@ -100,8 +118,10 @@ paths:
     /h5/lottery/{token}/query:
         post:
             tags:
-                - LotterySessionService
+                - 公共接口
+            summary: "H5"
             operationId: LotterySessionService_QueryH5Lottery
+            security: []
             parameters:
                 - name: token
                   in: path
@@ -124,9 +144,11 @@ paths:
     /h5/public-links/{token}/share-config:
         get:
             tags:
-                - PublicLinkService
+                - 公共接口
+            summary: "H5"
             description: ResolveH5ShareConfig 供 H5 页面读取分享卡片配置与微信 JS-SDK 签名（免登录）。
             operationId: PublicLinkService_ResolveH5ShareConfig
+            security: []
             parameters:
                 - name: token
                   in: path
@@ -148,8 +170,14 @@ paths:
     /v1/add-ons:
         get:
             tags:
-                - AddOnServiceService
+                - 后台管理
+            summary: "增值服务"
+            description: |-
+                ListAddOnServices 分页查询增值服务目录，支持过滤、排序；
+                 需要后台工作人员身份（super_admin / admin / cs）。
             operationId: AddOnServiceService_ListAddOnServices
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -179,8 +207,14 @@ paths:
                                 $ref: '#/components/schemas/addon.v1.AddOnServiceSet'
         post:
             tags:
-                - AddOnServiceService
+                - 后台管理
+            summary: "增值服务"
+            description: |-
+                CreateAddOnService 创建增值服务目录项，enabled 缺省为 true；
+                 需要管理员身份（admin / super_admin）。
             operationId: AddOnServiceService_CreateAddOnService
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -197,8 +231,14 @@ paths:
     /v1/add-ons/{id}:
         get:
             tags:
-                - AddOnServiceService
+                - 后台管理
+            summary: "增值服务"
+            description: |-
+                GetAddOnService 按 ID 查询增值服务详情；
+                 需要后台工作人员身份（super_admin / admin / cs），ID 非法返回 INVALID_ADD_ON_SERVICE_ID，不存在返回 ADD_ON_SERVICE_NOT_FOUND。
             operationId: AddOnServiceService_GetAddOnService
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -214,11 +254,18 @@ paths:
                                 $ref: '#/components/schemas/addon.v1.AddOnService'
         put:
             tags:
-                - AddOnServiceService
+                - 后台管理
+            summary: "增值服务"
+            description: |-
+                UpdateAddOnService 全量更新增值服务，created_at 保持不变，enabled 未传时保持原值；
+                 需要管理员身份（admin / super_admin）。
             operationId: AddOnServiceService_UpdateAddOnService
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
+                  description: id 是待更新的增值服务 UUID。
                   required: true
                   schema:
                     type: string
@@ -237,8 +284,14 @@ paths:
                                 $ref: '#/components/schemas/addon.v1.AddOnService'
         delete:
             tags:
-                - AddOnServiceService
+                - 后台管理
+            summary: "增值服务"
+            description: |-
+                DeleteAddOnService 删除增值服务目录项，历史订单中的名称/单价快照不受影响；
+                 需要管理员身份（admin / super_admin）。
             operationId: AddOnServiceService_DeleteAddOnService
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -252,8 +305,11 @@ paths:
     /v1/admin-logs:
         get:
             tags:
-                - SystemService
+                - 后台管理
+            summary: "账号与系统"
             operationId: SystemService_ListAdminLogs
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -290,8 +346,11 @@ paths:
     /v1/admins/create:
         post:
             tags:
-                - AdminService
+                - 后台管理
+            summary: "账号与系统"
             operationId: AdminService_CreateAdmin
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -308,8 +367,11 @@ paths:
     /v1/admins/current:
         get:
             tags:
-                - AdminService
+                - 后台管理
+            summary: "账号与系统"
             operationId: AdminService_Current
+            security:
+                - adminCookie: []
             responses:
                 "200":
                     description: OK
@@ -320,8 +382,11 @@ paths:
     /v1/admins/list:
         get:
             tags:
-                - AdminService
+                - 后台管理
+            summary: "账号与系统"
             operationId: AdminService_ListAdmins
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -351,8 +416,10 @@ paths:
     /v1/admins/login:
         post:
             tags:
-                - AdminService
+                - 公共接口
+            summary: "公开查询"
             operationId: AdminService_Login
+            security: []
             requestBody:
                 content:
                     application/json:
@@ -369,8 +436,11 @@ paths:
     /v1/admins/logout:
         post:
             tags:
-                - AdminService
+                - 后台管理
+            summary: "账号与系统"
             operationId: AdminService_Logout
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json: {}
@@ -382,8 +452,11 @@ paths:
     /v1/admins/update:
         put:
             tags:
-                - AdminService
+                - 后台管理
+            summary: "账号与系统"
             operationId: AdminService_UpdateAdmin
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -400,8 +473,11 @@ paths:
     /v1/admins/{id}:
         get:
             tags:
-                - AdminService
+                - 后台管理
+            summary: "账号与系统"
             operationId: AdminService_GetAdmin
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -417,8 +493,11 @@ paths:
                                 $ref: '#/components/schemas/admin.v1.Admin'
         delete:
             tags:
-                - AdminService
+                - 后台管理
+            summary: "账号与系统"
             operationId: AdminService_DeleteAdmin
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -432,8 +511,11 @@ paths:
     /v1/audio-review/sessions:
         get:
             tags:
-                - AudioReviewService
+                - 后台管理
+            summary: "资料与消息"
             operationId: AudioReviewService_ListAudioReviewSessions
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -462,8 +544,11 @@ paths:
                                 $ref: '#/components/schemas/audioreview.v1.AudioReviewSessionSet'
         post:
             tags:
-                - AudioReviewService
+                - 后台管理
+            summary: "资料与消息"
             operationId: AudioReviewService_CreateAudioReviewSession
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -480,8 +565,11 @@ paths:
     /v1/audio-review/sessions/{id}:
         get:
             tags:
-                - AudioReviewService
+                - 后台管理
+            summary: "资料与消息"
             operationId: AudioReviewService_GetAudioReviewSession
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -497,8 +585,11 @@ paths:
                                 $ref: '#/components/schemas/audioreview.v1.AudioReviewSessionDetail'
         delete:
             tags:
-                - AudioReviewService
+                - 后台管理
+            summary: "资料与消息"
             operationId: AudioReviewService_DeleteAudioReviewSession
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -512,8 +603,11 @@ paths:
     /v1/audio-review/sessions/{id}/token:
         post:
             tags:
-                - AudioReviewService
+                - 后台管理
+            summary: "资料与消息"
             operationId: AudioReviewService_RegenerateAudioReviewToken
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -536,8 +630,11 @@ paths:
     /v1/audio-review/sessions/{sessionId}/items/batch-delete:
         post:
             tags:
-                - AudioReviewService
+                - 后台管理
+            summary: "资料与消息"
             operationId: AudioReviewService_BatchDeleteAudioReviewItems
+            security:
+                - adminCookie: []
             parameters:
                 - name: sessionId
                   in: path
@@ -560,8 +657,11 @@ paths:
     /v1/audio-review/sessions/{sessionId}/items/{itemId}:
         delete:
             tags:
-                - AudioReviewService
+                - 后台管理
+            summary: "资料与消息"
             operationId: AudioReviewService_DeleteAudioReviewItem
+            security:
+                - adminCookie: []
             parameters:
                 - name: sessionId
                   in: path
@@ -579,8 +679,11 @@ paths:
                     content: {}
         patch:
             tags:
-                - AudioReviewService
+                - 后台管理
+            summary: "资料与消息"
             operationId: AudioReviewService_UpdateAudioReviewItem
+            security:
+                - adminCookie: []
             parameters:
                 - name: sessionId
                   in: path
@@ -608,9 +711,12 @@ paths:
     /v1/auth/phone:
         put:
             tags:
-                - UserService
+                - 小程序端
+            summary: "登录"
             description: BindPhone 需要小程序用户 Bearer token（认证中间件按 /v1/auth/phone 放行 Bearer）。
             operationId: UserService_BindPhone
+            security:
+                - userBearer: []
             requestBody:
                 content:
                     application/json:
@@ -627,9 +733,11 @@ paths:
     /v1/auth/wx-login:
         post:
             tags:
-                - UserService
+                - 小程序端
+            summary: "登录"
             description: WechatLogin 是免登录的小程序静默登录入口。
             operationId: UserService_WechatLogin
+            security: []
             requestBody:
                 content:
                     application/json:
@@ -646,8 +754,11 @@ paths:
     /v1/boards:
         get:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_ListBoards
+            security:
+                - adminCookie: []
             parameters:
                 - name: seasonId
                   in: query
@@ -674,8 +785,11 @@ paths:
                                 $ref: '#/components/schemas/ranking.v1.BoardSet'
         post:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_CreateBoard
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -692,8 +806,11 @@ paths:
     /v1/boards/{boardId}/points:
         get:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_ListBoardPoints
+            security:
+                - adminCookie: []
             parameters:
                 - name: boardId
                   in: path
@@ -714,8 +831,11 @@ paths:
     /v1/boards/{id}/publish:
         post:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_PublishBoard
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -738,8 +858,10 @@ paths:
     /v1/config:
         get:
             tags:
-                - MiniappService
+                - 小程序端
+            summary: "赛事与目录"
             operationId: MiniappService_GetConfig
+            security: []
             responses:
                 "200":
                     description: OK
@@ -750,9 +872,11 @@ paths:
     /v1/contents/{key}:
         get:
             tags:
-                - SystemService
+                - 公共接口
+            summary: "公开查询"
             description: GetContent 是公开内容读取（GET 免登录）。
             operationId: SystemService_GetContent
+            security: []
             parameters:
                 - name: key
                   in: path
@@ -768,8 +892,11 @@ paths:
                                 $ref: '#/components/schemas/system.v1.Content'
         put:
             tags:
-                - SystemService
+                - 后台管理
+            summary: "账号与系统"
             operationId: SystemService_UpdateContent
+            security:
+                - adminCookie: []
             parameters:
                 - name: key
                   in: path
@@ -792,8 +919,11 @@ paths:
     /v1/cs-tickets:
         get:
             tags:
-                - SystemService
+                - 后台管理
+            summary: "账号与系统"
             operationId: SystemService_ListCSTickets
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -821,8 +951,11 @@ paths:
                                 $ref: '#/components/schemas/system.v1.CSTicketSet'
         post:
             tags:
-                - SystemService
+                - 后台管理
+            summary: "账号与系统"
             operationId: SystemService_CreateCSTicket
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -839,8 +972,11 @@ paths:
     /v1/cs-tickets/{id}:
         get:
             tags:
-                - SystemService
+                - 后台管理
+            summary: "账号与系统"
             operationId: SystemService_GetCSTicket
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -856,8 +992,11 @@ paths:
                                 $ref: '#/components/schemas/system.v1.CSTicket'
         put:
             tags:
-                - SystemService
+                - 后台管理
+            summary: "账号与系统"
             operationId: SystemService_UpdateCSTicket
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -880,8 +1019,10 @@ paths:
     /v1/dancers/{entryId}:
         get:
             tags:
-                - RankingService
+                - 公共接口
+            summary: "公开查询"
             operationId: RankingService_PublicDancer
+            security: []
             parameters:
                 - name: entryId
                   in: path
@@ -899,8 +1040,11 @@ paths:
     /v1/events:
         get:
             tags:
-                - EventService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventService_ListEvents
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -930,8 +1074,11 @@ paths:
                                 $ref: '#/components/schemas/event.v1.EventSet'
         post:
             tags:
-                - EventService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventService_CreateEvent
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -948,8 +1095,11 @@ paths:
     /v1/events/{eventId}/groups:
         get:
             tags:
-                - EventGroupService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventGroupService_ListEventGroups
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -965,8 +1115,11 @@ paths:
                                 $ref: '#/components/schemas/event.v1.EventGroupSet'
         post:
             tags:
-                - EventGroupService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventGroupService_CreateEventGroup
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -989,8 +1142,11 @@ paths:
     /v1/events/{eventId}/groups/{id}:
         get:
             tags:
-                - EventGroupService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventGroupService_GetEventGroup
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1011,8 +1167,11 @@ paths:
                                 $ref: '#/components/schemas/event.v1.EventGroup'
         delete:
             tags:
-                - EventGroupService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventGroupService_DeleteEventGroup
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1031,8 +1190,11 @@ paths:
     /v1/events/{eventId}/groups/{id}/close:
         post:
             tags:
-                - EventGroupService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventGroupService_CloseEventGroup
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1060,8 +1222,11 @@ paths:
     /v1/events/{eventId}/groups/{id}/quota:
         put:
             tags:
-                - EventGroupService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventGroupService_UpdateEventGroupQuota
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1089,8 +1254,11 @@ paths:
     /v1/events/{eventId}/groups/{id}/reopen:
         post:
             tags:
-                - EventGroupService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventGroupService_ReopenEventGroup
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1118,8 +1286,11 @@ paths:
     /v1/events/{eventId}/institution-rates:
         get:
             tags:
-                - InstitutionRateService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionRateService_ListInstitutionEventRatesByEvent
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1136,8 +1307,11 @@ paths:
     /v1/events/{eventId}/institution-rates/{institutionId}:
         get:
             tags:
-                - InstitutionRateService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionRateService_GetInstitutionEventRate
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1158,8 +1332,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionEventRate'
         put:
             tags:
-                - InstitutionRateService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionRateService_SetInstitutionEventRate
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1186,8 +1363,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionEventRate'
         delete:
             tags:
-                - InstitutionRateService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionRateService_DeleteInstitutionEventRate
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1206,8 +1386,11 @@ paths:
     /v1/events/{eventId}/players/{playerId}/institution-attribution:
         get:
             tags:
-                - InstitutionAttributionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAttributionService_GetActiveEventStudentInstitution
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1228,8 +1411,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
         put:
             tags:
-                - InstitutionAttributionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAttributionService_ChangeEventStudentInstitution
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1256,8 +1442,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.EventStudentInstitution'
         post:
             tags:
-                - InstitutionAttributionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAttributionService_AssignEventStudentInstitution
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1285,8 +1474,11 @@ paths:
     /v1/events/{eventId}/scores:
         get:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_ListResults
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1322,8 +1514,11 @@ paths:
                                 $ref: '#/components/schemas/ranking.v1.ResultSet'
         post:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_PublishEventScores
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: path
@@ -1346,8 +1541,11 @@ paths:
     /v1/events/{id}:
         get:
             tags:
-                - EventService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventService_GetEvent
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1363,8 +1561,11 @@ paths:
                                 $ref: '#/components/schemas/event.v1.Event'
         put:
             tags:
-                - EventService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventService_UpdateEvent
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1386,8 +1587,11 @@ paths:
                                 $ref: '#/components/schemas/event.v1.Event'
         delete:
             tags:
-                - EventService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventService_DeleteEvent
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1401,8 +1605,11 @@ paths:
     /v1/events/{id}/offline:
         post:
             tags:
-                - EventService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventService_OfflineEvent
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1425,8 +1632,11 @@ paths:
     /v1/events/{id}/publish:
         post:
             tags:
-                - EventService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: EventService_PublishEvent
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1449,8 +1659,11 @@ paths:
     /v1/institution-accounts:
         get:
             tags:
-                - InstitutionAccountService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAccountService_ListInstitutionAccounts
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -1480,8 +1693,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionAccountSet'
         post:
             tags:
-                - InstitutionAccountService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAccountService_CreateInstitutionAccount
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -1498,8 +1714,11 @@ paths:
     /v1/institution-accounts/{id}:
         get:
             tags:
-                - InstitutionAccountService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAccountService_GetInstitutionAccount
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1515,8 +1734,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionAccount'
         put:
             tags:
-                - InstitutionAccountService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAccountService_UpdateInstitutionAccount
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1539,8 +1761,11 @@ paths:
     /v1/institution-accounts/{id}/disable:
         post:
             tags:
-                - InstitutionAccountService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAccountService_DisableInstitutionAccount
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1563,8 +1788,11 @@ paths:
     /v1/institution-accounts/{id}/enable:
         post:
             tags:
-                - InstitutionAccountService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAccountService_EnableInstitutionAccount
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1587,8 +1815,11 @@ paths:
     /v1/institution-accounts/{id}/reset-password:
         post:
             tags:
-                - InstitutionAccountService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAccountService_ResetInstitutionAccountPassword
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1608,8 +1839,11 @@ paths:
     /v1/institution-attributions:
         get:
             tags:
-                - InstitutionAttributionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAttributionService_ListEventStudentInstitutions
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -1642,8 +1876,11 @@ paths:
     /v1/institution-attributions/{id}:
         get:
             tags:
-                - InstitutionAttributionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAttributionService_GetEventStudentInstitution
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1660,8 +1897,11 @@ paths:
     /v1/institution-attributions/{id}/revoke:
         post:
             tags:
-                - InstitutionAttributionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionAttributionService_RevokeEventStudentInstitution
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1684,8 +1924,11 @@ paths:
     /v1/institution-balance-logs:
         get:
             tags:
-                - InstitutionBalanceService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionBalanceService_ListInstitutionBalanceLogs
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -1732,8 +1975,11 @@ paths:
     /v1/institution-balances:
         get:
             tags:
-                - InstitutionBalanceService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionBalanceService_ListInstitutionBalances
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -1763,8 +2009,11 @@ paths:
     /v1/institution-balances/{institutionId}:
         get:
             tags:
-                - InstitutionBalanceService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionBalanceService_GetInstitutionBalance
+            security:
+                - adminCookie: []
             parameters:
                 - name: institutionId
                   in: path
@@ -1781,8 +2030,11 @@ paths:
     /v1/institution-balances/{institutionId}/adjust:
         post:
             tags:
-                - InstitutionBalanceService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionBalanceService_AdjustInstitutionBalance
+            security:
+                - adminCookie: []
             parameters:
                 - name: institutionId
                   in: path
@@ -1805,8 +2057,11 @@ paths:
     /v1/institution-claims:
         get:
             tags:
-                - InstitutionClaimService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionClaimService_ListInstitutionStudentClaims
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -1839,8 +2094,11 @@ paths:
     /v1/institution-claims/{id}:
         get:
             tags:
-                - InstitutionClaimService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionClaimService_GetInstitutionStudentClaim
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1857,8 +2115,11 @@ paths:
     /v1/institution-claims/{id}/approve:
         post:
             tags:
-                - InstitutionClaimService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionClaimService_ApproveInstitutionStudentClaim
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1881,8 +2142,11 @@ paths:
     /v1/institution-claims/{id}/reject:
         post:
             tags:
-                - InstitutionClaimService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionClaimService_RejectInstitutionStudentClaim
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1905,8 +2169,11 @@ paths:
     /v1/institution-commissions:
         get:
             tags:
-                - InstitutionCommissionService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionCommissionService_ListInstitutionCommissions
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -1953,8 +2220,11 @@ paths:
     /v1/institution-commissions/settle:
         post:
             tags:
-                - InstitutionCommissionService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionCommissionService_SettleInstitutionCommissions
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -1971,8 +2241,11 @@ paths:
     /v1/institution-commissions/{id}:
         get:
             tags:
-                - InstitutionCommissionService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionCommissionService_GetInstitutionCommission
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -1989,8 +2262,11 @@ paths:
     /v1/institution-commissions/{id}/adjust:
         post:
             tags:
-                - InstitutionCommissionService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionCommissionService_AdjustInstitutionCommission
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2013,8 +2289,11 @@ paths:
     /v1/institution-commissions/{id}/reverse:
         post:
             tags:
-                - InstitutionCommissionService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionCommissionService_ReverseInstitutionCommission
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2037,8 +2316,11 @@ paths:
     /v1/institution-withdrawals:
         get:
             tags:
-                - InstitutionWithdrawalService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionWithdrawalService_ListInstitutionWithdrawals
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -2077,8 +2359,11 @@ paths:
     /v1/institution-withdrawals/{id}:
         get:
             tags:
-                - InstitutionWithdrawalService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionWithdrawalService_GetInstitutionWithdrawal
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2095,8 +2380,11 @@ paths:
     /v1/institution-withdrawals/{id}/approve:
         post:
             tags:
-                - InstitutionWithdrawalService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionWithdrawalService_ApproveInstitutionWithdrawal
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2119,8 +2407,11 @@ paths:
     /v1/institution-withdrawals/{id}/pay:
         post:
             tags:
-                - InstitutionWithdrawalService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionWithdrawalService_PayInstitutionWithdrawal
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2143,8 +2434,11 @@ paths:
     /v1/institution-withdrawals/{id}/reject:
         post:
             tags:
-                - InstitutionWithdrawalService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionWithdrawalService_RejectInstitutionWithdrawal
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2167,8 +2461,11 @@ paths:
     /v1/institution-withdrawals/{id}/retry:
         post:
             tags:
-                - InstitutionWithdrawalService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionWithdrawalService_RetryInstitutionWithdrawal
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2191,8 +2488,11 @@ paths:
     /v1/institution/attributions:
         get:
             tags:
-                - InstitutionAttributionService
+                - 机构端
+            summary: "认领与归属"
             operationId: InstitutionAttributionService_ListMyInstitutionAttributions
+            security:
+                - institutionBearer: []
             parameters:
                 - name: pageSize
                   in: query
@@ -2225,8 +2525,11 @@ paths:
     /v1/institution/attributions/{id}:
         get:
             tags:
-                - InstitutionAttributionService
+                - 机构端
+            summary: "认领与归属"
             operationId: InstitutionAttributionService_GetMyInstitutionAttribution
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2243,8 +2546,11 @@ paths:
     /v1/institution/auth/current:
         get:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_Current
+            security:
+                - institutionBearer: []
             responses:
                 "200":
                     description: OK
@@ -2255,8 +2561,10 @@ paths:
     /v1/institution/auth/login:
         post:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_Login
+            security: []
             requestBody:
                 content:
                     application/json:
@@ -2273,8 +2581,11 @@ paths:
     /v1/institution/auth/logout:
         post:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_Logout
+            security:
+                - institutionBearer: []
             requestBody:
                 content:
                     application/json: {}
@@ -2286,8 +2597,11 @@ paths:
     /v1/institution/auth/wechat/bind:
         get:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_StartWechatBind
+            security:
+                - institutionBearer: []
             parameters:
                 - name: redirectPath
                   in: query
@@ -2309,8 +2623,10 @@ paths:
     /v1/institution/auth/wechat/exchange:
         post:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_WechatLoginExchange
+            security: []
             requestBody:
                 content:
                     application/json:
@@ -2327,8 +2643,10 @@ paths:
     /v1/institution/auth/wechat/login:
         post:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_StartWechatLogin
+            security: []
             requestBody:
                 content:
                     application/json:
@@ -2345,8 +2663,11 @@ paths:
     /v1/institution/auth/wechat/unbind:
         post:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_UnbindWechat
+            security:
+                - institutionBearer: []
             requestBody:
                 content:
                     application/json:
@@ -2360,8 +2681,11 @@ paths:
     /v1/institution/balance:
         get:
             tags:
-                - InstitutionBalanceService
+                - 机构端
+            summary: "余额与佣金"
             operationId: InstitutionBalanceService_GetMyInstitutionBalance
+            security:
+                - institutionBearer: []
             responses:
                 "200":
                     description: OK
@@ -2372,8 +2696,11 @@ paths:
     /v1/institution/balance-logs:
         get:
             tags:
-                - InstitutionBalanceService
+                - 机构端
+            summary: "余额与佣金"
             operationId: InstitutionBalanceService_ListMyInstitutionBalanceLogs
+            security:
+                - institutionBearer: []
             parameters:
                 - name: pageSize
                   in: query
@@ -2420,8 +2747,11 @@ paths:
     /v1/institution/claimable-events:
         get:
             tags:
-                - InstitutionClaimService
+                - 机构端
+            summary: "认领与归属"
             operationId: InstitutionClaimService_ListInstitutionClaimableEvents
+            security:
+                - institutionBearer: []
             responses:
                 "200":
                     description: OK
@@ -2432,8 +2762,11 @@ paths:
     /v1/institution/claims:
         get:
             tags:
-                - InstitutionClaimService
+                - 机构端
+            summary: "认领与归属"
             operationId: InstitutionClaimService_ListInstitutionClaims
+            security:
+                - institutionBearer: []
             parameters:
                 - name: pageSize
                   in: query
@@ -2463,8 +2796,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionStudentClaimSet'
         post:
             tags:
-                - InstitutionClaimService
+                - 机构端
+            summary: "认领与归属"
             operationId: InstitutionClaimService_ApplyInstitutionStudentClaim
+            security:
+                - institutionBearer: []
             requestBody:
                 content:
                     application/json:
@@ -2481,8 +2817,11 @@ paths:
     /v1/institution/claims/{id}:
         get:
             tags:
-                - InstitutionClaimService
+                - 机构端
+            summary: "认领与归属"
             operationId: InstitutionClaimService_GetInstitutionClaim
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2499,8 +2838,11 @@ paths:
     /v1/institution/claims/{id}/cancel:
         post:
             tags:
-                - InstitutionClaimService
+                - 机构端
+            summary: "认领与归属"
             operationId: InstitutionClaimService_CancelInstitutionStudentClaim
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2523,8 +2865,11 @@ paths:
     /v1/institution/commissions:
         get:
             tags:
-                - InstitutionCommissionService
+                - 机构端
+            summary: "余额与佣金"
             operationId: InstitutionCommissionService_ListMyInstitutionCommissions
+            security:
+                - institutionBearer: []
             parameters:
                 - name: pageSize
                   in: query
@@ -2571,8 +2916,11 @@ paths:
     /v1/institution/commissions/{id}:
         get:
             tags:
-                - InstitutionCommissionService
+                - 机构端
+            summary: "余额与佣金"
             operationId: InstitutionCommissionService_GetMyInstitutionCommission
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2589,8 +2937,11 @@ paths:
     /v1/institution/payout-accounts:
         get:
             tags:
-                - InstitutionPayoutAccountService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionPayoutAccountService_ListMyInstitutionPayoutAccounts
+            security:
+                - institutionBearer: []
             parameters:
                 - name: pageSize
                   in: query
@@ -2620,8 +2971,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccountSet'
         post:
             tags:
-                - InstitutionPayoutAccountService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionPayoutAccountService_CreateMyInstitutionPayoutAccount
+            security:
+                - institutionBearer: []
             requestBody:
                 content:
                     application/json:
@@ -2638,8 +2992,11 @@ paths:
     /v1/institution/payout-accounts/{id}:
         get:
             tags:
-                - InstitutionPayoutAccountService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionPayoutAccountService_GetMyInstitutionPayoutAccount
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2655,8 +3012,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionPayoutAccount'
         put:
             tags:
-                - InstitutionPayoutAccountService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionPayoutAccountService_UpdateMyInstitutionPayoutAccount
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2679,8 +3039,11 @@ paths:
     /v1/institution/payout-accounts/{id}/disable:
         post:
             tags:
-                - InstitutionPayoutAccountService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionPayoutAccountService_DisableMyInstitutionPayoutAccount
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2703,8 +3066,11 @@ paths:
     /v1/institution/payout-accounts/{id}/set-default:
         post:
             tags:
-                - InstitutionPayoutAccountService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionPayoutAccountService_SetDefaultMyInstitutionPayoutAccount
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2727,8 +3093,10 @@ paths:
     /v1/institution/ranking:
         get:
             tags:
-                - RankingService
+                - 机构端
+            summary: "榜单"
             operationId: RankingService_PublicInstitutionRanking
+            security: []
             parameters:
                 - name: seasonId
                   in: query
@@ -2744,8 +3112,11 @@ paths:
     /v1/institution/wechat/authorizations:
         get:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_ListMyWechatAuthorizations
+            security:
+                - institutionBearer: []
             responses:
                 "200":
                     description: OK
@@ -2756,8 +3127,11 @@ paths:
     /v1/institution/wechat/authorize:
         get:
             tags:
-                - InstitutionAccountService
+                - 机构端
+            summary: "登录与授权"
             operationId: InstitutionAccountService_StartPayoutWechatAuthorize
+            security:
+                - institutionBearer: []
             parameters:
                 - name: redirectPath
                   in: query
@@ -2779,8 +3153,11 @@ paths:
     /v1/institution/withdrawals:
         get:
             tags:
-                - InstitutionWithdrawalService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionWithdrawalService_ListMyInstitutionWithdrawals
+            security:
+                - institutionBearer: []
             parameters:
                 - name: pageSize
                   in: query
@@ -2818,8 +3195,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionWithdrawalSet'
         post:
             tags:
-                - InstitutionWithdrawalService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionWithdrawalService_CreateMyInstitutionWithdrawal
+            security:
+                - institutionBearer: []
             requestBody:
                 content:
                     application/json:
@@ -2836,8 +3216,11 @@ paths:
     /v1/institution/withdrawals/{id}:
         get:
             tags:
-                - InstitutionWithdrawalService
+                - 机构端
+            summary: "收款与提现"
             operationId: InstitutionWithdrawalService_GetMyInstitutionWithdrawal
+            security:
+                - institutionBearer: []
             parameters:
                 - name: id
                   in: path
@@ -2854,8 +3237,11 @@ paths:
     /v1/institutions:
         get:
             tags:
-                - InstitutionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionService_ListInstitutions
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -2885,8 +3271,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.InstitutionSet'
         post:
             tags:
-                - InstitutionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionService_CreateInstitution
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -2903,8 +3292,11 @@ paths:
     /v1/institutions/by-referral-code/{referralCode}:
         get:
             tags:
-                - InstitutionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionService_GetInstitutionByReferralCode
+            security:
+                - adminCookie: []
             parameters:
                 - name: referralCode
                   in: path
@@ -2921,8 +3313,11 @@ paths:
     /v1/institutions/{id}:
         get:
             tags:
-                - InstitutionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionService_GetInstitution
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2938,8 +3333,11 @@ paths:
                                 $ref: '#/components/schemas/institution.v1.Institution'
         put:
             tags:
-                - InstitutionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionService_UpdateInstitution
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2962,8 +3360,11 @@ paths:
     /v1/institutions/{id}/status:
         post:
             tags:
-                - InstitutionService
+                - 后台管理
+            summary: "机构管理"
             operationId: InstitutionService_UpdateInstitutionStatus
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -2986,8 +3387,11 @@ paths:
     /v1/institutions/{institutionId}/event-rates:
         get:
             tags:
-                - InstitutionRateService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionRateService_ListInstitutionEventRatesByInstitution
+            security:
+                - adminCookie: []
             parameters:
                 - name: institutionId
                   in: path
@@ -3004,8 +3408,11 @@ paths:
     /v1/lottery-sessions:
         get:
             tags:
-                - LotterySessionService
+                - 后台管理
+            summary: "抽签"
             operationId: LotterySessionService_ListLotterySessions
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -3035,8 +3442,11 @@ paths:
                                 $ref: '#/components/schemas/lottery.v1.LotterySessionSet'
         post:
             tags:
-                - LotterySessionService
+                - 后台管理
+            summary: "抽签"
             operationId: LotterySessionService_CreateLotterySession
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -3053,8 +3463,11 @@ paths:
     /v1/lottery-sessions/{id}:
         get:
             tags:
-                - LotterySessionService
+                - 后台管理
+            summary: "抽签"
             operationId: LotterySessionService_GetLotterySession
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3070,8 +3483,11 @@ paths:
                                 $ref: '#/components/schemas/lottery.v1.LotterySession'
         delete:
             tags:
-                - LotterySessionService
+                - 后台管理
+            summary: "抽签"
             operationId: LotterySessionService_DeleteLotterySession
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3085,8 +3501,11 @@ paths:
     /v1/lottery-sessions/{id}/auto-draw:
         post:
             tags:
-                - LotterySessionService
+                - 后台管理
+            summary: "抽签"
             operationId: LotterySessionService_AutoDrawLotterySession
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3109,8 +3528,11 @@ paths:
     /v1/lottery-sessions/{id}/entries/{entryId}/draw:
         post:
             tags:
-                - LotterySessionService
+                - 后台管理
+            summary: "抽签"
             operationId: LotterySessionService_DrawLotteryEntry
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3138,8 +3560,11 @@ paths:
     /v1/lottery-sessions/{id}/settings:
         put:
             tags:
-                - LotterySessionService
+                - 后台管理
+            summary: "抽签"
             operationId: LotterySessionService_UpdateLotterySessionSettings
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3162,8 +3587,11 @@ paths:
     /v1/materials/missing:
         get:
             tags:
-                - MaterialService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MaterialService_ListMissingMaterials
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -3208,8 +3636,11 @@ paths:
     /v1/messages:
         get:
             tags:
-                - MessageService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MessageService_ListMessages
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -3245,8 +3676,11 @@ paths:
                                 $ref: '#/components/schemas/message.v1.MessageLogSet'
         post:
             tags:
-                - MessageService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MessageService_CreateMessage
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -3263,8 +3697,11 @@ paths:
     /v1/messages/dispatch:
         post:
             tags:
-                - MessageService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MessageService_DispatchMessages
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -3281,8 +3718,11 @@ paths:
     /v1/messages/{id}:
         get:
             tags:
-                - MessageService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MessageService_GetMessage
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3299,8 +3739,11 @@ paths:
     /v1/messages/{id}/send:
         post:
             tags:
-                - MessageService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MessageService_SendMessage
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3323,9 +3766,11 @@ paths:
     /v1/miniapp/add-ons:
         get:
             tags:
-                - MiniappService
+                - 小程序端
+            summary: "赛事与目录"
             description: ListAddOns 是小程序公开增值服务目录读取（GET 免登录，仅返回启用项）。
             operationId: MiniappService_ListAddOns
+            security: []
             responses:
                 "200":
                     description: OK
@@ -3336,8 +3781,10 @@ paths:
     /v1/miniapp/events:
         get:
             tags:
-                - MiniappService
+                - 小程序端
+            summary: "赛事与目录"
             operationId: MiniappService_ListEvents
+            security: []
             parameters:
                 - name: status
                   in: query
@@ -3364,8 +3811,10 @@ paths:
     /v1/miniapp/events/{id}:
         get:
             tags:
-                - MiniappService
+                - 小程序端
+            summary: "赛事与目录"
             operationId: MiniappService_GetEvent
+            security: []
             parameters:
                 - name: id
                   in: path
@@ -3382,8 +3831,11 @@ paths:
     /v1/miniapp/orders/{id}:
         get:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappAccountService_GetMyOrder
+            security:
+                - userBearer: []
             parameters:
                 - name: id
                   in: path
@@ -3400,8 +3852,11 @@ paths:
     /v1/miniapp/orders/{id}/cancel:
         post:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappAccountService_CancelMyOrder
+            security:
+                - userBearer: []
             parameters:
                 - name: id
                   in: path
@@ -3424,9 +3879,12 @@ paths:
     /v1/miniapp/orders/{orderId}/mock-notify:
         post:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             description: MockNotifyMyOrder 仅在后端允许模拟支付回调（mock/dev）时可用。
             operationId: MiniappAccountService_MockNotifyMyOrder
+            security:
+                - userBearer: []
             parameters:
                 - name: orderId
                   in: path
@@ -3449,8 +3907,11 @@ paths:
     /v1/miniapp/orders/{orderId}/prepay:
         post:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappAccountService_PrepayMyOrder
+            security:
+                - userBearer: []
             parameters:
                 - name: orderId
                   in: path
@@ -3473,8 +3934,11 @@ paths:
     /v1/miniapp/registrations:
         post:
             tags:
-                - MiniappRegistrationService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappRegistrationService_SubmitRegistration
+            security:
+                - userBearer: []
             requestBody:
                 content:
                     application/json:
@@ -3491,8 +3955,11 @@ paths:
     /v1/miniapp/registrations/mine:
         get:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappAccountService_ListMyRegistrations
+            security:
+                - userBearer: []
             parameters:
                 - name: page
                   in: query
@@ -3514,8 +3981,11 @@ paths:
     /v1/miniapp/registrations/{id}:
         get:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappAccountService_GetMyRegistration
+            security:
+                - userBearer: []
             parameters:
                 - name: id
                   in: path
@@ -3532,8 +4002,11 @@ paths:
     /v1/miniapp/waitlists:
         post:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappAccountService_SubmitMyWaitlist
+            security:
+                - userBearer: []
             requestBody:
                 content:
                     application/json:
@@ -3550,8 +4023,11 @@ paths:
     /v1/miniapp/waitlists/mine:
         get:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappAccountService_ListMyWaitlists
+            security:
+                - userBearer: []
             parameters:
                 - name: page
                   in: query
@@ -3573,8 +4049,11 @@ paths:
     /v1/miniapp/waitlists/{id}/cancel:
         post:
             tags:
-                - MiniappAccountService
+                - 小程序端
+            summary: "报名与订单"
             operationId: MiniappAccountService_CancelMyWaitlist
+            security:
+                - userBearer: []
             parameters:
                 - name: id
                   in: path
@@ -3597,8 +4076,11 @@ paths:
     /v1/orders:
         get:
             tags:
-                - OrderService
+                - 后台管理
+            summary: "订单与支付"
             operationId: OrderService_ListOrders
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -3628,8 +4110,11 @@ paths:
                                 $ref: '#/components/schemas/order.v1.OrderSet'
         post:
             tags:
-                - OrderService
+                - 后台管理
+            summary: "订单与支付"
             operationId: OrderService_CreateOrder
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -3646,8 +4131,11 @@ paths:
     /v1/orders/{id}:
         get:
             tags:
-                - OrderService
+                - 后台管理
+            summary: "订单与支付"
             operationId: OrderService_GetOrder
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3664,8 +4152,11 @@ paths:
     /v1/orders/{id}/cancel:
         post:
             tags:
-                - OrderService
+                - 后台管理
+            summary: "订单与支付"
             operationId: OrderService_CancelOrder
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3688,8 +4179,11 @@ paths:
     /v1/orders/{id}/pay:
         post:
             tags:
-                - OrderService
+                - 后台管理
+            summary: "订单与支付"
             operationId: OrderService_PayOrder
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3712,8 +4206,11 @@ paths:
     /v1/payments:
         get:
             tags:
-                - PaymentService
+                - 后台管理
+            summary: "订单与支付"
             operationId: PaymentService_ListPayments
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -3744,9 +4241,12 @@ paths:
     /v1/payments/notify:
         post:
             tags:
-                - PaymentService
+                - 后台管理
+            summary: "订单与支付"
             description: NotifyPayment 是后台模拟支付回调入口，仅用于本地/测试；真实回调解密结账在 T14 接入。
             operationId: PaymentService_NotifyPayment
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -3763,8 +4263,11 @@ paths:
     /v1/payments/orders/{orderId}:
         get:
             tags:
-                - PaymentService
+                - 后台管理
+            summary: "订单与支付"
             operationId: PaymentService_QueryPaymentOrder
+            security:
+                - adminCookie: []
             parameters:
                 - name: orderId
                   in: path
@@ -3781,8 +4284,11 @@ paths:
     /v1/payments/prepay:
         post:
             tags:
-                - PaymentService
+                - 后台管理
+            summary: "订单与支付"
             operationId: PaymentService_PrepayOrder
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -3799,8 +4305,11 @@ paths:
     /v1/payments/{id}:
         get:
             tags:
-                - PaymentService
+                - 后台管理
+            summary: "订单与支付"
             operationId: PaymentService_GetPayment
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3817,8 +4326,11 @@ paths:
     /v1/payout-accounts:
         get:
             tags:
-                - InstitutionPayoutAccountService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionPayoutAccountService_ListInstitutionPayoutAccounts
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -3849,8 +4361,11 @@ paths:
     /v1/payout-accounts/{id}:
         get:
             tags:
-                - InstitutionPayoutAccountService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionPayoutAccountService_GetInstitutionPayoutAccount
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3867,8 +4382,11 @@ paths:
     /v1/payout-accounts/{id}/verify:
         post:
             tags:
-                - InstitutionPayoutAccountService
+                - 后台管理
+            summary: "机构财务"
             operationId: InstitutionPayoutAccountService_VerifyInstitutionPayoutAccount
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3891,8 +4409,11 @@ paths:
     /v1/player-points/{id}/visibility:
         put:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_UpdatePointVisibility
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3915,8 +4436,11 @@ paths:
     /v1/players:
         get:
             tags:
-                - PlayerService
+                - 后台管理
+            summary: "选手与报名"
             operationId: PlayerService_ListPlayers
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -3946,8 +4470,11 @@ paths:
                                 $ref: '#/components/schemas/player.v1.PlayerSet'
         post:
             tags:
-                - PlayerService
+                - 后台管理
+            summary: "选手与报名"
             operationId: PlayerService_CreatePlayer
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -3964,8 +4491,11 @@ paths:
     /v1/players/{id}:
         get:
             tags:
-                - PlayerService
+                - 后台管理
+            summary: "选手与报名"
             operationId: PlayerService_GetPlayer
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -3981,8 +4511,11 @@ paths:
                                 $ref: '#/components/schemas/player.v1.Player'
         put:
             tags:
-                - PlayerService
+                - 后台管理
+            summary: "选手与报名"
             operationId: PlayerService_UpdatePlayer
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4005,8 +4538,11 @@ paths:
     /v1/players/{id}/merge:
         post:
             tags:
-                - PlayerService
+                - 后台管理
+            summary: "选手与报名"
             operationId: PlayerService_MergePlayer
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4029,8 +4565,11 @@ paths:
     /v1/prizes:
         get:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_ListPrizes
+            security:
+                - adminCookie: []
             parameters:
                 - name: seasonId
                   in: query
@@ -4054,8 +4593,11 @@ paths:
     /v1/prizes/{id}:
         put:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_UpdatePrize
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4078,8 +4620,11 @@ paths:
     /v1/prizes/{id}/grant:
         post:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_GrantPrize
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4102,8 +4647,11 @@ paths:
     /v1/public-links:
         get:
             tags:
-                - PublicLinkService
+                - 后台管理
+            summary: "分享链接"
             operationId: PublicLinkService_ListPublicLinks
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -4133,8 +4681,11 @@ paths:
                                 $ref: '#/components/schemas/publiclink.v1.PublicLinkSet'
         post:
             tags:
-                - PublicLinkService
+                - 后台管理
+            summary: "分享链接"
             operationId: PublicLinkService_CreatePublicLink
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -4151,8 +4702,11 @@ paths:
     /v1/public-links/by-token/{token}:
         get:
             tags:
-                - PublicLinkService
+                - 后台管理
+            summary: "分享链接"
             operationId: PublicLinkService_ResolvePublicLink
+            security:
+                - adminCookie: []
             parameters:
                 - name: token
                   in: path
@@ -4169,8 +4723,11 @@ paths:
     /v1/public-links/{id}:
         get:
             tags:
-                - PublicLinkService
+                - 后台管理
+            summary: "分享链接"
             operationId: PublicLinkService_GetPublicLink
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4186,8 +4743,11 @@ paths:
                                 $ref: '#/components/schemas/publiclink.v1.PublicLink'
         put:
             tags:
-                - PublicLinkService
+                - 后台管理
+            summary: "分享链接"
             operationId: PublicLinkService_UpdatePublicLink
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4210,8 +4770,11 @@ paths:
     /v1/public-links/{id}/disable:
         post:
             tags:
-                - PublicLinkService
+                - 后台管理
+            summary: "分享链接"
             operationId: PublicLinkService_DisablePublicLink
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4234,8 +4797,11 @@ paths:
     /v1/public-links/{id}/enable:
         post:
             tags:
-                - PublicLinkService
+                - 后台管理
+            summary: "分享链接"
             operationId: PublicLinkService_EnablePublicLink
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4258,8 +4824,11 @@ paths:
     /v1/public-links/{id}/regenerate-token:
         post:
             tags:
-                - PublicLinkService
+                - 后台管理
+            summary: "分享链接"
             operationId: PublicLinkService_RegeneratePublicLinkToken
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4282,8 +4851,11 @@ paths:
     /v1/qualifications/{id}:
         delete:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_CancelQualification
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4300,9 +4872,11 @@ paths:
     /v1/ranking:
         get:
             tags:
-                - RankingService
+                - 公共接口
+            summary: "公开查询"
             description: 公开榜单接口（免登录，认证中间件放行）。
             operationId: RankingService_PublicRanking
+            security: []
             parameters:
                 - name: level
                   in: query
@@ -4327,8 +4901,11 @@ paths:
     /v1/refund-candidates:
         get:
             tags:
-                - RefundTicketService
+                - 后台管理
+            summary: "订单与支付"
             operationId: RefundTicketService_ListRefundCandidates
+            security:
+                - adminCookie: []
             parameters:
                 - name: eventId
                   in: query
@@ -4358,8 +4935,11 @@ paths:
     /v1/refund-tickets:
         get:
             tags:
-                - RefundTicketService
+                - 后台管理
+            summary: "订单与支付"
             operationId: RefundTicketService_ListRefundTickets
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -4389,8 +4969,11 @@ paths:
                                 $ref: '#/components/schemas/refund.v1.RefundTicketSet'
         post:
             tags:
-                - RefundTicketService
+                - 后台管理
+            summary: "订单与支付"
             operationId: RefundTicketService_CreateRefundTicket
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -4407,8 +4990,11 @@ paths:
     /v1/refund-tickets/{id}:
         get:
             tags:
-                - RefundTicketService
+                - 后台管理
+            summary: "订单与支付"
             operationId: RefundTicketService_GetRefundTicket
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4425,8 +5011,11 @@ paths:
     /v1/refund-tickets/{id}/approve:
         post:
             tags:
-                - RefundTicketService
+                - 后台管理
+            summary: "订单与支付"
             operationId: RefundTicketService_ApproveRefund
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4449,8 +5038,11 @@ paths:
     /v1/refund-tickets/{id}/complete:
         post:
             tags:
-                - RefundTicketService
+                - 后台管理
+            summary: "订单与支付"
             operationId: RefundTicketService_CompleteRefund
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4473,8 +5065,11 @@ paths:
     /v1/refund-tickets/{id}/fail:
         post:
             tags:
-                - RefundTicketService
+                - 后台管理
+            summary: "订单与支付"
             operationId: RefundTicketService_FailRefund
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4497,8 +5092,11 @@ paths:
     /v1/refund-tickets/{id}/reject:
         post:
             tags:
-                - RefundTicketService
+                - 后台管理
+            summary: "订单与支付"
             operationId: RefundTicketService_RejectRefund
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4521,8 +5119,11 @@ paths:
     /v1/registrations:
         get:
             tags:
-                - RegistrationService
+                - 后台管理
+            summary: "选手与报名"
             operationId: RegistrationService_ListRegistrations
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -4552,8 +5153,11 @@ paths:
                                 $ref: '#/components/schemas/registration.v1.RegistrationSet'
         post:
             tags:
-                - RegistrationService
+                - 后台管理
+            summary: "选手与报名"
             operationId: RegistrationService_CreateRegistration
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -4570,8 +5174,11 @@ paths:
     /v1/registrations/{id}:
         get:
             tags:
-                - RegistrationService
+                - 后台管理
+            summary: "选手与报名"
             operationId: RegistrationService_GetRegistration
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4588,8 +5195,11 @@ paths:
     /v1/registrations/{id}/cancel:
         post:
             tags:
-                - RegistrationService
+                - 后台管理
+            summary: "选手与报名"
             operationId: RegistrationService_CancelRegistration
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4612,8 +5222,11 @@ paths:
     /v1/registrations/{id}/confirm:
         post:
             tags:
-                - RegistrationService
+                - 后台管理
+            summary: "选手与报名"
             operationId: RegistrationService_ConfirmRegistration
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4636,8 +5249,11 @@ paths:
     /v1/registrations/{id}/withdraw:
         post:
             tags:
-                - RegistrationService
+                - 后台管理
+            summary: "选手与报名"
             operationId: RegistrationService_WithdrawRegistration
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4660,8 +5276,11 @@ paths:
     /v1/registrations/{registrationId}/materials:
         get:
             tags:
-                - MaterialService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MaterialService_GetRegistrationMaterials
+            security:
+                - adminCookie: []
             parameters:
                 - name: registrationId
                   in: path
@@ -4677,8 +5296,11 @@ paths:
                                 $ref: '#/components/schemas/material.v1.MaterialSnapshot'
         put:
             tags:
-                - MaterialService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MaterialService_UpdateRegistrationMaterials
+            security:
+                - adminCookie: []
             parameters:
                 - name: registrationId
                   in: path
@@ -4701,8 +5323,11 @@ paths:
     /v1/registrations/{registrationId}/materials/contacts:
         get:
             tags:
-                - MaterialService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MaterialService_ListMaterialContacts
+            security:
+                - adminCookie: []
             parameters:
                 - name: registrationId
                   in: path
@@ -4718,8 +5343,11 @@ paths:
                                 $ref: '#/components/schemas/material.v1.MaterialContactSet'
         post:
             tags:
-                - MaterialService
+                - 后台管理
+            summary: "资料与消息"
             operationId: MaterialService_ContactRegistrationMaterial
+            security:
+                - adminCookie: []
             parameters:
                 - name: registrationId
                   in: path
@@ -4742,8 +5370,11 @@ paths:
     /v1/results/{id}/correct:
         put:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_CorrectResult
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4766,8 +5397,11 @@ paths:
     /v1/seasons:
         get:
             tags:
-                - SeasonService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: SeasonService_ListSeasons
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -4797,8 +5431,11 @@ paths:
                                 $ref: '#/components/schemas/season.v1.SeasonSet'
         post:
             tags:
-                - SeasonService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: SeasonService_CreateSeason
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -4815,8 +5452,11 @@ paths:
     /v1/seasons/{id}:
         get:
             tags:
-                - SeasonService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: SeasonService_GetSeason
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4832,8 +5472,11 @@ paths:
                                 $ref: '#/components/schemas/season.v1.Season'
         put:
             tags:
-                - SeasonService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: SeasonService_UpdateSeason
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4855,8 +5498,11 @@ paths:
                                 $ref: '#/components/schemas/season.v1.Season'
         delete:
             tags:
-                - SeasonService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: SeasonService_DeleteSeason
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4870,8 +5516,11 @@ paths:
     /v1/seasons/{id}/activate:
         post:
             tags:
-                - SeasonService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: SeasonService_ActivateSeason
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4894,8 +5543,11 @@ paths:
     /v1/seasons/{id}/archive:
         post:
             tags:
-                - SeasonService
+                - 后台管理
+            summary: "赛季与赛事"
             operationId: SeasonService_ArchiveSeason
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4918,8 +5570,11 @@ paths:
     /v1/seasons/{id}/prize-rules:
         get:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_GetSeasonPrizeRules
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4935,8 +5590,11 @@ paths:
                                 $ref: '#/components/schemas/ranking.v1.SeasonPrizeRules'
         put:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_UpdateSeasonPrizeRules
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4959,8 +5617,11 @@ paths:
     /v1/seasons/{id}/score-rules:
         get:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_GetSeasonScoreRules
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -4976,8 +5637,11 @@ paths:
                                 $ref: '#/components/schemas/ranking.v1.SeasonScoreRules'
         put:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_UpdateSeasonScoreRules
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5000,8 +5664,11 @@ paths:
     /v1/seasons/{seasonId}/institution-ranking:
         get:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_ListInstitutionPoints
+            security:
+                - adminCookie: []
             parameters:
                 - name: seasonId
                   in: path
@@ -5018,8 +5685,11 @@ paths:
     /v1/seasons/{seasonId}/qualifications:
         get:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_ListQualifications
+            security:
+                - adminCookie: []
             parameters:
                 - name: seasonId
                   in: path
@@ -5043,8 +5713,11 @@ paths:
                                 $ref: '#/components/schemas/ranking.v1.QualificationSet'
         post:
             tags:
-                - RankingService
+                - 后台管理
+            summary: "成绩与榜单"
             operationId: RankingService_CreateQualification
+            security:
+                - adminCookie: []
             parameters:
                 - name: seasonId
                   in: path
@@ -5067,9 +5740,11 @@ paths:
     /v1/site-config:
         get:
             tags:
-                - SystemService
+                - 公共接口
+            summary: "公开查询"
             description: GetSiteConfig 读取站点域名配置（公开只读，管理端启动时加载）。
             operationId: SystemService_GetSiteConfig
+            security: []
             responses:
                 "200":
                     description: OK
@@ -5080,8 +5755,11 @@ paths:
     /v1/users:
         get:
             tags:
-                - UserService
+                - 后台管理
+            summary: "用户管理"
             operationId: UserService_ListUsers
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -5112,8 +5790,11 @@ paths:
     /v1/users/{id}:
         get:
             tags:
-                - UserService
+                - 后台管理
+            summary: "用户管理"
             operationId: UserService_GetUser
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5130,8 +5811,11 @@ paths:
     /v1/users/{id}/block:
         post:
             tags:
-                - UserService
+                - 后台管理
+            summary: "用户管理"
             operationId: UserService_BlockUser
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5154,8 +5838,11 @@ paths:
     /v1/users/{id}/phone:
         put:
             tags:
-                - UserService
+                - 后台管理
+            summary: "用户管理"
             operationId: UserService_UpdateUserPhone
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5178,8 +5865,11 @@ paths:
     /v1/users/{id}/unblock:
         post:
             tags:
-                - UserService
+                - 后台管理
+            summary: "用户管理"
             operationId: UserService_UnblockUser
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5202,8 +5892,11 @@ paths:
     /v1/waitlists:
         get:
             tags:
-                - WaitlistService
+                - 后台管理
+            summary: "选手与报名"
             operationId: WaitlistService_ListWaitlists
+            security:
+                - adminCookie: []
             parameters:
                 - name: pageSize
                   in: query
@@ -5233,8 +5926,11 @@ paths:
                                 $ref: '#/components/schemas/waitlist.v1.WaitlistSet'
         post:
             tags:
-                - WaitlistService
+                - 后台管理
+            summary: "选手与报名"
             operationId: WaitlistService_CreateWaitlist
+            security:
+                - adminCookie: []
             requestBody:
                 content:
                     application/json:
@@ -5251,8 +5947,11 @@ paths:
     /v1/waitlists/{id}:
         get:
             tags:
-                - WaitlistService
+                - 后台管理
+            summary: "选手与报名"
             operationId: WaitlistService_GetWaitlist
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5269,8 +5968,11 @@ paths:
     /v1/waitlists/{id}/convert:
         post:
             tags:
-                - WaitlistService
+                - 后台管理
+            summary: "选手与报名"
             operationId: WaitlistService_ConvertWaitlist
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5293,8 +5995,11 @@ paths:
     /v1/waitlists/{id}/give-up:
         post:
             tags:
-                - WaitlistService
+                - 后台管理
+            summary: "选手与报名"
             operationId: WaitlistService_GiveUpWaitlist
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5317,8 +6022,11 @@ paths:
     /v1/waitlists/{id}/notify:
         post:
             tags:
-                - WaitlistService
+                - 后台管理
+            summary: "选手与报名"
             operationId: WaitlistService_NotifyWaitlist
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5341,8 +6049,11 @@ paths:
     /v1/waitlists/{id}/remove:
         post:
             tags:
-                - WaitlistService
+                - 后台管理
+            summary: "选手与报名"
             operationId: WaitlistService_RemoveWaitlist
+            security:
+                - adminCookie: []
             parameters:
                 - name: id
                   in: path
@@ -5363,30 +6074,51 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/waitlist.v1.Waitlist'
 components:
+    securitySchemes:
+        adminCookie:
+            type: apiKey
+            in: cookie
+            name: access_token
+            description: 后台管理端登录后写入的 JWT Cookie（默认名 access_token，可用 KRATOS_AUTH_COOKIE 覆盖）。
+        userBearer:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            description: 小程序用户 Bearer token（JWT，aud=miniapp）。
+        institutionBearer:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            description: 机构端 Bearer token（JWT，aud=institution）。
     schemas:
         addon.v1.AddOnService:
             type: object
             properties:
                 id:
                     type: string
+                    description: id 是增值服务 UUID。
                 name:
                     type: string
+                    description: name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
                 price:
                     type: string
-                    description: price 是单价（分），按每位选手计
+                    description: price 是单价（分），按每位选手计；非负整数，0 表示免费。
                 summary:
                     type: string
+                    description: summary 是列表/卡片展示的简短摘要，最多 100 个字符。
                 detail:
                     type: string
+                    description: detail 是详情页的完整说明（纯文本），最多 1000 个字符。
                 enabled:
                     type: boolean
+                    description: enabled 表示是否上架：true 时小程序公开目录可见并可选购，false 时仅后台可见。
                 createdAt:
                     type: string
                     format: date-time
                 updatedAt:
                     type: string
                     format: date-time
-            description: AddOnService 是增值服务目录项。
+            description: AddOnService 是增值服务目录项，后台维护，小程序报名时展示可选购的加项服务。
         addon.v1.AddOnServiceSet:
             type: object
             properties:
@@ -5394,38 +6126,49 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/addon.v1.AddOnService'
+                    description: add_on_services 是当前页的增值服务列表。
                 nextPageToken:
                     type: string
+                    description: next_page_token 是下一页的分页令牌；为空表示没有更多数据。
         addon.v1.CreateAddOnServiceRequest:
             type: object
             properties:
                 name:
                     type: string
+                    description: name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
                 price:
                     type: string
+                    description: price 是单价（分），按每位选手计，不能为负。
                 summary:
                     type: string
+                    description: summary 是简短摘要，最多 100 个字符。
                 detail:
                     type: string
+                    description: detail 是完整说明，最多 1000 个字符。
                 enabled:
                     type: boolean
-                    description: enabled 缺省为 true
+                    description: enabled 是否上架，缺省为 true。
         addon.v1.UpdateAddOnServiceRequest:
             type: object
             properties:
                 id:
                     type: string
+                    description: id 是待更新的增值服务 UUID。
                 name:
                     type: string
+                    description: name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
                 price:
                     type: string
+                    description: price 是单价（分），按每位选手计，不能为负。
                 summary:
                     type: string
+                    description: summary 是简短摘要，最多 100 个字符。
                 detail:
                     type: string
+                    description: detail 是完整说明，最多 1000 个字符。
                 enabled:
                     type: boolean
-                    description: enabled 缺省保持原值
+                    description: enabled 是否上架，缺省保持原值不变。
         admin.v1.Admin:
             type: object
             properties:
@@ -9769,80 +10512,11 @@ components:
                 nextPageToken:
                     type: string
 tags:
-    - name: AddOnServiceService
-      description: AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
-    - name: AdminService
-    - name: AudioReviewService
-      description: |-
-        AudioReviewService 是音频核对管理端与 H5 的 BFF，只声明 HTTP 绑定。
-         条目上传使用 multipart/form-data，由服务端原始路由注册。
-    - name: EventGroupService
-      description: EventGroupService 是后台赛事组别管理的 BFF，只声明 HTTP 绑定。
-    - name: EventService
-      description: EventService 是后台赛事管理的 BFF，只声明 HTTP 绑定，复用 event.v1 消息。
-    - name: InstitutionAccountService
-      description: |-
-        InstitutionAccountService 是机构账号与机构端独立登录的 BFF，只声明 HTTP 绑定。
-         机构端登录/登出/current 使用 /v1/institution/auth/*（仅 login 免登录）；
-         后台账号管理使用 /v1/institution-accounts*（仅 admin / super_admin）。
-    - name: InstitutionAttributionService
-      description: InstitutionAttributionService 是机构归属后台管理的 BFF，只声明 HTTP 绑定。
-    - name: InstitutionBalanceService
-      description: InstitutionBalanceService 是机构余额与流水后台管理的 BFF，只声明 HTTP 绑定。
-    - name: InstitutionClaimService
-      description: |-
-        InstitutionClaimService 是机构申请学生与审核的 BFF，只声明 HTTP 绑定。
-         机构端使用 /v1/institution/claims*（仅机构 Bearer token，且账号与机构均须 active）；
-         后台管理使用 /v1/institution-claims*（仅 admin / super_admin，cs 403）。
-    - name: InstitutionCommissionService
-      description: InstitutionCommissionService 是机构返点佣金后台查询的 BFF，只声明 HTTP 绑定。
-    - name: InstitutionPayoutAccountService
-      description: |-
-        InstitutionPayoutAccountService 是机构收款账户的 BFF，只声明 HTTP 绑定。
-         机构端自助接口使用机构 Bearer token（/v1/institution/payout-accounts*）；
-         后台查询与核验使用管理员 cookie（/v1/payout-accounts*，仅 admin / super_admin）。
-    - name: InstitutionRateService
-      description: InstitutionRateService 是赛事专属返点比例后台管理的 BFF，只声明 HTTP 绑定。
-    - name: InstitutionService
-      description: InstitutionService 是机构后台管理的 BFF，只声明 HTTP 绑定。
-    - name: InstitutionWithdrawalService
-      description: |-
-        InstitutionWithdrawalService 是机构提现的 BFF，只声明 HTTP 绑定。
-         机构端使用机构 Bearer（/v1/institution/withdrawals*）；
-         后台使用管理员 cookie（/v1/institution-withdrawals*，仅 admin / super_admin）。
-    - name: LotterySessionService
-      description: LotterySessionService 是后台赛事抽签管理的 BFF，只声明 HTTP 绑定。
-    - name: MaterialService
-      description: |-
-        MaterialService 是后台报名资料管理的 BFF，只声明 HTTP 绑定。
-         证件照/音频上传接口使用 multipart/form-data，由服务端原始路由注册。
-    - name: MessageService
-      description: MessageService 是通知记录管理端的 BFF，只声明 HTTP 绑定。
-    - name: MiniappAccountService
-      description: MiniappAccountService 是小程序候补与"我的报名/订单"用户接口。
-    - name: MiniappRegistrationService
-      description: MiniappRegistrationService 是小程序报名下单接口。
-    - name: MiniappService
-      description: MiniappService 是小程序公开只读接口的 BFF；小程序用户接口沿用 /v1/miniapp 前缀。
-    - name: OrderService
-      description: OrderService 是后台订单管理的 BFF，只声明 HTTP 绑定。
-    - name: PaymentService
-      description: PaymentService 是后台支付流水管理的 BFF，只声明 HTTP 绑定。
-    - name: PlayerService
-      description: PlayerService 是后台选手档案管理的 BFF，只声明 HTTP 绑定。
-    - name: PublicLinkService
-      description: PublicLinkService 是后台公共链接管理的 BFF，只声明 HTTP 绑定。
-    - name: RankingService
-      description: RankingService 是榜单中心管理端与公开榜单的 BFF，只声明 HTTP 绑定。
-    - name: RefundTicketService
-      description: RefundTicketService 是后台退款工单管理的 BFF，只声明 HTTP 绑定。
-    - name: RegistrationService
-      description: RegistrationService 是后台报名单管理的 BFF，只声明 HTTP 绑定。
-    - name: SeasonService
-      description: SeasonService 是后台赛季管理的 BFF，只声明 HTTP 绑定，复用 season.v1 消息。
-    - name: SystemService
-      description: SystemService 是内容配置、操作日志与客服工单的 BFF，只声明 HTTP 绑定。
-    - name: UserService
-      description: UserService 是用户管理与小程序用户认证的 BFF，只声明 HTTP 绑定。
-    - name: WaitlistService
-      description: WaitlistService 是后台候补管理的 BFF，只声明 HTTP 绑定。
+    - name: 后台管理
+      description: "后台管理端（管理员 / 客服）接口，Cookie 鉴权。"
+    - name: 机构端
+      description: "机构端接口，Authorization: Bearer 机构 token 鉴权。"
+    - name: 小程序端
+      description: "小程序端接口（含用户登录与公开目录）。"
+    - name: 公共接口
+      description: "免登录的 H5 页面与公开查询接口。"

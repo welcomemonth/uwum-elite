@@ -34,10 +34,20 @@ const (
 //
 // AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
 type AddOnServiceServiceClient interface {
+	// ListAddOnServices 分页查询增值服务目录，支持过滤、排序；
+	// 需要后台工作人员身份（super_admin / admin / cs）。
 	ListAddOnServices(ctx context.Context, in *v1.ListAddOnServicesRequest, opts ...grpc.CallOption) (*v1.AddOnServiceSet, error)
+	// GetAddOnService 按 ID 查询增值服务详情；
+	// 需要后台工作人员身份（super_admin / admin / cs），ID 非法返回 INVALID_ADD_ON_SERVICE_ID，不存在返回 ADD_ON_SERVICE_NOT_FOUND。
 	GetAddOnService(ctx context.Context, in *v1.GetAddOnServiceRequest, opts ...grpc.CallOption) (*v1.AddOnService, error)
+	// CreateAddOnService 创建增值服务目录项，enabled 缺省为 true；
+	// 需要管理员身份（admin / super_admin）。
 	CreateAddOnService(ctx context.Context, in *v1.CreateAddOnServiceRequest, opts ...grpc.CallOption) (*v1.AddOnService, error)
+	// UpdateAddOnService 全量更新增值服务，created_at 保持不变，enabled 未传时保持原值；
+	// 需要管理员身份（admin / super_admin）。
 	UpdateAddOnService(ctx context.Context, in *v1.UpdateAddOnServiceRequest, opts ...grpc.CallOption) (*v1.AddOnService, error)
+	// DeleteAddOnService 删除增值服务目录项，历史订单中的名称/单价快照不受影响；
+	// 需要管理员身份（admin / super_admin）。
 	DeleteAddOnService(ctx context.Context, in *v1.DeleteAddOnServiceRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
@@ -105,10 +115,20 @@ func (c *addOnServiceServiceClient) DeleteAddOnService(ctx context.Context, in *
 //
 // AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
 type AddOnServiceServiceServer interface {
+	// ListAddOnServices 分页查询增值服务目录，支持过滤、排序；
+	// 需要后台工作人员身份（super_admin / admin / cs）。
 	ListAddOnServices(context.Context, *v1.ListAddOnServicesRequest) (*v1.AddOnServiceSet, error)
+	// GetAddOnService 按 ID 查询增值服务详情；
+	// 需要后台工作人员身份（super_admin / admin / cs），ID 非法返回 INVALID_ADD_ON_SERVICE_ID，不存在返回 ADD_ON_SERVICE_NOT_FOUND。
 	GetAddOnService(context.Context, *v1.GetAddOnServiceRequest) (*v1.AddOnService, error)
+	// CreateAddOnService 创建增值服务目录项，enabled 缺省为 true；
+	// 需要管理员身份（admin / super_admin）。
 	CreateAddOnService(context.Context, *v1.CreateAddOnServiceRequest) (*v1.AddOnService, error)
+	// UpdateAddOnService 全量更新增值服务，created_at 保持不变，enabled 未传时保持原值；
+	// 需要管理员身份（admin / super_admin）。
 	UpdateAddOnService(context.Context, *v1.UpdateAddOnServiceRequest) (*v1.AddOnService, error)
+	// DeleteAddOnService 删除增值服务目录项，历史订单中的名称/单价快照不受影响；
+	// 需要管理员身份（admin / super_admin）。
 	DeleteAddOnService(context.Context, *v1.DeleteAddOnServiceRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedAddOnServiceServiceServer()
 }

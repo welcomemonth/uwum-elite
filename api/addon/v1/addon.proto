@@ -9,21 +9,33 @@ option go_package = "github.com/welcomemonth/uwum-elite/api/addon/v1;addonv1";
 option java_multiple_files = true;
 option java_package = "api.addon.v1";
 
-// AddOnService 是增值服务目录项。
+// AddOnService 是增值服务目录项，后台维护，小程序报名时展示可选购的加项服务。
 message AddOnService {
+  // id 是增值服务 UUID。
   string id = 1;
+
+  // name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
   string name = 2;
-  // price 是单价（分），按每位选手计
+
+  // price 是单价（分），按每位选手计；非负整数，0 表示免费。
   int64 price = 3;
+
+  // summary 是列表/卡片展示的简短摘要，最多 100 个字符。
   string summary = 4;
+
+  // detail 是详情页的完整说明（纯文本），最多 1000 个字符。
   string detail = 5;
+
+  // enabled 表示是否上架：true 时小程序公开目录可见并可选购，false 时仅后台可见。
   bool enabled = 6;
   google.protobuf.Timestamp created_at = 7;
   google.protobuf.Timestamp updated_at = 8;
 }
 
 message AddOnServiceSet {
+  // add_on_services 是当前页的增值服务列表。
   repeated AddOnService add_on_services = 1;
+  // next_page_token 是下一页的分页令牌；为空表示没有更多数据。
   string next_page_token = 2;
 }
 
@@ -41,21 +53,30 @@ message GetAddOnServiceRequest {
 }
 
 message CreateAddOnServiceRequest {
+  // name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
   string name = 1;
+  // price 是单价（分），按每位选手计，不能为负。
   int64 price = 2;
+  // summary 是简短摘要，最多 100 个字符。
   string summary = 3;
+  // detail 是完整说明，最多 1000 个字符。
   string detail = 4;
-  // enabled 缺省为 true
+  // enabled 是否上架，缺省为 true。
   optional bool enabled = 5;
 }
 
 message UpdateAddOnServiceRequest {
+  // id 是待更新的增值服务 UUID。
   string id = 1;
+  // name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
   string name = 2;
+  // price 是单价（分），按每位选手计，不能为负。
   int64 price = 3;
+  // summary 是简短摘要，最多 100 个字符。
   string summary = 4;
+  // detail 是完整说明，最多 1000 个字符。
   string detail = 5;
-  // enabled 缺省保持原值
+  // enabled 是否上架，缺省保持原值不变。
   optional bool enabled = 6;
 }
 

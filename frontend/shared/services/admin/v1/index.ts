@@ -297,10 +297,20 @@ export type ErrorReason =
   | "TOO_MANY_REQUESTS";
 // AddOnServiceService 是后台增值服务目录管理的 BFF，只声明 HTTP 绑定。
 export interface AddOnServiceService {
+  // ListAddOnServices 分页查询增值服务目录，支持过滤、排序；
+  // 需要后台工作人员身份（super_admin / admin / cs）。
   ListAddOnServices(request: addonv1_ListAddOnServicesRequest): Promise<addonv1_AddOnServiceSet>;
+  // GetAddOnService 按 ID 查询增值服务详情；
+  // 需要后台工作人员身份（super_admin / admin / cs），ID 非法返回 INVALID_ADD_ON_SERVICE_ID，不存在返回 ADD_ON_SERVICE_NOT_FOUND。
   GetAddOnService(request: addonv1_GetAddOnServiceRequest): Promise<addonv1_AddOnService>;
+  // CreateAddOnService 创建增值服务目录项，enabled 缺省为 true；
+  // 需要管理员身份（admin / super_admin）。
   CreateAddOnService(request: addonv1_CreateAddOnServiceRequest): Promise<addonv1_AddOnService>;
+  // UpdateAddOnService 全量更新增值服务，created_at 保持不变，enabled 未传时保持原值；
+  // 需要管理员身份（admin / super_admin）。
   UpdateAddOnService(request: addonv1_UpdateAddOnServiceRequest): Promise<addonv1_AddOnService>;
+  // DeleteAddOnService 删除增值服务目录项，历史订单中的名称/单价快照不受影响；
+  // 需要管理员身份（admin / super_admin）。
   DeleteAddOnService(request: addonv1_DeleteAddOnServiceRequest): Promise<wellKnownEmpty>;
 }
 
@@ -426,18 +436,25 @@ export type addonv1_ListAddOnServicesRequest = {
 };
 
 export type addonv1_AddOnServiceSet = {
+  // add_on_services 是当前页的增值服务列表。
   addOnServices: addonv1_AddOnService[] | undefined;
+  // next_page_token 是下一页的分页令牌；为空表示没有更多数据。
   nextPageToken: string | undefined;
 };
 
-// AddOnService 是增值服务目录项。
+// AddOnService 是增值服务目录项，后台维护，小程序报名时展示可选购的加项服务。
 export type addonv1_AddOnService = {
+  // id 是增值服务 UUID。
   id: string | undefined;
+  // name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
   name: string | undefined;
-  // price 是单价（分），按每位选手计
+  // price 是单价（分），按每位选手计；非负整数，0 表示免费。
   price: number | undefined;
+  // summary 是列表/卡片展示的简短摘要，最多 100 个字符。
   summary: string | undefined;
+  // detail 是详情页的完整说明（纯文本），最多 1000 个字符。
   detail: string | undefined;
+  // enabled 表示是否上架：true 时小程序公开目录可见并可选购，false 时仅后台可见。
   enabled: boolean | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
@@ -448,21 +465,30 @@ export type addonv1_GetAddOnServiceRequest = {
 };
 
 export type addonv1_CreateAddOnServiceRequest = {
+  // name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
   name: string | undefined;
+  // price 是单价（分），按每位选手计，不能为负。
   price: number | undefined;
+  // summary 是简短摘要，最多 100 个字符。
   summary: string | undefined;
+  // detail 是完整说明，最多 1000 个字符。
   detail: string | undefined;
-  // enabled 缺省为 true
+  // enabled 是否上架，缺省为 true。
   enabled?: boolean;
 };
 
 export type addonv1_UpdateAddOnServiceRequest = {
+  // id 是待更新的增值服务 UUID。
   id: string | undefined;
+  // name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
   name: string | undefined;
+  // price 是单价（分），按每位选手计，不能为负。
   price: number | undefined;
+  // summary 是简短摘要，最多 100 个字符。
   summary: string | undefined;
+  // detail 是完整说明，最多 1000 个字符。
   detail: string | undefined;
-  // enabled 缺省保持原值
+  // enabled 是否上架，缺省保持原值不变。
   enabled?: boolean;
 };
 

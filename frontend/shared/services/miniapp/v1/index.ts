@@ -163,14 +163,19 @@ export type ListPublicAddOnsResponse = {
   list: addonv1_AddOnService[] | undefined;
 };
 
-// AddOnService 是增值服务目录项。
+// AddOnService 是增值服务目录项，后台维护，小程序报名时展示可选购的加项服务。
 export type addonv1_AddOnService = {
+  // id 是增值服务 UUID。
   id: string | undefined;
+  // name 是增值服务名称，必填；首尾空白会被去除，长度 1~40 个字符。
   name: string | undefined;
-  // price 是单价（分），按每位选手计
+  // price 是单价（分），按每位选手计；非负整数，0 表示免费。
   price: number | undefined;
+  // summary 是列表/卡片展示的简短摘要，最多 100 个字符。
   summary: string | undefined;
+  // detail 是详情页的完整说明（纯文本），最多 1000 个字符。
   detail: string | undefined;
+  // enabled 表示是否上架：true 时小程序公开目录可见并可选购，false 时仅后台可见。
   enabled: boolean | undefined;
   createdAt: wellKnownTimestamp | undefined;
   updatedAt: wellKnownTimestamp | undefined;
