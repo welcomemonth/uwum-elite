@@ -75,7 +75,7 @@ var (
 		{Name: "action", Type: field.TypeString},
 		{Name: "target_type", Type: field.TypeString, Nullable: true},
 		{Name: "target_id", Type: field.TypeString, Nullable: true},
-		{Name: "detail", Type: field.TypeString, Nullable: true},
+		{Name: "detail", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "created_at", Type: field.TypeTime},
 	}
 	// AdminLogsTable holds the schema information for the "admin_logs" table.

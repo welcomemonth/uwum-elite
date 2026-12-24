@@ -33,7 +33,7 @@ func (AdminLog) Fields() []ent.Field {
 		field.String("action").Comment("操作类型").NotEmpty(),
 		field.String("target_type").Comment("目标类型").Optional().Nillable(),
 		field.String("target_id").Comment("目标 ID（UUID 或 settings key）").Optional().Nillable(),
-		field.String("detail").Comment("操作详情 JSON").Optional().Nillable(),
+		field.Text("detail").Comment("操作详情 JSON").Optional().Nillable(),
 		field.Time("created_at").Comment("创建时间").Immutable().Default(time.Now),
 	}
 }
