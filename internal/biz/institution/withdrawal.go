@@ -696,7 +696,12 @@ func (uc *InstitutionWithdrawalUsecase) pay(
 	transferID := ""
 	failReason := ""
 	if paying.PayoutChannel == ChannelWxTransfer {
-		if uc.gateway == nil {
+		// 微信商家转账姓名规则：0.3 元以下不允许传 user_name；2000 元及以上必须传真实姓名。
+		payeeName, nameErr := transferPayeeName(paying.ActualAmount, paying.PayoutName)
+		if nameErr != nil {
+			success = false
+			failReason = nameErr.Error()
+		} else if uc.gateway == nil {
 			success = false
 			failReason = "transfer gateway not configured"
 		} else {
@@ -706,7 +711,7 @@ func (uc *InstitutionWithdrawalUsecase) pay(
 				Channel:      paying.PayoutChannel,
 				WxAppID:      extractWxAppID(paying.PayoutInfo),
 				OpenID:       conv.DerefString(paying.PayoutOpenID),
-				PayeeName:    paying.PayoutName,
+				PayeeName:    payeeName,
 				Amount:       paying.ActualAmount,
 				Remark:       conv.DerefString(paying.Remark),
 				Attempt:      paying.Attempts,
@@ -811,6 +816,27 @@ func (uc *InstitutionWithdrawalUsecase) pay(
 		},
 	})
 	return finished, nil
+}
+
+// 微信商家转账收款人姓名金额门槛（单位：分）：
+//   - 实际转账金额 < 0.3 元（30 分）：不允许传 user_name，否则微信会拒绝请求；
+//   - 实际转账金额 >= 2000 元（200000 分）：必须传与收款微信实名一致的真实姓名；
+//   - 其余区间：可选传入，传入时须与微信实名一致。
+const (
+	wechatTransferNameHiddenBelow  int64 = 30
+	wechatTransferNameRequiredFrom int64 = 200000
+)
+
+// transferPayeeName 按金额规则计算本次转账应传给微信的收款人姓名。
+func transferPayeeName(amount int64, payeeName string) (string, error) {
+	name := strings.TrimSpace(payeeName)
+	if amount < wechatTransferNameHiddenBelow {
+		return "", nil
+	}
+	if amount >= wechatTransferNameRequiredFrom && name == "" {
+		return "", fmt.Errorf("单笔转账金额满 2000 元必须提供收款人真实姓名")
+	}
+	return name, nil
 }
 
 // extractWxAppID 从 payout_info 快照中读取微信 AppID。

@@ -726,3 +726,32 @@ func TestWithdrawalBankChannelAndScopedRead(t *testing.T) {
 	_, err = f.uc.ListForInstitution(ctx, disabledAcct.ID, disabledInst.ID)
 	requireWithdrawalErr(t, err, ErrInstitutionDisabled)
 }
+
+func TestTransferPayeeNameByAmount(t *testing.T) {
+	cases := []struct {
+		name    string
+		amount  int64
+		payee   string
+		want    string
+		wantErr bool
+	}{
+		{"0.3元以下不传姓名", 29, "张三", "", false},
+		{"0.3元边界允许传姓名", 30, "张三", "张三", false},
+		{"常规区间传姓名", 900, " 张三 ", "张三", false},
+		{"2000元边界必须传姓名", 200000, "张三", "张三", false},
+		{"满2000元缺少姓名报错", 200000, "  ", "", true},
+		{"2000元以上传姓名", 500000, "李四", "李四", false},
+	}
+	for _, tc := range cases {
+		got, err := transferPayeeName(tc.amount, tc.payee)
+		if tc.wantErr {
+			if err == nil {
+				t.Fatalf("%s: 期望报错，实际 got=%q", tc.name, got)
+			}
+			continue
+		}
+		if err != nil || got != tc.want {
+			t.Fatalf("%s: 期望 %q，实际 %q err=%v", tc.name, tc.want, got, err)
+		}
+	}
+}

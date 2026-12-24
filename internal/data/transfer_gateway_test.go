@@ -61,6 +61,18 @@ func TestWechatTransferGateway_AdapterWithMockGateway(t *testing.T) {
 	if _, err := adapter.Transfer(ctx, &institutionbiz.TransferRequest{WxTransferNo: "WX-BAD", OpenID: "", Amount: 1}); err == nil {
 		t.Fatal("空 openid 应返回错误")
 	}
+	// 0.3 元以下不允许携带收款人姓名，仍应正常转账
+	if res, err := adapter.Transfer(ctx, &institutionbiz.TransferRequest{
+		WxTransferNo: "WX-TINY-1", OpenID: "openid-tiny", PayeeName: "张三", Amount: 29,
+	}); err != nil || res == nil || res.State != institutionbiz.TransferStateSuccess {
+		t.Fatalf("0.3 元以下转账应忽略收款人姓名并成功: res=%+v err=%v", res, err)
+	}
+	// 满 2000 元必须提供真实姓名
+	if _, err := adapter.Transfer(ctx, &institutionbiz.TransferRequest{
+		WxTransferNo: "WX-BIG-NONAME", OpenID: "openid-big", Amount: 200000,
+	}); err == nil {
+		t.Fatal("满 2000 元缺少收款人姓名应报错")
+	}
 	if _, err := adapter.Transfer(ctx, &institutionbiz.TransferRequest{WxTransferNo: "fail_WX", OpenID: "o", Amount: 1}); !wechatpay.IsAPIErrorCode(err, wechatpay.APIErrorCodeMockFailure) {
 		t.Fatalf("fail_ 单号应透传 APIError MOCK_FAILURE，实际=%v", err)
 	}
