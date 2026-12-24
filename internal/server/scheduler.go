@@ -6,6 +6,7 @@ import (
 	"time"
 
 	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
+	institutionbiz "github.com/welcomemonth/uwum-elite/internal/biz/institution"
 	lotterybiz "github.com/welcomemonth/uwum-elite/internal/biz/lottery"
 	materialbiz "github.com/welcomemonth/uwum-elite/internal/biz/material"
 	paymentbiz "github.com/welcomemonth/uwum-elite/internal/biz/payment"
@@ -15,6 +16,7 @@ import (
 )
 
 const (
+	commissionSettlementJobName   = "commission_settlement"
 	eventAutoTransitionJobName    = "event_auto_transition"
 	eventAutoTransitionBatchSize  = 100
 	orderExpiryJobName            = "order_expiry"
@@ -46,6 +48,7 @@ func NewSchedulerServer(
 	refund *refundbiz.RefundTicketUsecase,
 	material *materialbiz.MaterialCleanupUsecase,
 	eventAuto *eventbiz.EventAutoTransitionUsecase,
+	commission *institutionbiz.CommissionUsecase,
 ) (*SchedulerServer, error) {
 	tick := scheduler.DefaultTick
 	if c != nil && c.GetStatusTickSeconds() > 0 {
@@ -100,6 +103,15 @@ func NewSchedulerServer(
 		return err
 	}); err != nil {
 		return nil, err
+	}
+	// 结算已结束赛事的待结算佣金（默认窗口 0 立即生效；启动时也会执行一轮用于结清历史 pending）
+	if commission != nil {
+		if err := s.Register(commissionSettlementJobName, func(ctx context.Context) error {
+			_, err := commission.SettleEligibleCommissions(ctx, nil, nil)
+			return err
+		}); err != nil {
+			return nil, err
+		}
 	}
 	return &SchedulerServer{Scheduler: s}, nil
 }

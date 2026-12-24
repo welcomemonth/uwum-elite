@@ -85,7 +85,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	settingRepo := data.NewSettingRepo(dataData)
 	balanceRepo := data.NewBalanceRepo(dataData)
 	balanceUsecase := institution.NewBalanceUsecase(balanceRepo, recorder)
-	commissionUsecase := institution.NewCommissionUsecase(commissionRepo, attributionRepo, institutionRepo, institutionRateUsecase, settingRepo, balanceUsecase, recorder)
+	commissionUsecase := institution.NewCommissionUsecase(commissionRepo, attributionRepo, institutionRepo, eventRepo, institutionRateUsecase, settingRepo, balanceUsecase, recorder)
 	commissionAccruer := data.NewPaymentAccruer(commissionUsecase)
 	paymentRepo := data.NewPaymentRepoWithAccruer(dataData, commissionAccruer)
 	config := data.NewWechatPayConfig(confServer, wechatPay)
@@ -192,7 +192,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, scheduler *conf.Sched
 	materialCleanupUsecase := material.NewMaterialCleanupUsecase(materialCleanupRepo, recorder)
 	eventAutoTransitionRepo := data.NewEventAutoTransitionRepo(dataData)
 	eventAutoTransitionUsecase := event.NewEventAutoTransitionUsecase(eventAutoTransitionRepo, recorder)
-	schedulerServer, err := server.NewSchedulerServer(scheduler, logger, paymentUsecase, lotterySessionUsecase, refundTicketUsecase, materialCleanupUsecase, eventAutoTransitionUsecase)
+	schedulerServer, err := server.NewSchedulerServer(scheduler, logger, paymentUsecase, lotterySessionUsecase, refundTicketUsecase, materialCleanupUsecase, eventAutoTransitionUsecase, commissionUsecase)
 	if err != nil {
 		cleanup()
 		return nil, nil, err

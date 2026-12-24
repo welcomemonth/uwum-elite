@@ -10,6 +10,7 @@ import (
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	systembiz "github.com/welcomemonth/uwum-elite/internal/biz/system"
 	"github.com/welcomemonth/uwum-elite/pkg/audit"
@@ -114,6 +115,7 @@ type CommissionUsecase struct {
 	repo         CommissionRepo
 	attributions AttributionRepo
 	institutions InstitutionRepo
+	events       eventbiz.EventRepo
 	rates        *InstitutionRateUsecase
 	settings     systembiz.SettingRepo
 	balances     *BalanceUsecase
@@ -125,6 +127,7 @@ func NewCommissionUsecase(
 	repo CommissionRepo,
 	attributions AttributionRepo,
 	institutions InstitutionRepo,
+	events eventbiz.EventRepo,
 	rates *InstitutionRateUsecase,
 	settings systembiz.SettingRepo,
 	balances *BalanceUsecase,
@@ -134,6 +137,7 @@ func NewCommissionUsecase(
 		repo:         repo,
 		attributions: attributions,
 		institutions: institutions,
+		events:       events,
 		rates:        rates,
 		settings:     settings,
 		balances:     balances,
@@ -255,8 +259,9 @@ func (uc *CommissionUsecase) AccrueForOrder(ctx context.Context, orderID uuid.UU
 	return nil
 }
 
-// BackfillPaidOrderCommissions 为认领审批通过的选手补建已支付订单的 pending 佣金。
-// 实现 CommissionBackfiller，在审批事务内以同一 ctx 调用即可参与事务回滚。
+// BackfillPaidOrderCommissions 为认领审批通过的选手补建已支付订单的佣金。
+// 认领仅支持已结束赛事：赛事为 finished 时佣金直接置为 settled 并计入可提现余额，
+// 其余状态仍为 pending 待结算。在审批事务内以同一 ctx 调用即可参与事务回滚。
 func (uc *CommissionUsecase) BackfillPaidOrderCommissions(
 	ctx context.Context,
 	eventID, playerID, institutionID, attributionID uuid.UUID,
@@ -274,6 +279,17 @@ func (uc *CommissionUsecase) BackfillPaidOrderCommissions(
 	if inst.Status != StatusActive {
 		return nil
 	}
+	// 已结束赛事的佣金直接生效，无需等待结算窗口或后台手动结算
+	var evStatus eventbiz.EventStatus
+	if uc.events != nil {
+		ev, err := uc.events.FindByID(ctx, eventID)
+		if err != nil {
+			return err
+		}
+		evStatus = ev.Status
+	}
+	settleImmediately := evStatus == eventbiz.EventStatusFinished
+	now := time.Now().UTC()
 	items, err := uc.repo.FindBackfillableItems(ctx, eventID, playerID)
 	if err != nil {
 		return err
@@ -293,6 +309,13 @@ func (uc *CommissionUsecase) BackfillPaidOrderCommissions(
 		if err != nil {
 			return err
 		}
+		status := CommissionStatusPending
+		var settledAt *time.Time
+		if settleImmediately {
+			status = CommissionStatusSettled
+			settled := now
+			settledAt = &settled
+		}
 		commission, created, err := uc.createCommission(ctx, &InstitutionCommission{
 			InstitutionID:    institutionID,
 			AttributionID:    attributionID,
@@ -303,7 +326,8 @@ func (uc *CommissionUsecase) BackfillPaidOrderCommissions(
 			BaseAmount:       item.Amount,
 			CommissionRate:   rate,
 			CommissionAmount: calculateCommissionAmount(item.Amount, rate),
-			Status:           CommissionStatusPending,
+			Status:           status,
+			SettledAt:        settledAt,
 		}, item)
 		if err != nil {
 			return err
@@ -311,6 +335,11 @@ func (uc *CommissionUsecase) BackfillPaidOrderCommissions(
 		if created {
 			if err := uc.applyCommissionBalance(ctx, commission); err != nil {
 				return err
+			}
+			if settleImmediately {
+				if err := uc.applySettleBalance(ctx, commission); err != nil {
+					return err
+				}
 			}
 			slog.Info("commission.accrued",
 				"commission_id", commission.ID.String(),
@@ -364,6 +393,22 @@ func (uc *CommissionUsecase) applyCommissionBalance(ctx context.Context, commiss
 		Amount:         commission.CommissionAmount,
 		RefID:          &commissionID,
 		IdempotencyKey: "commission:" + commission.ID.String(),
+	})
+	return err
+}
+
+// applySettleBalance 在结算同一事务内将 pending 余额转入 available 并写 settle 流水。
+func (uc *CommissionUsecase) applySettleBalance(ctx context.Context, commission *InstitutionCommission) error {
+	if uc.balances == nil || commission == nil || commission.CommissionAmount <= 0 {
+		return nil
+	}
+	commissionID := commission.ID
+	_, _, _, err := uc.balances.ApplyBalanceChange(ctx, &BalanceRequest{
+		InstitutionID:  commission.InstitutionID,
+		Type:           BalanceLogTypeSettle,
+		Amount:         commission.CommissionAmount,
+		RefID:          &commissionID,
+		IdempotencyKey: "settle:" + commission.ID.String(),
 	})
 	return err
 }

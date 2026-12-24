@@ -57,15 +57,22 @@ func TestSettleEligibleCommissions_WindowConfigBalanceAndAudit(t *testing.T) {
 		t.Fatalf("佣金应保持 pending: %+v", got)
 	}
 
-	// finished 但在默认 168h 退款窗口内：不结算
+	// 显式配置退款窗口 168h 时：窗口内不结算
+	f.settings.set(systembiz.SettingCommissionRefundWindowHours, "168")
 	f.repo.events[f.eventID] = &fakeCommissionEvent{Status: "finished", UpdatedAt: time.Now().Add(-time.Hour)}
 	res, err = f.uc.SettleEligibleCommissions(ctx, nil, &adminID)
 	if err != nil || res.SettledCount != 0 {
-		t.Fatalf("退款窗口内不应结算: res=%+v err=%v", res, err)
+		t.Fatalf("配置退款窗口内不应结算: res=%+v err=%v", res, err)
+	}
+	call := f.repo.settleCalls[len(f.repo.settleCalls)-1]
+	expectedWindowCutoff := time.Now().Add(-168 * time.Hour)
+	if call.FinishedBefore.Sub(expectedWindowCutoff) > time.Minute || call.FinishedBefore.Sub(expectedWindowCutoff) < -time.Minute {
+		t.Fatalf("配置退款窗口应约 168h: cutoff=%v", call.FinishedBefore)
 	}
 
-	// finished 且超过退款窗口：结算 pending→settled，pending_amount→available_amount，写 settle 流水
-	f.repo.events[f.eventID] = &fakeCommissionEvent{Status: "finished", UpdatedAt: time.Now().Add(-8 * 24 * time.Hour)}
+	// 默认窗口为 0：finished 赛事即使刚结束也立即结算 pending→settled，
+	// pending_amount→available_amount，写 settle 流水
+	delete(f.settings.items, systembiz.SettingCommissionRefundWindowHours)
 	res, err = f.uc.SettleEligibleCommissions(ctx, nil, &adminID)
 	if err != nil {
 		t.Fatalf("结算失败: %v", err)
@@ -76,13 +83,12 @@ func TestSettleEligibleCommissions_WindowConfigBalanceAndAudit(t *testing.T) {
 	if len(f.repo.settleCalls) == 0 {
 		t.Fatal("应调用结算资格查询")
 	}
-	call := f.repo.settleCalls[len(f.repo.settleCalls)-1]
+	call = f.repo.settleCalls[len(f.repo.settleCalls)-1]
 	if call.EventStatus != "finished" {
 		t.Fatalf("默认结算赛事状态应为 finished，实际=%q", call.EventStatus)
 	}
-	expectedCutoff := time.Now().Add(-168 * time.Hour)
-	if call.FinishedBefore.Sub(expectedCutoff) > time.Minute || call.FinishedBefore.Sub(expectedCutoff) < -time.Minute {
-		t.Fatalf("默认退款窗口应约 168h: cutoff=%v", call.FinishedBefore)
+	if call.FinishedBefore.Sub(time.Now()) > time.Minute {
+		t.Fatalf("默认窗口应为 0 立即结算: cutoff=%v", call.FinishedBefore)
 	}
 
 	settled, _ := f.repo.FindByID(ctx, c1.ID)

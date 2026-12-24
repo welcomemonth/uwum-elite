@@ -71,6 +71,7 @@ func newTestCommissionUsecase(d *Data) *institutionbiz.CommissionUsecase {
 		NewCommissionRepo(d),
 		NewAttributionRepo(d),
 		instRepo,
+		NewEventRepo(d),
 		rateUC,
 		NewSettingRepo(d),
 		balances,

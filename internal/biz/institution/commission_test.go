@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 	institutionv1 "github.com/welcomemonth/uwum-elite/api/institution/v1"
 	biz "github.com/welcomemonth/uwum-elite/internal/biz"
+	eventbiz "github.com/welcomemonth/uwum-elite/internal/biz/event"
 	orderbiz "github.com/welcomemonth/uwum-elite/internal/biz/order"
 	systembiz "github.com/welcomemonth/uwum-elite/internal/biz/system"
 )
@@ -388,11 +389,16 @@ func newCommissionFixture(t *testing.T) *commissionFixture {
 		t.Fatal(err)
 	}
 
+	// 认领仅支持已结束赛事，默认赛事为 finished；otherEventID 保持未结束用于对照
+	events := &fakeEventRepo{events: map[uuid.UUID]*eventbiz.Event{
+		eventID:      {ID: eventID, Status: eventbiz.EventStatusFinished},
+		otherEventID: {ID: otherEventID, Status: eventbiz.EventStatusOngoing},
+	}}
 	rates := NewInstitutionRateUsecase(rateRepo, instRepo, nil, nil)
 	balanceRepo := newFakeBalanceRepo()
 	balances := NewBalanceUsecase(balanceRepo, nil)
 	recorder := &fakeBalanceAuditRecorder{}
-	uc := NewCommissionUsecase(repo, attrRepo, instRepo, rates, settings, balances, recorder)
+	uc := NewCommissionUsecase(repo, attrRepo, instRepo, events, rates, settings, balances, recorder)
 	return &commissionFixture{
 		uc: uc, repo: repo, instRepo: instRepo, attrRepo: attrRepo,
 		rateRepo: rateRepo, settings: settings, balanceRepo: balanceRepo, recorder: recorder, institution: inst,
@@ -767,10 +773,20 @@ func TestCommissionBackfill_PaidItemsIdempotentAndInactiveSkip(t *testing.T) {
 		t.Fatalf("补建应生成 2 条佣金（报名费+增值服务），实际=%d", len(f.repo.items))
 	}
 	for _, c := range f.repo.items {
-		if c.Status != CommissionStatusPending || c.AttributionID != f.attribution.ID ||
+		// 已结束赛事的认领佣金应直接结算生效并可提现
+		if c.Status != CommissionStatusSettled || c.SettledAt == nil ||
+			c.AttributionID != f.attribution.ID ||
 			c.InstitutionID != f.institution.ID || c.CommissionRate != 1000 {
 			t.Fatalf("补建佣金字段异常: %+v", c)
 		}
+	}
+	// 余额应从冻结转入可提现，且两种状态金额一致
+	bal, err := f.balanceRepo.FindBalance(ctx, f.institution.ID)
+	if err != nil {
+		t.Fatalf("查询余额失败: %v", err)
+	}
+	if bal.PendingAmount != 0 || bal.AvailableAmount != 10300 {
+		t.Fatalf("已结束赛事补建佣金应直接可提现，余额异常: pending=%d available=%d", bal.PendingAmount, bal.AvailableAmount)
 	}
 	// 再次补建幂等
 	if err := f.uc.BackfillPaidOrderCommissions(

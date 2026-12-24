@@ -88,25 +88,12 @@ func TestCommissionSettlement_EligibilityWindowBalanceAndIdempotent(t *testing.T
 		t.Fatalf("初始 pending 应为 9800: %+v", bal)
 	}
 
-	// 赛事 finished 但刚结束（默认 168h 窗口内）：不结算
+	// 赛事 finished 且默认窗口为 0：立即结算 pending→settled，余额 pending→available，写 settle 流水
 	if _, err := d.db.Event.UpdateOneID(eventID).
 		SetStatus("finished").SetUpdatedAt(time.Now().UTC()).Save(ctx); err != nil {
 		t.Fatal(err)
 	}
 	res, err := uc.SettleEligibleCommissions(ctx, nil, nil)
-	if err != nil || res.SettledCount != 0 {
-		t.Fatalf("窗口内不应结算: res=%+v err=%v", res, err)
-	}
-	if got, _ := NewCommissionRepo(d).FindByID(ctx, commission.ID); got.Status != institutionbiz.CommissionStatusPending {
-		t.Fatalf("窗口内佣金应保持 pending: %+v", got)
-	}
-
-	// 超过退款窗口：结算 pending→settled，余额 pending→available，写 settle 流水
-	old := time.Now().UTC().Add(-8 * 24 * time.Hour)
-	if _, err := d.db.Event.UpdateOneID(eventID).SetUpdatedAt(old).Save(ctx); err != nil {
-		t.Fatal(err)
-	}
-	res, err = uc.SettleEligibleCommissions(ctx, nil, nil)
 	if err != nil {
 		t.Fatalf("结算失败: %v", err)
 	}

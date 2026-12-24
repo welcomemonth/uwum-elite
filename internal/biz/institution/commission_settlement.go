@@ -17,9 +17,11 @@ import (
 )
 
 // 佣金结算/冲正相关默认参数：赛事状态与退款窗口可通过 settings 覆盖。
+// 赛事结束后佣金默认立即结算可提现（窗口 0 小时）；如需保留退款观察期可通过
+// commission_refund_window_hours 配置延后结算。
 const (
 	defaultSettleEventStatus = string(eventbiz.EventStatusFinished)
-	defaultRefundWindowHours = 168 // 7 天
+	defaultRefundWindowHours = 0
 	maxCommissionReasonRunes = 500
 	commissionAuditTarget    = "institution_commission"
 )
@@ -149,17 +151,8 @@ func (uc *CommissionUsecase) SettleEligibleCommissions(
 			if !transitioned {
 				return nil
 			}
-			if updated.CommissionAmount > 0 && uc.balances != nil {
-				cid := updated.ID
-				if _, _, _, err := uc.balances.ApplyBalanceChange(txCtx, &BalanceRequest{
-					InstitutionID:  updated.InstitutionID,
-					Type:           BalanceLogTypeSettle,
-					Amount:         updated.CommissionAmount,
-					RefID:          &cid,
-					IdempotencyKey: "settle:" + updated.ID.String(),
-				}); err != nil {
-					return err
-				}
+			if err := uc.applySettleBalance(txCtx, updated); err != nil {
+				return err
 			}
 			result.SettledCount++
 			result.SettledAmount += updated.CommissionAmount
