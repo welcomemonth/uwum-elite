@@ -13,6 +13,8 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
+    // 优先解析共享 proto 生成的 .ts 源码，避免误用本地遗留的 .js 编译产物
+    extensions: ['.ts', '.tsx', '.mjs', '.js', '.jsx', '.json'],
   },
   server: {
     // 允许读取 ../shared 下的 proto 生成产物

@@ -314,11 +314,13 @@ export const AUDIO_REVIEW_SOURCE_COLORS: LabelMap = {
 export const PUBLIC_LINK_KIND_LABELS: LabelMap = {
   lottery: '抽签',
   audio_review: '音频核对',
+  judge_score: '评委评分',
 }
 
 export const PUBLIC_LINK_KIND_COLORS: LabelMap = {
   lottery: 'purple',
   audio_review: 'blue',
+  judge_score: 'green',
 }
 
 export const PUBLIC_LINK_AUTH_LABELS: LabelMap = {

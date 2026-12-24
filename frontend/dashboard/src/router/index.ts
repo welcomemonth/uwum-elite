@@ -65,6 +65,11 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '音频核对' },
       },
       {
+        path: 'judge-scoring',
+        component: () => import('../views/judge-scoring/index.vue'),
+        meta: { title: '评委评分' },
+      },
+      {
         path: 'public-links',
         component: () => import('../views/public-links/index.vue'),
         meta: { title: '公开链接' },

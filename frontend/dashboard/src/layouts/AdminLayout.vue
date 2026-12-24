@@ -46,6 +46,7 @@ const menuGroups: MenuGroup[] = [
       { path: '/events', label: '赛事列表' },
       { path: '/lottery', label: '赛事抽签' },
       { path: '/audio-review', label: '音频核对' },
+      { path: '/judge-scoring', label: '评委评分' },
       { path: '/public-links', label: '公开链接' },
     ],
   },

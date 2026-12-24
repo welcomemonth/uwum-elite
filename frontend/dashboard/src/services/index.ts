@@ -2,6 +2,7 @@ import { createAdminServiceClient } from '../../../shared/services/admin/v1'
 import { createPublicLinkServiceClient } from '../../../shared/services/admin/v1'
 import { createLotterySessionServiceClient } from '../../../shared/services/admin/v1'
 import { createAudioReviewServiceClient } from '../../../shared/services/admin/v1'
+import { createJudgeServiceClient } from '../../../shared/services/admin/v1'
 import { createAddOnServiceServiceClient } from '../../../shared/services/admin/v1'
 import { createEventGroupServiceClient } from '../../../shared/services/admin/v1'
 import { createEventServiceClient } from '../../../shared/services/admin/v1'
@@ -33,6 +34,7 @@ export const services = {
   admin: createAdminServiceClient(requestHandler),
   publicLink: createPublicLinkServiceClient(requestHandler),
   audioReview: createAudioReviewServiceClient(requestHandler),
+  judge: createJudgeServiceClient(requestHandler),
   lottery: createLotterySessionServiceClient(requestHandler),
   season: createSeasonServiceClient(requestHandler),
   event: createEventServiceClient(requestHandler),
