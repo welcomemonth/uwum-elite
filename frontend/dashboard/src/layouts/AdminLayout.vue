@@ -7,6 +7,8 @@ import {
   BankOutlined,
   DashboardOutlined,
   LogoutOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
   ReadOutlined,
   SettingOutlined,
   ShoppingCartOutlined,
@@ -81,6 +83,7 @@ const menuGroups: MenuGroup[] = [
       { path: '/institution-rates', label: '赛事返点比例' },
       { path: '/institution-commissions', label: '佣金明细' },
       { path: '/payout-accounts', label: '收款账户核验' },
+      { path: '/institution-withdrawals', label: '提现审核' },
     ],
   },
   {
@@ -176,15 +179,26 @@ const avatarText = computed(() => {
   <a-layout class="admin-layout">
     <a-layout-sider
       v-model:collapsed="collapsed"
-      collapsible
       class="sider"
       :width="216"
       :collapsed-width="56"
     >
-      <RouterLink class="brand" to="/dashboard">
-        <img src="/logo.svg" alt="" />
-        <span v-if="!collapsed">优舞盟后台</span>
-      </RouterLink>
+      <div class="brand-row">
+        <RouterLink v-if="!collapsed" class="brand" to="/dashboard">
+          <img src="/logo.svg" alt="" />
+          <span>优舞盟后台</span>
+        </RouterLink>
+        <button
+          type="button"
+          class="collapse-btn"
+          :aria-label="collapsed ? '展开菜单' : '收起菜单'"
+          :title="collapsed ? '展开菜单' : '收起菜单'"
+          @click="collapsed = !collapsed"
+        >
+          <MenuUnfoldOutlined v-if="collapsed" />
+          <MenuFoldOutlined v-else />
+        </button>
+      </div>
       <a-menu
         mode="inline"
         :selected-keys="selectedKeys"
@@ -235,16 +249,31 @@ const avatarText = computed(() => {
 <style scoped>
 .admin-layout { min-height: 100vh; }
 .sider {
+  position: sticky;
+  top: 0;
+  height: 100vh;
   background: #fff;
   border-inline-end: 1px solid #eaeaea;
-  overflow: auto;
+  overflow: hidden;
 }
-.brand {
+.sider :deep(.ant-layout-sider-children) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.brand-row {
   height: 56px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+  flex: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 0 16px;
+  min-width: 0;
   color: #03080a;
   font-size: 16px;
   font-weight: 600;
@@ -253,7 +282,32 @@ const avatarText = computed(() => {
   white-space: nowrap;
 }
 .brand img { width: 28px; height: 28px; flex: none; }
-:deep(.ant-menu) { border-inline-end: 0; }
+.collapse-btn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5c6266;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s, color 0.2s;
+}
+.collapse-btn:hover { background: rgba(118, 36, 244, 0.08); color: #7624f4; }
+.sider.ant-layout-sider-collapsed .brand-row {
+  justify-content: center;
+  padding: 0;
+}
+:deep(.ant-menu) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-inline-end: 0;
+}
 :deep(.ant-menu-item-selected) {
   background: rgba(118, 36, 244, 0.08) !important;
   color: #7624f4 !important;
