@@ -274,17 +274,21 @@ func TestRealGatewayTransferRequestFormatting(t *testing.T) {
 	defer server.Close()
 
 	cfg := &Config{
-		MchID:                "1900000109",
-		AppID:                "wx-test-appid",
-		APIv3Key:             testAPIv3Key,
-		MchCertSerialNo:      "MCH-SERIAL-01",
-		MchPrivateKeyPath:    privPath,
-		PublicKeyPath:        pubPath,
-		PublicKeyID:          serial,
-		NotifyURL:            "https://example.com/notify",
-		RefundNotifyURL:      "https://example.com/refund-notify",
-		TransferNotifyURL:    "https://example.com/transfer-notify",
-		TransferSceneID:      "1005",
+		MchID:             "1900000109",
+		AppID:             "wx-test-appid",
+		APIv3Key:          testAPIv3Key,
+		MchCertSerialNo:   "MCH-SERIAL-01",
+		MchPrivateKeyPath: privPath,
+		PublicKeyPath:     pubPath,
+		PublicKeyID:       serial,
+		NotifyURL:         "https://example.com/notify",
+		RefundNotifyURL:   "https://example.com/refund-notify",
+		TransferNotifyURL: "https://example.com/transfer-notify",
+		TransferSceneID:   "1005",
+		TransferSceneReportInfos: []TransferSceneReportInfo{
+			{InfoType: "岗位类型", InfoContent: "兼职"},
+			{InfoType: "报酬说明", InfoContent: "赛事推荐佣金"},
+		},
 		ProxyHost:            server.URL,
 		ProfitSharingEnabled: true,
 	}
@@ -320,6 +324,14 @@ func TestRealGatewayTransferRequestFormatting(t *testing.T) {
 		createReq.Body["transfer_remark"] != "机构提现" || createReq.Body["transfer_scene_id"] != "1005" ||
 		createReq.Body["notify_url"] != cfg.TransferNotifyURL {
 		t.Fatalf("Transfer 请求体异常: %+v", createReq.Body)
+	}
+	reportInfos, ok := createReq.Body["transfer_scene_report_infos"].([]any)
+	if !ok || len(reportInfos) != 2 {
+		t.Fatalf("Transfer 应携带 transfer_scene_report_infos: %+v", createReq.Body)
+	}
+	first, _ := reportInfos[0].(map[string]any)
+	if first["info_type"] != "岗位类型" || first["info_content"] != "兼职" {
+		t.Fatalf("转账场景报备信息异常: %+v", reportInfos)
 	}
 	if _, hasName := createReq.Body["user_name"]; hasName {
 		t.Fatalf("未传收款人姓名时不应携带 user_name: %+v", createReq.Body)

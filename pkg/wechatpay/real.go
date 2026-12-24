@@ -322,6 +322,27 @@ func (g *RealGateway) Transfer(ctx context.Context, req *TransferRequest) (*Tran
 	if notifyURL != "" {
 		bm.Set("notify_url", notifyURL)
 	}
+	reportInfos := req.TransferSceneReportInfos
+	if len(reportInfos) == 0 {
+		reportInfos = g.cfg.TransferSceneReportInfos
+	}
+	// 微信商家转账要求按转账场景传入对应的报备信息，缺失会返回 PARAM_ERROR。
+	if len(reportInfos) == 0 {
+		return nil, fmt.Errorf("%w: 商家转账场景 %s 未配置 transfer_scene_report_infos（转账场景报备信息）", ErrInvalidParam, sceneID)
+	}
+	infos := make([]gopay.BodyMap, 0, len(reportInfos))
+	for _, info := range reportInfos {
+		infoType := strings.TrimSpace(info.InfoType)
+		infoContent := strings.TrimSpace(info.InfoContent)
+		if infoType == "" || infoContent == "" {
+			return nil, fmt.Errorf("%w: 转账场景报备信息 info_type 与 info_content 均不能为空", ErrInvalidParam)
+		}
+		infos = append(infos, gopay.BodyMap{
+			"info_type":    infoType,
+			"info_content": infoContent,
+		})
+	}
+	bm.Set("transfer_scene_report_infos", infos)
 	if userName := strings.TrimSpace(req.UserName); userName != "" {
 		// 真实接口要求敏感字段使用平台公钥加密。
 		cipherText, err := g.client.V3EncryptText(userName)

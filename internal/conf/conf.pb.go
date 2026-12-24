@@ -197,12 +197,16 @@ type WechatPay struct {
 	NotifyUrl       string `protobuf:"bytes,3,opt,name=notify_url,json=notifyUrl,proto3" json:"notify_url,omitempty"`
 	RefundNotifyUrl string `protobuf:"bytes,4,opt,name=refund_notify_url,json=refundNotifyUrl,proto3" json:"refund_notify_url,omitempty"`
 	// transfer_notify_url 当前无回调处理路由，仅在显式配置时透传给微信下单。
-	TransferNotifyUrl        string `protobuf:"bytes,5,opt,name=transfer_notify_url,json=transferNotifyUrl,proto3" json:"transfer_notify_url,omitempty"`
-	TransferSceneId          string `protobuf:"bytes,6,opt,name=transfer_scene_id,json=transferSceneId,proto3" json:"transfer_scene_id,omitempty"`
-	SubMchId                 string `protobuf:"bytes,7,opt,name=sub_mch_id,json=subMchId,proto3" json:"sub_mch_id,omitempty"`
-	ProxyHost                string `protobuf:"bytes,8,opt,name=proxy_host,json=proxyHost,proto3" json:"proxy_host,omitempty"`
-	ProfitSharingEnabled     *bool  `protobuf:"varint,9,opt,name=profit_sharing_enabled,json=profitSharingEnabled,proto3,oneof" json:"profit_sharing_enabled,omitempty"`
-	RefundWatchdogEnableMock *bool  `protobuf:"varint,10,opt,name=refund_watchdog_enable_mock,json=refundWatchdogEnableMock,proto3,oneof" json:"refund_watchdog_enable_mock,omitempty"`
+	TransferNotifyUrl string `protobuf:"bytes,5,opt,name=transfer_notify_url,json=transferNotifyUrl,proto3" json:"transfer_notify_url,omitempty"`
+	TransferSceneId   string `protobuf:"bytes,6,opt,name=transfer_scene_id,json=transferSceneId,proto3" json:"transfer_scene_id,omitempty"`
+	SubMchId          string `protobuf:"bytes,7,opt,name=sub_mch_id,json=subMchId,proto3" json:"sub_mch_id,omitempty"`
+	// transfer_scene_report_infos 是商家转账场景报备信息，必须与 transfer_scene_id 对应场景一致：
+	//   - 1000 现金营销 / 1002 分销返佣：活动名称、奖励说明
+	//   - 1005 佣金报酬：岗位类型（全职/兼职/劳务派遣）、报酬说明
+	TransferSceneReportInfos []*TransferSceneReportInfo `protobuf:"bytes,11,rep,name=transfer_scene_report_infos,json=transferSceneReportInfos,proto3" json:"transfer_scene_report_infos,omitempty"`
+	ProxyHost                string                     `protobuf:"bytes,8,opt,name=proxy_host,json=proxyHost,proto3" json:"proxy_host,omitempty"`
+	ProfitSharingEnabled     *bool                      `protobuf:"varint,9,opt,name=profit_sharing_enabled,json=profitSharingEnabled,proto3,oneof" json:"profit_sharing_enabled,omitempty"`
+	RefundWatchdogEnableMock *bool                      `protobuf:"varint,10,opt,name=refund_watchdog_enable_mock,json=refundWatchdogEnableMock,proto3,oneof" json:"refund_watchdog_enable_mock,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -286,6 +290,13 @@ func (x *WechatPay) GetSubMchId() string {
 	return ""
 }
 
+func (x *WechatPay) GetTransferSceneReportInfos() []*TransferSceneReportInfo {
+	if x != nil {
+		return x.TransferSceneReportInfos
+	}
+	return nil
+}
+
 func (x *WechatPay) GetProxyHost() string {
 	if x != nil {
 		return x.ProxyHost
@@ -307,6 +318,59 @@ func (x *WechatPay) GetRefundWatchdogEnableMock() bool {
 	return false
 }
 
+// TransferSceneReportInfo 是商家转账场景报备信息项（对应微信 transfer_scene_report_infos）。
+type TransferSceneReportInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InfoType      string                 `protobuf:"bytes,1,opt,name=info_type,json=infoType,proto3" json:"info_type,omitempty"`
+	InfoContent   string                 `protobuf:"bytes,2,opt,name=info_content,json=infoContent,proto3" json:"info_content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransferSceneReportInfo) Reset() {
+	*x = TransferSceneReportInfo{}
+	mi := &file_conf_conf_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransferSceneReportInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransferSceneReportInfo) ProtoMessage() {}
+
+func (x *TransferSceneReportInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_conf_conf_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransferSceneReportInfo.ProtoReflect.Descriptor instead.
+func (*TransferSceneReportInfo) Descriptor() ([]byte, []int) {
+	return file_conf_conf_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *TransferSceneReportInfo) GetInfoType() string {
+	if x != nil {
+		return x.InfoType
+	}
+	return ""
+}
+
+func (x *TransferSceneReportInfo) GetInfoContent() string {
+	if x != nil {
+		return x.InfoContent
+	}
+	return ""
+}
+
 // WechatOfficial 是微信公众号行为开关与回调域名配置；AppID/AppSecret 在 .env 中成对配置。
 type WechatOfficial struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
@@ -320,7 +384,7 @@ type WechatOfficial struct {
 
 func (x *WechatOfficial) Reset() {
 	*x = WechatOfficial{}
-	mi := &file_conf_conf_proto_msgTypes[3]
+	mi := &file_conf_conf_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -332,7 +396,7 @@ func (x *WechatOfficial) String() string {
 func (*WechatOfficial) ProtoMessage() {}
 
 func (x *WechatOfficial) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[3]
+	mi := &file_conf_conf_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -345,7 +409,7 @@ func (x *WechatOfficial) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WechatOfficial.ProtoReflect.Descriptor instead.
 func (*WechatOfficial) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{3}
+	return file_conf_conf_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *WechatOfficial) GetRedirectDomain() string {
@@ -379,7 +443,7 @@ type WechatMiniapp struct {
 
 func (x *WechatMiniapp) Reset() {
 	*x = WechatMiniapp{}
-	mi := &file_conf_conf_proto_msgTypes[4]
+	mi := &file_conf_conf_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -391,7 +455,7 @@ func (x *WechatMiniapp) String() string {
 func (*WechatMiniapp) ProtoMessage() {}
 
 func (x *WechatMiniapp) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[4]
+	mi := &file_conf_conf_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -404,7 +468,7 @@ func (x *WechatMiniapp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WechatMiniapp.ProtoReflect.Descriptor instead.
 func (*WechatMiniapp) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{4}
+	return file_conf_conf_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *WechatMiniapp) GetAuthMock() bool {
@@ -424,7 +488,7 @@ type Sms struct {
 
 func (x *Sms) Reset() {
 	*x = Sms{}
-	mi := &file_conf_conf_proto_msgTypes[5]
+	mi := &file_conf_conf_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -436,7 +500,7 @@ func (x *Sms) String() string {
 func (*Sms) ProtoMessage() {}
 
 func (x *Sms) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[5]
+	mi := &file_conf_conf_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -449,7 +513,7 @@ func (x *Sms) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Sms.ProtoReflect.Descriptor instead.
 func (*Sms) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{5}
+	return file_conf_conf_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Sms) GetMock() bool {
@@ -476,7 +540,7 @@ type RateLimit struct {
 
 func (x *RateLimit) Reset() {
 	*x = RateLimit{}
-	mi := &file_conf_conf_proto_msgTypes[6]
+	mi := &file_conf_conf_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -488,7 +552,7 @@ func (x *RateLimit) String() string {
 func (*RateLimit) ProtoMessage() {}
 
 func (x *RateLimit) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[6]
+	mi := &file_conf_conf_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -501,7 +565,7 @@ func (x *RateLimit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimit.ProtoReflect.Descriptor instead.
 func (*RateLimit) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{6}
+	return file_conf_conf_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RateLimit) GetDisabled() bool {
@@ -573,7 +637,7 @@ type Log struct {
 
 func (x *Log) Reset() {
 	*x = Log{}
-	mi := &file_conf_conf_proto_msgTypes[7]
+	mi := &file_conf_conf_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -585,7 +649,7 @@ func (x *Log) String() string {
 func (*Log) ProtoMessage() {}
 
 func (x *Log) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[7]
+	mi := &file_conf_conf_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -598,7 +662,7 @@ func (x *Log) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Log.ProtoReflect.Descriptor instead.
 func (*Log) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{7}
+	return file_conf_conf_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Log) GetLevel() string {
@@ -631,7 +695,7 @@ type Scheduler struct {
 
 func (x *Scheduler) Reset() {
 	*x = Scheduler{}
-	mi := &file_conf_conf_proto_msgTypes[8]
+	mi := &file_conf_conf_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -643,7 +707,7 @@ func (x *Scheduler) String() string {
 func (*Scheduler) ProtoMessage() {}
 
 func (x *Scheduler) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[8]
+	mi := &file_conf_conf_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -656,7 +720,7 @@ func (x *Scheduler) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Scheduler.ProtoReflect.Descriptor instead.
 func (*Scheduler) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{8}
+	return file_conf_conf_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Scheduler) GetStatusTickSeconds() int32 {
@@ -708,7 +772,7 @@ type Server struct {
 
 func (x *Server) Reset() {
 	*x = Server{}
-	mi := &file_conf_conf_proto_msgTypes[9]
+	mi := &file_conf_conf_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -720,7 +784,7 @@ func (x *Server) String() string {
 func (*Server) ProtoMessage() {}
 
 func (x *Server) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[9]
+	mi := &file_conf_conf_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -733,7 +797,7 @@ func (x *Server) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Server.ProtoReflect.Descriptor instead.
 func (*Server) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{9}
+	return file_conf_conf_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Server) GetHttp() *Server_HTTP {
@@ -809,7 +873,7 @@ type Data struct {
 
 func (x *Data) Reset() {
 	*x = Data{}
-	mi := &file_conf_conf_proto_msgTypes[10]
+	mi := &file_conf_conf_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -821,7 +885,7 @@ func (x *Data) String() string {
 func (*Data) ProtoMessage() {}
 
 func (x *Data) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[10]
+	mi := &file_conf_conf_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -834,7 +898,7 @@ func (x *Data) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data.ProtoReflect.Descriptor instead.
 func (*Data) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{10}
+	return file_conf_conf_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Data) GetDatabase() *Data_Database {
@@ -862,7 +926,7 @@ type Server_HTTP struct {
 
 func (x *Server_HTTP) Reset() {
 	*x = Server_HTTP{}
-	mi := &file_conf_conf_proto_msgTypes[11]
+	mi := &file_conf_conf_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -874,7 +938,7 @@ func (x *Server_HTTP) String() string {
 func (*Server_HTTP) ProtoMessage() {}
 
 func (x *Server_HTTP) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[11]
+	mi := &file_conf_conf_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -887,7 +951,7 @@ func (x *Server_HTTP) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Server_HTTP.ProtoReflect.Descriptor instead.
 func (*Server_HTTP) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{9, 0}
+	return file_conf_conf_proto_rawDescGZIP(), []int{10, 0}
 }
 
 func (x *Server_HTTP) GetNetwork() string {
@@ -922,7 +986,7 @@ type Server_GRPC struct {
 
 func (x *Server_GRPC) Reset() {
 	*x = Server_GRPC{}
-	mi := &file_conf_conf_proto_msgTypes[12]
+	mi := &file_conf_conf_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -934,7 +998,7 @@ func (x *Server_GRPC) String() string {
 func (*Server_GRPC) ProtoMessage() {}
 
 func (x *Server_GRPC) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[12]
+	mi := &file_conf_conf_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -947,7 +1011,7 @@ func (x *Server_GRPC) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Server_GRPC.ProtoReflect.Descriptor instead.
 func (*Server_GRPC) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{9, 1}
+	return file_conf_conf_proto_rawDescGZIP(), []int{10, 1}
 }
 
 func (x *Server_GRPC) GetNetwork() string {
@@ -986,7 +1050,7 @@ type Data_Database struct {
 
 func (x *Data_Database) Reset() {
 	*x = Data_Database{}
-	mi := &file_conf_conf_proto_msgTypes[13]
+	mi := &file_conf_conf_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -998,7 +1062,7 @@ func (x *Data_Database) String() string {
 func (*Data_Database) ProtoMessage() {}
 
 func (x *Data_Database) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[13]
+	mi := &file_conf_conf_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1011,7 +1075,7 @@ func (x *Data_Database) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data_Database.ProtoReflect.Descriptor instead.
 func (*Data_Database) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{10, 0}
+	return file_conf_conf_proto_rawDescGZIP(), []int{11, 0}
 }
 
 func (x *Data_Database) GetDriver() string {
@@ -1054,7 +1118,7 @@ type Data_Redis struct {
 
 func (x *Data_Redis) Reset() {
 	*x = Data_Redis{}
-	mi := &file_conf_conf_proto_msgTypes[14]
+	mi := &file_conf_conf_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1066,7 +1130,7 @@ func (x *Data_Redis) String() string {
 func (*Data_Redis) ProtoMessage() {}
 
 func (x *Data_Redis) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_conf_proto_msgTypes[14]
+	mi := &file_conf_conf_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1079,7 +1143,7 @@ func (x *Data_Redis) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data_Redis.ProtoReflect.Descriptor instead.
 func (*Data_Redis) Descriptor() ([]byte, []int) {
-	return file_conf_conf_proto_rawDescGZIP(), []int{10, 1}
+	return file_conf_conf_proto_rawDescGZIP(), []int{11, 1}
 }
 
 func (x *Data_Redis) GetNetwork() string {
@@ -1131,7 +1195,7 @@ const file_conf_conf_proto_rawDesc = "" +
 	"rate_limit\x18\n" +
 	" \x01(\v2\x15.kratos.api.RateLimitR\trateLimit\"\x17\n" +
 	"\x03App\x12\x10\n" +
-	"\x03env\x18\x01 \x01(\tR\x03env\"\x8c\x04\n" +
+	"\x03env\x18\x01 \x01(\tR\x03env\"\xf0\x04\n" +
 	"\tWechatPay\x12\x17\n" +
 	"\x04mock\x18\x01 \x01(\bH\x00R\x04mock\x88\x01\x01\x12+\n" +
 	"\x0fauto_fetch_cert\x18\x02 \x01(\bH\x01R\rautoFetchCert\x88\x01\x01\x12\x1d\n" +
@@ -1141,7 +1205,8 @@ const file_conf_conf_proto_rawDesc = "" +
 	"\x13transfer_notify_url\x18\x05 \x01(\tR\x11transferNotifyUrl\x12*\n" +
 	"\x11transfer_scene_id\x18\x06 \x01(\tR\x0ftransferSceneId\x12\x1c\n" +
 	"\n" +
-	"sub_mch_id\x18\a \x01(\tR\bsubMchId\x12\x1d\n" +
+	"sub_mch_id\x18\a \x01(\tR\bsubMchId\x12b\n" +
+	"\x1btransfer_scene_report_infos\x18\v \x03(\v2#.kratos.api.TransferSceneReportInfoR\x18transferSceneReportInfos\x12\x1d\n" +
 	"\n" +
 	"proxy_host\x18\b \x01(\tR\tproxyHost\x129\n" +
 	"\x16profit_sharing_enabled\x18\t \x01(\bH\x02R\x14profitSharingEnabled\x88\x01\x01\x12B\n" +
@@ -1150,7 +1215,10 @@ const file_conf_conf_proto_rawDesc = "" +
 	"\x05_mockB\x12\n" +
 	"\x10_auto_fetch_certB\x19\n" +
 	"\x17_profit_sharing_enabledB\x1e\n" +
-	"\x1c_refund_watchdog_enable_mock\"\x98\x01\n" +
+	"\x1c_refund_watchdog_enable_mock\"Y\n" +
+	"\x17TransferSceneReportInfo\x12\x1b\n" +
+	"\tinfo_type\x18\x01 \x01(\tR\binfoType\x12!\n" +
+	"\finfo_content\x18\x02 \x01(\tR\vinfoContent\"\x98\x01\n" +
 	"\x0eWechatOfficial\x12'\n" +
 	"\x0fredirect_domain\x18\x01 \x01(\tR\x0eredirectDomain\x12\"\n" +
 	"\n" +
@@ -1231,49 +1299,51 @@ func file_conf_conf_proto_rawDescGZIP() []byte {
 	return file_conf_conf_proto_rawDescData
 }
 
-var file_conf_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_conf_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_conf_conf_proto_goTypes = []any{
-	(*Bootstrap)(nil),           // 0: kratos.api.Bootstrap
-	(*App)(nil),                 // 1: kratos.api.App
-	(*WechatPay)(nil),           // 2: kratos.api.WechatPay
-	(*WechatOfficial)(nil),      // 3: kratos.api.WechatOfficial
-	(*WechatMiniapp)(nil),       // 4: kratos.api.WechatMiniapp
-	(*Sms)(nil),                 // 5: kratos.api.Sms
-	(*RateLimit)(nil),           // 6: kratos.api.RateLimit
-	(*Log)(nil),                 // 7: kratos.api.Log
-	(*Scheduler)(nil),           // 8: kratos.api.Scheduler
-	(*Server)(nil),              // 9: kratos.api.Server
-	(*Data)(nil),                // 10: kratos.api.Data
-	(*Server_HTTP)(nil),         // 11: kratos.api.Server.HTTP
-	(*Server_GRPC)(nil),         // 12: kratos.api.Server.GRPC
-	(*Data_Database)(nil),       // 13: kratos.api.Data.Database
-	(*Data_Redis)(nil),          // 14: kratos.api.Data.Redis
-	(*durationpb.Duration)(nil), // 15: google.protobuf.Duration
+	(*Bootstrap)(nil),               // 0: kratos.api.Bootstrap
+	(*App)(nil),                     // 1: kratos.api.App
+	(*WechatPay)(nil),               // 2: kratos.api.WechatPay
+	(*TransferSceneReportInfo)(nil), // 3: kratos.api.TransferSceneReportInfo
+	(*WechatOfficial)(nil),          // 4: kratos.api.WechatOfficial
+	(*WechatMiniapp)(nil),           // 5: kratos.api.WechatMiniapp
+	(*Sms)(nil),                     // 6: kratos.api.Sms
+	(*RateLimit)(nil),               // 7: kratos.api.RateLimit
+	(*Log)(nil),                     // 8: kratos.api.Log
+	(*Scheduler)(nil),               // 9: kratos.api.Scheduler
+	(*Server)(nil),                  // 10: kratos.api.Server
+	(*Data)(nil),                    // 11: kratos.api.Data
+	(*Server_HTTP)(nil),             // 12: kratos.api.Server.HTTP
+	(*Server_GRPC)(nil),             // 13: kratos.api.Server.GRPC
+	(*Data_Database)(nil),           // 14: kratos.api.Data.Database
+	(*Data_Redis)(nil),              // 15: kratos.api.Data.Redis
+	(*durationpb.Duration)(nil),     // 16: google.protobuf.Duration
 }
 var file_conf_conf_proto_depIdxs = []int32{
-	9,  // 0: kratos.api.Bootstrap.server:type_name -> kratos.api.Server
-	10, // 1: kratos.api.Bootstrap.data:type_name -> kratos.api.Data
-	8,  // 2: kratos.api.Bootstrap.scheduler:type_name -> kratos.api.Scheduler
-	7,  // 3: kratos.api.Bootstrap.log:type_name -> kratos.api.Log
+	10, // 0: kratos.api.Bootstrap.server:type_name -> kratos.api.Server
+	11, // 1: kratos.api.Bootstrap.data:type_name -> kratos.api.Data
+	9,  // 2: kratos.api.Bootstrap.scheduler:type_name -> kratos.api.Scheduler
+	8,  // 3: kratos.api.Bootstrap.log:type_name -> kratos.api.Log
 	1,  // 4: kratos.api.Bootstrap.app:type_name -> kratos.api.App
 	2,  // 5: kratos.api.Bootstrap.wechat_pay:type_name -> kratos.api.WechatPay
-	3,  // 6: kratos.api.Bootstrap.wechat_official:type_name -> kratos.api.WechatOfficial
-	4,  // 7: kratos.api.Bootstrap.wechat_miniapp:type_name -> kratos.api.WechatMiniapp
-	5,  // 8: kratos.api.Bootstrap.sms:type_name -> kratos.api.Sms
-	6,  // 9: kratos.api.Bootstrap.rate_limit:type_name -> kratos.api.RateLimit
-	11, // 10: kratos.api.Server.http:type_name -> kratos.api.Server.HTTP
-	12, // 11: kratos.api.Server.grpc:type_name -> kratos.api.Server.GRPC
-	13, // 12: kratos.api.Data.database:type_name -> kratos.api.Data.Database
-	14, // 13: kratos.api.Data.redis:type_name -> kratos.api.Data.Redis
-	15, // 14: kratos.api.Server.HTTP.timeout:type_name -> google.protobuf.Duration
-	15, // 15: kratos.api.Server.GRPC.timeout:type_name -> google.protobuf.Duration
-	15, // 16: kratos.api.Data.Redis.read_timeout:type_name -> google.protobuf.Duration
-	15, // 17: kratos.api.Data.Redis.write_timeout:type_name -> google.protobuf.Duration
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	4,  // 6: kratos.api.Bootstrap.wechat_official:type_name -> kratos.api.WechatOfficial
+	5,  // 7: kratos.api.Bootstrap.wechat_miniapp:type_name -> kratos.api.WechatMiniapp
+	6,  // 8: kratos.api.Bootstrap.sms:type_name -> kratos.api.Sms
+	7,  // 9: kratos.api.Bootstrap.rate_limit:type_name -> kratos.api.RateLimit
+	3,  // 10: kratos.api.WechatPay.transfer_scene_report_infos:type_name -> kratos.api.TransferSceneReportInfo
+	12, // 11: kratos.api.Server.http:type_name -> kratos.api.Server.HTTP
+	13, // 12: kratos.api.Server.grpc:type_name -> kratos.api.Server.GRPC
+	14, // 13: kratos.api.Data.database:type_name -> kratos.api.Data.Database
+	15, // 14: kratos.api.Data.redis:type_name -> kratos.api.Data.Redis
+	16, // 15: kratos.api.Server.HTTP.timeout:type_name -> google.protobuf.Duration
+	16, // 16: kratos.api.Server.GRPC.timeout:type_name -> google.protobuf.Duration
+	16, // 17: kratos.api.Data.Redis.read_timeout:type_name -> google.protobuf.Duration
+	16, // 18: kratos.api.Data.Redis.write_timeout:type_name -> google.protobuf.Duration
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_conf_conf_proto_init() }
@@ -1282,18 +1352,18 @@ func file_conf_conf_proto_init() {
 		return
 	}
 	file_conf_conf_proto_msgTypes[2].OneofWrappers = []any{}
-	file_conf_conf_proto_msgTypes[3].OneofWrappers = []any{}
 	file_conf_conf_proto_msgTypes[4].OneofWrappers = []any{}
 	file_conf_conf_proto_msgTypes[5].OneofWrappers = []any{}
 	file_conf_conf_proto_msgTypes[6].OneofWrappers = []any{}
-	file_conf_conf_proto_msgTypes[9].OneofWrappers = []any{}
+	file_conf_conf_proto_msgTypes[7].OneofWrappers = []any{}
+	file_conf_conf_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_conf_conf_proto_rawDesc), len(file_conf_conf_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

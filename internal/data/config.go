@@ -85,6 +85,23 @@ func NewWechatPayConfig(server *conf.Server, wp *conf.WechatPay) *wechatpay.Conf
 			}
 		}
 		overrideStr(&cfg.TransferSceneID, wp.GetTransferSceneId())
+		if infos := wp.GetTransferSceneReportInfos(); len(infos) > 0 {
+			reportInfos := make([]wechatpay.TransferSceneReportInfo, 0, len(infos))
+			for _, info := range infos {
+				infoType := strings.TrimSpace(info.GetInfoType())
+				infoContent := strings.TrimSpace(info.GetInfoContent())
+				if infoType == "" || infoContent == "" {
+					continue
+				}
+				reportInfos = append(reportInfos, wechatpay.TransferSceneReportInfo{
+					InfoType:    infoType,
+					InfoContent: infoContent,
+				})
+			}
+			if len(reportInfos) > 0 {
+				cfg.TransferSceneReportInfos = reportInfos
+			}
+		}
 		overrideStr(&cfg.SubMchID, wp.GetSubMchId())
 		overrideStr(&cfg.ProxyHost, wp.GetProxyHost())
 		overrideStr(&cfg.TransferNotifyURL, wp.GetTransferNotifyUrl())

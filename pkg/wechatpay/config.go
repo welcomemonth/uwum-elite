@@ -67,23 +67,26 @@ const (
 //  2. 平台证书文件：WECHAT_PAY_PLATFORM_CERT_PATH（+ 可选 WECHAT_PAY_PLATFORM_CERT_SERIAL_NO，缺省从证书解析）；
 //  3. 自动获取平台证书：WECHAT_PAY_AUTO_FETCH_CERT=1（启动时联网拉取并由 gopay 定期刷新）。
 type Config struct {
-	MchID                 string
-	AppID                 string
-	APIv3Key              string
-	MchCertSerialNo       string
-	MchPrivateKeyPath     string
-	PlatformCertPath      string
-	PlatformCertSerialNo  string
-	PublicKeyPath         string // WECHAT_PAY_PUBLIC_KEY_FILE
-	PublicKeyID           string // WECHAT_PAY_PUBLIC_KEY_ID，带 PUB_KEY_ID_ 前缀时保留
-	NotifyURL             string
-	RefundNotifyURL       string
-	TransferNotifyURL     string
-	TransferSceneID       string
-	SubMchID              string // 服务商模式可选
-	ProxyHost             string // 可选，覆盖 gopay 默认域名
-	Mock                  bool
-	AutoFetchPlatformCert bool
+	MchID                string
+	AppID                string
+	APIv3Key             string
+	MchCertSerialNo      string
+	MchPrivateKeyPath    string
+	PlatformCertPath     string
+	PlatformCertSerialNo string
+	PublicKeyPath        string // WECHAT_PAY_PUBLIC_KEY_FILE
+	PublicKeyID          string // WECHAT_PAY_PUBLIC_KEY_ID，带 PUB_KEY_ID_ 前缀时保留
+	NotifyURL            string
+	RefundNotifyURL      string
+	TransferNotifyURL    string
+	TransferSceneID      string
+	// TransferSceneReportInfos 是与 TransferSceneID 对应的转账场景报备信息；
+	// 未配置时真实接口会报“未传入完整且对应的转账场景报备信息”。
+	TransferSceneReportInfos []TransferSceneReportInfo
+	SubMchID                 string // 服务商模式可选
+	ProxyHost                string // 可选，覆盖 gopay 默认域名
+	Mock                     bool
+	AutoFetchPlatformCert    bool
 	// ProfitSharingEnabled 是分账能力开关（默认关闭，按需开启；机构返点默认仍走站内佣金+提现）。
 	ProfitSharingEnabled bool
 	// RefundWatchdogEnableMock 控制 mock 网关下是否仍启用退款看门狗（默认跳过）。

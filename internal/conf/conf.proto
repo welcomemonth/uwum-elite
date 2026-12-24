@@ -38,9 +38,19 @@ message WechatPay {
   string transfer_notify_url = 5;
   string transfer_scene_id = 6;
   string sub_mch_id = 7;
+  // transfer_scene_report_infos 是商家转账场景报备信息，必须与 transfer_scene_id 对应场景一致：
+  //   - 1000 现金营销 / 1002 分销返佣：活动名称、奖励说明
+  //   - 1005 佣金报酬：岗位类型（全职/兼职/劳务派遣）、报酬说明
+  repeated TransferSceneReportInfo transfer_scene_report_infos = 11;
   string proxy_host = 8;
   optional bool profit_sharing_enabled = 9;
   optional bool refund_watchdog_enable_mock = 10;
+}
+
+// TransferSceneReportInfo 是商家转账场景报备信息项（对应微信 transfer_scene_report_infos）。
+message TransferSceneReportInfo {
+  string info_type = 1;
+  string info_content = 2;
 }
 
 // WechatOfficial 是微信公众号行为开关与回调域名配置；AppID/AppSecret 在 .env 中成对配置。

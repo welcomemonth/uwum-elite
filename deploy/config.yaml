@@ -18,8 +18,9 @@ server:
   # 慢请求阈值（毫秒），0 关闭
   slow_request_ms: 500
 log:
-  # 生产：info + json（由 Docker 收集并按大小轮转）；排障时可临时改 debug 后重启
+  # 日志级别：debug / info / warn / error；生产建议 info，排障时可临时改 debug 后重启
   level: info
+  # 日志格式：json（生产，便于 Docker/日志系统采集）/ console（本地调试更易读）
   format: json
 app:
   # 运行环境：dev / staging / prod；仅 dev 允许部分外部能力未配置时回退 mock
@@ -29,58 +30,95 @@ wechat_pay:
   # 微信支付行为开关与回调配置；商户号/AppID/证书/APIv3 密钥等凭据见 .env 的“微信支付”分组
   # 上线接真实支付时改为 false，并在 .env 配齐真实支付凭据；
   # 商户私钥/微信支付公钥放宿主机 deploy/certs/（compose 已只读挂载到容器 /opt/uwum-elite/）
+  # 微信支付 mock 开关：dev 下 true 使用内置模拟网关（不产生真实资金流转），上线必须改 false
   mock: true
+  # 是否启动时联网自动拉取微信平台证书（old 平台证书验签模式）；已配置平台公钥/证书文件时不需要
   auto_fetch_cert: false
-  # 留空时自动用 server.dashboard_base_url 拼接：
-  #   /v1/payments/wechat/notify、/v1/payments/wechat/refund-notify
+  # 支付回调地址；留空自动拼接 dashboard_base_url + /v1/payments/wechat/notify
   notify_url: ""
+  # 退款回调地址；留空自动拼接 dashboard_base_url + /v1/payments/wechat/refund-notify
   refund_notify_url: ""
   # 当前服务端未实现商家转账回调路由，保持留空；如后续实现再配置
   transfer_notify_url: ""
-  transfer_scene_id: "1000"
+  # 商家转账场景 ID，必须与微信商户平台「商家转账 → 转账场景报备」已通过的场景一致：
+  #   1005 佣金报酬（给个人/机构发放佣金，报备项：岗位类型、报酬说明）
+  #   1002 分销返佣（拉新返佣，报备项：活动名称、奖励说明）
+  transfer_scene_id: "1005"
+  # 与 transfer_scene_id 对应的场景报备信息，info_type/info_content 必须与微信文档一致
+  transfer_scene_report_infos:
+    - info_type: "岗位类型"
+      info_content: "兼职"
+    - info_type: "报酬说明"
+      info_content: "赛事推荐佣金"
+  # 服务商模式下的子商户号（直连商户留空）
   sub_mch_id: ""
+  # 微信支付 API 代理域名，留空使用官方默认域名；仅测试/特殊网络环境需要覆盖
   proxy_host: ""
+  # 分账功能开关：开启后支付订单可使用微信分账给合作方分润；机构返点走站内佣金+提现，默认关闭
   profit_sharing_enabled: false
+  # 退款看门狗是否在 mock 模式下运行（本地无真实支付单，默认关闭避免误报）
   refund_watchdog_enable_mock: false
 wechat_official:
   # 公众号回调域名与开关；AppID/AppSecret 成对配置在 .env（WECHAT_MP_APPID / WECHAT_MP_SECRET）
+  # OAuth 授权回调域名（需与公众号后台“网页授权域名”一致），留空时按 server 地址推导
   redirect_domain: ""
+  # 公众号 OAuth 模拟开关：true 时不跳转微信，直接使用测试用户信息（仅 dev 调试）
   oauth_mock: false
-  # wechat（默认）/ open（仅非 prod 本地调试）
+  # 抽签页授权模式：wechat（默认，走公众号 OAuth）/ open（仅非 prod 本地调试可免授权）
   lottery_auth_mode: ""
 wechat_miniapp:
   # 小程序开关；AppID/AppSecret 成对配置在 .env（WECHAT_APPID / WECHAT_SECRET）
+  # 小程序登录模拟开关：true 时不调用微信 code2session，直接使用测试 openid（仅 dev 调试）
   auth_mock: false
 sms:
   # 短信行为开关；AccessKey 与签名作为一组凭据配置在 .env（SMS_ACCESS_KEY_ID / SECRET / SIGN_NAME）
+  # 短信 mock 开关：true 时不真实发送，仅记录日志（仅 dev 调试）
   mock: false
 rate_limit:
   # 关键接口限流，格式 "请求数/窗口"
+  # 总开关：true 时关闭全部限流（仅本地压测/调试）
   disabled: false
+  # 管理端登录：每 60 秒最多 10 次
   admin_login: "10/60s"
+  # 机构端登录：每 60 秒最多 30 次
   institution_login: "30/60s"
+  # C 端用户登录：每 60 秒最多 30 次
   user_login: "30/60s"
+  # 公共 H5 页面（抽签/音频核对等）：每 60 秒最多 60 次
   public_h5: "60/60s"
+  # 公共只读接口（赛事列表/详情等）：每 60 秒最多 120 次
   public_read: "120/60s"
+  # 发送短信验证码：每 60 秒最多 20 次
   sms_send: "20/60s"
+  # 查看手机号明文：每 60 秒最多 30 次
   phone_view: "30/60s"
 
 data:
   database:
+    # 数据库驱动，当前固定 mysql
     driver: mysql
     # 密码需与 docker-compose.yml 中的 MYSQL_PASSWORD 一致；主机名是 mysql 不是 127.0.0.1
     source: uwum:uwum_pass_change_me@tcp(mysql:3306)/uwum?timeout=5s&parseTime=True&loc=Local&charset=utf8mb4
+    # 是否打印 SQL 调试日志，生产保持 false（true 会输出大量 SQL 且可能泄露敏感数据）
     debug: false
     # 首次启动设为 true 由 ent 自动建表；建表并初始化管理员后改回 false 再重启
+    # （改回 false 前需手工补上新增字段/表，否则新版本功能会报缺列）
     auto_migrate: true
   redis:
+    # Redis 地址，使用 docker compose 服务名 redis
     addr: redis:6379
+    # Redis 读超时
     read_timeout: 0.2s
+    # Redis 写超时
     write_timeout: 0.2s
 
 scheduler:
-  # 进程内调度器扫描周期与单任务超时（秒）
+  # 进程内调度器配置
+  # 状态扫描周期（秒）：驱动订单超时关闭、赛事状态、待结算佣金等定时任务
   status_tick_seconds: 60
+  # 单次调度任务超时（秒），超时即放弃本轮等待下轮
   task_timeout_seconds: 30
+  # 退款看门狗执行间隔（分钟）：兜底查询长时间未回调的退款单
   refund_watchdog_minutes: 10
+  # 未支付/取消订单的报名材料清理延迟（小时）：超过该时长再清理，避免影响恢复支付
   material_cleanup_delay_hours: 72
