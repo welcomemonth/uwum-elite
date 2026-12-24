@@ -85,3 +85,17 @@ deploy/certs/*
 
 mini-template/
 bug记录.md
+
+# 前端 TS 类型检查误生成的编译产物（源码以 .ts/.tsx/.vue 为准）
+frontend/portal/vite.config.js
+frontend/portal/vite.config.js.map
+frontend/portal/build/*.js
+frontend/portal/build/*.js.map
+frontend/portal/mock/*.js
+frontend/portal/mock/*.js.map
+frontend/portal/src/**/*.js
+frontend/portal/src/**/*.js.map
+frontend/portal/src/**/*.jsx
+frontend/portal/src/**/*.jsx.map
+frontend/shared/**/*.js
+frontend/shared/**/*.js.map

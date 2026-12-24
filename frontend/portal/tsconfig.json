@@ -15,6 +15,7 @@
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "sourceMap": true,
+    "noEmit": true,
     "baseUrl": ".",
     "allowJs": false,
     "resolveJsonModule": true,
