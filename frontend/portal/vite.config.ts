@@ -21,7 +21,9 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
     base: VITE_PUBLIC_PATH,
     root,
     resolve: {
-      alias
+      alias,
+      // 优先解析 .ts 源码，避免被本地遗留的忽略型 .js 编译产物抢占
+      extensions: [".ts", ".tsx", ".mjs", ".js", ".jsx", ".json"]
     },
     // 服务端渲染
     server: {
