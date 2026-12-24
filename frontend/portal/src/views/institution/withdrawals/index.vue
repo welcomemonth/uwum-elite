@@ -117,7 +117,8 @@ async function submitWithdrawal() {
     formError.value = "机构当前状态不可申请提现";
     return;
   }
-  const rawAmount = form.amount.trim();
+  // type="number" 的 v-model 会自动把输入转成 number，这里统一转回字符串再校验
+  const rawAmount = String(form.amount ?? "").trim();
   const amountYuan = Number(rawAmount);
   if (!rawAmount || Number.isNaN(amountYuan) || amountYuan <= 0) {
     formError.value = "请输入正确的提现金额";
