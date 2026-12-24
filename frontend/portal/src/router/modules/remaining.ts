@@ -25,6 +25,18 @@ export default [
       public: true
     }
   },
+  // 评委评分 H5（免登录，通过链接 token 访问，不使用管理端布局）
+  {
+    path: "/judge/:token",
+    name: "JudgeH5",
+    component: () => import("@/views/judge/index.vue"),
+    meta: {
+      title: "评委评分",
+      showLink: false,
+      noCache: true,
+      public: true
+    }
+  },
   // 机构端登录（免登录，使用机构独立 Bearer token）
   {
     path: "/institution/login",

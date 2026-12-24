@@ -8,6 +8,7 @@ import {
   createInstitutionPayoutAccountServiceClient,
   createInstitutionServiceClient,
   createInstitutionWithdrawalServiceClient,
+  createJudgeServiceClient,
   createLotterySessionServiceClient
 } from "@proto/admin/v1";
 import { requestHandler } from "./request";
@@ -31,7 +32,8 @@ export const services = {
     requestHandler
   ),
   lottery: createLotterySessionServiceClient(requestHandler),
-  audioReview: createAudioReviewServiceClient(requestHandler)
+  audioReview: createAudioReviewServiceClient(requestHandler),
+  judge: createJudgeServiceClient(requestHandler)
 };
 
 export * from "./request";
