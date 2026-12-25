@@ -20,6 +20,7 @@ import (
 	entjudgelink "github.com/welcomemonth/uwum-elite/internal/data/ent/judgescoringlink"
 	lotentry "github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
 	lotsession "github.com/welcomemonth/uwum-elite/internal/data/ent/lotterysession"
+	entplayer "github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	entlink "github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 )
 
@@ -295,6 +296,8 @@ func (r *judgeRepo) Performers(ctx context.Context, eventID uuid.UUID, level, da
 		}
 	}
 	out := make([]*judgebiz.Performer, 0, len(entries))
+	playerIDs := make([]uuid.UUID, 0, len(entries))
+	seenPlayer := make(map[uuid.UUID]bool, len(entries))
 	for _, e := range entries {
 		if e.AgeGroup != level || e.Genre != danceType {
 			continue
@@ -312,6 +315,25 @@ func (r *judgeRepo) Performers(ctx context.Context, eventID uuid.UUID, level, da
 			p.SlotNo = *e.SlotNo
 		}
 		out = append(out, p)
+		if !seenPlayer[e.PlayerID] {
+			seenPlayer[e.PlayerID] = true
+			playerIDs = append(playerIDs, e.PlayerID)
+		}
+	}
+	if len(playerIDs) > 0 {
+		players, err := r.data.db.Player.Query().Where(entplayer.IDIn(playerIDs...)).All(ctx)
+		if err != nil {
+			return nil, false, err
+		}
+		avatarByPlayer := make(map[uuid.UUID]string, len(players))
+		for _, po := range players {
+			if po.AvatarPath != nil {
+				avatarByPlayer[po.ID] = strings.TrimSpace(*po.AvatarPath)
+			}
+		}
+		for _, p := range out {
+			p.AvatarPath = avatarByPlayer[p.PlayerID]
+		}
 	}
 	return out, ready, nil
 }

@@ -67,6 +67,7 @@ type Performer struct {
 	Name        string
 	Institution string
 	Program     string
+	AvatarPath  string
 	GroupLetter string
 	SlotNo      int
 	OrderNo     int

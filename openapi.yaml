@@ -7798,6 +7798,7 @@ components:
                     type: string
                 institution:
                     type: string
+                    description: institution 保留字段但 H5 不展示
                 program:
                     type: string
                 groupLetter:
@@ -7805,6 +7806,9 @@ components:
                 slotNo:
                     type: integer
                     format: int32
+                avatarUrl:
+                    type: string
+                    description: avatar_url 是选手头像公开访问地址，无头像时为空
         judge.v1.H5JudgeState:
             type: object
             properties:

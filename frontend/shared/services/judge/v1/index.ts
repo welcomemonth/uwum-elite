@@ -150,10 +150,13 @@ export type H5JudgePerformer = {
   orderNo: number | undefined;
   playerId: string | undefined;
   name: string | undefined;
+  // institution 保留字段但 H5 不展示
   institution: string | undefined;
   program: string | undefined;
   groupLetter: string | undefined;
   slotNo: number | undefined;
+  // avatar_url 是选手头像公开访问地址，无头像时为空
+  avatarUrl: string | undefined;
 };
 
 export type H5JudgeState = {

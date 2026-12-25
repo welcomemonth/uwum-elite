@@ -146,14 +146,18 @@ func convertH5JudgeState(st *judgebiz.H5State) *judgev1.H5JudgeState {
 		ServerTime:    timestamppb.New(st.ServerTime),
 	}
 	if st.Current != nil {
+		avatarURL := ""
+		if p := strings.TrimSpace(st.Current.AvatarPath); p != "" {
+			avatarURL = "/static/" + strings.TrimPrefix(p, "/")
+		}
 		out.Current = &judgev1.H5JudgePerformer{
 			OrderNo:     int32(st.Current.OrderNo),
 			PlayerId:    st.Current.PlayerID.String(),
 			Name:        st.Current.Name,
-			Institution: st.Current.Institution,
 			Program:     st.Current.Program,
 			GroupLetter: st.Current.GroupLetter,
 			SlotNo:      int32(st.Current.SlotNo),
+			AvatarUrl:   avatarURL,
 		}
 	}
 	return out

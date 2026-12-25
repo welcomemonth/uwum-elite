@@ -974,14 +974,17 @@ func (x *RegisterH5JudgeDeviceRequest) GetDeviceId() string {
 }
 
 type H5JudgePerformer struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	OrderNo       int32                  `protobuf:"varint,1,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	PlayerId      string                 `protobuf:"bytes,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Institution   string                 `protobuf:"bytes,4,opt,name=institution,proto3" json:"institution,omitempty"`
-	Program       string                 `protobuf:"bytes,5,opt,name=program,proto3" json:"program,omitempty"`
-	GroupLetter   string                 `protobuf:"bytes,6,opt,name=group_letter,json=groupLetter,proto3" json:"group_letter,omitempty"`
-	SlotNo        int32                  `protobuf:"varint,7,opt,name=slot_no,json=slotNo,proto3" json:"slot_no,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	OrderNo  int32                  `protobuf:"varint,1,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	PlayerId string                 `protobuf:"bytes,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	Name     string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// institution 保留字段但 H5 不展示
+	Institution string `protobuf:"bytes,4,opt,name=institution,proto3" json:"institution,omitempty"`
+	Program     string `protobuf:"bytes,5,opt,name=program,proto3" json:"program,omitempty"`
+	GroupLetter string `protobuf:"bytes,6,opt,name=group_letter,json=groupLetter,proto3" json:"group_letter,omitempty"`
+	SlotNo      int32  `protobuf:"varint,7,opt,name=slot_no,json=slotNo,proto3" json:"slot_no,omitempty"`
+	// avatar_url 是选手头像公开访问地址，无头像时为空
+	AvatarUrl     string `protobuf:"bytes,8,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1063,6 +1066,13 @@ func (x *H5JudgePerformer) GetSlotNo() int32 {
 		return x.SlotNo
 	}
 	return 0
+}
+
+func (x *H5JudgePerformer) GetAvatarUrl() string {
+	if x != nil {
+		return x.AvatarUrl
+	}
+	return ""
 }
 
 type H5JudgeState struct {
@@ -1586,7 +1596,7 @@ const file_judge_v1_judge_proto_rawDesc = "" +
 	"maxDevices\"Q\n" +
 	"\x1cRegisterH5JudgeDeviceRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x12\x1b\n" +
-	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\"\xd6\x01\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\"\xf5\x01\n" +
 	"\x10H5JudgePerformer\x12\x19\n" +
 	"\border_no\x18\x01 \x01(\x05R\aorderNo\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\tR\bplayerId\x12\x12\n" +
@@ -1594,7 +1604,9 @@ const file_judge_v1_judge_proto_rawDesc = "" +
 	"\vinstitution\x18\x04 \x01(\tR\vinstitution\x12\x18\n" +
 	"\aprogram\x18\x05 \x01(\tR\aprogram\x12!\n" +
 	"\fgroup_letter\x18\x06 \x01(\tR\vgroupLetter\x12\x17\n" +
-	"\aslot_no\x18\a \x01(\x05R\x06slotNo\"\xdd\x04\n" +
+	"\aslot_no\x18\a \x01(\x05R\x06slotNo\x12\x1d\n" +
+	"\n" +
+	"avatar_url\x18\b \x01(\tR\tavatarUrl\"\xdd\x04\n" +
 	"\fH5JudgeState\x12\x1d\n" +
 	"\n" +
 	"event_name\x18\x01 \x01(\tR\teventName\x12\x16\n" +

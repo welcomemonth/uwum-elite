@@ -123,10 +123,13 @@ message H5JudgePerformer {
   int32 order_no = 1;
   string player_id = 2;
   string name = 3;
+  // institution 保留字段但 H5 不展示
   string institution = 4;
   string program = 5;
   string group_letter = 6;
   int32 slot_no = 7;
+  // avatar_url 是选手头像公开访问地址，无头像时为空
+  string avatar_url = 8;
 }
 
 message H5JudgeState {

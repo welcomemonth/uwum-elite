@@ -12,6 +12,7 @@ import (
 	judgebiz "github.com/welcomemonth/uwum-elite/internal/biz/judge"
 	linkbiz "github.com/welcomemonth/uwum-elite/internal/biz/publiclink"
 	lotentry "github.com/welcomemonth/uwum-elite/internal/data/ent/lotteryentry"
+	entplayer "github.com/welcomemonth/uwum-elite/internal/data/ent/player"
 	entlink "github.com/welcomemonth/uwum-elite/internal/data/ent/publiclink"
 )
 
@@ -176,6 +177,23 @@ func TestJudgeRepo_PerformersReadinessAndFilter(t *testing.T) {
 	if entries[0].PlayerID != p1 || entries[0].GroupLetter != "A" || entries[0].SlotNo != 2 ||
 		entries[0].Institution != "机构甲" || entries[0].Program != "春闺梦" {
 		t.Fatalf("条目字段映射异常: %+v", entries[0])
+	}
+	// 选手头像路径应带出，供给 H5 展示
+	if _, err := d.db.Player.Update().Where(entplayer.IDEQ(p1)).SetAvatarPath("avatars/no70001/a.jpg").Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+	entries, _, err = repo.Performers(ctx, eventID, eventbiz.LevelU11, eventbiz.DanceTypeClassical)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var avatarPath string
+	for _, e := range entries {
+		if e.PlayerID == p1 {
+			avatarPath = e.AvatarPath
+		}
+	}
+	if avatarPath != "avatars/no70001/a.jpg" {
+		t.Fatalf("选手头像路径映射异常: %q", avatarPath)
 	}
 	// 补全民族舞种抽签后整场就绪
 	if _, err := d.db.LotteryEntry.Update().
