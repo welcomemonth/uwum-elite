@@ -6,7 +6,7 @@ import type {
 } from "@/services";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
-import { ApiError, services } from "@/services";
+import { ApiError, apiAssetUrl, services } from "@/services";
 
 defineOptions({ name: "JudgeH5" });
 
@@ -62,8 +62,7 @@ const actionError = ref("");
 const scoreError = ref("");
 const scoreInput = ref("");
 const confirmOpen = ref(false);
-const locked = ref(false);
-const lockPressing = ref(false);
+const avatarFailed = ref(false);
 const isFullscreen = ref(false);
 const toastMessage = ref("");
 
@@ -77,7 +76,7 @@ let toastTimer: number | undefined;
 let pollTimer: number | undefined;
 let polling = false;
 let destroyed = false;
-let lockTimer: number | undefined;
+let fullscreenRetryArmed = false;
 let wakeLock: { release?: () => Promise<void> } | null = null;
 
 const statusText = computed(() => {
@@ -102,9 +101,7 @@ const pendingSync = computed(() => Boolean(state.value?.pending));
 const lotteryWaiting = computed(
   () => inScope.value && state.value?.lotteryReady === false
 );
-const canInput = computed(
-  () => Boolean(state.value?.canScore) && !busy.value && !locked.value
-);
+const canInput = computed(() => Boolean(state.value?.canScore) && !busy.value);
 const scoreValue = computed(() => Number(scoreInput.value));
 const scoreValid = computed(() => {
   const raw = scoreInput.value.trim();
@@ -223,6 +220,9 @@ function applyState(next: judgev1_H5JudgeState | undefined, resetScore = true) {
     });
   }
   const nextPlayer = next?.current?.playerId;
+  if (prevPlayer !== nextPlayer) {
+    avatarFailed.value = false;
+  }
   if (resetScore && (prevPlayer !== nextPlayer || prevIndex !== next?.currentIndex)) {
     scoreInput.value = "";
     scoreError.value = "";
@@ -264,7 +264,9 @@ async function init() {
       deviceId
     });
     applyState(st);
-    if (!st.inScope) {
+    if (st.inScope) {
+      ensureScoringFullscreen();
+    } else {
       const saved = loadSavedScope();
       if (saved) {
         applySavedScope(saved);
@@ -282,6 +284,7 @@ async function init() {
 
 async function enterScope(scope: Scope, silent = false) {
   if (!selectedScopeValid.value || busy.value) return;
+  if (!silent) void requestFullscreenSafe().then(ok => { if (!ok) armFullscreenOnGesture(); });
   busy.value = true;
   actionError.value = "";
   scoreError.value = "";
@@ -295,6 +298,7 @@ async function enterScope(scope: Scope, silent = false) {
     });
     applyState(st);
     scoreInput.value = "";
+    ensureScoringFullscreen();
   } catch (error) {
     const message = errorTextOf(error, "进入评分页失败，请重试。");
     if (silent) {
@@ -442,18 +446,60 @@ function updateFullscreenState() {
   isFullscreen.value = Boolean(document.fullscreenElement);
 }
 
-async function toggleFullscreen() {
+async function requestFullscreenSafe(showHint = false): Promise<boolean> {
   try {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else if (document.documentElement.requestFullscreen) {
-      await document.documentElement.requestFullscreen();
-    } else {
-      showToast("当前浏览器不支持全屏，可添加到主屏幕后全屏使用。");
+    if (document.fullscreenElement) return true;
+    if (!document.documentElement.requestFullscreen) {
+      if (showHint) showToast("当前浏览器不支持全屏，可添加到主屏幕后全屏使用。");
+      return false;
     }
+    await document.documentElement.requestFullscreen();
+    return true;
   } catch {
-    showToast("当前浏览器不支持全屏，可添加到主屏幕后全屏使用。");
+    if (showHint) showToast("当前浏览器不支持全屏，可添加到主屏幕后全屏使用。");
+    return false;
   }
+}
+
+function armFullscreenOnGesture() {
+  if (fullscreenRetryArmed) return;
+  if (!document.documentElement.requestFullscreen) return;
+  fullscreenRetryArmed = true;
+  const handler = (event: PointerEvent) => {
+    const target = event.target as Element | null;
+    // 点击全屏按钮本身由 toggleFullscreen 处理，避免先进入又被切换退出
+    if (target?.closest?.("[data-fullscreen-toggle]")) {
+      document.removeEventListener("pointerdown", handler, true);
+      fullscreenRetryArmed = false;
+      return;
+    }
+    document.removeEventListener("pointerdown", handler, true);
+    fullscreenRetryArmed = false;
+    if (inScope.value && !document.fullscreenElement) {
+      void requestFullscreenSafe();
+    }
+  };
+  document.addEventListener("pointerdown", handler, true);
+}
+
+function ensureScoringFullscreen() {
+  if (!inScope.value || document.fullscreenElement) return;
+  void requestFullscreenSafe().then(ok => {
+    if (!ok) armFullscreenOnGesture();
+  });
+}
+
+async function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    try {
+      await document.exitFullscreen();
+    } catch {
+      // ignore
+    }
+    return;
+  }
+  const ok = await requestFullscreenSafe(true);
+  if (!ok) armFullscreenOnGesture();
 }
 
 async function acquireWakeLock() {
@@ -482,66 +528,6 @@ function releaseWakeLock() {
   wakeLock = null;
 }
 
-function lockScreen() {
-  if (locked.value) return;
-  locked.value = true;
-  lockPressing.value = false;
-  try {
-    history.pushState({ judgeLocked: true }, "");
-  } catch {
-    // ignore
-  }
-}
-
-function unlockScreen() {
-  locked.value = false;
-  lockPressing.value = false;
-  if (lockTimer) {
-    window.clearTimeout(lockTimer);
-    lockTimer = undefined;
-  }
-  try {
-    if (history.state?.judgeLocked) history.back();
-  } catch {
-    // ignore
-  }
-}
-
-function startLockPress() {
-  if (!locked.value) return;
-  if (lockTimer) window.clearTimeout(lockTimer);
-  lockPressing.value = true;
-  lockTimer = window.setTimeout(() => {
-    lockTimer = undefined;
-    unlockScreen();
-  }, 2000);
-}
-
-function cancelLockPress() {
-  lockPressing.value = false;
-  if (lockTimer) {
-    window.clearTimeout(lockTimer);
-    lockTimer = undefined;
-  }
-}
-
-function onPopState() {
-  if (locked.value) {
-    try {
-      history.pushState({ judgeLocked: true }, "");
-    } catch {
-      // ignore
-    }
-  }
-}
-
-function onBeforeUnload(event: BeforeUnloadEvent) {
-  if (locked.value) {
-    event.preventDefault();
-    event.returnValue = "";
-  }
-}
-
 function onVisibilityChange() {
   if (document.visibilityState === "visible") {
     void acquireWakeLock();
@@ -553,20 +539,15 @@ onMounted(() => {
   void init();
   document.addEventListener("fullscreenchange", updateFullscreenState);
   document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("popstate", onPopState);
-  window.addEventListener("beforeunload", onBeforeUnload);
 });
 
 onBeforeUnmount(() => {
   destroyed = true;
   stopPolling();
   if (toastTimer) window.clearTimeout(toastTimer);
-  if (lockTimer) window.clearTimeout(lockTimer);
   releaseWakeLock();
   document.removeEventListener("fullscreenchange", updateFullscreenState);
   document.removeEventListener("visibilitychange", onVisibilityChange);
-  window.removeEventListener("popstate", onPopState);
-  window.removeEventListener("beforeunload", onBeforeUnload);
 });
 </script>
 
@@ -582,16 +563,10 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="uw-btn uw-btn--secondary uw-btn--sm"
+            data-fullscreen-toggle
             @click="toggleFullscreen"
           >
             {{ isFullscreen ? "退出全屏" : "全屏" }}
-          </button>
-          <button
-            type="button"
-            class="uw-btn uw-btn--secondary uw-btn--sm"
-            @click="lockScreen"
-          >
-            锁定
           </button>
         </div>
       </header>
@@ -771,14 +746,24 @@ onBeforeUnmount(() => {
               </span>
               <span class="uw-tag">第 {{ state.currentIndex }} 位 / 共 {{ state.total }} 位</span>
             </div>
-            <div class="performer-name">{{ currentPlayer.name || "-" }}</div>
-            <div class="performer-meta">
-              <span v-if="currentPlayer.institution">
-                机构：{{ currentPlayer.institution }}
-              </span>
-              <span v-if="currentPlayer.program">
-                剧目：{{ currentPlayer.program }}
-              </span>
+            <div class="performer-info">
+              <div
+                v-if="currentPlayer.avatarUrl && !avatarFailed"
+                class="performer-avatar-wrap"
+              >
+                <img
+                  class="performer-avatar"
+                  :src="apiAssetUrl(currentPlayer.avatarUrl)"
+                  alt=""
+                  @error="avatarFailed = true"
+                />
+              </div>
+              <div class="performer-main">
+                <div class="performer-name">{{ currentPlayer.name || "-" }}</div>
+                <div v-if="currentPlayer.program" class="performer-program">
+                  剧目：{{ currentPlayer.program }}
+                </div>
+              </div>
             </div>
           </section>
 
@@ -879,27 +864,6 @@ onBeforeUnmount(() => {
             {{ busy ? "提交中…" : "确认提交" }}
           </button>
         </div>
-      </div>
-    </div>
-
-    <!-- 防误触锁定层 -->
-    <div v-if="locked" class="lock-overlay" @contextmenu.prevent>
-      <div class="lock-box">
-        <div class="lock-icon">锁</div>
-        <h2>屏幕已锁定</h2>
-        <p>防止误触返回或退出，长按下方按钮 2 秒解锁。</p>
-        <button
-          type="button"
-          class="lock-unlock-btn"
-          :class="{ pressing: lockPressing }"
-          @pointerdown.prevent="startLockPress"
-          @pointerup="cancelLockPress"
-          @pointercancel="cancelLockPress"
-          @pointerleave="cancelLockPress"
-        >
-          <span class="lock-unlock-fill" />
-          <span class="lock-unlock-text">长按 2 秒解锁</span>
-        </button>
       </div>
     </div>
 
@@ -1101,6 +1065,40 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
 }
 
+.performer-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.performer-avatar-wrap {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  border: 2px solid var(--uw-ink);
+  background: var(--uw-white);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .performer-avatar-wrap {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+.performer-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.performer-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .performer-name {
   font-size: clamp(32px, 7vw, 48px);
   font-weight: 800;
@@ -1108,11 +1106,8 @@ onBeforeUnmount(() => {
   word-break: break-word;
 }
 
-.performer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  margin-top: 10px;
+.performer-program {
+  margin-top: 8px;
   color: var(--uw-muted);
   font-size: 15px;
   line-height: 1.6;
@@ -1256,93 +1251,4 @@ onBeforeUnmount(() => {
   margin-top: 16px;
 }
 
-.lock-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 4000;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(18, 18, 23, 0.96);
-  color: var(--uw-white);
-  -webkit-user-select: none;
-  user-select: none;
-  touch-action: none;
-}
-
-.lock-box {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  max-width: 360px;
-  text-align: center;
-}
-
-.lock-icon {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border: 2px solid var(--uw-yellow);
-  background: var(--uw-ink);
-  color: var(--uw-yellow);
-  font-size: 24px;
-  font-weight: 800;
-}
-
-.lock-box h2 {
-  margin: 4px 0 0;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.lock-box p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.lock-unlock-btn {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  min-height: 56px;
-  margin-top: 12px;
-  padding: 0 20px;
-  border: 2px solid var(--uw-yellow);
-  border-radius: 0;
-  background: var(--uw-ink);
-  color: var(--uw-yellow);
-  font-family: inherit;
-  font-size: 17px;
-  font-weight: 800;
-  cursor: pointer;
-  -webkit-user-select: none;
-  user-select: none;
-  touch-action: none;
-}
-
-.lock-unlock-fill {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: var(--uw-yellow);
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-
-.lock-unlock-btn.pressing .lock-unlock-fill {
-  transform: scaleX(1);
-  transition: transform 2s linear;
-}
-
-.lock-unlock-text {
-  position: relative;
-  z-index: 1;
-}
-
-.lock-unlock-btn.pressing .lock-unlock-text {
-  color: var(--uw-ink);
-}
 </style>
